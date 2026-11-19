@@ -1,0 +1,130 @@
+{
+  "siteId": "x",
+  "hostPatterns": [
+    "x.com",
+    "www.x.com",
+    "mobile.x.com",
+    "twitter.com",
+    "www.twitter.com",
+    "mobile.twitter.com"
+  ],
+  "rules": [
+    {
+      "id": "x.home",
+      "ruleId": "x.home",
+      "page": "x.home",
+      "route": "x.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/home(?:/.*)?$",
+      "hides": [
+        "[aria-label='Timeline: Your Home Timeline']",
+        "[aria-label='Timeline: For you']",
+        "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
+        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "hideSelectors": [
+        "[aria-label='Timeline: Your Home Timeline']",
+        "[aria-label='Timeline: For you']",
+        "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
+        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "preserves": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']",
+        "[role='tablist'] > div:nth-child(2) [role='tab']"
+      ],
+      "preservedSelectors": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']",
+        "[role='tablist'] > div:nth-child(2) [role='tab']"
+      ],
+      "selector": "[aria-label='Timeline: Your Home Timeline'], [aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv'], [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell']"
+    },
+    {
+      "id": "x.status",
+      "ruleId": "x.status",
+      "page": "x.status",
+      "route": "x.status",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/[^/]+/status/[^/]+(?:/.*)?$",
+      "hides": [
+        "[data-testid='cellInnerDiv']:has(h2[role='heading'])",
+        "[data-testid='cellInnerDiv']:has(h2[role='heading']) ~ [data-testid='cellInnerDiv']",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "hideSelectors": [
+        "[data-testid='cellInnerDiv']:has(h2[role='heading'])",
+        "[data-testid='cellInnerDiv']:has(h2[role='heading']) ~ [data-testid='cellInnerDiv']",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "preserves": [
+        "article[data-testid='tweet'][tabindex='-1']",
+        "[aria-label='Timeline: Conversation'] article[data-testid='tweet']",
+        "[data-testid='bookmark']",
+        "[data-testid='reply']",
+        "[data-testid='User-Name'] a"
+      ],
+      "preservedSelectors": [
+        "article[data-testid='tweet'][tabindex='-1']",
+        "[aria-label='Timeline: Conversation'] article[data-testid='tweet']",
+        "[data-testid='bookmark']",
+        "[data-testid='reply']",
+        "[data-testid='User-Name'] a"
+      ],
+      "selector": "[data-testid='cellInnerDiv']:has(h2[role='heading']), [data-testid='cellInnerDiv']:has(h2[role='heading']) ~ [data-testid='cellInnerDiv'], [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell']"
+    },
+    {
+      "id": "x.explore",
+      "ruleId": "x.explore",
+      "page": "x.explore",
+      "route": "x.explore",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/(?:explore|search)(?:/.*)?$",
+      "hides": [
+        "[aria-label='Timeline: Explore']",
+        "[data-testid='trend']",
+        "[data-testid='typeaheadDropdown']"
+      ],
+      "hideSelectors": [
+        "[aria-label='Timeline: Explore']",
+        "[data-testid='trend']",
+        "[data-testid='typeaheadDropdown']"
+      ],
+      "preserves": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[role='tab'][href*='f=live']",
+        "a[role='tab'][href*='f=user']",
+        "a[role='tab'][href*='f=media']",
+        "a[role='tab'][href*='/search?q='][href*='src=typed_query']:not([href*='f='])",
+        "[aria-label='Timeline: Search timeline']",
+        "[aria-label='Timeline: Search timeline'] article[data-testid='tweet']"
+      ],
+      "preservedSelectors": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[role='tab'][href*='f=live']",
+        "a[role='tab'][href*='f=user']",
+        "a[role='tab'][href*='f=media']",
+        "a[role='tab'][href*='/search?q='][href*='src=typed_query']:not([href*='f='])",
+        "[aria-label='Timeline: Search timeline']",
+        "[aria-label='Timeline: Search timeline'] article[data-testid='tweet']"
+      ],
+      "selector": "[aria-label='Timeline: Explore'], [data-testid='trend'], [data-testid='typeaheadDropdown']"
+    }
+  ]
+}
