@@ -1,10 +1,21 @@
-import type {
-  LicenseActivateRequest,
-  LicenseActivateResponse,
-  TempPauseFeedbackPayload,
-} from "@aegis/core";
+import { createApp } from "./app";
+import type { Env } from "./env";
+import { createCloudflareStorage } from "./storage/cloudflare";
 
-export interface ApiRoutes {
-  activate(body: LicenseActivateRequest): LicenseActivateResponse;
-  tempPause(body: TempPauseFeedbackPayload): void;
-}
+export { createApp } from "./app";
+export type { CreateAppOptions } from "./app";
+export type { Env } from "./env";
+export { createMemoryStorage } from "./storage/memory";
+
+const worker: ExportedHandler<Env> = {
+  fetch(request, env) {
+    const secret = env.LEMONSQUEEZY_WEBHOOK_SECRET;
+    const app = createApp({
+      storage: createCloudflareStorage(env),
+      ...(secret !== undefined && secret.length > 0 ? { webhookSecret: secret } : {}),
+    });
+    return app.fetch(request);
+  },
+};
+
+export default worker;
