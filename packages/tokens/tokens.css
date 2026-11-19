@@ -1,0 +1,58 @@
+/*
+ * Aegis tokens — Cognitive Armor.
+ * Limestone Paper is [data-theme="light"]. Obsidian Slate is [data-theme="dark"].
+ * Sage Shield and Warm Ochre are the only accent colors.
+ */
+
+:root {
+  --aegis-font-sans: Inter, "Noto Sans SC", "PingFang SC", sans-serif;
+  --aegis-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --aegis-tracking-display: -0.025em;
+  --aegis-essay-size: 15px;
+  --aegis-essay-line-height: 1.75;
+  --aegis-essay-measure: 64ch;
+  --aegis-numeric-variant: tabular-nums;
+  --aegis-ease-detent: cubic-bezier(0.22, 1, 0.36, 1);
+  --aegis-duration-dissolve: 280ms;
+  --aegis-ring-width: 1.5px;
+  color-scheme: light;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --aegis-canvas: #F7F6F2;
+  --aegis-card: #FFFFFF;
+  --aegis-surface: #FFFFFF;
+  --aegis-overlay: #FFFFFF;
+  --aegis-border: #E6E4DC;
+  --aegis-text: #18181B;
+  --aegis-text-secondary: #66655F;
+  --aegis-sage: #3B6E5C;
+  --aegis-ochre: #B4692D;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --aegis-canvas: #0E1012;
+  --aegis-card: #16191D;
+  --aegis-surface: #16191D;
+  --aegis-overlay: #1F2329;
+  --aegis-border: #2B3038;
+  --aegis-text: #ECEBE6;
+  --aegis-text-secondary: #8E939D;
+  --aegis-sage: #5FA387;
+  --aegis-ochre: #D68A4A;
+}
+
+.aegis-mono {
+  font-family: var(--aegis-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.aegis-essay {
+  font-family: var(--aegis-font-sans);
+  font-size: var(--aegis-essay-size);
+  line-height: var(--aegis-essay-line-height);
+  max-width: var(--aegis-essay-measure);
+}

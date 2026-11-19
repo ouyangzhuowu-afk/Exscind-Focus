@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+.turbo/
+playwright-report/
+test-results/
+.DS_Store
+*.local
