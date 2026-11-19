@@ -1,0 +1,255 @@
+/**
+ * Shared Stage 0 contracts. Product rules live in docs/implementation-spec.md.
+ * This module stays free of browser and network APIs.
+ */
+
+/** Preset sites. Any other host stays silent until the user enables a rule. */
+export type SiteId =
+  | "bilibili"
+  | "youtube"
+  | "zhihu"
+  | "x"
+  | "xiaohongshu";
+
+/**
+ * The 17 acceptance routes.
+ * `zhihu.home` covers `/` and `/hot`.
+ * `zhihu.question` covers `/question/*` and `zhuanlan`.
+ * `x.explore` covers `/explore` and `/search`.
+ */
+export type PageRouteId =
+  | "bilibili.home"
+  | "bilibili.video"
+  | "bilibili.dynamic"
+  | "bilibili.search"
+  | "youtube.home"
+  | "youtube.watch"
+  | "youtube.shorts"
+  | "youtube.search"
+  | "zhihu.home"
+  | "zhihu.question"
+  | "zhihu.search"
+  | "x.home"
+  | "x.status"
+  | "x.explore"
+  | "xiaohongshu.explore"
+  | "xiaohongshu.note"
+  | "xiaohongshu.search";
+
+export type RuleStatus = "active" | "degraded";
+
+/** Default save scope is `similar_path` (`/video/*`). */
+export type RuleScope = "similar_path" | "current_page" | "site";
+
+/**
+ * Declarative rule-pack entry. CSS selectors only:
+ * no `@import`, `url()`, or executable code. Schema v1.
+ */
+export interface DeclarativeRule {
+  id: string;
+  selector: string;
+  /** RegExp source matched against the pathname. */
+  routePattern: string;
+  version: string;
+  status: RuleStatus;
+  scope: RuleScope;
+  hides: readonly string[];
+  preserves: readonly string[];
+  page?: PageRouteId;
+}
+
+export interface SiteRuleSet {
+  siteId: SiteId;
+  /** Host matchers, including split hosts such as `t.bilibili.com`. */
+  hostPatterns: readonly string[];
+  rules: readonly DeclarativeRule[];
+}
+
+export interface RulesManifest {
+  schemaVersion: 1;
+  version: string;
+  sites: readonly SiteRuleSet[];
+}
+
+export type EssayTier = 50 | 150;
+
+export interface EssayValidationResult {
+  tier: EssayTier;
+  /** Count after the three realtime filters. */
+  effectiveCount: number;
+  requiredCount: EssayTier;
+  uniqueCount: number;
+  /** 25 at the 50-word tier, 55 at the 150-word tier. */
+  requiredUniqueCount: number;
+  /**
+   * Share of positions covered by a repeated 6-gram.
+   * Reject only when this is strictly greater than 0.2.
+   */
+  repetitionRatio: number;
+  accepted: boolean;
+  /** Set when repetition or diversity fails. */
+  message?: string;
+}
+
+/** 0 is Sunday, 6 is Saturday. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface FocusSchedule {
+  id: string;
+  weekdays: readonly Weekday[];
+  /** Local `HH:mm`. An earlier `end` than `start` crosses midnight. */
+  start: string;
+  end: string;
+  enabled: boolean;
+}
+
+export interface FocusLockState {
+  /** Absolute end of the merged lock. Overlaps keep the later instant. */
+  lockUntilMs: number | null;
+  /** 10-minute release, including an extensions-tamper allow window. */
+  releaseUntilMs: number | null;
+  schedules: readonly FocusSchedule[];
+  /** Schedules holding the lock. Those rows cannot be edited or deleted. */
+  activeScheduleIds: readonly string[];
+  /** Pro shares 2 emergency passes per month. Free stays at 0. */
+  passesRemaining: number;
+  unlocksToday: number;
+  unlocksThisSchedule: number;
+}
+
+export type FocusUnlockMode =
+  | "free_countdown"
+  | "regular"
+  | "emergency_pass"
+  | "extensions_tamper";
+
+export type IntentEngine = "l1" | "byok" | "on_device";
+
+export interface IntentSession {
+  id: string;
+  goal: string;
+  startedAtMs: number;
+  /** Free sessions end at most 45 minutes after `startedAtMs`. */
+  endsAtMs: number;
+  engine: IntentEngine;
+}
+
+export interface IntentPageInput {
+  hostname: string;
+  /** Path only. Query strings are stripped before classification or BYOK. */
+  pathname: string;
+  title: string;
+  metaDescription: string;
+  /** First-screen plain text, capped at 500 characters. */
+  firstScreenText: string;
+}
+
+export type IntentVerdictKind = "on_task" | "drift" | "uncertain";
+
+export interface IntentVerdict {
+  kind: IntentVerdictKind;
+  engine: IntentEngine;
+  /** L1 abstained. A higher engine may run only when the session allows it. */
+  needsHigherTier: boolean;
+}
+
+/**
+ * The only fields a remote BYOK request may contain.
+ * Cookie, query, form, history, and raw HTML are out of the type on purpose.
+ */
+export interface ByokSanitizedPayload {
+  goal: string;
+  hostname: string;
+  pathname: string;
+  title: string;
+  metaDescription: string;
+  /** Plain-text excerpt, at most 500 characters. */
+  excerpt: string;
+}
+
+export interface DailyLedgerEntry {
+  /** Local calendar day, `YYYY-MM-DD`. */
+  date: string;
+  purifiedVisits: number;
+  elementsHidden: number;
+  focusMinutes: number;
+  /** Clicks on 「算了，回到专注」. */
+  impulseResistedCount: number;
+  tempReleases: number;
+}
+
+export type LedgerRetention = "7d" | "lifetime";
+
+export interface AttentionLedgerSnapshot {
+  days: readonly DailyLedgerEntry[];
+  streakDays: number;
+  /** 0 or 1. One streak exemption per calendar month. */
+  monthlyStreakExemptUsed: number;
+  retention: LedgerRetention;
+}
+
+export type LicenseTier = "free" | "pro" | "pro_ai";
+
+export type LicenseRegion = "global" | "cn";
+
+export interface LicenseActivateRequest {
+  code: string;
+  /** Anonymous device hash. Never a raw fingerprint. */
+  deviceHash: string;
+  region: LicenseRegion;
+}
+
+export interface MaskedDevice {
+  alias: string;
+  /** `YYYY-MM-DD`. */
+  lastActiveDate: string;
+}
+
+export type LicenseActivateErrorCode =
+  | "DEVICE_LIMIT_REACHED"
+  | "INVALID_CODE"
+  | "REGION_MISMATCH"
+  | "ALREADY_REDEEMED";
+
+export interface LicenseActivateResponse {
+  ok: boolean;
+  tier?: LicenseTier;
+  /**
+   * True for every valid `pro` or `pro_ai` buyout.
+   * Those codes keep the Pro+ lifetime half-price.
+   */
+  proPlusHalfPrice?: boolean;
+  errorCode?: LicenseActivateErrorCode;
+  /** Present when `errorCode` is `DEVICE_LIMIT_REACHED`. No raw fingerprints. */
+  devices?: readonly MaskedDevice[];
+  /** Self-service unbinds left in the current 30-day window. At most 3. */
+  unbindsRemaining?: number;
+}
+
+export interface LicenseUnbindRequest {
+  code: string;
+  deviceAlias: string;
+}
+
+export type LicenseUnbindErrorCode =
+  | "UNBIND_QUOTA_EXCEEDED"
+  | "UNKNOWN_DEVICE"
+  | "INVALID_CODE";
+
+export interface LicenseUnbindResponse {
+  ok: boolean;
+  unbindsRemaining: number;
+  errorCode?: LicenseUnbindErrorCode;
+}
+
+export interface TempPauseFeedbackPayload {
+  domain: string;
+  pageType: string;
+  ruleId: string;
+  ruleVersion: string;
+  event: "temp_pause";
+  /** First 16 hex characters of SHA-256(localRandomSalt + YYYY-MM-DD). */
+  dayBucket: string;
+}
+
+export type CopyLocale = "zh-CN" | "en-US";
