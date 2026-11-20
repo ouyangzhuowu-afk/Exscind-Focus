@@ -21,10 +21,11 @@ export type UnbindOutcome =
     }
   | { kind: "unavailable" };
 
-export function apiBase(): string | null {
-  const value = import.meta.env.VITE_AEGIS_API_URL;
-  if (value === undefined) return null;
-  const trimmed = value.trim();
+export function apiBase(
+  configured: string | undefined = import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_AEGIS_API_URL,
+): string | null {
+  if (configured === undefined) return null;
+  const trimmed = configured.trim();
   if (trimmed.length === 0) return null;
   return trimmed.replace(/\/$/, "");
 }

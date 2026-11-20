@@ -1,8 +1,9 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { ACCEPTANCE_PAGES, htmlForUrl, wrapDocument, type AcceptancePage } from "./support/fixtures";
 import { extensionUrl, launchExtension, recordTraffic, waitForExtension, type TrafficHit } from "./support/launch";
+import { productionApiBase } from "./support/release-env";
 
-const RULES_URL = "https://api.exscind.app/v1/rules/manifest.json";
+const RULES_URL = `${productionApiBase()}/v1/rules/manifest.json`;
 const BROWSER_NOISE = new Set([
   "clients2.google.com",
   "update.googleapis.com",
@@ -121,6 +122,8 @@ test("purifies, records the ledger, and blocks telemetry while offline", async (
 test("records no unapproved upload across purified pages and extension pages", async () => {
   const popup = await context.newPage();
   await popup.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
+  await expect(popup.getByText("V1.0 公开测试版 · 全部本地能力免费体验")).toBeVisible();
+  await expect(popup.getByText("V1.0 public beta · All local capabilities are free to try")).toBeVisible();
   await expect(popup.getByRole("button", { name: "开启专注锁" }).or(popup.getByRole("button", { name: "临时解锁" }))).toBeVisible();
   const checkbox = popup.getByRole("checkbox");
   if (await checkbox.count()) {

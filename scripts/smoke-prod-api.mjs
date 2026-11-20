@@ -1,0 +1,78 @@
+/**
+ * Live check for a deployed public-beta API.
+ * Usage: API_BASE_URL=https://aegis-api.<subdomain>.workers.dev node scripts/smoke-prod-api.mjs
+ * Does not deploy, and does not send a real license secret.
+ */
+
+const base = process.env.API_BASE_URL?.trim().replace(/\/$/, "") ?? "";
+if (base.length === 0) {
+  console.error("API_BASE_URL is required");
+  process.exit(1);
+}
+if (!base.startsWith("https://") && !base.startsWith("http://")) {
+  console.error("API_BASE_URL must be an http(s) origin");
+  process.exit(1);
+}
+
+const timeout = AbortSignal.timeout(20_000);
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+function assertCors(response, label) {
+  if (response.headers.get("access-control-allow-origin") !== "*") {
+    fail(`${label} missing Access-Control-Allow-Origin: *`);
+  }
+  if (response.headers.get("x-content-type-options") !== "nosniff") {
+    fail(`${label} missing X-Content-Type-Options: nosniff`);
+  }
+  if (response.headers.get("referrer-policy") !== "no-referrer") {
+    fail(`${label} missing Referrer-Policy: no-referrer`);
+  }
+}
+
+const manifest = await fetch(`${base}/v1/rules/manifest.json`, { signal: timeout });
+if (manifest.status !== 200) fail(`manifest status ${manifest.status}`);
+const manifestType = manifest.headers.get("content-type") ?? "";
+if (!manifestType.includes("application/json")) fail(`manifest content-type ${manifestType}`);
+assertCors(manifest, "manifest");
+await manifest.json();
+
+const extra = await fetch(`${base}/v1/feedback/temp-pause`, {
+  method: "POST",
+  signal: timeout,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    domain: "www.youtube.com",
+    pageType: "youtube.home",
+    ruleId: "youtube.home",
+    ruleVersion: "1",
+    event: "temp_pause",
+    dayBucket: "0123456789abcdef",
+    note: "not-allowed",
+  }),
+});
+if (extra.status !== 400) fail(`temp-pause extra field status ${extra.status}`);
+assertCors(extra, "temp-pause");
+const extraText = await extra.text();
+if (extraText.includes("not-allowed")) fail("temp-pause echoed the extra field");
+
+const activate = await fetch(`${base}/v1/license/activate`, {
+  method: "POST",
+  signal: timeout,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    licenseKey: "AEGIS-SMOKE-0001",
+    anonymousDeviceHash: "a".repeat(64),
+    region: "global",
+  }),
+});
+if (activate.status !== 503) fail(`activate status ${activate.status}`);
+const activateBody = await activate.json();
+if (activateBody?.code !== "BILLING_NOT_ACTIVE") {
+  fail(`activate body ${JSON.stringify(activateBody)}`);
+}
+
+console.log("smoke-prod-api ok");

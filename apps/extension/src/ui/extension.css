@@ -287,6 +287,14 @@ textarea:focus-visible {
   color: var(--aegis-text-secondary);
 }
 
+.beta-tag {
+  margin: 0;
+  padding: 8px 16px 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--aegis-text-secondary);
+}
+
 .footer {
   height: 44px;
   border-top: 1px solid var(--aegis-border);

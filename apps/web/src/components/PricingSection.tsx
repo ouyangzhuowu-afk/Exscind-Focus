@@ -1,14 +1,21 @@
 import type { LicenseRegion } from "@aegis/core";
 import { pricesFor, type LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
+import { isPublicBeta } from "../lib/release";
 
 interface PricingSectionProps {
   readonly copy: LandingCopy;
   readonly region: LicenseRegion;
   readonly onRegion: (region: LicenseRegion) => void;
+  readonly showBeta?: boolean;
 }
 
-export function PricingSection({ copy, region, onRegion }: PricingSectionProps) {
+export function PricingSection({
+  copy,
+  region,
+  onRegion,
+  showBeta = isPublicBeta(),
+}: PricingSectionProps) {
   const prices = pricesFor(region);
 
   return (
@@ -21,6 +28,11 @@ export function PricingSection({ copy, region, onRegion }: PricingSectionProps) 
         >
           {copy.pricing.title}
         </h2>
+        {showBeta ? (
+          <p data-testid="public-beta-pricing" className="mt-4 max-w-[640px] text-[15px] leading-7 text-ink">
+            {copy.pricing.betaLead}
+          </p>
+        ) : null}
         <div role="tablist" aria-label={copy.pricing.regionLabel} className="mt-6 flex flex-wrap gap-2">
           <RegionTab
             selected={region === "cn"}

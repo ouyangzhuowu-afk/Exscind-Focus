@@ -6,6 +6,12 @@ const PRIVATE_HEADERS = {
   "x-content-type-options": "nosniff",
 } as const;
 
+export const PUBLIC_JSON_HEADERS = {
+  "access-control-allow-origin": "*",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+} as const;
+
 type Status = 200 | 400 | 401 | 404 | 409 | 422 | 429;
 
 export function json(
@@ -18,8 +24,19 @@ export function json(
 }
 
 /** Generic rejection. The body never echoes the request. */
-export function rejectPayload(c: Context<AppEnv>): Response {
-  return json(c, { ok: false, errorCode: "PAYLOAD_REJECTED" }, 400);
+export function rejectPayload(
+  c: Context<AppEnv>,
+  headers: Record<string, string> = { ...PRIVATE_HEADERS },
+): Response {
+  return json(c, { ok: false, errorCode: "PAYLOAD_REJECTED" }, 400, headers);
+}
+
+export function preflight(c: Context<AppEnv>, methods: string): Response {
+  return c.body(null, 204, {
+    ...PUBLIC_JSON_HEADERS,
+    "access-control-allow-methods": methods,
+    "access-control-allow-headers": "content-type",
+  });
 }
 
 export async function readJson(c: Context<AppEnv>): Promise<unknown> {

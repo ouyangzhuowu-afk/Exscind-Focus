@@ -3,6 +3,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
+import { PricingSection } from "./components/PricingSection";
+import { landingFor } from "./copy/landing";
 
 const HALF_PRICE = "任意有效买断授权持有者（pro / pro_ai）享终身 5 折（$14.5/年）";
 
@@ -105,6 +107,23 @@ describe("Exscind landing", () => {
       "把互联网从多巴胺老虎机，还原成纯粹的检索工具。",
     );
     expect(screen.getByRole("link", { name: "零上传隐私" })).toBeInTheDocument();
+  });
+
+  it("keeps the formal price preview next to the public beta lead", () => {
+    render(
+      <PricingSection
+        copy={landingFor("zh-CN")}
+        region="cn"
+        onRegion={() => undefined}
+        showBeta
+      />,
+    );
+    expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
+      "公开测试期间全部本地能力免费体验。下面是正式版定价预告，暂不开放支付。",
+    );
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥79");
+    expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
   });
 
   it("shows the Pro+ lifetime half-price on every buyout tier", () => {

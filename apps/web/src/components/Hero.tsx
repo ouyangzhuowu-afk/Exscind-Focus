@@ -1,4 +1,5 @@
 import type { LandingCopy } from "../copy/landing";
+import { installUrl } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 
 interface HeroProps {
@@ -22,7 +23,7 @@ export function Hero({ copy }: HeroProps) {
       </div>
       <div id="install" className="mt-[28px] flex flex-wrap items-center justify-center gap-3">
         <a
-          href="#install"
+          href={installUrl()}
           className="inline-flex h-11 items-center justify-center rounded-[8px] bg-sage px-5 text-[14px] text-white"
         >
           {copy.hero.install}

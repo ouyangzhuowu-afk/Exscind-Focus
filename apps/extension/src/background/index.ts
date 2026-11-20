@@ -5,12 +5,14 @@ import {
 } from "@aegis/core";
 import { scheduleAlarms } from "./alarms";
 import { handleCommand } from "./commands";
+import { syncOptionalIntentFromChrome } from "./optionalIntent";
 import { fetchRemoteRules } from "./remoteRules";
 import { registerTamperGuards } from "./tamper";
 import type { TamperChrome } from "./tamper";
 import type { ExtRequest } from "../shared/messages";
 import type { Persisted } from "../shared/model";
-import { createPersisted, mirrorFromState, PERSIST_KEY, toSnapshot } from "../shared/model";
+import { createPersisted, mirrorFromState, PERSIST_KEY, toSnapshot, withLocalCapabilities } from "../shared/model";
+import { capabilityTier } from "../shared/release";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
 import { randomHex, sha256Hex } from "../shared/hash";
 import { localTimeZone } from "../shared/scheduleTime";
@@ -21,7 +23,7 @@ async function readPersisted(): Promise<Persisted> {
   const nowMs = Date.now();
   const timeZone = localTimeZone();
   if (typeof raw !== "object" || raw === null || (raw as { version?: number }).version !== 1) {
-    return createPersisted(nowMs, timeZone);
+    return withLocalCapabilities(createPersisted(nowMs, timeZone));
   }
   const state = raw as Persisted;
   let next = state;
@@ -29,7 +31,7 @@ async function readPersisted(): Promise<Persisted> {
   if (next.deviceHash.length < 16) {
     next = { ...next, deviceHash: await sha256Hex(randomHex(32)) };
   }
-  return next;
+  return withLocalCapabilities(next);
 }
 
 async function writePersisted(state: Persisted, nowMs: number): Promise<void> {
@@ -67,7 +69,7 @@ async function paintRemote(css: string): Promise<void> {
 async function onAlarm(name: string): Promise<void> {
   const nowMs = Date.now();
   let state = await readPersisted();
-  if (name === "tonight" && state.settings.tonightLock && !isProTier(state.license.tier)) {
+  if (name === "tonight" && state.settings.tonightLock && !isProTier(capabilityTier(state.license.tier))) {
     const reduced = reduceFocus(state.focus, {
       type: "start_ad_hoc",
       nowMs,
@@ -90,6 +92,9 @@ async function onAlarm(name: string): Promise<void> {
   await writePersisted(projected.state, nowMs);
   await scheduleAlarms(projected.state, nowMs);
   await broadcast(projected.state, nowMs);
+  if (name === "startup") {
+    await syncOptionalIntentFromChrome(projected.state.settings.allSitesOptIn);
+  }
 }
 
 function install(): void {
@@ -125,6 +130,9 @@ function install(): void {
       await writePersisted(outcome.state, nowMs);
       await scheduleAlarms(outcome.state, nowMs);
       await broadcast(outcome.state, nowMs);
+      if (message.type === "set-all-sites") {
+        await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+      }
       if (outcome.closeTab && sender.tab?.id !== undefined) {
         await chrome.tabs.remove(sender.tab.id);
       }

@@ -42,10 +42,9 @@ describe("extensions tamper redirect", () => {
     ).toBeNull();
   });
 
-  it("listens on tabs.onUpdated and webNavigation.onBeforeNavigate", async () => {
+  it("redirects chrome and edge extension pages from tabs.onUpdated", async () => {
     const updates: { tabId: number; url: string }[] = [];
     let onUpdated: (tabId: number, info: { url?: string }, tab: { url?: string }) => void = () => undefined;
-    let onBefore: (details: { tabId: number; url: string; frameId: number }) => void = () => undefined;
     registerTamperGuards(
       {
         tabs: {
@@ -54,9 +53,6 @@ describe("extensions tamper redirect", () => {
             updates.push({ tabId, url: props.url });
           },
         },
-        webNavigation: {
-          onBeforeNavigate: { addListener: (listener) => { onBefore = listener; } },
-        },
         runtime: { getURL: (path) => `chrome-extension://id/${path}` },
       },
       async () => locked,
@@ -64,8 +60,8 @@ describe("extensions tamper redirect", () => {
     );
 
     onUpdated(7, { url: "chrome://extensions/" }, { url: "chrome://extensions/" });
-    onBefore({ tabId: 8, url: "edge://extensions/", frameId: 0 });
-    onBefore({ tabId: 9, url: "edge://extensions/", frameId: 1 });
+    onUpdated(8, {}, { url: "edge://extensions/?id=abc" });
+    onUpdated(9, { url: "https://x.com/home" }, { url: "https://x.com/home" });
     await Promise.resolve();
     await Promise.resolve();
     expect(updates).toEqual([

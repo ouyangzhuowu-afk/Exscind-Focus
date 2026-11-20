@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `wrangler dev`. .dev.vars is gitignored.
+# Do not put account ids, API tokens, or webhook secrets in this file.
+BILLING_ENABLED=false
+# The Lemon Squeezy webhook secret is unused while BILLING_ENABLED is not "true".
+# When billing is later turned on: wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET

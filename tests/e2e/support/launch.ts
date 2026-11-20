@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium, type BrowserContext, type Page, type Worker } from "@playwright/test";
+import { productionApiBase } from "./release-env";
 
 export const extensionDir = path.resolve("apps/extension/dist");
 
@@ -24,6 +25,8 @@ export async function launchExtension(): Promise<BrowserContext> {
       "--extensions-on-chrome-urls",
     ],
   });
+  await context.route(`${productionApiBase()}/**`, (route) => route.fulfill({ status: 204, body: "" }));
+  await context.route("https://api.exscind.app/**", (route) => route.fulfill({ status: 204, body: "" }));
   context.on("page", (page) => {
     page.once("domcontentloaded", () => {
       if (page.url().includes("onboarding.html")) void page.close().catch(() => undefined);

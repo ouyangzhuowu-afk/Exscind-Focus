@@ -151,3 +151,51 @@ Pro+ 价格为 $29／年。已开启端到端加密同步的设备按下列结�
 
 - 第 31–60 天多人合购的人数和两地团价留到 V2.0 排期确定。
 - 第 63 行官网交互 Demo，以及第 66–70 行首发对比素材、复盘长文和分发安排，仍等待逐行拆解。Demo 原规划为带信息流的模拟网页、开启认知护盾的交互开关及安装按钮。
+
+## Stage A 生产部署与 V1.0 公测版收口
+
+本节是 2026-11-20 锁定的 Stage A 口径。和上文冲突时，以本节为准。不改五站 17 项隐藏/保留，不改 `document_start` 的静态注入，不删 License / Pro 代码。
+
+### 环境变量
+
+构建期注入，不写进 `host_permissions`，仓库里不放 Account ID、Token 或 webhook secret。
+
+| 变量 | 公测构建 |
+| --- | --- |
+| `VITE_RELEASE_MODE` | `public_beta` |
+| `VITE_API_BASE_URL` | `https://<worker>.<account-subdomain>.workers.dev`。仓库默认是占位 `https://aegis-api.example.workers.dev`，上线前用真实子域覆盖后重新构建 |
+| `VITE_WEB_BASE_URL` | `https://<project>.pages.dev`。仓库默认 `https://exscind.pages.dev` |
+| `VITE_INSTALL_URL` | 安装按钮地址。商店链接在 Stage B 替换。仓库默认指向 Pages 站点的 `#install` |
+| `BILLING_ENABLED` | Worker 变量，公测为字符串 `false`。只有字符串 `true` 才打开付费路由 |
+
+扩展读取 `VITE_API_BASE_URL`、`VITE_WEB_BASE_URL`、`VITE_RELEASE_MODE`。官网安装按钮读取 `VITE_INSTALL_URL`。未设置 API 地址时，扩展仍回退到 `https://api.exscind.app`，官网解绑客户端视为未配置。
+
+### 计费休眠
+
+`BILLING_ENABLED` 不是 `true` 时，`/v1/license/*` 与 `/v1/webhooks/*` 一律返回 HTTP 503，正文 `{ "code": "BILLING_NOT_ACTIVE" }`，不进入原有校验。为 `true` 时，激活、解绑、补差和 Lemon Squeezy webhook 保持原逻辑和单测。License / Pro 源码和单测保留。
+
+公测 UI 隐藏购买、支付、授权码输入和自助解绑。定价区保留正式版价格，并写明当前不开放支付。Popup 与官网顶部小标签为「V1.0 公开测试版 · 全部本地能力免费体验」，英文为 “V1.0 public beta · All local capabilities are free to try”。
+
+公测构建把本地专注状态机按 Pro 运行，用来打开周期排期、无限次 L1、BYOK、终身账本和导出。存储里的授权层级仍是免费，直到真正的激活接口写回。通行证用过之后不会因为再次读取而被填满。
+
+### CORS 与暂停反馈
+
+`GET /v1/rules/manifest.json` 与 `POST /v1/feedback/temp-pause` 返回：
+
+- `Access-Control-Allow-Origin: *`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: no-referrer`
+
+`temp-pause` 只接受 `domain`、`pageType`、`ruleId`、`ruleVersion`、`event`、`dayBucket`。多余字段返回 400，正文不回显。
+
+`/privacy` 可由 `https://<project>.pages.dev/privacy` 直接打开。构建产物带 Pages `_redirects` 的 SPA fallback，并复制 `privacy/index.html`。页内 `#privacy` 锚点保留。
+
+### 权限
+
+`host_permissions` 只有五站：B 站、YouTube、知乎、X（含 `twitter.com`）、小红书。不含 `workers.dev`、`pages.dev`、`<all_urls>`、`https://*/*`。
+
+非五站 L1 走已经存在的 `optional_host_permissions`（`http://*/*` 与 `https://*/*`）。隐私页里的「启用可选权限」仍是唯一的授权动作，不新增弹窗。授权之后才登记 `intent-host.js`，并用五站匹配排除，避免和静态 `bootstrap.js` 叠在同一页。五站静态脚本仍是 `document_start` 的 `bootstrap.js`。
+
+`chrome://extensions` 与 `edge://extensions` 只靠 `tabs.onUpdated` 重定向到 `guard.html?reason=extensions_tamper`。`webNavigation` 从权限和监听里去掉。
+
+`bootstrap.js` 维持现有 8192 字节原始体积上限。旧的「小于 3KB」不作为验收。不为了压体积改注入结构。
