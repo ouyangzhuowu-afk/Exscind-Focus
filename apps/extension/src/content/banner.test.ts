@@ -17,6 +17,7 @@ describe("deviation banner", () => {
     const host = document.getElementById("aegis-l1-host");
     const style = host?.shadowRoot?.querySelector("style")?.textContent ?? "";
     const bar = host?.shadowRoot?.querySelector(".bar");
+    expect(style).toContain("top:64px");
     expect(style).toContain("width:min(680px,calc(100vw - 32px))");
     expect(style).toContain("flex-direction:column");
     expect(style).toContain("white-space:nowrap");
