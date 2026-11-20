@@ -4,6 +4,13 @@ import { enUS } from "./en-US";
 import { zhCN } from "./zh-CN";
 
 describe("copy catalogs", () => {
+  it("uses the official product name", () => {
+    expect(zhCN.productName).toBe("剔刃");
+    expect(enUS.productName).toBe("Exscind");
+    expect(copyFor("zh-CN").productName).toBe("剔刃");
+    expect(copyFor("en-US").productName).toBe("Exscind");
+  });
+
   it("uses the spec's deviation, midnight, duplicate, offline, and focus-paused prompts", () => {
     expect(zhCN.deviation.body("写完算法作业")).toBe(
       "检测到当前页面与《写完算法作业》关联度较低。需要帮你直接关闭它，回到刚才的思路吗？",
