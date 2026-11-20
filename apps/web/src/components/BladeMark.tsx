@@ -8,11 +8,11 @@ export function BladeMark() {
       aria-hidden="true"
     >
       <path
-        d="M3.75 14.25 L8.05 4.35 H10.15 L11.35 6.55 L9.45 7.35 L13.35 14.25 Z"
+        d="M4 12.75 10.9 4.15h2.05L14.7 6.1 8.05 14.5H5.7L7.85 9.35 4 12.75Z"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinejoin="round"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

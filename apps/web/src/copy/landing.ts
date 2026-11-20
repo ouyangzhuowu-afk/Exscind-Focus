@@ -117,6 +117,7 @@ export interface LandingCopy {
     readonly global: string;
     readonly submit: string;
     readonly close: string;
+    readonly backdrop: string;
     readonly offlineNote: string;
     readonly offlineResult: string;
     readonly incomplete: string;
@@ -309,6 +310,7 @@ const zhCN = {
     global: "Global",
     submit: "解绑此设备",
     close: "关闭",
+    backdrop: "关闭解绑弹窗背景",
     offlineNote: "未配置服务地址。这是本地演示，授权码不会离开这台浏览器。",
     offlineResult: "未发送。演示模式把这次填写留在本地。",
     incomplete: "请补全授权码、地区与设备标识。",
@@ -499,6 +501,7 @@ const enUS = {
     global: "Global",
     submit: "Unbind this device",
     close: "Close",
+    backdrop: "Close unbind dialog backdrop",
     offlineNote: "No service URL is configured. This is a local demo. The key stays in this browser.",
     offlineResult: "Nothing was sent. The demo kept this entry on the device.",
     incomplete: "Add the license key, region, and device id.",

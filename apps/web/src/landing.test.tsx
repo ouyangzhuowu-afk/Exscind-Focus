@@ -120,6 +120,8 @@ describe("Exscind landing", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "自助解绑旧设备" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "关闭解绑弹窗背景" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: (name) => name === "关闭" })).toBeInTheDocument();
     expect(screen.getByText("同一授权码每 30 天最多自助解绑 3 次。")).toBeInTheDocument();
     expect(screen.getByText(/未配置服务地址/)).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "授权码" }), "PRO-KEY");

@@ -26,6 +26,18 @@ const WEEKDAYS: readonly { id: Weekday; label: string }[] = [
   { id: 6, label: "六" },
 ];
 
+const BAR_WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"] as const;
+
+function barDateLabel(date: string, today: string): string {
+  if (date === today) return "今日";
+  const parts = date.split("-");
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  const label = BAR_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return label ?? date;
+}
+
 function download(filename: string, text: string) {
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -105,27 +117,39 @@ function LedgerPanel({
       <div className="metrics">
         <div className="metric">
           <span>近 7 天专注时长</span>
-          <strong className="mono">{snapshot.totals.focusMinutes}</strong>
+          <strong className="mono">
+            {snapshot.totals.focusMinutes}<span className="metric-unit">分钟</span>
+          </strong>
         </div>
         <div className="metric">
           <span>成功抵御冲动</span>
-          <strong className="mono">{snapshot.totals.impulseResistedCount}</strong>
+          <strong className="mono">
+            {snapshot.totals.impulseResistedCount}<span className="metric-unit">次</span>
+          </strong>
         </div>
         <div className="metric">
           <span>连续专注 Streak</span>
-          <strong className="mono">{snapshot.ledger.streakDays}</strong>
+          <strong className="mono">
+            {snapshot.ledger.streakDays}<span className="metric-unit">天</span>
+          </strong>
           <em className="tag">本月断签豁免 {snapshot.ledger.monthlyStreakExemptUsed}/1</em>
         </div>
       </div>
-      <div className="bars" aria-label="近 7 天专注分钟">
-        {days.map((day) => (
-          <div
-            key={day.date}
-            className="bar"
-            title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
-            style={{ height: `${Math.max(2, Math.round((day.focusMinutes / max) * 88))}px` }}
-          />
-        ))}
+      <div className="week-card">
+        <div className="bars" aria-label="近 7 天专注分钟">
+          {days.map((day) => (
+            <div key={day.date} className="bar-col">
+              <div className="bar-plot">
+                <div
+                  className="bar"
+                  title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
+                  style={{ height: `${Math.max(2, Math.round((day.focusMinutes / max) * 88))}px` }}
+                />
+              </div>
+              <span className="bar-label">{barDateLabel(day.date, snapshot.today)}</span>
+            </div>
+          ))}
+        </div>
       </div>
       <div className="wire">
         <div className="row-line">
