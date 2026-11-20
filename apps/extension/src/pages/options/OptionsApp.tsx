@@ -1,0 +1,457 @@
+import { useMemo, useState } from "react";
+import type { FocusSchedule, LicenseRegion, Weekday } from "@aegis/core";
+import { isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import type { ExtRequest } from "../../shared/messages";
+import type { ByokProvider, PublicSnapshot } from "../../shared/model";
+import { Wordmark } from "../../ui/BladeMark";
+import { ExscindToggle } from "../../ui/Toggle";
+
+const NAV = [
+  ["ledger", "注意力账本"],
+  ["schedule", "专注排期"],
+  ["intent", "意图防火墙"],
+  ["license", "授权与设备"],
+  ["privacy", "隐私边界"],
+] as const;
+
+type SectionId = (typeof NAV)[number][0];
+
+const WEEKDAYS: readonly { id: Weekday; label: string }[] = [
+  { id: 0, label: "日" },
+  { id: 1, label: "一" },
+  { id: 2, label: "二" },
+  { id: 3, label: "三" },
+  { id: 4, label: "四" },
+  { id: 5, label: "五" },
+  { id: 6, label: "六" },
+];
+
+function download(filename: string, text: string) {
+  const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+interface OptionsProps {
+  snapshot: PublicSnapshot;
+  error: string;
+  dispatch: (command: ExtRequest) => Promise<string>;
+}
+
+export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
+  const initial = (location.hash.replace("#", "") || "ledger") as SectionId;
+  const [section, setSection] = useState<SectionId>(
+    NAV.some((item) => item[0] === initial) ? initial : "ledger",
+  );
+
+  function open(next: SectionId) {
+    setSection(next);
+    history.replaceState(null, "", `#${next}`);
+  }
+
+  return (
+    <div className="options-shell">
+      <nav className="options-nav">
+        <Wordmark />
+        <div style={{ marginTop: 28 }}>
+          {NAV.map(([id, label]) => (
+            <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => open(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <main className="options-main">
+        {error ? <p className="ochre">{error}</p> : null}
+        {section === "ledger" ? <LedgerPanel snapshot={snapshot} dispatch={dispatch} onUpgrade={() => open("license")} /> : null}
+        {section === "schedule" ? <SchedulePanel snapshot={snapshot} dispatch={dispatch} /> : null}
+        {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} /> : null}
+        {section === "license" ? <LicensePanel snapshot={snapshot} dispatch={dispatch} /> : null}
+        {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} /> : null}
+      </main>
+    </div>
+  );
+}
+
+function LedgerPanel({
+  snapshot,
+  dispatch,
+  onUpgrade,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  onUpgrade: () => void;
+}) {
+  const days = useMemo(() => {
+    const axis = Array.from({ length: 7 }, (_, index) => shiftLedgerDate(snapshot.today, index - 6));
+    return axis.map((date) => snapshot.ledger.days.find((day) => day.date === date) ?? {
+      date,
+      purifiedVisits: 0,
+      elementsHidden: 0,
+      focusMinutes: 0,
+      impulseResistedCount: 0,
+      tempReleases: 0,
+    });
+  }, [snapshot]);
+  const max = Math.max(1, ...days.map((day) => day.focusMinutes));
+  const pro = isProTier(snapshot.license.tier);
+  return (
+    <section>
+      <h1>{zhCN.ledger.title}</h1>
+      <div className="metrics">
+        <div className="metric">
+          <span>近 7 天专注时长</span>
+          <strong className="mono">{snapshot.totals.focusMinutes}</strong>
+        </div>
+        <div className="metric">
+          <span>成功抵御冲动</span>
+          <strong className="mono">{snapshot.totals.impulseResistedCount}</strong>
+        </div>
+        <div className="metric">
+          <span>连续专注 Streak</span>
+          <strong className="mono">{snapshot.ledger.streakDays}</strong>
+          <em className="tag">本月断签豁免 {snapshot.ledger.monthlyStreakExemptUsed}/1</em>
+        </div>
+      </div>
+      <div className="bars" aria-label="近 7 天专注分钟">
+        {days.map((day) => (
+          <div
+            key={day.date}
+            className="bar"
+            title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
+            style={{ height: `${Math.max(2, Math.round((day.focusMinutes / max) * 88))}px` }}
+          />
+        ))}
+      </div>
+      <div className="wire">
+        <div className="row-line">
+          <span>终身热力图</span>
+          <span className="mono">{pro ? "本机" : "Pro"}</span>
+        </div>
+        <div className="row-line">
+          <span>瑞士风周报海报 PNG</span>
+          <span className="mono">{pro ? "离线预览" : "Pro"}</span>
+        </div>
+        <div className="row-line">
+          <span>JSON · CSV 导出</span>
+          {pro ? (
+            <span>
+              <button
+                type="button"
+                className="linkish"
+                onClick={() => {
+                  void dispatch({ type: "export-ledger", format: "json" }).then((text) => {
+                    if (text) download("exscind-ledger.json", text);
+                  });
+                }}
+              >
+                JSON
+              </button>
+              {" · "}
+              <button
+                type="button"
+                className="linkish"
+                onClick={() => {
+                  void dispatch({ type: "export-ledger", format: "csv" }).then((text) => {
+                    if (text) download("exscind-ledger.csv", text);
+                  });
+                }}
+              >
+                CSV
+              </button>
+            </span>
+          ) : (
+            <button type="button" className="linkish" onClick={onUpgrade}>
+              解锁 Pro 终身账本
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  const pro = isProTier(snapshot.license.tier);
+  const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
+  const [start, setStart] = useState("09:30");
+  const [end, setEnd] = useState("12:00");
+  return (
+    <section>
+      <h1>专注排期</h1>
+      {!pro ? <p className="lede">免费版不支持周期排期，单次专注锁最长 60 分钟。</p> : null}
+      <div className="durations" style={{ marginTop: 16 }}>
+        {WEEKDAYS.map((day) => (
+          <button
+            key={day.id}
+            type="button"
+            className="chip"
+            aria-pressed={weekdays.includes(day.id)}
+            disabled={!pro}
+            onClick={() => {
+              setWeekdays((current) =>
+                current.includes(day.id) ? current.filter((item) => item !== day.id) : [...current, day.id],
+              );
+            }}
+          >
+            {day.label}
+          </button>
+        ))}
+      </div>
+      <div className="intent-row">
+        <input className="field" type="time" value={start} disabled={!pro} onChange={(event) => setStart(event.target.value)} />
+        <input className="field" type="time" value={end} disabled={!pro} onChange={(event) => setEnd(event.target.value)} />
+        <button
+          type="button"
+          className="btn-line"
+          disabled={!pro}
+          onClick={() => {
+            const schedule: FocusSchedule = {
+              id: `sched-${Date.now()}`,
+              weekdays,
+              start,
+              end,
+              enabled: true,
+            };
+            void dispatch({ type: "add-schedule", schedule });
+          }}
+        >
+          添加排期
+        </button>
+      </div>
+      <div style={{ marginTop: 16 }}>
+        {snapshot.focus.lock.schedules.map((schedule) => {
+          const active = snapshot.focus.lock.activeScheduleIds.includes(schedule.id);
+          return (
+            <div key={schedule.id} className="row-line">
+              <div>
+                <strong className="mono">
+                  {schedule.start}–{schedule.end}
+                </strong>
+                <p className="subline">{active ? "当前生效，不能修改或删除" : "未生效"}</p>
+              </div>
+              <button
+                type="button"
+                className="linkish"
+                disabled={active || !pro}
+                onClick={() => void dispatch({ type: "delete-schedule", scheduleId: schedule.id })}
+              >
+                删除
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  const [consent, setConsent] = useState(snapshot.settings.byokConsent);
+  const [provider, setProvider] = useState<ByokProvider>(snapshot.settings.byokProvider);
+  const [endpoint, setEndpoint] = useState(snapshot.settings.byokEndpoint);
+  const [apiKey, setApiKey] = useState(snapshot.settings.byokApiKey);
+  return (
+    <section>
+      <h1>意图防火墙</h1>
+      <div className="row-line">
+        <div>
+          <strong>L1 本地引擎</strong>
+          <p className="subline">默认开启，0ms。URL、标题与首屏摘要留在这台设备上。</p>
+        </div>
+        <span className="badge">已启用</span>
+      </div>
+      <div className="row-line">
+        <div>
+          <strong>L2 远程 BYOK / 本地 Ollama</strong>
+          <p className="subline">默认关闭。远程端点只在 L1 无法直接判定时调用。</p>
+        </div>
+        <ExscindToggle
+          pressed={snapshot.settings.byokEnabled}
+          label="远程 BYOK"
+          onChange={(enabled) => {
+            void dispatch({
+              type: "set-byok",
+              enabled,
+              consent,
+              endpoint,
+              apiKey,
+              provider: provider === "off" ? "openai" : provider,
+            });
+          }}
+        />
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+        <span>
+          我确认外发字段只包括当前专注目标、去除查询参数的域名与路径、标题、meta description，以及不超过 500 字的首屏纯文本。不发送 Cookie、URL 参数、表单、历史或完整 HTML。本地 Ollama 仍留在这台设备上。
+        </span>
+      </label>
+      <label className="block">
+        端点
+        <select className="field" value={provider} onChange={(event) => setProvider(event.target.value as ByokProvider)}>
+          <option value="off">关闭</option>
+          <option value="openai">OpenAI 兼容</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="ollama">本地 Ollama</option>
+        </select>
+      </label>
+      <label className="block">
+        地址
+        <input className="field" value={endpoint} onChange={(event) => setEndpoint(event.target.value)} placeholder="https://api.example.com/v1/chat/completions" />
+      </label>
+      <label className="block">
+        密钥
+        <input className="field" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" />
+      </label>
+      <button
+        type="button"
+        className="btn-line"
+        style={{ marginTop: 16 }}
+        onClick={() => {
+          void dispatch({
+            type: "set-byok",
+            enabled: snapshot.settings.byokEnabled,
+            consent,
+            endpoint,
+            apiKey,
+            provider,
+          });
+        }}
+      >
+        保存边界
+      </button>
+    </section>
+  );
+}
+
+function LicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  const [region, setRegion] = useState<LicenseRegion>(snapshot.license.region);
+  const [code, setCode] = useState("");
+  const tierLabel =
+    snapshot.license.tier === "pro_ai" ? "Pro AI" : snapshot.license.tier === "pro" ? "Pro" : "免费版";
+  return (
+    <section>
+      <h1>授权与设备</h1>
+      <div className="durations">
+        <button type="button" className="chip" aria-pressed={region === "cn"} onClick={() => setRegion("cn")}>
+          中国大陆
+        </button>
+        <button type="button" className="chip" aria-pressed={region === "global"} onClick={() => setRegion("global")}>
+          Global
+        </button>
+      </div>
+      <label className="block">
+        激活码
+        <input className="field" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" />
+      </label>
+      <button
+        type="button"
+        className="btn-primary"
+        style={{ width: "auto", marginTop: 16, padding: "0 18px" }}
+        onClick={() => void dispatch({ type: "activate-license", code, region })}
+      >
+        激活
+      </button>
+      <div className="metrics" style={{ marginTop: 20 }}>
+        <div className="metric">
+          <span>当前授权层级</span>
+          <strong style={{ fontSize: 22 }}>{tierLabel}</strong>
+        </div>
+        <div className="metric">
+          <span>已绑定设备</span>
+          <strong className="mono">{snapshot.license.devices.length} / 3</strong>
+        </div>
+        <div className="metric">
+          <span>30 天可解绑</span>
+          <strong className="mono">{snapshot.license.unbindsRemaining}</strong>
+        </div>
+      </div>
+      {isProTier(snapshot.license.tier) ? (
+        <p style={{ marginTop: 16 }}>
+          <span className="badge">Pro+ 终身 5 折资格（$14.5/年）</span>
+        </p>
+      ) : null}
+      <div style={{ marginTop: 8 }}>
+        {snapshot.license.devices.map((device) => (
+          <div key={device.alias} className="row-line">
+            <span>
+              {device.alias}
+              <span className="subline"> {device.lastActiveDate}</span>
+            </span>
+            <button
+              type="button"
+              className="linkish"
+              disabled={device.current || snapshot.license.unbindsRemaining <= 0}
+              onClick={() => void dispatch({ type: "unbind-device", alias: device.alias })}
+            >
+              {device.current ? "本机" : "解绑旧设备"}
+            </button>
+          </div>
+        ))}
+      </div>
+      {snapshot.license.lastError ? <p className="ochre">{snapshot.license.lastError}</p> : null}
+    </section>
+  );
+}
+
+function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  const pro = isProTier(snapshot.license.tier);
+  return (
+    <section>
+      <h1>隐私边界</h1>
+      <p className="lede">浏览记录、专注目标与 50/150 字原文默认不离开这台设备。下面只列出可以主动打开的联网口。</p>
+      <div className="wire">
+        <p>只读规则 JSON，不携带浏览或行为数据。</p>
+        <p>临时暂停反馈默认关闭，勾选后只发送域名、页面类型、规则编号、版本、temp_pause 与 dayBucket。</p>
+        <p>远程 BYOK 默认关闭，请求体经过脱敏。本地 Ollama 按本地处理。</p>
+        <p>Pro+ 同步只在端到端加密初始化之后传输规则、排期与按日汇总，不传原文。</p>
+      </div>
+      <div className="card-row" style={{ marginTop: 20 }}>
+        <p style={{ margin: 0 }}>全网净化（Pro，可选主机权限）</p>
+        <button
+          type="button"
+          className="btn-line"
+          disabled={!pro}
+          onClick={() => {
+            if (!chrome.permissions?.request) return;
+            chrome.permissions.request({ origins: ["http://*/*", "https://*/*"] }, (granted) => {
+              if (granted) void dispatch({ type: "set-all-sites", enabled: true });
+            });
+          }}
+        >
+          {snapshot.settings.allSitesOptIn ? "已选择" : "启用可选权限"}
+        </button>
+      </div>
+      <div className="card-row" style={{ marginTop: 16 }}>
+        <p style={{ margin: 0 }}>主题</p>
+        <span className="durations" style={{ margin: 0 }}>
+          {(["auto", "light", "dark"] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className="chip"
+              aria-pressed={snapshot.settings.themeMode === mode}
+              onClick={() => void dispatch({ type: "set-theme", themeMode: mode })}
+            >
+              {mode === "auto" ? "自动" : mode === "light" ? "日间" : "夜间"}
+            </button>
+          ))}
+        </span>
+      </div>
+      <div className="card-row" style={{ marginTop: 16 }}>
+        <p style={{ margin: 0 }}>Pro+ 端到端同步</p>
+        <ExscindToggle
+          pressed={snapshot.license.proPlusSyncEnabled}
+          label="Pro+ 同步"
+          onChange={(enabled) => void dispatch({ type: "set-sync", enabled })}
+        />
+      </div>
+    </section>
+  );
+}
+

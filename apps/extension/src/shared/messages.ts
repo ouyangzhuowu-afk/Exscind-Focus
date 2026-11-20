@@ -1,0 +1,63 @@
+import type { FocusSchedule, LicenseRegion, SiteId } from "@aegis/core";
+import type { ByokProvider, PublicSnapshot, ThemeMode } from "./model";
+
+export interface DeviationBanner {
+  body: string;
+  primary: string;
+  secondary: string;
+  dismiss: string;
+}
+
+export type ExtRequest =
+  | { type: "get-snapshot" }
+  | { type: "set-purification"; enabled: boolean }
+  | { type: "set-theme"; themeMode: ThemeMode }
+  | { type: "start-lock"; minutes: 25 | 45 | 60 }
+  | { type: "pause-page"; feedback: boolean; url: string; tabId: number }
+  | { type: "start-intent"; goal: string }
+  | {
+      type: "intent-check";
+      url: string;
+      title: string;
+      metaDescription: string;
+      firstScreenText: string;
+    }
+  | { type: "intent-action"; action: "return" | "allow" | "end"; host: string }
+  | { type: "guard-open"; tamper: boolean }
+  | { type: "guard-submit"; text: string }
+  | {
+      type: "guard-tick";
+      deltaMs: number;
+      tabVisible: boolean;
+      windowFocused: boolean;
+    }
+  | { type: "guard-return" }
+  | { type: "guard-confirm" }
+  | { type: "guard-pass" }
+  | { type: "save-sites"; sites: SiteId[] }
+  | { type: "set-tonight"; enabled: boolean }
+  | { type: "add-schedule"; schedule: FocusSchedule }
+  | { type: "update-schedule"; schedule: FocusSchedule }
+  | { type: "delete-schedule"; scheduleId: string }
+  | {
+      type: "set-byok";
+      enabled: boolean;
+      consent: boolean;
+      endpoint: string;
+      apiKey: string;
+      provider: ByokProvider;
+    }
+  | { type: "activate-license"; code: string; region: LicenseRegion }
+  | { type: "unbind-device"; alias: string }
+  | { type: "set-sync"; enabled: boolean }
+  | { type: "set-all-sites"; enabled: boolean }
+  | { type: "export-ledger"; format: "json" | "csv" }
+  | { type: "purified-view"; route: string };
+
+export interface CommandReply {
+  ok: boolean;
+  error: string;
+  snapshot: PublicSnapshot | null;
+  exportText: string;
+  banner: DeviationBanner | null;
+}
