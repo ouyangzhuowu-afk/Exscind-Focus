@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { defineConfig, type Plugin } from "vite";
+
+function slimRules(): Plugin {
+  const root = resolve("..", "..");
+  const sites = [
+    ["bilibili", "packages/rules/sites/bilibili.json"],
+    ["youtube", "packages/rules/sites/youtube.json"],
+    ["zhihu", "packages/rules/sites/zhihu.json"],
+    ["x", "packages/rules/sites/x.json"],
+    ["xiaohongshu", "packages/rules/sites/xiaohongshu.json"],
+  ] as const;
+  const manifest = {
+    schemaVersion: 1,
+    version: "1.0.0",
+    sites: sites.map(([siteId, file]) => {
+      const json = JSON.parse(readFileSync(resolve(root, file), "utf8")) as { hostPatterns: string[] };
+      return { siteId, hostPatterns: json.hostPatterns, rules: [] };
+    }),
+  };
+  const code = `export const BUNDLED_RULES_MANIFEST = ${JSON.stringify(manifest)};\nexport const ACCEPTANCE_ROUTES = [];\n`;
+  const classifier = resolve(root, "packages/rules/src/routeClassifier.ts");
+  return {
+    name: "slim-rules-for-bootstrap",
+    enforce: "pre",
+    resolveId(id) {
+      if (id === "@aegis/rules") return "\0aegis-rules-classify";
+      return null;
+    },
+    load(id) {
+      if (id !== "\0aegis-rules-classify") return null;
+      return `export { classifyUrl } from ${JSON.stringify(classifier)};`;
+    },
+    transform(_source, id) {
+      const normalized = id.replace(/\\/g, "/");
+      if (!normalized.endsWith("/packages/rules/src/loadRules.ts")) return null;
+      return { code, map: null };
+    },
+  };
+}
+
+export default defineConfig({
+  publicDir: false,
+  plugins: [slimRules()],
+  build: {
+    outDir: "dist",
+    emptyOutDir: false,
+    sourcemap: false,
+    minify: "esbuild",
+    rollupOptions: {
+      input: { bootstrap: resolve("src/content/bootstrap.ts") },
+      output: {
+        format: "iife",
+        name: "ExscindBootstrap",
+        entryFileNames: "bootstrap.js",
+        inlineDynamicImports: true,
+      },
+    },
+  },
+});

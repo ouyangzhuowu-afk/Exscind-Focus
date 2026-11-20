@@ -1,0 +1,90 @@
+import type { ByokSanitizedPayload, ByokSource, IntentVerdictKind } from "@aegis/core";
+import { BYOK_PAYLOAD_KEYS, buildByokPayload } from "@aegis/core";
+import type { ByokProvider } from "../shared/model";
+
+export function byokModel(provider: ByokProvider): string {
+  switch (provider) {
+    case "openai":
+      return "gpt-4o-mini";
+    case "deepseek":
+      return "deepseek-chat";
+    case "ollama":
+      return "llama3.2";
+    case "off":
+      return "";
+    default: {
+      const unexpected: never = provider;
+      return unexpected;
+    }
+  }
+}
+
+/** Chat body whose user content is only the redacted payload. */
+export function byokChatBody(payload: ByokSanitizedPayload, model: string): string {
+  return JSON.stringify({
+    model,
+    temperature: 0,
+    messages: [
+      {
+        role: "system",
+        content: "Reply with only on_task, drift, or uncertain.",
+      },
+      { role: "user", content: JSON.stringify(payload) },
+    ],
+  });
+}
+
+export function payloadFromChatBody(body: string): ByokSanitizedPayload {
+  const parsed: unknown = JSON.parse(body);
+  if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid BYOK body");
+  const messages = (parsed as { messages?: unknown }).messages;
+  if (!Array.isArray(messages)) throw new Error("Invalid BYOK body");
+  const user = messages.find(
+    (item) => typeof item === "object" && item !== null && (item as { role?: string }).role === "user",
+  ) as { content?: string } | undefined;
+  if (!user || typeof user.content !== "string") throw new Error("Invalid BYOK body");
+  const content: unknown = JSON.parse(user.content);
+  if (typeof content !== "object" || content === null) throw new Error("Invalid BYOK body");
+  const record = content as Record<string, unknown>;
+  const keys = Object.keys(record);
+  for (const key of keys) {
+    if (!BYOK_PAYLOAD_KEYS.includes(key as (typeof BYOK_PAYLOAD_KEYS)[number])) {
+      throw new Error(`Unexpected BYOK field ${key}`);
+    }
+  }
+  return content as ByokSanitizedPayload;
+}
+
+export function verdictFromByokResponse(json: unknown): IntentVerdictKind | null {
+  if (typeof json !== "object" || json === null) return null;
+  const choices = (json as { choices?: unknown }).choices;
+  if (!Array.isArray(choices)) return null;
+  const first = choices[0];
+  if (typeof first !== "object" || first === null) return null;
+  const message = (first as { message?: { content?: unknown } }).message;
+  const content = message?.content;
+  if (typeof content !== "string") return null;
+  const token = content.trim().toLowerCase();
+  if (token === "on_task" || token === "drift" || token === "uncertain") return token;
+  return null;
+}
+
+export async function askByok(input: {
+  provider: ByokProvider;
+  endpoint: string;
+  apiKey: string;
+  source: ByokSource;
+  fetchImpl: typeof fetch;
+}): Promise<IntentVerdictKind | null> {
+  if (input.provider === "off" || input.endpoint.trim().length === 0) return null;
+  const payload = buildByokPayload(input.source);
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (input.apiKey.trim().length > 0) headers.authorization = `Bearer ${input.apiKey.trim()}`;
+  const response = await input.fetchImpl(input.endpoint, {
+    method: "POST",
+    headers,
+    body: byokChatBody(payload, byokModel(input.provider)),
+  });
+  if (!response.ok) return null;
+  return verdictFromByokResponse(await response.json());
+}

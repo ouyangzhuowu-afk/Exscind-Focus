@@ -1,0 +1,25 @@
+# Aegis API — Cloudflare Workers free-tier template.
+# Bindings only. Do not put secrets in this file.
+# Set the webhook secret out of band:
+#   wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
+name = "aegis-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+ENVIRONMENT = "development"
+
+# Rules manifest JSON. Overridden at runtime; the worker ships a declarative seed.
+[[kv_namespaces]]
+binding = "RULES_KV"
+id = "00000000000000000000000000000000"
+preview_id = "00000000000000000000000000000000"
+
+# Licenses, devices, top-up codes, pause buckets, circuit breakers.
+# No browsing history, full URLs, user IDs, or raw fingerprints.
+[[d1_databases]]
+binding = "DB"
+database_name = "aegis"
+database_id = "00000000-0000-0000-0000-000000000000"
+preview_database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

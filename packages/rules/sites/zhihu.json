@@ -1,0 +1,145 @@
+{
+  "siteId": "zhihu",
+  "hostPatterns": ["zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com"],
+  "rules": [
+    {
+      "id": "zhihu.home",
+      "ruleId": "zhihu.home",
+      "page": "zhihu.home",
+      "route": "zhihu.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/(?:hot(?:/.*)?)?$",
+      "hides": [
+        ".Topstory-recommend",
+        ".Topstory-hot",
+        ".HotList",
+        "a.AppHeader-tabsLink[href='/hot']",
+        ".GlobalSideBar .Card",
+        ".ZhihuAd",
+        ".RecommendUsers",
+        ".SearchBar-dropdown",
+        ".SearchBar-input::placeholder"
+      ],
+      "hideSelectors": [
+        ".Topstory-recommend",
+        ".Topstory-hot",
+        ".HotList",
+        "a.AppHeader-tabsLink[href='/hot']",
+        ".GlobalSideBar .Card",
+        ".ZhihuAd",
+        ".RecommendUsers",
+        ".SearchBar-dropdown",
+        ".SearchBar-input::placeholder"
+      ],
+      "preserves": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        "a[href*='/collections']",
+        "a.AppHeader-profile",
+        "a.AppHeader-write"
+      ],
+      "preservedSelectors": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        "a[href*='/collections']",
+        "a.AppHeader-profile",
+        "a.AppHeader-write"
+      ],
+      "selector": ".Topstory-recommend, .Topstory-hot, .HotList, a.AppHeader-tabsLink[href='/hot'], .GlobalSideBar .Card, .ZhihuAd, .RecommendUsers, .SearchBar-dropdown, .SearchBar-input::placeholder"
+    },
+    {
+      "id": "zhihu.question",
+      "ruleId": "zhihu.question",
+      "page": "zhihu.question",
+      "route": "zhihu.question",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/(?:question/[0-9]+(?:/.*)?|p/[0-9A-Za-z]+)$",
+      "hides": [
+        ".Question-sideColumn .RelatedQuestions",
+        ".RelatedReadings",
+        ".Post-Recommend",
+        ".Recommendations-Main",
+        ".ExtraRecommend",
+        ".OpenInAppButton",
+        ".AppDownloadModal",
+        ".Catalog-Recommend"
+      ],
+      "hideSelectors": [
+        ".Question-sideColumn .RelatedQuestions",
+        ".RelatedReadings",
+        ".Post-Recommend",
+        ".Recommendations-Main",
+        ".ExtraRecommend",
+        ".OpenInAppButton",
+        ".AppDownloadModal",
+        ".Catalog-Recommend"
+      ],
+      "preserves": [
+        ".QuestionHeader",
+        ".QuestionRichText",
+        ".AnswerItem .RichContent-inner",
+        ".Post-RichText",
+        ".Catalog",
+        ".AnswerTabs button",
+        ".VoteButton",
+        ".ContentItem-actions button",
+        ".AuthorInfo a",
+        "button.FavButton"
+      ],
+      "preservedSelectors": [
+        ".QuestionHeader",
+        ".QuestionRichText",
+        ".AnswerItem .RichContent-inner",
+        ".Post-RichText",
+        ".Catalog",
+        ".AnswerTabs button",
+        ".VoteButton",
+        ".ContentItem-actions button",
+        ".AuthorInfo a",
+        "button.FavButton"
+      ],
+      "selector": ".Question-sideColumn .RelatedQuestions, .RelatedReadings, .Post-Recommend, .Recommendations-Main, .ExtraRecommend, .OpenInAppButton, .AppDownloadModal, .Catalog-Recommend"
+    },
+    {
+      "id": "zhihu.search",
+      "ruleId": "zhihu.search",
+      "page": "zhihu.search",
+      "route": "zhihu.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        ".SearchSideBar",
+        ".AutoComplete-menu .HotSearch",
+        ".SearchResult-Card--ad",
+        ".KfeCollection-PcSaltCard"
+      ],
+      "hideSelectors": [
+        ".SearchSideBar",
+        ".AutoComplete-menu .HotSearch",
+        ".SearchResult-Card--ad",
+        ".KfeCollection-PcSaltCard"
+      ],
+      "preserves": [
+        "input.SearchBar-input",
+        ".SearchTabs a",
+        ".Search-filter button",
+        ".SearchResult-Card a"
+      ],
+      "preservedSelectors": [
+        "input.SearchBar-input",
+        ".SearchTabs a",
+        ".Search-filter button",
+        ".SearchResult-Card a"
+      ],
+      "selector": ".SearchSideBar, .AutoComplete-menu .HotSearch, .SearchResult-Card--ad, .KfeCollection-PcSaltCard"
+    }
+  ]
+}

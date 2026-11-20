@@ -6,6 +6,8 @@ import type { CopyLocale, EssayTier } from "../contracts";
  */
 export interface CopyCatalog {
   readonly locale: CopyLocale;
+  /** User-facing product name. Not the internal package scope. */
+  readonly productName: string;
   readonly deviation: {
     readonly body: (goal: string) => string;
     readonly primary: string;
