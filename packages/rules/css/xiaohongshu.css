@@ -1,0 +1,44 @@
+/* Aegis declarative rules for xiaohongshu 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.explore"] .feeds-page section.note-item {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.explore"] .feeds-container {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.explore"] .channel-scroll-container {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.explore"] .search-dropdown {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.explore"] input.search-input::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.note"] .related-feeds {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.note"] .recommend-list {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.note"] .player-next {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.note"] .xgplayer-next {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.search"] .guess-search {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.search"] .hot-queries {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.search"] .ads-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.search"] .commercial-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-route="xiaohongshu.search"] .unrelated-topic-card {
+  display: none !important;
+}

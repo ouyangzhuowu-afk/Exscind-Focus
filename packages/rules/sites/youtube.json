@@ -1,0 +1,209 @@
+{
+  "siteId": "youtube",
+  "hostPatterns": ["youtube.com", "www.youtube.com", "m.youtube.com"],
+  "rules": [
+    {
+      "id": "youtube.home",
+      "ruleId": "youtube.home",
+      "page": "youtube.home",
+      "route": "youtube.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/$",
+      "hides": [
+        "ytd-browse[page-subtype='home'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='home'] ytd-rich-shelf-renderer",
+        "ytd-browse[page-subtype='home'] ytd-reel-shelf-renderer",
+        "ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer",
+        "ytd-video-preview",
+        "#mouseover-overlay"
+      ],
+      "hideSelectors": [
+        "ytd-browse[page-subtype='home'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='home'] ytd-rich-shelf-renderer",
+        "ytd-browse[page-subtype='home'] ytd-reel-shelf-renderer",
+        "ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer",
+        "ytd-video-preview",
+        "#mouseover-overlay"
+      ],
+      "preserves": [
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']",
+        "ytd-guide-entry-renderer a[href='/playlist?list=WL']",
+        "ytd-guide-collapsible-section-entry-renderer a[href^='/playlist?list=PL']",
+        "a[href^='https://studio.youtube.com']"
+      ],
+      "preservedSelectors": [
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']",
+        "ytd-guide-entry-renderer a[href='/playlist?list=WL']",
+        "ytd-guide-collapsible-section-entry-renderer a[href^='/playlist?list=PL']",
+        "a[href^='https://studio.youtube.com']"
+      ],
+      "selector": "ytd-browse[page-subtype='home'] ytd-rich-grid-renderer, ytd-browse[page-subtype='home'] ytd-rich-shelf-renderer, ytd-browse[page-subtype='home'] ytd-reel-shelf-renderer, ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer, ytd-video-preview, #mouseover-overlay"
+    },
+    {
+      "id": "youtube.watch",
+      "ruleId": "youtube.watch",
+      "page": "youtube.watch",
+      "route": "youtube.watch",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/watch$",
+      "hides": [
+        "#related",
+        "ytd-watch-next-secondary-results-renderer",
+        ".ytp-endscreen-content",
+        ".ytp-ce-element",
+        ".ytp-autonav-endscreen-countdown-container",
+        "ytd-compact-autoplay-renderer"
+      ],
+      "hideSelectors": [
+        "#related",
+        "ytd-watch-next-secondary-results-renderer",
+        ".ytp-endscreen-content",
+        ".ytp-ce-element",
+        ".ytp-autonav-endscreen-countdown-container",
+        "ytd-compact-autoplay-renderer"
+      ],
+      "preserves": [
+        "#movie_player",
+        ".ytp-progress-bar",
+        ".ytp-subtitles-button",
+        ".ytp-chapter-container",
+        "ytd-macro-markers-list-renderer",
+        ".ytp-settings-button",
+        "ytd-playlist-panel-renderer",
+        "ytd-watch-metadata h1",
+        "#description-inline-expander",
+        "ytd-video-owner-renderer a",
+        "ytd-watch-metadata button[aria-label='Save to playlist']",
+        "ytd-watch-metadata button[aria-label='保存到播放列表']"
+      ],
+      "preservedSelectors": [
+        "#movie_player",
+        ".ytp-progress-bar",
+        ".ytp-subtitles-button",
+        ".ytp-chapter-container",
+        "ytd-macro-markers-list-renderer",
+        ".ytp-settings-button",
+        "ytd-playlist-panel-renderer",
+        "ytd-watch-metadata h1",
+        "#description-inline-expander",
+        "ytd-video-owner-renderer a",
+        "ytd-watch-metadata button[aria-label='Save to playlist']",
+        "ytd-watch-metadata button[aria-label='保存到播放列表']"
+      ],
+      "selector": "#related, ytd-watch-next-secondary-results-renderer, .ytp-endscreen-content, .ytp-ce-element, .ytp-autonav-endscreen-countdown-container, ytd-compact-autoplay-renderer"
+    },
+    {
+      "id": "youtube.shorts",
+      "ruleId": "youtube.shorts",
+      "page": "youtube.shorts",
+      "route": "youtube.shorts",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/shorts/[A-Za-z0-9_-]{11}$",
+      "hides": [
+        "ytd-shorts #navigation-button-down",
+        "ytd-shorts #navigation-button-up",
+        "ytd-reel-video-renderer ytd-reel-player-overlay-renderer"
+      ],
+      "hideSelectors": [
+        "ytd-shorts #navigation-button-down",
+        "ytd-shorts #navigation-button-up",
+        "ytd-reel-video-renderer ytd-reel-player-overlay-renderer"
+      ],
+      "preserves": [
+        "ytd-shorts video",
+        "ytd-shorts .ytp-chrome-bottom",
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']"
+      ],
+      "preservedSelectors": [
+        "ytd-shorts video",
+        "ytd-shorts .ytp-chrome-bottom",
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']"
+      ],
+      "selector": "ytd-shorts #navigation-button-down, ytd-shorts #navigation-button-up, ytd-reel-video-renderer ytd-reel-player-overlay-renderer"
+    },
+    {
+      "id": "youtube.shorts.nav",
+      "ruleId": "youtube.shorts.nav",
+      "page": "youtube.shorts",
+      "route": "youtube.shorts",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "routePattern": "^/",
+      "hides": [
+        "ytd-guide-entry-renderer a[href='/shorts']",
+        "ytd-mini-guide-entry-renderer a[href='/shorts']",
+        "ytd-guide-entry-renderer a[title='Shorts']",
+        "ytd-mini-guide-entry-renderer a[title='Shorts']"
+      ],
+      "hideSelectors": [
+        "ytd-guide-entry-renderer a[href='/shorts']",
+        "ytd-mini-guide-entry-renderer a[href='/shorts']",
+        "ytd-guide-entry-renderer a[title='Shorts']",
+        "ytd-mini-guide-entry-renderer a[title='Shorts']"
+      ],
+      "preserves": [
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']",
+        "ytd-guide-entry-renderer a[href='/playlist?list=WL']",
+        "a[href^='https://studio.youtube.com']"
+      ],
+      "preservedSelectors": [
+        "ytd-searchbox input#search",
+        "ytd-guide-entry-renderer a[href='/feed/subscriptions']",
+        "ytd-guide-entry-renderer a[href='/feed/history']",
+        "ytd-guide-entry-renderer a[href='/playlist?list=WL']",
+        "a[href^='https://studio.youtube.com']"
+      ],
+      "selector": "ytd-guide-entry-renderer a[href='/shorts'], ytd-mini-guide-entry-renderer a[href='/shorts'], ytd-guide-entry-renderer a[title='Shorts'], ytd-mini-guide-entry-renderer a[title='Shorts']"
+    },
+    {
+      "id": "youtube.search",
+      "ruleId": "youtube.search",
+      "page": "youtube.search",
+      "route": "youtube.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/results$",
+      "hides": [
+        "ytd-search ytd-reel-shelf-renderer",
+        "ytd-search ytd-shelf-renderer",
+        "ytd-horizontal-card-list-renderer"
+      ],
+      "hideSelectors": [
+        "ytd-search ytd-reel-shelf-renderer",
+        "ytd-search ytd-shelf-renderer",
+        "ytd-horizontal-card-list-renderer"
+      ],
+      "preserves": [
+        "ytd-searchbox input#search",
+        "ytd-search-sub-menu-renderer button",
+        "ytd-search ytd-video-renderer a",
+        "ytd-search ytd-channel-renderer a"
+      ],
+      "preservedSelectors": [
+        "ytd-searchbox input#search",
+        "ytd-search-sub-menu-renderer button",
+        "ytd-search ytd-video-renderer a",
+        "ytd-search ytd-channel-renderer a"
+      ],
+      "selector": "ytd-search ytd-reel-shelf-renderer, ytd-search ytd-shelf-renderer, ytd-horizontal-card-list-renderer"
+    }
+  ]
+}
