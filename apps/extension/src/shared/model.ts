@@ -16,6 +16,7 @@ import {
   emptyIntentQuota,
   formatLocalDate,
   isProIntent,
+  monthlyPassAllowance,
   retentionForTier,
   snapshotLedger,
   summarizeLedger,
@@ -23,6 +24,7 @@ import {
 } from "@aegis/core";
 import type { SyncMirror } from "./mirror";
 import { ALL_SITES } from "./mirror";
+import { capabilityTier } from "./release";
 
 export type ThemeMode = "auto" | "light" | "dark";
 export type ByokProvider = "off" | "openai" | "deepseek" | "ollama";
@@ -143,9 +145,32 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
   };
 }
 
+/**
+ * Public beta runs the local focus machine as Pro.
+ * The license record stays free until a real activation writes it.
+ * A later call does not refill passes that were already spent.
+ */
+export function withLocalCapabilities(
+  state: Persisted,
+  mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
+): Persisted {
+  if (mode !== "public_beta" || state.focus.tier !== "free") return state;
+  return {
+    ...state,
+    focus: {
+      ...state.focus,
+      tier: "pro",
+      lock: {
+        ...state.focus.lock,
+        passesRemaining: monthlyPassAllowance("pro"),
+      },
+    },
+  };
+}
+
 export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
   const today = formatLocalDate(zonedParts(nowMs, state.focus.timeZone));
-  const retention = retentionForTier(state.license.tier);
+  const retention = retentionForTier(capabilityTier(state.license.tier));
   const ledger = snapshotLedger(state.ledger, { retention, today });
   const session = state.intentSession;
   const active = session !== null && nowMs < session.endsAtMs;
@@ -178,7 +203,7 @@ export function todayEntry(snapshot: AttentionLedgerSnapshot, today: string): Da
 }
 
 export function freeIntentRemaining(state: Persisted, today: string): number {
-  if (isProIntent(state.license.tier)) return -1;
+  if (isProIntent(capabilityTier(state.license.tier))) return -1;
   const quota = state.intentQuota.date === today ? state.intentQuota : emptyIntentQuota(today);
   return Math.max(0, 1 - quota.used);
 }

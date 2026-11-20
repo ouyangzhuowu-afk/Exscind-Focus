@@ -1,5 +1,5 @@
 import { createApp } from "./app";
-import type { Env } from "./env";
+import { billingEnabledFromEnv, type Env } from "./env";
 import { createCloudflareStorage } from "./storage/cloudflare";
 
 export { createApp } from "./app";
@@ -12,6 +12,7 @@ const worker: ExportedHandler<Env> = {
     const secret = env.LEMONSQUEEZY_WEBHOOK_SECRET;
     const app = createApp({
       storage: createCloudflareStorage(env),
+      billingEnabled: billingEnabledFromEnv(env.BILLING_ENABLED),
       ...(secret !== undefined && secret.length > 0 ? { webhookSecret: secret } : {}),
     });
     return app.fetch(request);

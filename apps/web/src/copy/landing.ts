@@ -26,6 +26,9 @@ export interface SiteCopy {
 }
 
 export interface LandingCopy {
+  readonly beta: {
+    readonly label: string;
+  };
   readonly nav: {
     readonly sandbox: string;
     readonly method: string;
@@ -82,6 +85,7 @@ export interface LandingCopy {
   readonly pricing: {
     readonly eyebrow: string;
     readonly title: string;
+    readonly betaLead: string;
     readonly regionLabel: string;
     readonly cn: string;
     readonly global: string;
@@ -134,6 +138,9 @@ const halfPriceZh =
   "任意有效买断授权持有者（pro / pro_ai）享终身 5 折（$14.5/年）";
 
 const zhCN = {
+  beta: {
+    label: "V1.0 公开测试版 · 全部本地能力免费体验",
+  },
   nav: {
     sandbox: "交互沙盒",
     method: "工作原理",
@@ -259,6 +266,7 @@ const zhCN = {
   pricing: {
     eyebrow: "PPP",
     title: "价格写在明处。",
+    betaLead: "公开测试期间全部本地能力免费体验。下面是正式版定价预告，暂不开放支付。",
     regionLabel: "计价地区",
     cn: "中国大陆（¥ 微信/支付宝发卡）",
     global: "Global（$ Lemon Squeezy）",
@@ -325,6 +333,9 @@ const zhCN = {
 } as const satisfies LandingCopy;
 
 const enUS = {
+  beta: {
+    label: "V1.0 public beta · All local capabilities are free to try",
+  },
   nav: {
     sandbox: "Sandbox",
     method: "How it works",
@@ -450,6 +461,7 @@ const enUS = {
   pricing: {
     eyebrow: "PPP",
     title: "The price is on the page.",
+    betaLead: "During the public beta, every local capability is free to try. Prices below preview the paid release. Payment is not open.",
     regionLabel: "Currency region",
     cn: "Mainland China (¥ WeChat / Alipay)",
     global: "Global ($ Lemon Squeezy)",

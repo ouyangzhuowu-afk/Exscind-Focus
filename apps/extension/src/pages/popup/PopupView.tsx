@@ -10,6 +10,7 @@ import { formatHms } from "../../shared/format";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 import { IconEnter, IconLedger, IconSettings } from "../../ui/icons";
+import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 
 const SITE_LABEL: Record<SiteId, string> = {
   bilibili: "B站",
@@ -123,6 +124,12 @@ export function PopupView({
         <Wordmark />
         <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
       </header>
+      {isPublicBeta() ? (
+        <p className="beta-tag">
+          {PUBLIC_BETA_LABEL_ZH}
+          <span className="subline"> {PUBLIC_BETA_LABEL_EN}</span>
+        </p>
+      ) : null}
       <div className="stack">
         <section className="card">
           <div className="card-row">

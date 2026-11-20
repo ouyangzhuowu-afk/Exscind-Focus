@@ -26,7 +26,8 @@ import {
 } from "@aegis/core";
 import { askByok } from "./byok";
 import type { DeviationBanner, ExtRequest } from "../shared/messages";
-import type { LicenseDevice, Persisted } from "../shared/model";
+import { withLocalCapabilities, type LicenseDevice, type Persisted } from "../shared/model";
+import { capabilityTier } from "../shared/release";
 import { buildTempPauseFeedback, normalizePage } from "../shared/feedback";
 import { ACTIVATE_URL, FEEDBACK_URL, UNBIND_URL } from "../shared/endpoints";
 import { dayBucket } from "../shared/hash";
@@ -186,7 +187,7 @@ export async function handleCommand(
   command: ExtRequest,
   ctx: CommandContext,
 ): Promise<CommandOutcome> {
-  const state = project(incoming, ctx);
+  const state = project(withLocalCapabilities(incoming), ctx);
   const nowMs = ctx.nowMs;
 
   switch (command.type) {
@@ -265,7 +266,7 @@ export async function handleCommand(
       const goal = command.goal.trim();
       if (!goal) return fail(state, "先写下一件要完成的事。");
       const plan = startIntentSession({
-        tier: state.license.tier,
+        tier: capabilityTier(state.license.tier),
         goal,
         nowMs,
         today: todayOf(state, nowMs),
@@ -377,7 +378,7 @@ export async function handleCommand(
         ...state,
         settings: { ...state.settings, tonightLock: command.enabled },
       };
-      if (isProTier(next.license.tier)) {
+      if (isProTier(capabilityTier(next.license.tier))) {
         const exists = next.focus.lock.schedules.some((item) => item.id === TONIGHT_SCHEDULE_ID);
         if (command.enabled && !exists) {
           const reduced = reduceFocus(next.focus, {
@@ -431,7 +432,7 @@ export async function handleCommand(
       if (command.enabled && !command.consent) {
         return fail(state, "开启远程 BYOK 前，需要确认外发字段边界。");
       }
-      if (command.enabled && !isProIntent(state.license.tier)) {
+      if (command.enabled && !isProIntent(capabilityTier(state.license.tier))) {
         return fail(state, "远程 BYOK 属于 Pro。免费版只运行 L1。");
       }
       return ok({
@@ -547,9 +548,10 @@ export async function handleCommand(
       });
     }
     case "export-ledger": {
-      if (!isProTier(state.license.tier)) return fail(state, "终身导出属于 Pro。");
+      const exportTier = capabilityTier(state.license.tier);
+      if (!isProTier(exportTier)) return fail(state, "终身导出属于 Pro。");
       const snap = snapshotLedger(state.ledger, {
-        retention: retentionForTier(state.license.tier),
+        retention: retentionForTier(exportTier),
         today: todayOf(state, nowMs),
       });
       const text = command.format === "json" ? exportLedgerJson(snap) : exportLedgerCsv(snap);

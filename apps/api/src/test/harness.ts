@@ -83,7 +83,7 @@ export function postJson(
   });
 }
 
-export function harness(webhookSecret = WEBHOOK_SECRET): {
+export function harness(webhookSecret = WEBHOOK_SECRET, billingEnabled = true): {
   storage: MemoryStorage;
   clock: { ms: number };
   app: Hono<AppEnv>;
@@ -93,6 +93,7 @@ export function harness(webhookSecret = WEBHOOK_SECRET): {
   const app = createApp({
     storage,
     now: () => clock.ms,
+    billingEnabled,
     ...(webhookSecret.length > 0 ? { webhookSecret } : {}),
   });
   return { storage, clock, app };

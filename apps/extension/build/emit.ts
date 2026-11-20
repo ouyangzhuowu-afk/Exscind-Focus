@@ -3,6 +3,7 @@ import { gzipSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_SITES_CSS, SITE_CSS } from "@aegis/rules";
+import { FIVE_SITE_HOSTS } from "../src/shared/hosts";
 import { bladePng } from "./png";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -23,20 +24,7 @@ for (const size of [16, 32, 48, 128]) {
   writeFileSync(resolve(icons, `icon${size}.png`), bladePng(size));
 }
 
-const hosts = [
-  "*://*.bilibili.com/*",
-  "*://bilibili.com/*",
-  "*://*.youtube.com/*",
-  "*://youtube.com/*",
-  "*://*.zhihu.com/*",
-  "*://zhihu.com/*",
-  "*://*.x.com/*",
-  "*://x.com/*",
-  "*://*.twitter.com/*",
-  "*://twitter.com/*",
-  "*://*.xiaohongshu.com/*",
-  "*://xiaohongshu.com/*",
-];
+const hosts = [...FIVE_SITE_HOSTS];
 
 const manifest = {
   manifest_version: 3,
@@ -57,7 +45,7 @@ const manifest = {
     type: "module",
   },
   options_page: "options.html",
-  permissions: ["storage", "alarms", "scripting", "tabs", "webNavigation"],
+  permissions: ["storage", "alarms", "scripting", "tabs"],
   host_permissions: hosts,
   optional_host_permissions: ["http://*/*", "https://*/*"],
   incognito: "spanning",
@@ -84,13 +72,13 @@ const bootstrapPath = resolve(dist, "bootstrap.js");
 const bootstrapBytes = statSync(bootstrapPath).size;
 const bootstrapGzip = gzipSync(readFileSync(bootstrapPath)).length;
 // classifyUrl alone minifies to ~3069 bytes. History hooks plus the shadow banner
-// sit on top of that, so the raw file is larger than 3KB. Guard against pulling
-// the full static CSS back into the content script.
+// sit on top of that, so the raw file is larger than 3KB. Stage A keeps the
+// existing 8192 raw-byte cap and does not rewrite this injector to shrink it.
 if (bootstrapBytes > 8192) {
-  throw new Error(`bootstrap.js is ${bootstrapBytes} bytes; keep the document_start bundle under 8KB`);
+  throw new Error(`bootstrap.js is ${bootstrapBytes} bytes; keep the document_start bundle under 8KB raw`);
 }
 
-const required = ["background.js", "popup.html", "guard.html", "onboarding.html", "options.html", "purify.css", "bootstrap.js"];
+const required = ["background.js", "popup.html", "guard.html", "onboarding.html", "options.html", "purify.css", "bootstrap.js", "intent-host.js"];
 for (const file of required) {
   statSync(resolve(dist, file));
 }

@@ -1,6 +1,7 @@
-# Aegis API — Cloudflare Workers free-tier template.
-# Bindings only. Do not put secrets in this file.
-# Set the webhook secret out of band:
+# Exscind API — Cloudflare Workers production template for the V1.0 public beta.
+# Placeholder D1 and KV ids only. Replace them locally after create commands.
+# Do not commit real database ids, account ids, or tokens.
+# The webhook secret stays out of band, and is unused while billing is closed:
 #   wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
 name = "aegis-api"
 main = "src/index.ts"
@@ -8,6 +9,8 @@ compatibility_date = "2026-11-01"
 
 [vars]
 ENVIRONMENT = "development"
+# Only the string "true" opens /v1/license/* and /v1/webhooks/*.
+BILLING_ENABLED = "false"
 
 # Rules manifest JSON. Overridden at runtime; the worker ships a declarative seed.
 [[kv_namespaces]]

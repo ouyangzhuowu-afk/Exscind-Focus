@@ -11,16 +11,27 @@ export interface CreateAppOptions {
   storage: Storage;
   now?: () => number;
   webhookSecret?: string;
+  /** Omitted or false closes license and webhook routes. Tests pass true. */
+  billingEnabled?: boolean;
+}
+
+function billingDormant(pathname: string): boolean {
+  return pathname.startsWith("/v1/license/") || pathname.startsWith("/v1/webhooks/");
 }
 
 export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   const now = options.now ?? (() => Date.now());
   const webhookSecret = options.webhookSecret ?? "";
+  const billingEnabled = options.billingEnabled === true;
   const app = new Hono<AppEnv>();
   app.use("*", async (c, next) => {
     c.set("storage", options.storage);
     c.set("now", now);
     c.set("webhookSecret", webhookSecret);
+    const pathname = new URL(c.req.url).pathname;
+    if (!billingEnabled && billingDormant(pathname)) {
+      return c.json({ code: "BILLING_NOT_ACTIVE" }, 503);
+    }
     await next();
   });
   registerManifestRoutes(app);

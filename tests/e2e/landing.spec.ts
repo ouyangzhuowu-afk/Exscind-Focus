@@ -79,8 +79,13 @@ test.describe("official landing page", () => {
     await expect(page.getByTestId("tier-pro-ai")).toContainText(HALF_PRICE);
     await expect(page.getByTestId("tier-pro-plus")).toContainText(HALF_PRICE);
 
+    await expect(page.getByTestId("public-beta")).toHaveText("V1.0 公开测试版 · 全部本地能力免费体验");
+    await expect(page.getByTestId("public-beta-pricing")).toContainText("暂不开放支付");
+    await expect(page.getByRole("button", { name: "自助解绑旧设备" })).toHaveCount(0);
+
     await page.getByRole("button", { name: "EN" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/retrieval tool/i);
+    await expect(page.getByTestId("public-beta")).toHaveText("V1.0 public beta · All local capabilities are free to try");
     await expect(page.getByRole("link", { name: "Zero-upload privacy" })).toBeVisible();
     await expect(page.getByText(/lifetime 50% rate \(\$14\.5\/year\)/)).toHaveCount(3);
     await page.getByRole("button", { name: "中" }).click();
@@ -88,6 +93,13 @@ test.describe("official landing page", () => {
 
     await page.getByRole("link", { name: "隐私白皮书" }).click();
     await expect(page).toHaveURL(/#privacy/);
+    await expect(page.getByRole("heading", { name: "数据留在这台设备上。" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "100% 本地优先零上传" })).toBeVisible();
+  });
+
+  test("opens /privacy directly", async ({ page }) => {
+    await page.goto("/privacy/");
+    await expect(page).toHaveURL(/\/privacy\/?$/);
     await expect(page.getByRole("heading", { name: "数据留在这台设备上。" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "100% 本地优先零上传" })).toBeVisible();
   });

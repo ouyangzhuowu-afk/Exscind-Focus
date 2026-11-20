@@ -1,15 +1,17 @@
 import type { CopyLocale } from "@aegis/core";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
+import { installUrl } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 
 interface NavbarProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
   readonly onLocale: (locale: CopyLocale) => void;
+  readonly beta: boolean;
 }
 
-export function Navbar({ copy, locale, onLocale }: NavbarProps) {
+export function Navbar({ copy, locale, onLocale, beta }: NavbarProps) {
   const links = [
     { href: "#sandbox", label: copy.nav.sandbox },
     { href: "#method", label: copy.nav.method },
@@ -18,7 +20,15 @@ export function Navbar({ copy, locale, onLocale }: NavbarProps) {
   ] as const;
 
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-border bg-canvas">
+    <header className={cx("sticky top-0 z-30 border-b border-border bg-canvas", beta ? "" : "h-16")}>
+      {beta ? (
+        <p
+          data-testid="public-beta"
+          className="border-b border-border px-5 py-1.5 text-center font-mono text-[12px] leading-4 text-sage"
+        >
+          {copy.beta.label}
+        </p>
+      ) : null}
       <div className="mx-auto flex h-16 w-full max-w-[1120px] items-center gap-4 px-5">
         <a href="#sandbox" className="flex shrink-0 items-center gap-2 text-ink">
           <BladeMark />
@@ -65,7 +75,7 @@ export function Navbar({ copy, locale, onLocale }: NavbarProps) {
             </button>
           </div>
           <a
-            href="#install"
+            href={installUrl()}
             className="inline-flex h-8 items-center rounded-full bg-sage px-3.5 text-[13px] text-white"
           >
             {copy.nav.install}

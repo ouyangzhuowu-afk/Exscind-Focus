@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import type { FocusSchedule, LicenseRegion, Weekday } from "@aegis/core";
+import type { FocusSchedule, LicenseRegion, LicenseTier, Weekday } from "@aegis/core";
 import { isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import { webBaseUrl } from "../../shared/endpoints";
+import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
 import { Wordmark } from "../../ui/BladeMark";
@@ -15,6 +17,10 @@ const NAV = [
 ] as const;
 
 type SectionId = (typeof NAV)[number][0];
+
+function localPro(tier: LicenseTier): boolean {
+  return isPublicBeta() || isProTier(tier);
+}
 
 const WEEKDAYS: readonly { id: Weekday; label: string }[] = [
   { id: 0, label: "日" },
@@ -110,7 +116,7 @@ function LedgerPanel({
     });
   }, [snapshot]);
   const max = Math.max(1, ...days.map((day) => day.focusMinutes));
-  const pro = isProTier(snapshot.license.tier);
+  const pro = localPro(snapshot.license.tier);
   return (
     <section>
       <h1>{zhCN.ledger.title}</h1>
@@ -200,7 +206,7 @@ function LedgerPanel({
 }
 
 function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
-  const pro = isProTier(snapshot.license.tier);
+  const pro = localPro(snapshot.license.tier);
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
   const [start, setStart] = useState("09:30");
   const [end, setEnd] = useState("12:00");
@@ -354,6 +360,20 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
 }
 
 function LicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  if (isPublicBeta()) {
+    return (
+      <section>
+        <h1>授权与设备</h1>
+        <p className="lede">{PUBLIC_BETA_LABEL_ZH}</p>
+        <p className="subline">{PUBLIC_BETA_LABEL_EN}</p>
+        <p className="lede">支付、授权码输入和自助解绑在公开测试期间关闭。周期排期、无限次 L1、BYOK、终身账本和导出留在这台设备上。</p>
+      </section>
+    );
+  }
+  return <PaidLicensePanel snapshot={snapshot} dispatch={dispatch} />;
+}
+
+function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
   const [region, setRegion] = useState<LicenseRegion>(snapshot.license.region);
   const [code, setCode] = useState("");
   const tierLabel =
@@ -424,11 +444,17 @@ function LicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
 }
 
 function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
-  const pro = isProTier(snapshot.license.tier);
+  const pro = localPro(snapshot.license.tier);
+  const site = webBaseUrl();
   return (
     <section>
       <h1>隐私边界</h1>
       <p className="lede">浏览记录、专注目标与 50/150 字原文默认不离开这台设备。下面只列出可以主动打开的联网口。</p>
+      {site.length > 0 ? (
+        <p className="subline">
+          <a href={`${site}/privacy`}>零上传隐私说明</a>
+        </p>
+      ) : null}
       <div className="wire">
         <p>只读规则 JSON，不携带浏览或行为数据。</p>
         <p>临时暂停反馈默认关闭，勾选后只发送域名、页面类型、规则编号、版本、temp_pause 与 dayBucket。</p>

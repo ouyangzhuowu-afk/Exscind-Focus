@@ -29,18 +29,15 @@ export interface TamperChrome {
     };
     update: (tabId: number, props: { url: string }) => Promise<unknown> | void;
   };
-  webNavigation: {
-    onBeforeNavigate: {
-      addListener: (
-        listener: (details: { tabId: number; url: string; frameId: number }) => void,
-      ) => void;
-    };
-  };
   runtime: {
     getURL: (path: string) => string;
   };
 }
 
+/**
+ * `tabs.onUpdated` sees chrome://extensions and edge://extensions with the tabs permission.
+ * webNavigation is not required for that redirect, and is not declared.
+ */
 export function registerTamperGuards(
   api: TamperChrome,
   readLock: (nowMs: number) => Promise<FocusLockState>,
@@ -58,9 +55,5 @@ export function registerTamperGuards(
   };
   api.tabs.onUpdated.addListener((tabId, info, tab) => {
     inspect(tabId, info.url ?? tab.url);
-  });
-  api.webNavigation.onBeforeNavigate.addListener((details) => {
-    if (details.frameId !== 0) return;
-    inspect(details.tabId, details.url);
   });
 }

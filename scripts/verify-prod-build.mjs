@@ -1,0 +1,207 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const FIVE_SITE_HOSTS = [
+  "*://*.bilibili.com/*",
+  "*://bilibili.com/*",
+  "*://*.youtube.com/*",
+  "*://youtube.com/*",
+  "*://*.zhihu.com/*",
+  "*://zhihu.com/*",
+  "*://*.x.com/*",
+  "*://x.com/*",
+  "*://*.twitter.com/*",
+  "*://twitter.com/*",
+  "*://*.xiaohongshu.com/*",
+  "*://xiaohongshu.com/*",
+];
+
+const TEXT_EXT = new Set([".js", ".mjs", ".html", ".css", ".svg", ".json", ".txt"]);
+const RAW_BOOTSTRAP_CAP = 8192;
+
+function fail(message) {
+  throw new Error(message);
+}
+
+function readEnv(file) {
+  const values = new Map();
+  const text = readFileSync(file, "utf8");
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.length === 0 || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq < 0) fail(`${file} has a line without =`);
+    values.set(trimmed.slice(0, eq), trimmed.slice(eq + 1).trim());
+  }
+  return values;
+}
+
+function assertPublicEnv(file) {
+  const env = readEnv(file);
+  const joined = [...env.entries()].map(([key, value]) => `${key}=${value}`).join("\n");
+  if (/SECRET|TOKEN|ACCOUNT_ID|API_KEY/i.test(joined)) {
+    fail(`${file} looks like it contains a secret`);
+  }
+  if (env.get("VITE_RELEASE_MODE") !== "public_beta") {
+    fail(`${file} must set VITE_RELEASE_MODE=public_beta`);
+  }
+  const api = env.get("VITE_API_BASE_URL") ?? "";
+  const web = env.get("VITE_WEB_BASE_URL") ?? "";
+  const install = env.get("VITE_INSTALL_URL") ?? "";
+  if (!api.startsWith("https://") || !api.endsWith(".workers.dev")) {
+    fail(`${file} VITE_API_BASE_URL must be an https workers.dev origin`);
+  }
+  if (!web.startsWith("https://") || !web.endsWith(".pages.dev")) {
+    fail(`${file} VITE_WEB_BASE_URL must be an https pages.dev origin`);
+  }
+  if (!install.startsWith("https://")) fail(`${file} VITE_INSTALL_URL must be https`);
+  if (api.includes("localhost") || web.includes("localhost") || install.includes("127.0.0.1")) {
+    fail(`${file} still points at a loopback host`);
+  }
+  return env;
+}
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const file = path.join(dir, name);
+    if (statSync(file).isDirectory()) return walk(file);
+    return [file];
+  });
+}
+
+function scanArtifacts(dir) {
+  const files = walk(dir).filter((file) => TEXT_EXT.has(path.extname(file)));
+  if (files.length === 0) fail(`${dir} has no text artifacts`);
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+    const relative = path.relative(root, file);
+    if (source.includes("localhost") || source.includes("127.0.0.1")) {
+      fail(`${relative} contains a loopback host`);
+    }
+    if (/\beval\s*\(/.test(source) || /new\s+Function\s*\(/.test(source)) {
+      fail(`${relative} contains eval or new Function`);
+    }
+  }
+}
+
+function scanRuleJson() {
+  const dir = path.join(root, "packages/rules/sites");
+  const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+  if (files.length !== 5) fail(`expected 5 site rule files, found ${files.length}`);
+  for (const name of files) {
+    const source = readFileSync(path.join(dir, name), "utf8");
+    if (/@import/i.test(source) || /url\s*\(/i.test(source)) {
+      fail(`packages/rules/sites/${name} contains @import or url()`);
+    }
+  }
+}
+
+function assertManifest() {
+  const manifestPath = path.join(root, "apps/extension/dist/manifest.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const hosts = manifest.host_permissions;
+  if (!Array.isArray(hosts) || hosts.length !== FIVE_SITE_HOSTS.length) {
+    fail(`host_permissions must be the five-site list, got ${JSON.stringify(hosts)}`);
+  }
+  for (const host of FIVE_SITE_HOSTS) {
+    if (!hosts.includes(host)) fail(`host_permissions missing ${host}`);
+  }
+  const banned = ["workers.dev", "pages.dev", "<all_urls>", "https://*/*", "http://*/*"];
+  for (const host of hosts) {
+    for (const token of banned) {
+      if (host.includes(token)) fail(`host_permissions contains ${token}`);
+    }
+  }
+  const optional = manifest.optional_host_permissions;
+  if (!Array.isArray(optional) || optional.length !== 2 || !optional.includes("http://*/*") || !optional.includes("https://*/*")) {
+    fail(`optional_host_permissions must stay http/https wildcards, got ${JSON.stringify(optional)}`);
+  }
+  const permissions = manifest.permissions;
+  if (!Array.isArray(permissions) || permissions.includes("webNavigation")) {
+    fail("webNavigation must not be in permissions");
+  }
+  for (const name of ["storage", "alarms", "scripting", "tabs"]) {
+    if (!permissions.includes(name)) fail(`permissions missing ${name}`);
+  }
+  const scripts = manifest.content_scripts;
+  if (!Array.isArray(scripts) || scripts.length !== 1) fail("expected one static content script");
+  const script = scripts[0];
+  if (script.run_at !== "document_start") fail("static content script must stay document_start");
+  if (!Array.isArray(script.js) || script.js.length !== 1 || script.js[0] !== "bootstrap.js") {
+    fail("static content script must stay bootstrap.js");
+  }
+  if (!Array.isArray(script.matches) || script.matches.length !== hosts.length) {
+    fail("static content script matches must stay on the five sites");
+  }
+  for (const host of hosts) {
+    if (!script.matches.includes(host)) fail(`content script matches missing ${host}`);
+  }
+  const text = readFileSync(manifestPath, "utf8");
+  if (text.includes("workers.dev") || text.includes("pages.dev") || text.includes("<all_urls>")) {
+    fail("manifest.json must not name the API host or <all_urls>");
+  }
+  return hosts;
+}
+
+function assertBootstrap() {
+  const file = path.join(root, "apps/extension/dist/bootstrap.js");
+  const source = readFileSync(file);
+  const bytes = source.length;
+  const gzip = gzipSync(source).length;
+  if (bytes > RAW_BOOTSTRAP_CAP) {
+    fail(`bootstrap.js is ${bytes} bytes; raw cap is ${RAW_BOOTSTRAP_CAP}. Do not rewrite injection to chase a 3KB target.`);
+  }
+  console.log(`bootstrap.js ${bytes} bytes (${gzip} gzip). Raw cap ${RAW_BOOTSTRAP_CAP}; the older under-3KB line is not the gate.`);
+}
+
+function assertBetaLabel() {
+  const extension = walk(path.join(root, "apps/extension/dist"))
+    .filter((file) => file.endsWith(".js"))
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+  const web = walk(path.join(root, "apps/web/dist"))
+    .filter((file) => file.endsWith(".js") || file.endsWith(".html"))
+    .map((file) => readFileSync(file, "utf8"))
+    .join("\n");
+  const label = "V1.0 公开测试版 · 全部本地能力免费体验";
+  if (!extension.includes(label)) fail("extension bundle is missing the public beta label");
+  if (!web.includes(label)) fail("web bundle is missing the public beta label");
+  if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");
+}
+
+function assertPrivacyFallback() {
+  const redirects = readFileSync(path.join(root, "apps/web/dist/_redirects"), "utf8");
+  if (!redirects.includes("/privacy") || !redirects.includes("200")) {
+    fail("apps/web/dist/_redirects is missing the /privacy SPA fallback");
+  }
+  statSync(path.join(root, "apps/web/dist/privacy/index.html"));
+}
+
+const extensionEnv = assertPublicEnv(path.join(root, "apps/extension/.env.production"));
+const webEnv = assertPublicEnv(path.join(root, "apps/web/.env.production"));
+if (extensionEnv.get("VITE_API_BASE_URL") !== webEnv.get("VITE_API_BASE_URL")) {
+  fail("extension and web VITE_API_BASE_URL differ");
+}
+if (extensionEnv.get("VITE_WEB_BASE_URL") !== webEnv.get("VITE_WEB_BASE_URL")) {
+  fail("extension and web VITE_WEB_BASE_URL differ");
+}
+
+for (const dir of ["apps/extension/dist", "apps/web/dist"]) {
+  const full = path.join(root, dir);
+  if (!statSync(full, { throwIfNoEntry: false })?.isDirectory()) {
+    fail(`${dir} is missing. Run pnpm build first.`);
+  }
+  scanArtifacts(full);
+}
+
+scanRuleJson();
+const hosts = assertManifest();
+assertBootstrap();
+assertBetaLabel();
+assertPrivacyFallback();
+console.log(`host_permissions ${hosts.join(", ")}`);
+console.log("verify-prod-build ok");

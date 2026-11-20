@@ -3,6 +3,7 @@ import path from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { repeatedEssay, uniqueEssay } from "./support/essay";
 import { extensionUrl, launchExtension, waitForExtension } from "./support/launch";
+import { productionApiBase } from "./support/release-env";
 
 const EXTENSION_DIR = path.resolve("apps/extension/dist");
 
@@ -12,6 +13,7 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
 
   test.beforeAll(async () => {
     context = await launchExtension();
+    await context.route(`${productionApiBase()}/**`, (route) => route.fulfill({ status: 204, body: "" }));
     await context.route("https://api.exscind.app/**", (route) => route.fulfill({ status: 204, body: "" }));
     extensionId = (await waitForExtension(context)).id;
   });
