@@ -1,0 +1,40 @@
+import { useEffect, useState } from "react";
+import type { CopyLocale, LicenseRegion } from "@aegis/core";
+import { landingFor } from "./copy/landing";
+import { FocusShowcase } from "./components/FocusShowcase";
+import { Footer } from "./components/Footer";
+import { Hero } from "./components/Hero";
+import { Navbar } from "./components/Navbar";
+import { PricingSection } from "./components/PricingSection";
+import { PrivacySection } from "./components/PrivacySection";
+import { UnbindDrawer } from "./components/UnbindDrawer";
+
+export function App() {
+  const [locale, setLocale] = useState<CopyLocale>("zh-CN");
+  const [region, setRegion] = useState<LicenseRegion>("cn");
+  const [unbindOpen, setUnbindOpen] = useState(false);
+  const copy = landingFor(locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  return (
+    <div data-theme="light" className="min-h-screen bg-canvas text-ink">
+      <Navbar copy={copy} locale={locale} onLocale={setLocale} />
+      <main>
+        <Hero copy={copy} />
+        <FocusShowcase copy={copy} locale={locale} />
+        <PrivacySection copy={copy} />
+        <PricingSection copy={copy} region={region} onRegion={setRegion} />
+      </main>
+      <Footer copy={copy} onUnbind={() => setUnbindOpen(true)} />
+      <UnbindDrawer
+        open={unbindOpen}
+        copy={copy}
+        region={region}
+        onClose={() => setUnbindOpen(false)}
+      />
+    </div>
+  );
+}
