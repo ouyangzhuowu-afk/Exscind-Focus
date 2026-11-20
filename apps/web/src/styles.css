@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  background: var(--aegis-canvas);
+  color: var(--aegis-text);
+  font-family: var(--aegis-font-sans);
+}
+
+:focus-visible {
+  outline: 1px solid var(--aegis-sage);
+  outline-offset: 2px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--aegis-sage) 18%, transparent);
+}
+
+.toggle-track {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  flex: none;
+  border-radius: 9999px;
+  background: #e6e4dc;
+  transition: background-color 220ms var(--aegis-ease-detent);
+}
+
+[data-theme="dark"] .toggle-track {
+  background: #2b3038;
+}
+
+.toggle-track[data-on="true"] {
+  background: var(--aegis-sage);
+}
+
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transition: transform 220ms var(--aegis-ease-detent);
+}
+
+[data-theme="dark"] .toggle-knob {
+  background: #ecebe6;
+}
+
+.toggle-track[data-on="true"] .toggle-knob {
+  transform: translateX(24px);
+}
+
+.noise-layer {
+  transform-origin: center center;
+  transition:
+    opacity var(--aegis-duration-dissolve) var(--aegis-ease-detent),
+    transform var(--aegis-duration-dissolve) var(--aegis-ease-detent),
+    filter var(--aegis-duration-dissolve) var(--aegis-ease-detent);
+}
+
+.noise-layer[data-state="dissolved"] {
+  opacity: 0;
+  transform: scale(0.985);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+.calm-line {
+  transition: opacity var(--aegis-duration-dissolve) var(--aegis-ease-detent);
+}
+
+.calm-line[data-state="off"] {
+  opacity: 0;
+}
+
+.focus-arc {
+  transition: stroke 220ms var(--aegis-ease-detent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise-layer,
+  .calm-line,
+  .toggle-track,
+  .toggle-knob {
+    transition-duration: 1ms;
+  }
+}
