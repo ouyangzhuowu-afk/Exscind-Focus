@@ -1,0 +1,190 @@
+{
+  "siteId": "bilibili",
+  "hostPatterns": [
+    "bilibili.com",
+    "www.bilibili.com",
+    "m.bilibili.com",
+    "t.bilibili.com",
+    "search.bilibili.com"
+  ],
+  "rules": [
+    {
+      "id": "bilibili.home",
+      "ruleId": "bilibili.home",
+      "page": "bilibili.home",
+      "route": "bilibili.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/$",
+      "hides": [
+        ".recommended-container_floor-aside",
+        ".recommended-swipe",
+        ".bili-channel-floor",
+        ".bili-video-card__cover video",
+        ".center-search-container .search-panel",
+        ".nav-search-input::placeholder"
+      ],
+      "hideSelectors": [
+        ".recommended-container_floor-aside",
+        ".recommended-swipe",
+        ".bili-channel-floor",
+        ".bili-video-card__cover video",
+        ".center-search-container .search-panel",
+        ".nav-search-input::placeholder"
+      ],
+      "preserves": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "preservedSelectors": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "selector": ".recommended-container_floor-aside, .recommended-swipe, .bili-channel-floor, .bili-video-card__cover video, .center-search-container .search-panel, .nav-search-input::placeholder"
+    },
+    {
+      "id": "bilibili.video",
+      "ruleId": "bilibili.video",
+      "page": "bilibili.video",
+      "route": "bilibili.video",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/video/[^/]+$",
+      "hides": [
+        "#reco_list",
+        ".rec-footer",
+        ".video-page-card-small",
+        ".pop-live-small-mode",
+        ".bpx-player-ending-wrap",
+        ".bilibili-player-ending-panel",
+        ".bpx-player-ctrl-setting-autonext"
+      ],
+      "hideSelectors": [
+        "#reco_list",
+        ".rec-footer",
+        ".video-page-card-small",
+        ".pop-live-small-mode",
+        ".bpx-player-ending-wrap",
+        ".bilibili-player-ending-panel",
+        ".bpx-player-ctrl-setting-autonext"
+      ],
+      "preserves": [
+        ".bpx-player-ctrl-playbackrate",
+        ".bpx-player-ctrl-subtitle",
+        ".bpx-player-ctrl-quality",
+        ".video-episode-card",
+        ".base-video-sections-v1 a",
+        "h1.video-title",
+        ".video-desc-container",
+        ".up-panel-container a.up-name",
+        ".video-toolbar-left .video-fav",
+        ".video-note",
+        "#commentapp bili-comments"
+      ],
+      "preservedSelectors": [
+        ".bpx-player-ctrl-playbackrate",
+        ".bpx-player-ctrl-subtitle",
+        ".bpx-player-ctrl-quality",
+        ".video-episode-card",
+        ".base-video-sections-v1 a",
+        "h1.video-title",
+        ".video-desc-container",
+        ".up-panel-container a.up-name",
+        ".video-toolbar-left .video-fav",
+        ".video-note",
+        "#commentapp bili-comments"
+      ],
+      "selector": "#reco_list, .rec-footer, .video-page-card-small, .pop-live-small-mode, .bpx-player-ending-wrap, .bilibili-player-ending-panel, .bpx-player-ctrl-setting-autonext"
+    },
+    {
+      "id": "bilibili.dynamic",
+      "ruleId": "bilibili.dynamic",
+      "page": "bilibili.dynamic",
+      "route": "bilibili.dynamic",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/",
+      "hides": [
+        ".right-sidebar .trending-card",
+        ".right-sidebar .topic-panel",
+        ".bili-dyn-sidebar .recommend-card",
+        ".bili-dyn-item .bili-badge",
+        ".nav-search-content .search-panel"
+      ],
+      "hideSelectors": [
+        ".right-sidebar .trending-card",
+        ".right-sidebar .topic-panel",
+        ".bili-dyn-sidebar .recommend-card",
+        ".bili-dyn-item .bili-badge",
+        ".nav-search-content .search-panel"
+      ],
+      "preserves": [
+        ".bili-dyn-list",
+        ".bili-dyn-up-list a",
+        ".bili-header .left-entry a",
+        "input.nav-search-input"
+      ],
+      "preservedSelectors": [
+        ".bili-dyn-list",
+        ".bili-dyn-up-list a",
+        ".bili-header .left-entry a",
+        "input.nav-search-input"
+      ],
+      "selector": ".right-sidebar .trending-card, .right-sidebar .topic-panel, .bili-dyn-sidebar .recommend-card, .bili-dyn-item .bili-badge, .nav-search-content .search-panel"
+    },
+    {
+      "id": "bilibili.search",
+      "ruleId": "bilibili.search",
+      "page": "bilibili.search",
+      "route": "bilibili.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        ".suggest-panel .trending-item",
+        ".everyone-search",
+        ".search-right-recommend",
+        ".search-footer-recommend",
+        ".ad-card"
+      ],
+      "hideSelectors": [
+        ".suggest-panel .trending-item",
+        ".everyone-search",
+        ".search-right-recommend",
+        ".search-footer-recommend",
+        ".ad-card"
+      ],
+      "preserves": [
+        ".search-input-container input",
+        ".search-condition-row button",
+        ".video-list-body a",
+        ".pagination-container a"
+      ],
+      "preservedSelectors": [
+        ".search-input-container input",
+        ".search-condition-row button",
+        ".video-list-body a",
+        ".pagination-container a"
+      ],
+      "selector": ".suggest-panel .trending-item, .everyone-search, .search-right-recommend, .search-footer-recommend, .ad-card"
+    }
+  ]
+}
