@@ -1,0 +1,71 @@
+/* Aegis declarative rules for bilibili 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .recommended-container_floor-aside {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .recommended-swipe {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .bili-channel-floor {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .bili-video-card__cover video {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .center-search-container .search-panel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.home"] .nav-search-input::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] #reco_list {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .rec-footer {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .video-page-card-small {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .pop-live-small-mode {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .bpx-player-ending-wrap {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .bilibili-player-ending-panel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.video"] .bpx-player-ctrl-setting-autonext {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.dynamic"] .right-sidebar .trending-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.dynamic"] .right-sidebar .topic-panel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.dynamic"] .bili-dyn-sidebar .recommend-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.dynamic"] .bili-dyn-item .bili-badge {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.dynamic"] .nav-search-content .search-panel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.search"] .suggest-panel .trending-item {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.search"] .everyone-search {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.search"] .search-right-recommend {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.search"] .search-footer-recommend {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-route="bilibili.search"] .ad-card {
+  display: none !important;
+}
