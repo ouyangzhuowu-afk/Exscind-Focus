@@ -7,22 +7,12 @@ interface HeroProps {
 
 export function Hero({ copy }: HeroProps) {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 pb-20 pt-14">
+    <div className="mx-auto w-full max-w-[1120px] px-5 pb-20 pt-6">
       <div className="mx-auto max-w-[720px] text-center">
         <p className="font-mono text-[12px] text-sage">
           EXSCIND 剔刃 · LOCAL-FIRST ATTENTION DEFENSE · ZERO FLICKER
         </p>
-        <h1
-          className="mt-4 text-ink"
-          style={{
-            fontSize: "clamp(32px, 4.4vw, 50px)",
-            fontWeight: 600,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.15,
-          }}
-        >
-          {copy.hero.title}
-        </h1>
+        <h1 className="hero-title mt-4 text-ink">{copy.hero.title}</h1>
         <p className="mx-auto mt-4 max-w-[640px] text-[16px] leading-[1.65] text-muted">
           {copy.hero.subtitle}
         </p>

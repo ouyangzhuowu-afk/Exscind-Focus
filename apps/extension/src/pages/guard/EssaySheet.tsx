@@ -41,10 +41,12 @@ export function EssaySheet({ tier, text, onText, onCooldown, onReturn }: EssaySh
             if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "v") block(event);
           }}
         />
-        {toast ? <p className="toast">{zhCN.unlock.pasteBlocked}</p> : null}
         <div className="paper-foot">
-          <span className={showHint ? "ochre" : ""}>{showHint ? preview.message : ""}</span>
-          <span className={preview.effectiveCount >= preview.requiredCount ? "mono sage" : "mono"}>
+          <span className="paper-hints">
+            {toast ? <span>{zhCN.unlock.pasteBlocked}</span> : null}
+            {showHint ? <span className="ochre">{preview.message}</span> : null}
+          </span>
+          <span className={preview.effectiveCount >= preview.requiredCount ? "mono sage paper-count" : "mono paper-count"}>
             {zhCN.unlock.wordCount(preview.effectiveCount, preview.requiredCount)}
           </span>
         </div>

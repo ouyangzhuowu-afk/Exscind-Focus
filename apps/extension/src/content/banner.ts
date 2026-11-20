@@ -18,7 +18,7 @@ export function mountDeviationBanner(
   host.id = HOST_ID;
   const shadow = host.attachShadow({ mode: "open" });
   const dark = now.getHours() >= 23 || now.getHours() < 6;
-  const bg = dark ? "#16191D" : "#FFFFFF";
+  const bg = dark ? "#16191D" : "#fff";
   const fg = dark ? "#ECEBE6" : "#18181B";
   const line = dark ? "#2B3038" : "#E6E4DC";
   const sage = dark ? "#5FA387" : "#3B6E5C";
@@ -26,8 +26,8 @@ export function mountDeviationBanner(
   const ink = dark ? "#0E1012" : "#F7F6F2";
   const muted = dark ? "#8E939D" : "#66655F";
   shadow.innerHTML =
-    `<style>.b{position:fixed;top:16px;left:0;right:0;margin:0 auto;width:min(560px,92vw);box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:12px 14px;background:${bg};color:${fg};border:1px solid ${line};border-radius:10px;font:13px/1.5 Inter,"Noto Sans SC","PingFang SC",sans-serif}.d{width:6px;height:6px;border-radius:9999px;background:${ochre};flex:none}.c{flex:1}button{font:inherit;height:28px;border-radius:8px;margin-left:8px;padding:0 10px}.p{background:${sage};color:${ink};border:1px solid ${sage}}.s{background:transparent;color:${fg};border:1px solid ${line}}.x{background:transparent;color:${muted};border:0}</style>` +
-    `<div class=b role=status><i class=d></i><span class=c></span><button class=p data-a=return></button><button class=s data-a=allow></button><button class=x data-a=end></button></div>`;
+    `<style>.bar{position:fixed;top:16px;left:0;right:0;margin:0 auto;box-sizing:border-box;width:min(680px,calc(100vw - 32px));padding:14px 18px;border-radius:12px;display:flex;flex-direction:column;gap:10px;background:${bg};color:${fg};border:1px solid ${line};font:13px/1.5 Inter,"Noto Sans SC","PingFang SC",sans-serif}.r{display:flex;align-items:flex-start;gap:8px}.d{width:6px;height:6px;border-radius:50%;background:${ochre};flex-shrink:0;margin-top:6px}.c{flex:1;min-width:0;font-size:13px;line-height:1.5}.a{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button{font:inherit;white-space:nowrap;height:32px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}.p{background:${sage};color:${ink};border:1px solid ${sage}}.s{background:none;color:${fg};border:1px solid ${line}}.x{background:none;color:${muted};border:0}</style>` +
+    `<div class=bar role=status><div class=r><i class=d></i><span class=c></span></div><div class=a><button class=p data-a=return></button><button class=s data-a=allow></button><button class=x data-a=end></button></div></div>`;
   const copy = shadow.querySelector(".c");
   if (copy) copy.textContent = banner.body;
   const labels: Record<string, string> = {
@@ -39,7 +39,7 @@ export function mountDeviationBanner(
     const act = button.getAttribute("data-a");
     if (act && labels[act]) button.textContent = labels[act];
     button.addEventListener("click", () => {
-      if (act === "return" || act === "allow" || act === "end") onAction(act);
+      if (act) onAction(act as "return" | "allow" | "end");
       host.remove();
     });
   });

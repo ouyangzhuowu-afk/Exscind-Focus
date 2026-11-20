@@ -51,7 +51,7 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <button
         type="button"
-        aria-label={copy.unbind.close}
+        aria-label={copy.unbind.backdrop}
         className="absolute inset-0 bg-[#0E1012]/40"
         onClick={onClose}
       />
