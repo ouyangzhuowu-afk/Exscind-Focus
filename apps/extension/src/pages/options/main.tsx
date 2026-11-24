@@ -16,11 +16,12 @@ function Root() {
     });
   }, []);
 
-  async function dispatch(command: ExtRequest): Promise<string> {
+  async function dispatch(command: ExtRequest): Promise<{ exportText: string; error: string }> {
     const reply = (await chrome.runtime.sendMessage(command)) as CommandReply;
     if (reply?.snapshot) setSnapshot(reply.snapshot);
-    setError(reply?.error ?? "");
-    return reply?.exportText ?? "";
+    const error = reply?.error ?? "";
+    setError(error);
+    return { exportText: reply?.exportText ?? "", error };
   }
 
   if (!snapshot) return <main className="options" />;

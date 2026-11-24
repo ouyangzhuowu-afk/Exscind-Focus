@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FocusSchedule, LicenseRegion, LicenseTier, Weekday } from "@aegis/core";
 import { isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
 import { webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
 import { Wordmark } from "../../ui/BladeMark";
 import { ExscindToggle } from "../../ui/Toggle";
+import { scheduleWeekdayLabel } from "./scheduleLabels";
 
 const NAV = [
   ["ledger", "注意力账本"],
@@ -54,10 +56,14 @@ function download(filename: string, text: string) {
   URL.revokeObjectURL(url);
 }
 
+export type OptionsDispatch = (
+  command: ExtRequest,
+) => Promise<{ exportText: string; error: string }>;
+
 interface OptionsProps {
   snapshot: PublicSnapshot;
   error: string;
-  dispatch: (command: ExtRequest) => Promise<string>;
+  dispatch: OptionsDispatch;
 }
 
 export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
@@ -159,14 +165,6 @@ function LedgerPanel({
       </div>
       <div className="wire">
         <div className="row-line">
-          <span>终身热力图</span>
-          <span className="mono">{pro ? "本机" : "Pro"}</span>
-        </div>
-        <div className="row-line">
-          <span>瑞士风周报海报 PNG</span>
-          <span className="mono">{pro ? "离线预览" : "Pro"}</span>
-        </div>
-        <div className="row-line">
           <span>JSON · CSV 导出</span>
           {pro ? (
             <span>
@@ -174,8 +172,8 @@ function LedgerPanel({
                 type="button"
                 className="linkish"
                 onClick={() => {
-                  void dispatch({ type: "export-ledger", format: "json" }).then((text) => {
-                    if (text) download("exscind-ledger.json", text);
+                  void dispatch({ type: "export-ledger", format: "json" }).then((result) => {
+                    if (result.exportText) download("exscind-ledger.json", result.exportText);
                   });
                 }}
               >
@@ -186,8 +184,8 @@ function LedgerPanel({
                 type="button"
                 className="linkish"
                 onClick={() => {
-                  void dispatch({ type: "export-ledger", format: "csv" }).then((text) => {
-                    if (text) download("exscind-ledger.csv", text);
+                  void dispatch({ type: "export-ledger", format: "csv" }).then((result) => {
+                    if (result.exportText) download("exscind-ledger.csv", result.exportText);
                   });
                 }}
               >
@@ -210,10 +208,51 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
   const [start, setStart] = useState("09:30");
   const [end, setEnd] = useState("12:00");
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function applyPreset(nextWeekdays: Weekday[], nextStart: string, nextEnd: string) {
+    setWeekdays(nextWeekdays);
+    setStart(nextStart);
+    setEnd(nextEnd);
+    setEditingId(null);
+  }
+
+  async function submitSchedule() {
+    const schedule: FocusSchedule = {
+      id: editingId ?? `sched-${Date.now()}`,
+      weekdays,
+      start,
+      end,
+      enabled: true,
+    };
+    if (editingId) {
+      const existing = snapshot.focus.lock.schedules.find((item) => item.id === editingId);
+      if (existing) schedule.enabled = existing.enabled;
+      await dispatch({ type: "update-schedule", schedule });
+      setEditingId(null);
+      return;
+    }
+    await dispatch({ type: "add-schedule", schedule });
+  }
+
+  const schedules = snapshot.focus.lock.schedules;
   return (
     <section>
       <h1>专注排期</h1>
       {!pro ? <p className="lede">免费版不支持周期排期，单次专注锁最长 60 分钟。</p> : null}
+      {pro && schedules.length === 0 ? (
+        <div className="schedule-empty" style={{ marginTop: 16 }}>
+          <p className="subline">还没有排期。选一个快捷预设，或自行选择星期与时间段。</p>
+          <div className="durations" style={{ marginTop: 12 }}>
+            <button type="button" className="chip" onClick={() => applyPreset([1, 2, 3, 4, 5], "09:30", "12:00")}>
+              工作日 09:30–12:00
+            </button>
+            <button type="button" className="chip" onClick={() => applyPreset([0, 1, 2, 3, 4, 5, 6], "23:00", "06:00")}>
+              每晚 23:00–06:00
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="durations" style={{ marginTop: 16 }}>
         {WEEKDAYS.map((day) => (
           <button
@@ -235,43 +274,39 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
       <div className="intent-row">
         <input className="field" type="time" value={start} disabled={!pro} onChange={(event) => setStart(event.target.value)} />
         <input className="field" type="time" value={end} disabled={!pro} onChange={(event) => setEnd(event.target.value)} />
-        <button
-          type="button"
-          className="btn-line"
-          disabled={!pro}
-          onClick={() => {
-            const schedule: FocusSchedule = {
-              id: `sched-${Date.now()}`,
-              weekdays,
-              start,
-              end,
-              enabled: true,
-            };
-            void dispatch({ type: "add-schedule", schedule });
-          }}
-        >
-          添加排期
+        <button type="button" className="btn-line" disabled={!pro} onClick={() => void submitSchedule()}>
+          {editingId ? "保存修改" : "添加排期"}
         </button>
+        {editingId ? (
+          <button type="button" className="linkish" onClick={() => setEditingId(null)}>
+            取消编辑
+          </button>
+        ) : null}
       </div>
       <div style={{ marginTop: 16 }}>
-        {snapshot.focus.lock.schedules.map((schedule) => {
+        {schedules.map((schedule) => {
           const active = snapshot.focus.lock.activeScheduleIds.includes(schedule.id);
           return (
-            <div key={schedule.id} className="row-line">
+            <div key={schedule.id} className="row-line schedule-row">
               <div>
-                <strong className="mono">
+                <strong>{scheduleWeekdayLabel(schedule.weekdays)}</strong>
+                <p className="subline mono">
                   {schedule.start}–{schedule.end}
-                </strong>
-                <p className="subline">{active ? "当前生效，不能修改或删除" : "未生效"}</p>
+                  {active ? " · 当前生效，暂时不能改" : schedule.enabled ? "" : " · 已停用"}
+                </p>
               </div>
-              <button
-                type="button"
-                className="linkish"
-                disabled={active || !pro}
-                onClick={() => void dispatch({ type: "delete-schedule", scheduleId: schedule.id })}
-              >
-                删除
-              </button>
+              <ScheduleRowActions
+                schedule={schedule}
+                active={active}
+                pro={pro}
+                dispatch={dispatch}
+                onEdit={() => {
+                  setEditingId(schedule.id);
+                  setWeekdays([...schedule.weekdays]);
+                  setStart(schedule.start);
+                  setEnd(schedule.end);
+                }}
+              />
             </div>
           );
         })}
@@ -280,11 +315,98 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
   );
 }
 
+function ScheduleRowActions({
+  schedule,
+  active,
+  pro,
+  dispatch,
+  onEdit,
+}: {
+  schedule: FocusSchedule;
+  active: boolean;
+  pro: boolean;
+  dispatch: OptionsProps["dispatch"];
+  onEdit: () => void;
+}) {
+  const locked = active || !pro;
+  return (
+    <span className="schedule-actions">
+      <ExscindToggle
+        pressed={schedule.enabled}
+        label={`启用排期 ${schedule.id}`}
+        disabled={locked}
+        onChange={(enabled) => {
+          void dispatch({
+            type: "update-schedule",
+            schedule: { ...schedule, enabled },
+          });
+        }}
+      />
+      <button type="button" className="linkish" disabled={locked} onClick={onEdit}>
+        编辑
+      </button>
+      <button
+        type="button"
+        className="linkish"
+        disabled={locked}
+        onClick={() => void dispatch({ type: "delete-schedule", scheduleId: schedule.id })}
+      >
+        删除
+      </button>
+    </span>
+  );
+}
+
 function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
   const [consent, setConsent] = useState(snapshot.settings.byokConsent);
   const [provider, setProvider] = useState<ByokProvider>(snapshot.settings.byokProvider);
-  const [endpoint, setEndpoint] = useState(snapshot.settings.byokEndpoint);
+  const [endpoint, setEndpoint] = useState(() => {
+    if (snapshot.settings.byokEndpoint.trim().length > 0) return snapshot.settings.byokEndpoint;
+    return snapshot.settings.byokProvider === "ollama" ? OLLAMA_DEFAULT_ENDPOINT : "";
+  });
   const [apiKey, setApiKey] = useState(snapshot.settings.byokApiKey);
+  const [savedTip, setSavedTip] = useState("");
+  const [testNote, setTestNote] = useState("");
+  const [testOk, setTestOk] = useState(false);
+  const localOllama = provider === "ollama";
+
+  useEffect(() => {
+    if (savedTip.length === 0) return;
+    const timer = window.setTimeout(() => setSavedTip(""), 2500);
+    return () => window.clearTimeout(timer);
+  }, [savedTip]);
+
+  async function saveByok() {
+    const result = await dispatch({
+      type: "set-byok",
+      enabled: snapshot.settings.byokEnabled,
+      consent: localOllama ? false : consent,
+      endpoint,
+      apiKey,
+      provider,
+    });
+    if (!result.error) setSavedTip("已保存");
+    setTestNote("");
+  }
+
+  async function runTest() {
+    const result = await dispatch({
+      type: "test-byok",
+      endpoint: localOllama && endpoint.trim().length === 0 ? OLLAMA_DEFAULT_ENDPOINT : endpoint,
+      apiKey,
+      provider: provider === "off" ? "ollama" : provider,
+    });
+    if (result.exportText) {
+      setTestOk(true);
+      setTestNote(result.exportText);
+      return;
+    }
+    if (result.error) {
+      setTestOk(false);
+      setTestNote(result.error);
+    }
+  }
+
   return (
     <section>
       <h1>意图防火墙</h1>
@@ -304,26 +426,44 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
           pressed={snapshot.settings.byokEnabled}
           label="远程 BYOK"
           onChange={(enabled) => {
+            const activeProvider = provider === "off" ? "openai" : provider;
             void dispatch({
               type: "set-byok",
               enabled,
-              consent,
+              consent: activeProvider === "ollama" ? false : consent,
               endpoint,
               apiKey,
-              provider: provider === "off" ? "openai" : provider,
+              provider: activeProvider,
             });
           }}
         />
       </div>
-      <label className="check">
-        <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-        <span>
-          我确认外发字段只包括当前专注目标、去除查询参数的域名与路径、标题、meta description，以及不超过 500 字的首屏纯文本。不发送 Cookie、URL 参数、表单、历史或完整 HTML。本地 Ollama 仍留在这台设备上。
-        </span>
-      </label>
+      {localOllama ? (
+        <p className="subline" style={{ marginTop: 12 }}>
+          本地运行，内容不离开这台电脑。
+        </p>
+      ) : (
+        <label className="check">
+          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+          <span>
+            我确认外发字段只包括当前专注目标、去除查询参数的域名与路径、标题、meta description，以及不超过 500 字的首屏纯文本。不发送 Cookie、URL 参数、表单、历史或完整 HTML。
+          </span>
+        </label>
+      )}
       <label className="block">
         端点
-        <select className="field" value={provider} onChange={(event) => setProvider(event.target.value as ByokProvider)}>
+        <select
+          className="field"
+          value={provider}
+          onChange={(event) => {
+            const next = event.target.value as ByokProvider;
+            setProvider(next);
+            if (next === "ollama" && endpoint.trim().length === 0) {
+              setEndpoint(OLLAMA_DEFAULT_ENDPOINT);
+            }
+            if (next === "ollama") setConsent(false);
+          }}
+        >
           <option value="off">关闭</option>
           <option value="openai">OpenAI 兼容</option>
           <option value="deepseek">DeepSeek</option>
@@ -338,23 +478,21 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
         密钥
         <input className="field" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" />
       </label>
-      <button
-        type="button"
-        className="btn-line"
-        style={{ marginTop: 16 }}
-        onClick={() => {
-          void dispatch({
-            type: "set-byok",
-            enabled: snapshot.settings.byokEnabled,
-            consent,
-            endpoint,
-            apiKey,
-            provider,
-          });
-        }}
-      >
-        保存边界
-      </button>
+      <div className="intent-row" style={{ marginTop: 16 }}>
+        <button type="button" className="btn-line" onClick={() => void saveByok()}>
+          保存边界
+        </button>
+        <button
+          type="button"
+          className="btn-line"
+          disabled={provider === "off"}
+          onClick={() => void runTest()}
+        >
+          测试连接
+        </button>
+      </div>
+      {savedTip ? <p className="sage hint-banner">{savedTip}</p> : null}
+      {testNote ? <p className={testOk ? "sage hint-banner" : "ochre"}>{testNote}</p> : null}
     </section>
   );
 }
@@ -493,14 +631,16 @@ function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
           ))}
         </span>
       </div>
-      <div className="card-row" style={{ marginTop: 16 }}>
-        <p style={{ margin: 0 }}>Pro+ 端到端同步</p>
-        <ExscindToggle
-          pressed={snapshot.license.proPlusSyncEnabled}
-          label="Pro+ 同步"
-          onChange={(enabled) => void dispatch({ type: "set-sync", enabled })}
-        />
-      </div>
+      {!isPublicBeta() ? (
+        <div className="card-row" style={{ marginTop: 16 }}>
+          <p style={{ margin: 0 }}>Pro+ 端到端同步</p>
+          <ExscindToggle
+            pressed={snapshot.license.proPlusSyncEnabled}
+            label="Pro+ 同步"
+            onChange={(enabled) => void dispatch({ type: "set-sync", enabled })}
+          />
+        </div>
+      ) : null}
     </section>
   );
 }

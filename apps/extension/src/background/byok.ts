@@ -71,6 +71,74 @@ export function verdictFromByokResponse(json: unknown): IntentVerdictKind | null
 
 export const BYOK_TIMEOUT_MS = 8_000;
 
+const OLLAMA_DEFAULT_ENDPOINT = "http://localhost:11434/v1/chat/completions";
+
+export { OLLAMA_DEFAULT_ENDPOINT };
+
+export async function testByokConnection(input: {
+  provider: ByokProvider;
+  endpoint: string;
+  apiKey: string;
+  fetchImpl: typeof fetch;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (input.provider === "off") {
+    return { ok: false, message: "先选择端点类型。" };
+  }
+  const endpoint = input.endpoint.trim();
+  if (endpoint.length === 0) {
+    return { ok: false, message: "先填写端点地址。" };
+  }
+  const probe = buildByokPayload({
+    goal: "连接探测",
+    url: "https://example.test/",
+    title: "probe",
+    metaDescription: "",
+    firstScreenText: "probe",
+  });
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (input.apiKey.trim().length > 0) headers.authorization = `Bearer ${input.apiKey.trim()}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BYOK_TIMEOUT_MS);
+  try {
+    const response = await input.fetchImpl(endpoint, {
+      method: "POST",
+      headers,
+      body: byokChatBody(probe, byokModel(input.provider)),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      return {
+        ok: false,
+        message:
+          input.provider === "ollama"
+            ? "当前连不上本地 Ollama。请确认它已启动，地址与模型名称正确。"
+            : "端点没有正常响应。请检查地址、密钥与模型权限。",
+      };
+    }
+    const verdict = verdictFromByokResponse(await response.json());
+    if (verdict === null) {
+      return {
+        ok: false,
+        message:
+          input.provider === "ollama"
+            ? "Ollama 已响应，但返回格式无法识别。请确认已加载兼容的聊天模型。"
+            : "端点已响应，但返回格式无法识别。请确认模型与接口兼容 OpenAI Chat。",
+      };
+    }
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      message:
+        input.provider === "ollama"
+          ? "当前连不上本地 Ollama。请确认它已启动，地址为 http://localhost:11434。"
+          : "连接超时或网络中断。请稍后重试，或先确认本机可以访问该地址。",
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function askByok(input: {
   provider: ByokProvider;
   endpoint: string;

@@ -159,6 +159,11 @@ textarea:focus-visible {
   padding: 0;
 }
 
+.toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .toggle[aria-checked="true"] {
   background: var(--aegis-sage);
   border-color: var(--aegis-sage);
@@ -727,6 +732,61 @@ textarea:focus-visible {
 .options-main {
   max-width: 740px;
   padding: 32px 40px 64px;
+}
+
+.schedule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.schedule-row {
+  align-items: center;
+}
+
+.hint-banner {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 719px) {
+  .options-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .options-nav {
+    border-right: 0;
+    border-bottom: 1px solid var(--aegis-border);
+    padding: 12px 12px 10px;
+    overflow-x: auto;
+  }
+
+  .options-nav > div {
+    display: flex;
+    gap: 4px;
+    margin-top: 12px !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .options-nav button {
+    display: inline-block;
+    width: auto;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .options-main {
+    max-width: none;
+    padding: 20px 16px 48px;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr;
+  }
 }
 
 .metrics {

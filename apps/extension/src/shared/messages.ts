@@ -47,6 +47,12 @@ export type ExtRequest =
       apiKey: string;
       provider: ByokProvider;
     }
+  | {
+      type: "test-byok";
+      endpoint: string;
+      apiKey: string;
+      provider: ByokProvider;
+    }
   | { type: "activate-license"; code: string; region: LicenseRegion }
   | { type: "unbind-device"; deviceId: string }
   | { type: "set-sync"; enabled: boolean }

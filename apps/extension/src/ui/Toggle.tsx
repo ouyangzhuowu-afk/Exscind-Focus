@@ -1,10 +1,11 @@
 interface ToggleProps {
   pressed: boolean;
   label: string;
+  disabled?: boolean;
   onChange: (next: boolean) => void;
 }
 
-export function ExscindToggle({ pressed, label, onChange }: ToggleProps) {
+export function ExscindToggle({ pressed, label, disabled = false, onChange }: ToggleProps) {
   return (
     <button
       type="button"
@@ -12,6 +13,7 @@ export function ExscindToggle({ pressed, label, onChange }: ToggleProps) {
       role="switch"
       aria-checked={pressed}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!pressed)}
     >
       <span className="knob" />

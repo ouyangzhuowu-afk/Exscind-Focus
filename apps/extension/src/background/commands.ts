@@ -34,7 +34,7 @@ import {
   zhCN,
   zonedParts,
 } from "@aegis/core";
-import { askByok } from "./byok";
+import { askByok, testByokConnection } from "./byok";
 import type { DeviationBanner, ExtRequest } from "../shared/messages";
 import { withLocalCapabilities, type LicenseDevice, type Persisted } from "../shared/model";
 import { capabilityTier } from "../shared/release";
@@ -488,12 +488,11 @@ export async function handleCommand(
       });
       const allowlist = state.hostAllows.map((allow) => allow.host);
       let verdict = classifyL1({ goal: session.goal, page, allowlist });
-      if (
-        verdict.needsHigherTier &&
+      const byokReady =
         state.settings.byokEnabled &&
-        state.settings.byokConsent &&
-        state.settings.byokProvider !== "off"
-      ) {
+        state.settings.byokProvider !== "off" &&
+        (state.settings.byokProvider === "ollama" || state.settings.byokConsent);
+      if (verdict.needsHigherTier && byokReady) {
         const remote = await askByok({
           provider: state.settings.byokProvider,
           endpoint: state.settings.byokEndpoint,
@@ -649,7 +648,8 @@ export async function handleCommand(
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "set-byok": {
-      if (command.enabled && !command.consent) {
+      const localOllama = command.provider === "ollama";
+      if (command.enabled && !localOllama && !command.consent) {
         return fail(state, "开启远程 BYOK 前，需要确认外发字段边界。");
       }
       if (command.enabled && !isProIntent(capabilityTier(state.license.tier))) {
@@ -659,13 +659,27 @@ export async function handleCommand(
         ...state,
         settings: {
           ...state.settings,
-          byokEnabled: command.enabled && command.consent,
-          byokConsent: command.consent,
+          byokEnabled: command.enabled && (localOllama || command.consent),
+          byokConsent: localOllama ? false : command.consent,
           byokEndpoint: command.endpoint.trim(),
           byokApiKey: command.apiKey,
           byokProvider: command.enabled ? command.provider : "off",
         },
       });
+    }
+    case "test-byok": {
+      const result = await testByokConnection({
+        provider: command.provider,
+        endpoint: command.endpoint,
+        apiKey: command.apiKey,
+        fetchImpl: ctx.fetchImpl,
+      });
+      if (!result.ok) return fail(state, result.message);
+      const note =
+        command.provider === "ollama"
+          ? "连接正常，本地 Ollama 可以响应。"
+          : "连接正常，远程端点可以响应。";
+      return ok(state, null, note);
     }
     case "activate-license": {
       const licenseKey = command.code.trim();

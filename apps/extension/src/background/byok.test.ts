@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BYOK_PAYLOAD_KEYS } from "@aegis/core";
-import { BYOK_TIMEOUT_MS, askByok, byokChatBody, payloadFromChatBody } from "./byok";
+import { BYOK_TIMEOUT_MS, askByok, byokChatBody, payloadFromChatBody, testByokConnection } from "./byok";
 import { buildByokPayload } from "@aegis/core";
 import { handleCommand } from "./commands";
 import { createPersisted } from "../shared/model";
@@ -56,6 +56,28 @@ describe("BYOK redaction", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("reports BYOK probe success and failure in plain language", async () => {
+    const ok = await testByokConnection({
+      provider: "openai",
+      endpoint: "https://example.test/v1/chat/completions",
+      apiKey: "sk-test",
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "on_task" } }] }), {
+          status: 200,
+        }),
+    });
+    expect(ok).toEqual({ ok: true });
+
+    const failed = await testByokConnection({
+      provider: "ollama",
+      endpoint: "http://127.0.0.1:11434/v1/chat/completions",
+      apiKey: "",
+      fetchImpl: async () => new Response("nope", { status: 503 }),
+    });
+    expect(failed.ok).toBe(false);
+    if (!failed.ok) expect(failed.message).toContain("Ollama");
   });
 
   it("keeps the local L1 result when BYOK fails", async () => {

@@ -1,0 +1,117 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Weekday } from "@aegis/core";
+import { createPersisted, toSnapshot, type ByokProvider } from "../../shared/model";
+import type { ExtRequest } from "../../shared/messages";
+import { OptionsApp, type OptionsDispatch } from "./OptionsApp";
+
+const NOW = 1_700_000_000_000;
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  window.location.hash = "#ledger";
+});
+
+function baseSnapshot() {
+  return toSnapshot(createPersisted(NOW, "Asia/Shanghai"), NOW);
+}
+
+function mockDispatch(
+  impl?: (command: ExtRequest) => { exportText: string; error: string },
+): OptionsDispatch {
+  return vi.fn(async (command: ExtRequest) => {
+    if (impl) return impl(command);
+    return { exportText: "", error: "" };
+  });
+}
+
+describe("options app", () => {
+  it("hides Pro+ sync during public beta", () => {
+    vi.stubEnv("VITE_RELEASE_MODE", "public_beta");
+    render(
+      <OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "隐私边界" }));
+    expect(screen.queryByText("Pro+ 端到端同步")).toBeNull();
+  });
+
+  it("removes ledger placeholder rows", () => {
+    window.location.hash = "#ledger";
+    render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
+    expect(screen.queryByText("终身热力图")).toBeNull();
+    expect(screen.queryByText("瑞士风周报海报 PNG")).toBeNull();
+    expect(screen.getByText("JSON · CSV 导出")).toBeTruthy();
+  });
+
+  it("shows schedule weekday labels and quick presets when empty", () => {
+    vi.stubEnv("VITE_RELEASE_MODE", "public_beta");
+    const snapshot = {
+      ...baseSnapshot(),
+      focus: {
+        ...baseSnapshot().focus,
+        lock: {
+          ...baseSnapshot().focus.lock,
+          schedules: [],
+          activeScheduleIds: [],
+        },
+      },
+    };
+    render(<OptionsApp snapshot={snapshot} error="" dispatch={mockDispatch()} />);
+    fireEvent.click(screen.getByRole("button", { name: "专注排期" }));
+    expect(screen.getByRole("button", { name: "工作日 09:30–12:00" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "工作日 09:30–12:00" }));
+    expect(screen.getByRole("button", { name: "添加排期" })).toBeTruthy();
+  });
+
+  it("lists schedules with weekday tag and edit control", () => {
+    vi.stubEnv("VITE_RELEASE_MODE", "public_beta");
+    const snapshot = {
+      ...baseSnapshot(),
+      focus: {
+        ...baseSnapshot().focus,
+        lock: {
+          ...baseSnapshot().focus.lock,
+          schedules: [
+            {
+              id: "sched-1",
+              weekdays: [1, 2, 3, 4, 5] as Weekday[],
+              start: "09:30",
+              end: "12:00",
+              enabled: true,
+            },
+          ],
+          activeScheduleIds: [],
+        },
+      },
+    };
+    render(<OptionsApp snapshot={snapshot} error="" dispatch={mockDispatch()} />);
+    fireEvent.click(screen.getByRole("button", { name: "专注排期" }));
+    expect(screen.getByText("工作日")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "编辑" })).toBeTruthy();
+  });
+
+  it("prefills Ollama guidance and saves with success tip", async () => {
+    vi.stubEnv("VITE_RELEASE_MODE", "public_beta");
+    const dispatch = mockDispatch(() => ({ exportText: "", error: "" }));
+    const snapshot = {
+      ...baseSnapshot(),
+      settings: {
+        ...baseSnapshot().settings,
+        byokProvider: "off" as ByokProvider,
+        byokEndpoint: "",
+      },
+    };
+    render(<OptionsApp snapshot={snapshot} error="" dispatch={dispatch} />);
+    fireEvent.click(screen.getByRole("button", { name: "意图防火墙" }));
+    fireEvent.change(screen.getByLabelText("端点"), { target: { value: "ollama" } });
+    expect(screen.getByText("本地运行，内容不离开这台电脑。")).toBeTruthy();
+    expect((screen.getByLabelText("地址") as HTMLInputElement).value).toBe(
+      "http://localhost:11434/v1/chat/completions",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "保存边界" }));
+    await waitFor(() => {
+      expect(screen.getByText("已保存")).toBeTruthy();
+    });
+  });
+});
