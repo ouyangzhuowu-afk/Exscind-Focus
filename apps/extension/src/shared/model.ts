@@ -92,6 +92,8 @@ export interface Persisted {
   /** Last remote manifest routes with status `degraded`. Empty until a manifest says otherwise. */
   degradedRoutes: PageRouteId[];
   focusAccrualFromMs: number | null;
+  /** Wall clock of the last cooldown `guard-tick` accepted by the service worker. */
+  lastCooldownTickAtMs: number | null;
 }
 
 export interface PublicSnapshot {
@@ -150,6 +152,7 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
     remoteVersion: "",
     degradedRoutes: [],
     focusAccrualFromMs: null,
+    lastCooldownTickAtMs: null,
   };
 }
 

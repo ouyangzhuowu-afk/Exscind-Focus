@@ -69,6 +69,8 @@ export function verdictFromByokResponse(json: unknown): IntentVerdictKind | null
   return null;
 }
 
+export const BYOK_TIMEOUT_MS = 8_000;
+
 export async function askByok(input: {
   provider: ByokProvider;
   endpoint: string;
@@ -80,11 +82,20 @@ export async function askByok(input: {
   const payload = buildByokPayload(input.source);
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (input.apiKey.trim().length > 0) headers.authorization = `Bearer ${input.apiKey.trim()}`;
-  const response = await input.fetchImpl(input.endpoint, {
-    method: "POST",
-    headers,
-    body: byokChatBody(payload, byokModel(input.provider)),
-  });
-  if (!response.ok) return null;
-  return verdictFromByokResponse(await response.json());
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), BYOK_TIMEOUT_MS);
+  try {
+    const response = await input.fetchImpl(input.endpoint, {
+      method: "POST",
+      headers,
+      body: byokChatBody(payload, byokModel(input.provider)),
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    return verdictFromByokResponse(await response.json());
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
