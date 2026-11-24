@@ -1,4 +1,4 @@
-import type { CopyLocale, LicenseRegion } from "@aegis/core";
+import type { CopyLocale, LicenseRegion, LicenseUnbindErrorCode } from "@aegis/core";
 
 export interface FeedCardCopy {
   readonly title: string;
@@ -127,10 +127,7 @@ export interface LandingCopy {
     readonly incomplete: string;
     readonly ok: (remaining: number) => string;
     readonly unavailable: string;
-    readonly rejected: Record<
-      "UNBIND_QUOTA_EXCEEDED" | "UNKNOWN_DEVICE" | "INVALID_CODE",
-      string
-    >;
+    readonly rejected: Record<LicenseUnbindErrorCode, string>;
   };
 }
 
@@ -325,9 +322,10 @@ const zhCN = {
     ok: (remaining) => `已解绑。本周期剩余 ${remaining} 次自助解绑。`,
     unavailable: "服务暂时没有返回可识别的结果。授权状态没有被本页改写。",
     rejected: {
-      UNBIND_QUOTA_EXCEEDED: "这个授权码在 30 天内的 3 次自助解绑已经用完。",
-      UNKNOWN_DEVICE: "没有找到这台设备。请核对设备标识。",
-      INVALID_CODE: "授权码无法核验。",
+      INVALID_LICENSE: "没有找到这枚授权码，请检查是否输入正确。",
+      REGION_MISMATCH: "授权码地区与当前选择不一致，请切换后重试。",
+      UNKNOWN_DEVICE: "没有找到这台已绑定设备，可能已被解绑。",
+      UNBIND_QUOTA_EXCEEDED: "30 天内最多自助解绑 3 次，本月额度已用完。",
     },
   },
 } as const satisfies LandingCopy;
@@ -520,9 +518,10 @@ const enUS = {
     ok: (remaining) => `Unbound. ${remaining} self-service unbinds left in this window.`,
     unavailable: "The service did not return a result this page can read. The license was not changed here.",
     rejected: {
-      UNBIND_QUOTA_EXCEEDED: "This key has used its 3 unbinds for the 30-day window.",
-      UNKNOWN_DEVICE: "That device was not found. Check the device id.",
-      INVALID_CODE: "The license key could not be checked.",
+      INVALID_LICENSE: "This license key was not found. Check it and try again.",
+      REGION_MISMATCH: "This key does not match the selected region. Switch region and try again.",
+      UNKNOWN_DEVICE: "That bound device was not found. It may already be unbound.",
+      UNBIND_QUOTA_EXCEEDED: "This key has used all 3 self-service unbinds in 30 days.",
     },
   },
 } as const satisfies LandingCopy;

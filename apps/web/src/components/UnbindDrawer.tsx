@@ -81,8 +81,8 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
             }
             const body = {
               licenseKey: licenseKey.trim(),
-              region: formRegion,
               deviceId: deviceId.trim(),
+              region: formRegion,
             };
             setPending(true);
             void submitUnbind(body, apiBase()).then((outcome) => {

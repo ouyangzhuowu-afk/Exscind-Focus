@@ -56,7 +56,8 @@ export interface HostAllow {
 }
 
 export interface LicenseDevice {
-  alias: string;
+  deviceId: string;
+  label: string;
   lastActiveDate: string;
   current: boolean;
 }
@@ -64,7 +65,9 @@ export interface LicenseDevice {
 export interface LicenseState {
   tier: LicenseTier;
   region: LicenseRegion;
-  proPlusHalfPrice: boolean;
+  /** Stored only after the user submits an activation code. Never sent to web pages. */
+  licenseKey: string;
+  proPlusDiscountEligible: boolean;
   proPlusSyncEnabled: boolean;
   devices: LicenseDevice[];
   unbindsRemaining: number;
@@ -131,9 +134,10 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
     license: {
       tier: "free",
       region: "global",
-      proPlusHalfPrice: false,
+      licenseKey: "",
+      proPlusDiscountEligible: false,
       proPlusSyncEnabled: false,
-      devices: [{ alias: "本机", lastActiveDate: today, current: true }],
+      devices: [{ deviceId: "", label: "本机", lastActiveDate: today, current: true }],
       unbindsRemaining: 3,
       lastError: "",
     },
@@ -150,18 +154,89 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
  * The license record stays free until a real activation writes it.
  * A later call does not refill passes that were already spent.
  */
+interface LegacyLicenseDevice extends LicenseDevice {
+  alias?: string;
+}
+
+interface LegacyLicenseState extends LicenseState {
+  proPlusHalfPrice?: boolean;
+  devices: LegacyLicenseDevice[];
+}
+
+function normalizeDevice(device: LegacyLicenseDevice): LicenseDevice {
+  const alias = typeof device.alias === "string" ? device.alias : "";
+  const label =
+    typeof device.label === "string" && device.label.length > 0
+      ? device.label
+      : alias.length > 0
+        ? alias
+        : "本机";
+  return {
+    deviceId: typeof device.deviceId === "string" ? device.deviceId : "",
+    label,
+    lastActiveDate: typeof device.lastActiveDate === "string" ? device.lastActiveDate : "",
+    current: device.current === true,
+  };
+}
+
+/** Reads an older local license record into the current field names, then drops the old ones. */
+export function normalizePersistedLicense(state: Persisted): Persisted {
+  const raw = state.license as LegacyLicenseState;
+  const licenseKey = typeof raw.licenseKey === "string" ? raw.licenseKey : "";
+  const proPlusDiscountEligible =
+    typeof raw.proPlusDiscountEligible === "boolean"
+      ? raw.proPlusDiscountEligible
+      : raw.proPlusHalfPrice === true;
+  const devices = raw.devices.map((device) => normalizeDevice(device));
+  const devicesSame =
+    devices.length === raw.devices.length &&
+    devices.every((device, index) => {
+      const before = raw.devices[index];
+      return (
+        before !== undefined &&
+        before.deviceId === device.deviceId &&
+        before.label === device.label &&
+        before.lastActiveDate === device.lastActiveDate &&
+        before.current === device.current &&
+        !("alias" in before)
+      );
+    });
+  if (
+    licenseKey === raw.licenseKey &&
+    proPlusDiscountEligible === raw.proPlusDiscountEligible &&
+    devicesSame &&
+    !("proPlusHalfPrice" in raw)
+  ) {
+    return state;
+  }
+  return {
+    ...state,
+    license: {
+      tier: raw.tier,
+      region: raw.region,
+      licenseKey,
+      proPlusDiscountEligible,
+      proPlusSyncEnabled: raw.proPlusSyncEnabled,
+      devices,
+      unbindsRemaining: raw.unbindsRemaining,
+      lastError: raw.lastError,
+    },
+  };
+}
+
 export function withLocalCapabilities(
   state: Persisted,
   mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
 ): Persisted {
-  if (mode !== "public_beta" || state.focus.tier !== "free") return state;
+  const normalized = normalizePersistedLicense(state);
+  if (mode !== "public_beta" || normalized.focus.tier !== "free") return normalized;
   return {
-    ...state,
+    ...normalized,
     focus: {
-      ...state.focus,
+      ...normalized.focus,
       tier: "pro",
       lock: {
-        ...state.focus.lock,
+        ...normalized.focus.lock,
         passesRemaining: monthlyPassAllowance("pro"),
       },
     },
