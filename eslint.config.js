@@ -8,6 +8,8 @@ export default tseslint.config(
       "**/dist/**",
       "**/coverage/**",
       "pnpm-lock.yaml",
+      "apps/extension/public/**",
+      "scripts/**",
     ],
   },
   js.configs.recommended,
