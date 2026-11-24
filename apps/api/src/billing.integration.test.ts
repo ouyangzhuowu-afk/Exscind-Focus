@@ -43,6 +43,31 @@ describe("public beta billing gate", () => {
 
     const manifest = await send(app, "/v1/rules/manifest.json");
     expect(manifest.status).toBe(200);
+
+    const preflight = await app.request("/v1/license/activate", { method: "OPTIONS" });
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
+    expect(preflight.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(preflight.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(preflight.headers.get("cache-control")).toBe("no-store");
+    expect(preflight.headers.get("access-control-allow-methods")).toContain("POST");
+
+    const closed = await app.request("/v1/license/activate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        licenseKey: KEYS.cnPro,
+        anonymousDeviceHash: deviceHash(1),
+        region: "cn",
+      }),
+    });
+    expect(closed.status).toBe(503);
+    expect(await closed.json()).toEqual({ code: "BILLING_NOT_ACTIVE" });
+    expect(closed.headers.get("access-control-allow-origin")).toBe("*");
+    expect(closed.headers.get("cache-control")).toBe("no-store");
+
+    const webhookPreflight = await app.request("/v1/webhooks/lemonsqueezy", { method: "OPTIONS" });
+    expect(webhookPreflight.status).toBe(503);
   });
 
   it("keeps manifest and temp-pause open, with the public CORS headers", async () => {

@@ -1,3 +1,8 @@
+export {
+  LICENSE_ACTIVATE_REQUEST_KEYS,
+  LICENSE_UNBIND_REQUEST_KEYS,
+} from "./contracts";
+
 export type {
   AttentionLedgerSnapshot,
   ByokSanitizedPayload,

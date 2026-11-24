@@ -1,4 +1,14 @@
-import type { FocusRejection, LicenseActivateResponse, LicenseTier, ReduceResult } from "@aegis/core";
+import type {
+  FocusRejection,
+  LicenseActivateErrorCode,
+  LicenseActivateRequest,
+  LicenseActivateResponse,
+  LicenseRegion,
+  LicenseTier,
+  LicenseUnbindErrorCode,
+  LicenseUnbindRequest,
+  ReduceResult,
+} from "@aegis/core";
 import {
   BUNDLED_RULES_MANIFEST,
   classifyUrl,
@@ -164,12 +174,167 @@ function readTier(value: unknown): LicenseTier | null {
   return null;
 }
 
+function readRegion(value: unknown, fallback: LicenseRegion): LicenseRegion {
+  if (value === "cn" || value === "global") return value;
+  return fallback;
+}
+
+export function browserDeviceLabel(os: string | undefined, userAgent: string): string {
+  const browser = /Edg\//.test(userAgent) ? "Edge" : /Chrome\//.test(userAgent) ? "Chrome" : "Browser";
+  const platform = platformLabel(os, userAgent);
+  const label = `${browser} · ${platform}`;
+  return isSafeDeviceLabel(label) ? label : "Device";
+}
+
+function platformLabel(os: string | undefined, userAgent: string): string {
+  switch (os) {
+    case "win":
+      return "Windows";
+    case "mac":
+      return "macOS";
+    case "android":
+      return "Android";
+    case "cros":
+      return "ChromeOS";
+    case "linux":
+      return "Linux";
+    case "openbsd":
+      return "OpenBSD";
+    case undefined:
+      if (/Windows/.test(userAgent)) return "Windows";
+      if (/Mac OS/.test(userAgent)) return "macOS";
+      if (/Android/.test(userAgent)) return "Android";
+      if (/Linux/.test(userAgent)) return "Linux";
+      return "Device";
+    default:
+      return "Device";
+  }
+}
+
+function isSafeDeviceLabel(value: string): boolean {
+  if (value.length < 1 || value.length > 40) return false;
+  if (value.includes("@") || value.includes("\\") || value.includes("/") || value.includes("://")) return false;
+  if (/^[0-9a-f]{32,128}$/i.test(value)) return false;
+  for (const char of value) {
+    const code = char.charCodeAt(0);
+    if (code <= 31 || code === 127) return false;
+  }
+  return true;
+}
+
+async function readPlatformOs(): Promise<string | undefined> {
+  const runtime = (globalThis as { chrome?: { runtime?: { getPlatformInfo?: () => Promise<{ os?: string }> } } }).chrome
+    ?.runtime;
+  if (!runtime?.getPlatformInfo) return undefined;
+  try {
+    const info = await runtime.getPlatformInfo();
+    return info.os;
+  } catch {
+    return undefined;
+  }
+}
+
+export function licenseActivateBody(input: {
+  licenseKey: string;
+  anonymousDeviceHash: string;
+  deviceLabel: string;
+  region: LicenseRegion;
+}): LicenseActivateRequest {
+  return {
+    licenseKey: input.licenseKey,
+    anonymousDeviceHash: input.anonymousDeviceHash,
+    deviceLabel: input.deviceLabel,
+    region: input.region,
+  };
+}
+
+export function licenseUnbindBody(input: {
+  licenseKey: string;
+  deviceId: string;
+  region: LicenseRegion;
+}): LicenseUnbindRequest {
+  return {
+    licenseKey: input.licenseKey,
+    deviceId: input.deviceId,
+    region: input.region,
+  };
+}
+
+function isActivateError(value: unknown): value is LicenseActivateErrorCode {
+  return (
+    value === "PAYLOAD_REJECTED" ||
+    value === "INVALID_LICENSE" ||
+    value === "REGION_MISMATCH" ||
+    value === "DEVICE_LIMIT_REACHED"
+  );
+}
+
+function activateErrorMessage(code: LicenseActivateErrorCode | "BILLING_NOT_ACTIVE" | "unreachable"): string {
+  switch (code) {
+    case "DEVICE_LIMIT_REACHED":
+      return "这枚授权码已绑定 3 台设备，请先解绑一台旧设备再激活。";
+    case "REGION_MISMATCH":
+      return "这枚授权码与所选地区不一致，请切换地区后再试。";
+    case "INVALID_LICENSE":
+      return "没有找到这枚授权码，请核对后重试。";
+    case "PAYLOAD_REJECTED":
+      return "授权码格式不对，请检查是否多复制了空格。";
+    case "BILLING_NOT_ACTIVE":
+      return "公开测试期间暂未开放激活，全部本地功能已免费开启。";
+    case "unreachable":
+      return "激活服务暂时不可达";
+    default: {
+      const unexpected: never = code;
+      return unexpected;
+    }
+  }
+}
+
+function isUnbindError(value: unknown): value is LicenseUnbindErrorCode {
+  return (
+    value === "INVALID_LICENSE" ||
+    value === "REGION_MISMATCH" ||
+    value === "UNKNOWN_DEVICE" ||
+    value === "UNBIND_QUOTA_EXCEEDED"
+  );
+}
+
+function unbindErrorMessage(code: LicenseUnbindErrorCode | "unreachable"): string {
+  switch (code) {
+    case "INVALID_LICENSE":
+      return "没有找到这枚授权码，请检查是否输入正确。";
+    case "UNKNOWN_DEVICE":
+      return "没有找到这台已绑定设备，可能已被解绑。";
+    case "REGION_MISMATCH":
+      return "授权码地区与当前选择不一致，请切换后重试。";
+    case "UNBIND_QUOTA_EXCEEDED":
+      return "30 天内最多自助解绑 3 次，本月额度已用完。";
+    case "unreachable":
+      return "解绑服务暂时不可达";
+    default: {
+      const unexpected: never = code;
+      return unexpected;
+    }
+  }
+}
+
 function readDevices(value: unknown): LicenseDevice[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item) => {
     if (!isRecord(item)) return [];
-    if (typeof item.alias !== "string" || typeof item.lastActiveDate !== "string") return [];
-    return [{ alias: item.alias, lastActiveDate: item.lastActiveDate, current: false }];
+    if (
+      typeof item.deviceId !== "string" ||
+      typeof item.label !== "string" ||
+      typeof item.lastActiveDate !== "string"
+    ) {
+      return [];
+    }
+    return [{
+      deviceId: item.deviceId,
+      label: item.label,
+      lastActiveDate: item.lastActiveDate,
+      current: false,
+    }];
   });
 }
 
@@ -448,35 +613,53 @@ export async function handleCommand(
       });
     }
     case "activate-license": {
-      const json = await postJson(ctx.fetchImpl, ACTIVATE_URL, {
-        code: command.code.trim(),
-        deviceHash: state.deviceHash,
-        region: command.region,
-      });
+      const licenseKey = command.code.trim();
+      const deviceLabel = browserDeviceLabel(await readPlatformOs(), navigator.userAgent);
+      const json = await postJson(
+        ctx.fetchImpl,
+        ACTIVATE_URL,
+        licenseActivateBody({
+          licenseKey,
+          anonymousDeviceHash: state.deviceHash,
+          deviceLabel,
+          region: command.region,
+        }),
+      );
       if (!isRecord(json)) {
+        const message = activateErrorMessage("unreachable");
         return fail(
-          { ...state, license: { ...state.license, region: command.region, lastError: "激活服务暂时不可达" } },
-          "激活服务暂时不可达",
+          { ...state, license: { ...state.license, lastError: message } },
+          message,
         );
       }
       const response = json as Partial<LicenseActivateResponse>;
+      if (response.code === "BILLING_NOT_ACTIVE") {
+        const message = activateErrorMessage("BILLING_NOT_ACTIVE");
+        return fail(
+          { ...state, license: { ...state.license, lastError: message } },
+          message,
+        );
+      }
       if (response.ok !== true) {
+        const code = isActivateError(response.errorCode) ? response.errorCode : "unreachable";
+        const message = activateErrorMessage(code);
+        if (code !== "DEVICE_LIMIT_REACHED") {
+          return fail(
+            { ...state, license: { ...state.license, lastError: message } },
+            message,
+          );
+        }
         const devices = readDevices(response.devices);
         const current = state.license.devices.find((device) => device.current);
-        const merged = current ? [current, ...devices] : devices;
-        const message =
-          response.errorCode === "DEVICE_LIMIT_REACHED"
-            ? "已达到 3 台设备上限"
-            : response.errorCode === "REGION_MISMATCH"
-              ? "授权码与所选地区不一致"
-              : response.errorCode === "ALREADY_REDEEMED"
-                ? "这枚补差码已经核销"
-                : "激活码无效";
+        const merged = current
+          ? [current, ...devices.filter((device) => device.deviceId !== current.deviceId)]
+          : devices;
         return fail(
           {
             ...state,
             license: {
               ...state.license,
+              licenseKey,
               region: command.region,
               devices: merged.length > 0 ? merged : state.license.devices,
               lastError: message,
@@ -487,7 +670,7 @@ export async function handleCommand(
         );
       }
       const tier = readTier(response.tier) ?? state.license.tier;
-      const half = response.proPlusHalfPrice === true || isProTier(tier);
+      const eligible = response.proPlusDiscountEligible === true || isProTier(tier);
       const machine = createFocusMachine({
         tier,
         timeZone: state.focus.timeZone,
@@ -507,32 +690,57 @@ export async function handleCommand(
         },
       });
       const today = todayOf(state, nowMs);
+      const deviceId = typeof response.deviceId === "string" ? response.deviceId : "";
+      const label = typeof response.label === "string" ? response.label : deviceLabel;
+      const lastActiveDate = typeof response.lastActiveDate === "string" ? response.lastActiveDate : today;
       return ok({
         ...state,
         focus: machine,
         license: {
           tier,
-          region: command.region,
-          proPlusHalfPrice: half,
+          region: readRegion(response.region, command.region),
+          licenseKey,
+          proPlusDiscountEligible: eligible,
           proPlusSyncEnabled: state.license.proPlusSyncEnabled,
-          devices: [{ alias: "本机", lastActiveDate: today, current: true }],
+          devices: [{ deviceId, label, lastActiveDate, current: true }],
           unbindsRemaining: response.unbindsRemaining ?? state.license.unbindsRemaining,
           lastError: "",
         },
       });
     }
     case "unbind-device": {
-      const json = await postJson(ctx.fetchImpl, UNBIND_URL, {
-        code: state.deviceHash,
-        deviceAlias: command.alias,
-      });
+      const json = await postJson(
+        ctx.fetchImpl,
+        UNBIND_URL,
+        licenseUnbindBody({
+          licenseKey: state.license.licenseKey,
+          deviceId: command.deviceId,
+          region: state.license.region,
+        }),
+      );
       if (!isRecord(json) || json.ok !== true) {
-        const message =
-          isRecord(json) && json.errorCode === "UNBIND_QUOTA_EXCEEDED"
-            ? "30 天内的自助解绑次数已用完"
-            : "解绑服务暂时不可达";
+        const code = isRecord(json) && isUnbindError(json.errorCode) ? json.errorCode : "unreachable";
+        const message = unbindErrorMessage(code);
+        const remaining =
+          isRecord(json) && typeof json.unbindsRemaining === "number"
+            ? json.unbindsRemaining
+            : code === "UNBIND_QUOTA_EXCEEDED"
+              ? 0
+              : state.license.unbindsRemaining;
+        const devices =
+          code === "UNKNOWN_DEVICE"
+            ? state.license.devices.filter((device) => device.deviceId !== command.deviceId)
+            : state.license.devices;
         return fail(
-          { ...state, license: { ...state.license, lastError: message } },
+          {
+            ...state,
+            license: {
+              ...state.license,
+              lastError: message,
+              unbindsRemaining: remaining,
+              devices,
+            },
+          },
           message,
         );
       }
@@ -543,7 +751,7 @@ export async function handleCommand(
           ...state.license,
           unbindsRemaining: remaining,
           lastError: "",
-          devices: state.license.devices.filter((device) => device.alias !== command.alias || device.current),
+          devices: state.license.devices.filter((device) => device.deviceId !== command.deviceId || device.current),
         },
       });
     }

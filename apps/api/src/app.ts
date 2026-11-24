@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./context";
-import { json } from "./http";
+import { json, LICENSE_JSON_HEADERS } from "./http";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerLicenseRoutes } from "./routes/license";
 import { registerManifestRoutes } from "./routes/manifest";
@@ -30,6 +30,13 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
     c.set("webhookSecret", webhookSecret);
     const pathname = new URL(c.req.url).pathname;
     if (!billingEnabled && billingDormant(pathname)) {
+      if (c.req.method === "OPTIONS" && pathname.startsWith("/v1/license/")) {
+        await next();
+        return;
+      }
+      if (pathname.startsWith("/v1/license/")) {
+        return c.json({ code: "BILLING_NOT_ACTIVE" }, 503, { ...LICENSE_JSON_HEADERS });
+      }
       return c.json({ code: "BILLING_NOT_ACTIVE" }, 503);
     }
     await next();

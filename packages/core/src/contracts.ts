@@ -192,53 +192,80 @@ export type LicenseTier = "free" | "pro" | "pro_ai";
 
 export type LicenseRegion = "global" | "cn";
 
+/**
+ * Wire body for `POST /v1/license/activate`.
+ * `deviceLabel` is optional on the server and always sent by the extension.
+ */
+export const LICENSE_ACTIVATE_REQUEST_KEYS = [
+  "licenseKey",
+  "anonymousDeviceHash",
+  "deviceLabel",
+  "region",
+] as const;
+
+/** Wire body for `POST /v1/license/unbind`. */
+export const LICENSE_UNBIND_REQUEST_KEYS = ["licenseKey", "deviceId", "region"] as const;
+
 export interface LicenseActivateRequest {
-  code: string;
-  /** Anonymous device hash. Never a raw fingerprint. */
-  deviceHash: string;
+  licenseKey: string;
+  /** 64 hex characters. Anonymous device hash. Never a raw fingerprint. */
+  anonymousDeviceHash: string;
+  /** Short display name, such as `Chrome · Windows`. Never a fingerprint. */
+  deviceLabel?: string;
   region: LicenseRegion;
 }
 
 export interface MaskedDevice {
-  alias: string;
+  deviceId: string;
+  label: string;
   /** `YYYY-MM-DD`. */
   lastActiveDate: string;
 }
 
 export type LicenseActivateErrorCode =
-  | "DEVICE_LIMIT_REACHED"
-  | "INVALID_CODE"
+  | "PAYLOAD_REJECTED"
+  | "INVALID_LICENSE"
   | "REGION_MISMATCH"
-  | "ALREADY_REDEEMED";
+  | "DEVICE_LIMIT_REACHED";
 
 export interface LicenseActivateResponse {
   ok: boolean;
   tier?: LicenseTier;
+  region?: LicenseRegion;
   /**
    * True for every valid `pro` or `pro_ai` buyout.
    * Those codes keep the Pro+ lifetime half-price.
    */
-  proPlusHalfPrice?: boolean;
+  proPlusDiscountEligible?: boolean;
+  deviceId?: string;
+  label?: string;
+  /** `YYYY-MM-DD`. */
+  lastActiveDate?: string;
   errorCode?: LicenseActivateErrorCode;
   /** Present when `errorCode` is `DEVICE_LIMIT_REACHED`. No raw fingerprints. */
   devices?: readonly MaskedDevice[];
   /** Self-service unbinds left in the current 30-day window. At most 3. */
   unbindsRemaining?: number;
+  /** HTTP 503 while billing is dormant. Not an `errorCode`. */
+  code?: "BILLING_NOT_ACTIVE";
 }
 
 export interface LicenseUnbindRequest {
-  code: string;
-  deviceAlias: string;
+  licenseKey: string;
+  deviceId: string;
+  region: LicenseRegion;
 }
 
 export type LicenseUnbindErrorCode =
-  | "UNBIND_QUOTA_EXCEEDED"
+  | "INVALID_LICENSE"
+  | "REGION_MISMATCH"
   | "UNKNOWN_DEVICE"
-  | "INVALID_CODE";
+  | "UNBIND_QUOTA_EXCEEDED";
 
 export interface LicenseUnbindResponse {
   ok: boolean;
-  unbindsRemaining: number;
+  /** Present on success and when the 30-day quota is exhausted. */
+  unbindsRemaining?: number;
   errorCode?: LicenseUnbindErrorCode;
 }
 

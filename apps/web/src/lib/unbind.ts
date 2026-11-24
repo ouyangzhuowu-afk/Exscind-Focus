@@ -1,14 +1,10 @@
-import type {
-  LicenseRegion,
-  LicenseUnbindErrorCode,
-  LicenseUnbindResponse,
-} from "@aegis/core";
+import type { LicenseRegion, LicenseUnbindErrorCode } from "@aegis/core";
 
 /** Body for `POST /v1/license/unbind`. */
 export interface WebUnbindRequest {
   licenseKey: string;
-  region: LicenseRegion;
   deviceId: string;
+  region: LicenseRegion;
 }
 
 export type UnbindOutcome =
@@ -17,7 +13,7 @@ export type UnbindOutcome =
   | {
       kind: "rejected";
       errorCode: LicenseUnbindErrorCode;
-      unbindsRemaining: number;
+      unbindsRemaining?: number;
     }
   | { kind: "unavailable" };
 
@@ -32,16 +28,15 @@ export function apiBase(
 
 function isErrorCode(value: unknown): value is LicenseUnbindErrorCode {
   return (
-    value === "UNBIND_QUOTA_EXCEEDED" ||
+    value === "INVALID_LICENSE" ||
+    value === "REGION_MISMATCH" ||
     value === "UNKNOWN_DEVICE" ||
-    value === "INVALID_CODE"
+    value === "UNBIND_QUOTA_EXCEEDED"
   );
 }
 
-function isUnbindResponse(value: unknown): value is LicenseUnbindResponse {
-  if (typeof value !== "object" || value === null) return false;
-  const record = value as { ok?: unknown; unbindsRemaining?: unknown };
-  return typeof record.ok === "boolean" && typeof record.unbindsRemaining === "number";
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 export async function submitUnbind(
@@ -65,12 +60,18 @@ export async function submitUnbind(
   } catch {
     return { kind: "unavailable" };
   }
-  if (!isUnbindResponse(payload)) return { kind: "unavailable" };
-  if (payload.ok) return { kind: "ok", unbindsRemaining: payload.unbindsRemaining };
+  if (!isRecord(payload) || typeof payload.ok !== "boolean") return { kind: "unavailable" };
+  if (payload.ok === true) {
+    if (typeof payload.unbindsRemaining !== "number") return { kind: "unavailable" };
+    return { kind: "ok", unbindsRemaining: payload.unbindsRemaining };
+  }
   if (!isErrorCode(payload.errorCode)) return { kind: "unavailable" };
-  return {
-    kind: "rejected",
-    errorCode: payload.errorCode,
-    unbindsRemaining: payload.unbindsRemaining,
-  };
+  if (typeof payload.unbindsRemaining === "number") {
+    return {
+      kind: "rejected",
+      errorCode: payload.errorCode,
+      unbindsRemaining: payload.unbindsRemaining,
+    };
+  }
+  return { kind: "rejected", errorCode: payload.errorCode };
 }

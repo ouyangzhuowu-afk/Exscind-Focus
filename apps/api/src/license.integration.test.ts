@@ -1,5 +1,7 @@
+import { LICENSE_ACTIVATE_REQUEST_KEYS, LICENSE_UNBIND_REQUEST_KEYS } from "@aegis/core";
 import { describe, expect, it } from "vitest";
 import { UNBIND_WINDOW_MS } from "./domain/time";
+import { activateSchema, unbindSchema } from "./schemas";
 import type { MaskedDeviceRecord } from "./storage/types";
 import {
   KEYS,
@@ -427,4 +429,93 @@ describe("license activation, unbind, CN upgrade, and Pro+ eligibility", () => {
     expect(leaked.text).not.toContain("secret.example");
     expect(leaked.text).not.toContain("fingerprint");
   });
+
+  it("accepts the shared activate and unbind bodies and rejects the old field names", () => {
+    const activateBody = {
+      licenseKey: KEYS.cnPro,
+      anonymousDeviceHash: deviceHash(1),
+      deviceLabel: "Chrome · Windows",
+      region: "cn" as const,
+    };
+    expect(Object.keys(activateBody).sort()).toEqual([...LICENSE_ACTIVATE_REQUEST_KEYS].sort());
+    expect(activateSchema.safeParse(activateBody).success).toBe(true);
+    expect(activateSchema.safeParse({
+      licenseKey: activateBody.licenseKey,
+      anonymousDeviceHash: activateBody.anonymousDeviceHash,
+      region: activateBody.region,
+    }).success).toBe(true);
+    expect(activateSchema.safeParse({
+      code: KEYS.cnPro,
+      deviceHash: deviceHash(1),
+      region: "cn",
+    }).success).toBe(false);
+    expect(activateSchema.safeParse({ ...activateBody, fingerprint: "raw" }).success).toBe(false);
+
+    const unbindBody = {
+      licenseKey: KEYS.cnPro,
+      deviceId: `dev_${"ab".repeat(16)}`,
+      region: "cn" as const,
+    };
+    expect(Object.keys(unbindBody).sort()).toEqual([...LICENSE_UNBIND_REQUEST_KEYS].sort());
+    expect(unbindSchema.safeParse(unbindBody).success).toBe(true);
+    expect(unbindSchema.safeParse({
+      code: KEYS.cnPro,
+      deviceAlias: "Laptop",
+    }).success).toBe(false);
+    expect(unbindSchema.safeParse({ ...unbindBody, alias: "Laptop" }).success).toBe(false);
+  });
+
+  it("answers license preflight and license JSON with the public CORS headers", async () => {
+    const { app, storage } = harness();
+    await seedCatalog(storage);
+    const routes = [
+      ["/v1/license/activate", "POST"],
+      ["/v1/license/unbind", "POST"],
+      ["/v1/license/upgrade-cn", "POST"],
+      ["/v1/license/pro-plus-eligibility", "GET"],
+    ] as const;
+    for (const [path, method] of routes) {
+      const preflight = await app.request(path, { method: "OPTIONS" });
+      expect(preflight.status).toBe(204);
+      expectLicenseCors(preflight.headers);
+      expect(preflight.headers.get("access-control-allow-methods")).toContain(method);
+      expect(preflight.headers.get("access-control-allow-headers")?.toLowerCase()).toContain("content-type");
+    }
+
+    const activated = await app.request("/v1/license/activate", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        licenseKey: KEYS.cnPro,
+        anonymousDeviceHash: deviceHash(1),
+        deviceLabel: "Laptop",
+        region: "cn",
+      }),
+    });
+    expect(activated.status).toBe(200);
+    expectLicenseCors(activated.headers);
+    const body = await activated.json() as { ok?: boolean; deviceId?: string };
+    expect(body.ok).toBe(true);
+
+    const rejected = await app.request("/v1/license/unbind", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        licenseKey: KEYS.cnPro,
+        deviceId: body.deviceId,
+        region: "cn",
+        alias: "Laptop",
+      }),
+    });
+    expect(rejected.status).toBe(400);
+    expect(await rejected.json()).toEqual({ ok: false, errorCode: "PAYLOAD_REJECTED" });
+    expectLicenseCors(rejected.headers);
+  });
 });
+
+function expectLicenseCors(headers: Headers): void {
+  expect(headers.get("access-control-allow-origin")).toBe("*");
+  expect(headers.get("x-content-type-options")).toBe("nosniff");
+  expect(headers.get("referrer-policy")).toBe("no-referrer");
+  expect(headers.get("cache-control")).toBe("no-store");
+}

@@ -422,16 +422,16 @@ function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; di
       ) : null}
       <div style={{ marginTop: 8 }}>
         {snapshot.license.devices.map((device) => (
-          <div key={device.alias} className="row-line">
+          <div key={`${device.deviceId}:${device.label}:${device.lastActiveDate}`} className="row-line">
             <span>
-              {device.alias}
+              {device.label}
               <span className="subline"> {device.lastActiveDate}</span>
             </span>
             <button
               type="button"
               className="linkish"
-              disabled={device.current || snapshot.license.unbindsRemaining <= 0}
-              onClick={() => void dispatch({ type: "unbind-device", alias: device.alias })}
+              disabled={device.current || device.deviceId.length === 0 || snapshot.license.unbindsRemaining <= 0}
+              onClick={() => void dispatch({ type: "unbind-device", deviceId: device.deviceId })}
             >
               {device.current ? "本机" : "解绑旧设备"}
             </button>

@@ -48,7 +48,7 @@ export type ExtRequest =
       provider: ByokProvider;
     }
   | { type: "activate-license"; code: string; region: LicenseRegion }
-  | { type: "unbind-device"; alias: string }
+  | { type: "unbind-device"; deviceId: string }
   | { type: "set-sync"; enabled: boolean }
   | { type: "set-all-sites"; enabled: boolean }
   | { type: "export-ledger"; format: "json" | "csv" }

@@ -1,6 +1,6 @@
 import { monthlyPassAllowance } from "@aegis/core";
 import { describe, expect, it } from "vitest";
-import { createPersisted, withLocalCapabilities } from "./model";
+import { createPersisted, withLocalCapabilities, type Persisted } from "./model";
 import { capabilityTier, isPublicBeta } from "./release";
 import { apiBaseUrl, webBaseUrl } from "./endpoints";
 
@@ -26,6 +26,31 @@ describe("public beta release gate", () => {
       },
     };
     expect(withLocalCapabilities(spent, "public_beta").focus.lock.passesRemaining).toBe(0);
+  });
+
+  it("reads an older license record into the current device fields", () => {
+    const state = createPersisted(Date.parse("2026-11-20T03:00:00.000Z"), "UTC");
+    const legacy = {
+      ...state,
+      license: {
+        tier: "pro",
+        region: "cn",
+        proPlusHalfPrice: true,
+        proPlusSyncEnabled: false,
+        devices: [{ alias: "旧电脑", lastActiveDate: "2026-11-01", current: true }],
+        unbindsRemaining: 2,
+        lastError: "",
+      },
+    } as unknown as Persisted;
+    const next = withLocalCapabilities(legacy, undefined);
+    expect(next.license.licenseKey).toBe("");
+    expect(next.license.proPlusDiscountEligible).toBe(true);
+    expect(next.license.tier).toBe("pro");
+    expect(next.license.devices).toEqual([
+      { deviceId: "", label: "旧电脑", lastActiveDate: "2026-11-01", current: true },
+    ]);
+    expect(next.license).not.toHaveProperty("proPlusHalfPrice");
+    expect(next.license.devices[0]).not.toHaveProperty("alias");
   });
 
   it("reads API and site origins from build-time values", () => {

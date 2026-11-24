@@ -12,6 +12,12 @@ export const PUBLIC_JSON_HEADERS = {
   "referrer-policy": "no-referrer",
 } as const;
 
+/** Public JSON plus `no-store`. Used by every `/v1/license/*` response. */
+export const LICENSE_JSON_HEADERS = {
+  "cache-control": "no-store",
+  ...PUBLIC_JSON_HEADERS,
+} as const;
+
 type Status = 200 | 400 | 401 | 404 | 409 | 422 | 429;
 
 export function json(
@@ -31,9 +37,14 @@ export function rejectPayload(
   return json(c, { ok: false, errorCode: "PAYLOAD_REJECTED" }, 400, headers);
 }
 
-export function preflight(c: Context<AppEnv>, methods: string): Response {
+export function preflight(
+  c: Context<AppEnv>,
+  methods: string,
+  headers: Readonly<Record<string, string>> = {},
+): Response {
   return c.body(null, 204, {
     ...PUBLIC_JSON_HEADERS,
+    ...headers,
     "access-control-allow-methods": methods,
     "access-control-allow-headers": "content-type",
   });
