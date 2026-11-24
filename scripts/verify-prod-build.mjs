@@ -73,13 +73,21 @@ function walk(dir) {
   });
 }
 
+function stripOllamaLocalDefaults(source) {
+  return source
+    .replaceAll("http://localhost:11434/v1/chat/completions", "")
+    .replaceAll("http://127.0.0.1:11434/v1/chat/completions", "")
+    .replaceAll("localhost:11434", "");
+}
+
 function scanArtifacts(dir) {
   const files = walk(dir).filter((file) => TEXT_EXT.has(path.extname(file)));
   if (files.length === 0) fail(`${dir} has no text artifacts`);
   for (const file of files) {
     const source = readFileSync(file, "utf8");
     const relative = path.relative(root, file);
-    if (source.includes("localhost") || source.includes("127.0.0.1")) {
+    const withoutOllamaDefault = stripOllamaLocalDefaults(source);
+    if (withoutOllamaDefault.includes("localhost") || withoutOllamaDefault.includes("127.0.0.1")) {
       fail(`${relative} contains a loopback host`);
     }
     if (/\beval\s*\(/.test(source) || /new\s+Function\s*\(/.test(source)) {

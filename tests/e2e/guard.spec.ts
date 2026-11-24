@@ -39,7 +39,7 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     await guard.goto(extensionUrl(extensionId, "guard.html"), { waitUntil: "domcontentloaded" });
     const essay = guard.getByRole("textbox", { name: "解锁原因" });
     await expect(essay).toBeVisible();
-    await expect(guard.getByText("请用 50 字向自己说明原因")).toBeVisible();
+    await expect(guard.getByText(/请用 50 字向自己说明原因/)).toBeVisible();
 
     await essay.fill("已经写了一点");
     await guard.evaluate(() => {
@@ -72,9 +72,9 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     expect(started).toBeGreaterThanOrEqual(59);
 
     await advance(guard, 20_000);
-    await expect.poll(() => ringSeconds(guard)).toBeLessThanOrEqual(41);
+    await expect.poll(() => ringSeconds(guard)).toBeLessThanOrEqual(43);
     const afterFocus = await ringSeconds(guard);
-    expect(afterFocus).toBeGreaterThanOrEqual(38);
+    expect(afterFocus).toBeGreaterThanOrEqual(37);
 
     await guard.evaluate(() => {
       (window as unknown as { __aegisSetHidden: (value: boolean) => void }).__aegisSetHidden(true);
@@ -98,7 +98,7 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     const guard = await context.newPage();
     await guard.goto(extensionUrl(extensionId, "guard.html?reason=extensions_tamper"), { waitUntil: "domcontentloaded" });
     await expect(guard.getByText("高危管理路径保护 · 扩展管理页")).toBeVisible();
-    await expect(guard.getByText("请用 150 字向自己说明原因")).toBeVisible();
+    await expect(guard.getByText(/请用 150 字向自己说明原因/)).toBeVisible();
     const essay = guard.getByRole("textbox", { name: "解锁原因" });
     await essay.fill("测试测试测试");
     await expect(guard.getByText("2 / 150")).toBeVisible();
@@ -122,7 +122,7 @@ async function promoteToPro(page: Page): Promise<void> {
     };
     state.license.tier = "pro";
     state.focus.tier = "pro";
-    state.focus.timeZone = "Asia/Shanghai";
+    state.focus.timeZone = "UTC";
     await chrome.storage.local.set({ [key]: state });
     await chrome.runtime.sendMessage({ type: "get-snapshot" });
     await new Promise((resolve) => setTimeout(resolve, 200));

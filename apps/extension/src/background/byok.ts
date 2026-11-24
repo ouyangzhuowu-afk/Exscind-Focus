@@ -1,6 +1,7 @@
 import type { ByokSanitizedPayload, ByokSource, IntentVerdictKind } from "@aegis/core";
 import { BYOK_PAYLOAD_KEYS, buildByokPayload } from "@aegis/core";
 import type { ByokProvider } from "../shared/model";
+import { ollamaDefaultEndpoint } from "../shared/ollama";
 
 export function byokModel(provider: ByokProvider): string {
   switch (provider) {
@@ -71,9 +72,7 @@ export function verdictFromByokResponse(json: unknown): IntentVerdictKind | null
 
 export const BYOK_TIMEOUT_MS = 8_000;
 
-const OLLAMA_DEFAULT_ENDPOINT = "http://localhost:11434/v1/chat/completions";
-
-export { OLLAMA_DEFAULT_ENDPOINT };
+export const OLLAMA_DEFAULT_ENDPOINT = ollamaDefaultEndpoint();
 
 export async function testByokConnection(input: {
   provider: ByokProvider;
@@ -131,7 +130,7 @@ export async function testByokConnection(input: {
       ok: false,
       message:
         input.provider === "ollama"
-          ? "当前连不上本地 Ollama。请确认它已启动，地址为 http://localhost:11434。"
+          ? "当前连不上本地 Ollama。请确认它已启动，默认地址为本机 11434 端口。"
           : "连接超时或网络中断。请稍后重试，或先确认本机可以访问该地址。",
     };
   } finally {

@@ -86,7 +86,6 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
       window.removeEventListener("blur", markAway);
     };
     // Restart only when the cooldown phase itself begins.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, phaseKind]);
 
   const freeElapsed = snapshot?.focus.phase.kind === "free_countdown" ? snapshot.focus.phase.elapsedMs : 0;

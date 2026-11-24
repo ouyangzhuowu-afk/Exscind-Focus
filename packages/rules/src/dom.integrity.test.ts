@@ -272,20 +272,6 @@ const FIXTURES: Record<string, string> = {
   `,
 };
 
-function siteOf(ruleId: string): SiteId {
-  const siteId = ruleId.split(".")[0];
-  switch (siteId) {
-    case "bilibili":
-    case "youtube":
-    case "zhihu":
-    case "x":
-    case "xiaohongshu":
-      return siteId;
-    default:
-      throw new Error(`Unknown site in ${ruleId}`);
-  }
-}
-
 function mount(site: SiteId, route: string, html: string, active = true): void {
   document.head.replaceChildren();
   document.body.innerHTML = html;
