@@ -5,6 +5,11 @@ import { generateAllSitesCss, generateSiteCss } from "./generateCss";
 import { ALL_SITES_CSS, BUNDLED_RULES_MANIFEST, SITE_CSS, presetSiteOrder } from "./index";
 import { packagePath } from "./packagePath";
 
+/** Git autocrlf checks text out as CRLF on Windows. Generated CSS is LF. */
+function readCommitted(relative: string): string {
+  return readFileSync(packagePath(relative), "utf8").replace(/\r\n/g, "\n");
+}
+
 describe("generateCss", () => {
   it("gates every hide on data-aegis-active and the site", () => {
     for (const siteId of presetSiteOrder) {
@@ -68,11 +73,11 @@ describe("generateCss", () => {
 
   it("matches the committed static stylesheets", () => {
     for (const siteId of presetSiteOrder) {
-      const file = readFileSync(packagePath(`css/${siteId}.css`), "utf8");
+      const file = readCommitted(`css/${siteId}.css`);
       expect(file).toBe(generateSiteCss(BUNDLED_RULES_MANIFEST, siteId));
       expect(file).toBe(SITE_CSS[siteId]);
     }
-    const all = readFileSync(packagePath("css/all-sites.css"), "utf8");
+    const all = readCommitted("css/all-sites.css");
     expect(all).toBe(ALL_SITES_CSS);
     expect(all).toBe(generateAllSitesCss(BUNDLED_RULES_MANIFEST));
     for (const siteId of presetSiteOrder) {
