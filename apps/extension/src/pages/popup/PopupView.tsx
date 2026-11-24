@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SiteId } from "@aegis/core";
 import { isFocusLocked, zhCN } from "@aegis/core";
-import { classifyUrl } from "@aegis/rules";
+import { classifyUrl, presetSiteOrder } from "@aegis/rules";
 import type { ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { todayEntry } from "../../shared/model";
@@ -70,11 +70,17 @@ export function PauseValve({
   );
 }
 
+function toggleSite(sites: readonly SiteId[], site: SiteId): SiteId[] {
+  if (sites.includes(site)) return sites.filter((item) => item !== site);
+  return [...sites, site];
+}
+
 interface PopupViewProps {
   snapshot: PublicSnapshot;
   tabUrl: string;
   tabId: number;
   nowMs: number;
+  error: string;
   dispatch: (command: ExtRequest) => void;
   onLedger: () => void;
   onSettings: () => void;
@@ -86,6 +92,7 @@ export function PopupView({
   tabUrl,
   tabId,
   nowMs,
+  error,
   dispatch,
   onLedger,
   onSettings,
@@ -93,6 +100,7 @@ export function PopupView({
 }: PopupViewProps) {
   const [minutes, setMinutes] = useState<25 | 45 | 60>(25);
   const [goal, setGoal] = useState("");
+  const [sitesOpen, setSitesOpen] = useState(false);
   const classified = classifyUrl(tabUrl);
   const locked = isFocusLocked(snapshot.focus.lock, nowMs);
   const siteOn =
@@ -117,6 +125,11 @@ export function PopupView({
     snapshot.focus.lock.lockUntilMs === null
       ? 0
       : Math.max(0, snapshot.focus.lock.lockUntilMs - nowMs);
+  const intentRemainMs =
+    snapshot.intentActive && snapshot.intentEndsAtMs !== null
+      ? Math.max(0, snapshot.intentEndsAtMs - nowMs)
+      : 0;
+  const intentRemainMinutes = intentRemainMs > 0 ? Math.max(1, Math.ceil(intentRemainMs / 60_000)) : 0;
 
   return (
     <div className="popup">
@@ -124,6 +137,11 @@ export function PopupView({
         <Wordmark />
         <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
       </header>
+      {error ? (
+        <p className="error-bar" role="alert">
+          {error}
+        </p>
+      ) : null}
       {isPublicBeta() ? (
         <p className="beta-tag">
           {PUBLIC_BETA_LABEL_ZH}
@@ -145,6 +163,33 @@ export function PopupView({
               onChange={(enabled) => dispatch({ type: "set-purification", enabled })}
             />
           </div>
+          <button
+            type="button"
+            className="site-manage"
+            aria-expanded={sitesOpen}
+            onClick={() => setSitesOpen((open) => !open)}
+          >
+            管理 5 个站点
+          </button>
+          {sitesOpen ? (
+            <ul className="site-list">
+              {presetSiteOrder.map((site) => (
+                <li key={site} className="site-row">
+                  <span>{SITE_LABEL[site]}</span>
+                  <ExscindToggle
+                    pressed={snapshot.settings.enabledSites.includes(site)}
+                    label={SITE_LABEL[site]}
+                    onChange={() =>
+                      dispatch({
+                        type: "save-sites",
+                        sites: toggleSite(snapshot.settings.enabledSites, site),
+                      })
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </section>
         <section className={locked ? "card locked" : "card"}>
           <h2>专注锁</h2>
@@ -184,24 +229,45 @@ export function PopupView({
           )}
         </section>
         <section className="card">
-          <form
-            className="intent-row"
-            onSubmit={(event) => {
-              event.preventDefault();
-              dispatch({ type: "start-intent", goal });
-            }}
-          >
-            <input
-              className="field"
-              value={goal}
-              placeholder={zhCN.intent.goalPlaceholder}
-              onChange={(event) => setGoal(event.target.value)}
-              aria-label={zhCN.intent.goalPlaceholder}
-            />
-            <button type="submit" className="icon-btn" aria-label="开始意图会话">
-              <IconEnter />
-            </button>
-          </form>
+          {snapshot.intentActive ? (
+            <div className="intent-active">
+              <h2>意图会话</h2>
+              <p className="intent-goal">{snapshot.intentGoal}</p>
+              <p className="countdown mono">{intentRemainMinutes} 分钟</p>
+              <button
+                type="button"
+                className="btn-line"
+                onClick={() =>
+                  dispatch({
+                    type: "intent-action",
+                    action: "end",
+                    host: page?.host ?? "",
+                  })
+                }
+              >
+                结束会话
+              </button>
+            </div>
+          ) : (
+            <form
+              className="intent-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                dispatch({ type: "start-intent", goal });
+              }}
+            >
+              <input
+                className="field"
+                value={goal}
+                placeholder={zhCN.intent.goalPlaceholder}
+                onChange={(event) => setGoal(event.target.value)}
+                aria-label={zhCN.intent.goalPlaceholder}
+              />
+              <button type="submit" className="icon-btn" aria-label="开始意图会话">
+                <IconEnter />
+              </button>
+            </form>
+          )}
           {snapshot.freeIntentRemaining >= 0 ? (
             <p className="hint">{zhCN.intent.freeQuota(snapshot.freeIntentRemaining)}</p>
           ) : null}

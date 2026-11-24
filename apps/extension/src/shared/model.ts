@@ -105,6 +105,7 @@ export interface PublicSnapshot {
   license: LicenseState;
   intentGoal: string;
   intentActive: boolean;
+  intentEndsAtMs: number | null;
   freeIntentRemaining: number;
   pauses: PagePause[];
   today: string;
@@ -265,6 +266,7 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
     license: state.license,
     intentGoal: active && session ? session.goal : "",
     intentActive: active,
+    intentEndsAtMs: active && session ? session.endsAtMs : null,
     freeIntentRemaining: freeIntentRemaining(state, today),
     pauses: state.pauses,
     today,

@@ -295,6 +295,66 @@ textarea:focus-visible {
   color: var(--aegis-text-secondary);
 }
 
+.error-bar {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--aegis-ochre);
+  border-bottom: 1px solid var(--aegis-border);
+  background: color-mix(in srgb, var(--aegis-ochre) 8%, transparent);
+}
+
+.site-manage {
+  margin-top: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--aegis-text-secondary);
+  font-size: 12px;
+  padding: 0;
+  text-align: left;
+}
+
+.site-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--aegis-border);
+  padding-top: 10px;
+}
+
+.site-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.intent-active h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.intent-goal {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.intent-active .countdown {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.intent-active .btn-line {
+  width: 100%;
+}
+
 .footer {
   height: 44px;
   border-top: 1px solid var(--aegis-border);
@@ -445,6 +505,49 @@ textarea:focus-visible {
 
 .pass button:disabled {
   opacity: 0.55;
+}
+
+.pass-confirm {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+}
+
+.pass-confirm .confirm-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--aegis-text);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.confirm-actions .btn-line,
+.confirm-actions .btn-ochre {
+  flex: 1;
+  height: 36px;
+}
+
+.result-card {
+  margin-top: 8px;
+  padding: 20px;
+  border: 1px solid var(--aegis-border);
+  border-radius: 10px;
+  background: var(--aegis-surface);
+}
+
+.result-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.result-card .btn-primary {
+  margin-top: 16px;
 }
 
 .ring-wrap {

@@ -17,6 +17,7 @@ export function PopupRoot() {
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
   const [tab, setTab] = useState<{ id: number; url: string }>({ id: -1, url: "" });
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [error, setError] = useState("");
 
   useEffect(() => {
     void send({ type: "get-snapshot" }).then((reply) => {
@@ -47,6 +48,8 @@ export function PopupRoot() {
   function dispatch(command: ExtRequest) {
     void send(command).then((reply) => {
       if (reply?.snapshot) setSnapshot(reply.snapshot);
+      if (!reply) return;
+      setError(reply.ok ? "" : reply.error || "操作没有完成，请稍后再试。");
     });
   }
 
@@ -56,6 +59,7 @@ export function PopupRoot() {
       tabUrl={tab.url}
       tabId={tab.id}
       nowMs={nowMs}
+      error={error}
       dispatch={dispatch}
       onLedger={() => {
         void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#ledger") });
