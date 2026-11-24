@@ -8,6 +8,7 @@ import type {
   LedgerTotals,
   LicenseRegion,
   LicenseTier,
+  PageRouteId,
   SiteId,
 } from "@aegis/core";
 import {
@@ -88,6 +89,8 @@ export interface Persisted {
   deviceHash: string;
   remoteCss: string;
   remoteVersion: string;
+  /** Last remote manifest routes with status `degraded`. Empty until a manifest says otherwise. */
+  degradedRoutes: PageRouteId[];
   focusAccrualFromMs: number | null;
 }
 
@@ -145,6 +148,7 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
     deviceHash: "",
     remoteCss: "",
     remoteVersion: "",
+    degradedRoutes: [],
     focusAccrualFromMs: null,
   };
 }
@@ -294,6 +298,7 @@ export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
         path: pause.path,
         untilMs: pause.untilMs,
       })),
+    degradedRoutes: Array.isArray(state.degradedRoutes) ? [...state.degradedRoutes] : [],
   };
 }
 

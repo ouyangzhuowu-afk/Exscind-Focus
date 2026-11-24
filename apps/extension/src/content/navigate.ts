@@ -40,7 +40,9 @@ export function planNavigation(href: string, context: NavigationContext): Naviga
     (pause) => pause.host === host && pause.path === path && pause.untilMs > context.nowMs,
   );
   const siteEnabled = context.mirror.enabledSites.includes(classified.site);
-  const purificationOn = context.mirror.purificationEnabled && siteEnabled && !paused;
+  const routeDegraded = context.mirror.degradedRoutes.includes(classified.route);
+  const purificationOn =
+    context.mirror.purificationEnabled && siteEnabled && !paused && !routeDegraded;
   const redirectUrl =
     purificationOn && classified.route === "youtube.shorts" && classified.redirectUrl
       ? classified.redirectUrl
@@ -84,4 +86,6 @@ export function watchHistory(win: Window, onChange: () => void): void {
   win.addEventListener("popstate", onChange);
   win.addEventListener("yt-navigate-finish", onChange);
   win.addEventListener("hashchange", onChange);
+  const navigation = (win as Window & { navigation?: EventTarget }).navigation;
+  navigation?.addEventListener("navigatesuccess", onChange);
 }

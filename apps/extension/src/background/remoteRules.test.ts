@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { compileRemoteManifest } from "./remoteRules";
+import { compileRemoteManifest, fetchRemoteRules } from "./remoteRules";
+import { RULES_URL } from "../shared/endpoints";
+
+const home = {
+  id: "x.home",
+  selector: ".noise",
+  routePattern: "^/home",
+  version: "1",
+  status: "active",
+  scope: "similar_path",
+  hides: [".noise"],
+  preserves: ["input"],
+  page: "x.home",
+};
 
 const base = {
   schemaVersion: 1,
@@ -8,30 +21,39 @@ const base = {
     {
       siteId: "x",
       hostPatterns: ["x.com"],
-      rules: [
-        {
-          id: "x.home",
-          selector: ".noise",
-          routePattern: "^/home",
-          version: "1",
-          status: "active",
-          scope: "site",
-          hides: [".noise"],
-          preserves: ["input"],
-        },
-      ],
+      rules: [home],
     },
   ],
 };
 
 describe("remote rule compilation", () => {
-  it("emits safe css and skips degraded rules", () => {
-    expect(compileRemoteManifest(base)).toContain(".noise{display:none!important}");
+  it("emits route-gated css and leaves active routes out of the breaker", () => {
+    const compiled = compileRemoteManifest(base);
+    expect(compiled.version).toBe("9");
+    expect(compiled.css).toContain(
+      'html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-route="x.home"] .noise',
+    );
+    expect(compiled.css).not.toContain(".noise{display:none!important}");
+    expect(compiled.degradedRoutes).toEqual([]);
+  });
+
+  it("drops degraded selectors and records that route for the static sheet", () => {
     const degraded = structuredClone(base);
     const rule = degraded.sites[0]?.rules[0];
     if (!rule) throw new Error("missing rule");
     rule.status = "degraded";
-    expect(compileRemoteManifest(degraded)).toBe("");
+    const explore = structuredClone(home);
+    explore.id = "x.explore";
+    explore.page = "x.explore";
+    explore.selector = ".trends";
+    explore.hides = [".trends"];
+    explore.routePattern = "^/explore";
+    explore.status = "degraded";
+    degraded.sites[0]?.rules.push(explore);
+    const compiled = compileRemoteManifest(degraded);
+    expect(compiled.css).not.toContain(".noise");
+    expect(compiled.css).not.toContain(".trends");
+    expect(compiled.degradedRoutes).toEqual(["x.home", "x.explore"]);
   });
 
   it("rejects unsafe selectors before any css is emitted", () => {
@@ -39,6 +61,23 @@ describe("remote rule compilation", () => {
     const rule = unsafe.sites[0]?.rules[0];
     if (!rule) throw new Error("missing rule");
     rule.selector = "div;@import";
+    rule.hides = ["div;@import"];
     expect(() => compileRemoteManifest(unsafe)).toThrow(/Unsafe/);
+  });
+
+  it("returns the pack from a manifest response and nothing when the request fails", async () => {
+    const ok = await fetchRemoteRules(async (input) => {
+      expect(String(input)).toBe(RULES_URL);
+      return new Response(JSON.stringify(base), { status: 200 });
+    });
+    expect(ok?.degradedRoutes).toEqual([]);
+    expect(ok?.css).toContain("[data-aegis-route=\"x.home\"]");
+
+    const failed = await fetchRemoteRules(async () => new Response("no", { status: 503 }));
+    expect(failed).toBeNull();
+    const thrown = await fetchRemoteRules(async () => {
+      throw new Error("offline");
+    });
+    expect(thrown).toBeNull();
   });
 });

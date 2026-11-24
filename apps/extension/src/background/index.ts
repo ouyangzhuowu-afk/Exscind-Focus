@@ -2,7 +2,9 @@ import {
   FREE_MAX_LOCK_MS,
   isProTier,
   reduceFocus,
+  type PageRouteId,
 } from "@aegis/core";
+import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
 import { scheduleAlarms } from "./alarms";
 import { handleCommand } from "./commands";
 import { syncOptionalIntentFromChrome } from "./optionalIntent";
@@ -14,6 +16,7 @@ import type { Persisted } from "../shared/model";
 import { createPersisted, mirrorFromState, PERSIST_KEY, toSnapshot, withLocalCapabilities } from "../shared/model";
 import { capabilityTier } from "../shared/release";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
+import { FIVE_SITE_HOSTS } from "../shared/hosts";
 import { randomHex, sha256Hex } from "../shared/hash";
 import { localTimeZone } from "../shared/scheduleTime";
 
@@ -31,6 +34,7 @@ async function readPersisted(): Promise<Persisted> {
   if (next.deviceHash.length < 16) {
     next = { ...next, deviceHash: await sha256Hex(randomHex(32)) };
   }
+  if (!Array.isArray(next.degradedRoutes)) next = { ...next, degradedRoutes: [] };
   return withLocalCapabilities(next);
 }
 
@@ -53,15 +57,44 @@ async function broadcast(state: Persisted, nowMs: number): Promise<void> {
   );
 }
 
-async function paintRemote(css: string): Promise<void> {
-  if (!css) return;
-  const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
+export interface RemotePaint {
+  prevCss: string;
+  nextCss: string;
+}
+
+export function planRemoteUpdate(
+  state: Persisted,
+  remote: { css: string; version: string; degradedRoutes: readonly PageRouteId[] },
+): { state: Persisted; paint: RemotePaint | null } {
+  const next: Persisted = {
+    ...state,
+    remoteCss: remote.css,
+    remoteVersion: remote.version,
+    degradedRoutes: [...remote.degradedRoutes],
+  };
+  if (remote.version === BUNDLED_RULES_MANIFEST.version) return { state: next, paint: null };
+  if (state.remoteVersion === remote.version && state.remoteCss === remote.css) {
+    return { state: next, paint: null };
+  }
+  return { state: next, paint: { prevCss: state.remoteCss, nextCss: remote.css } };
+}
+
+export async function paintRemote(
+  queryTabs: (queryInfo: { url: string[] }) => Promise<readonly { id?: number | undefined }[]>,
+  scripting: {
+    removeCSS: (details: { target: { tabId: number }; css: string }) => Promise<unknown>;
+    insertCSS: (details: { target: { tabId: number }; css: string }) => Promise<unknown>;
+  },
+  prevCss: string,
+  nextCss: string,
+): Promise<void> {
+  const tabs = await queryTabs({ url: [...FIVE_SITE_HOSTS] });
   await Promise.all(
     tabs.map(async (tab) => {
       if (tab.id === undefined) return;
-      await chrome.scripting
-        .insertCSS({ target: { tabId: tab.id }, css })
-        .catch(() => undefined);
+      const target = { tabId: tab.id };
+      if (prevCss) await scripting.removeCSS({ target, css: prevCss }).catch(() => undefined);
+      if (nextCss) await scripting.insertCSS({ target, css: nextCss }).catch(() => undefined);
     }),
   );
 }
@@ -80,8 +113,19 @@ async function onAlarm(name: string): Promise<void> {
   if (name === "rules-refresh" || name === "startup") {
     const remote = await fetchRemoteRules(fetch);
     if (remote) {
-      state = { ...state, remoteCss: remote.css, remoteVersion: remote.version };
-      await paintRemote(remote.css);
+      const planned = planRemoteUpdate(state, remote);
+      state = planned.state;
+      if (planned.paint) {
+        await paintRemote(
+          (queryInfo) => chrome.tabs.query(queryInfo),
+          {
+            removeCSS: (details) => chrome.scripting.removeCSS(details),
+            insertCSS: (details) => chrome.scripting.insertCSS(details),
+          },
+          planned.paint.prevCss,
+          planned.paint.nextCss,
+        );
+      }
     }
   }
   const projected = await handleCommand(state, { type: "get-snapshot" }, {

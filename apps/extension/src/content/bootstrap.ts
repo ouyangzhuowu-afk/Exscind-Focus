@@ -46,27 +46,20 @@ export function startBootstrap(win: Window): void {
   win.addEventListener("DOMContentLoaded", () => {
     report(win, false);
   });
-  const observer = new MutationObserver(() => {
-    if (win.location.href !== href) sync();
-  });
-  observer.observe(win.document.documentElement, { childList: true, subtree: true });
   win.setInterval(() => {
     if (win.location.href !== href) sync();
-  }, 500);
+  }, 1000);
 
   const api = browser();
   api?.storage?.local.get(MIRROR_STORAGE_KEY, (stored) => {
     const raw = stored[MIRROR_STORAGE_KEY];
-    if (typeof raw === "string") {
-      win.localStorage.setItem(MIRROR_STORAGE_KEY, raw);
-      sync();
-    }
+    if (typeof raw !== "string") return;
+    writeMirror(win.localStorage, readMirror({ getItem: () => raw }));
+    sync();
   });
-  api?.runtime.onMessage.addListener((message: { type?: string; mirror?: SyncMirror; active?: boolean }, _sender, sendResponse) => {
+  api?.runtime.onMessage.addListener((message: { type?: string; mirror?: SyncMirror }, _sender, sendResponse) => {
     if (message?.type === "sync-mirror" && message.mirror) {
       writeMirror(win.localStorage, message.mirror);
-      if (message.active === false) delete win.document.documentElement.dataset.aegisActive;
-      if (message.active === true) win.document.documentElement.dataset.aegisActive = "1";
       sync();
     }
     sendResponse({ ok: true });
