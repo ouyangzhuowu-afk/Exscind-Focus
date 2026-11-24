@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyNavigationPlan, commitNavigation, planNavigation, watchHistory } from "./navigate";
-import { defaultMirror } from "../shared/mirror";
+import { defaultMirror, readMirror } from "../shared/mirror";
 
 const active = {
   mirror: defaultMirror(),
@@ -69,5 +69,72 @@ describe("bootstrap navigation", () => {
     window.dispatchEvent(new PopStateEvent("popstate"));
     window.dispatchEvent(new Event("yt-navigate-finish"));
     expect(hits).toBe(4);
+  });
+
+  it("drops data-aegis-active for a degraded route and restores it when the route is clear", () => {
+    const broken = planNavigation("https://x.com/home", {
+      mirror: { ...defaultMirror(), degradedRoutes: ["x.home"] },
+      nowMs: 1_000,
+    });
+    expect(broken.route).toBe("x.home");
+    expect(broken.active).toBe(false);
+    const root = document.createElement("html");
+    applyNavigationPlan(root, broken);
+    expect(root.dataset.aegisActive).toBeUndefined();
+
+    const other = planNavigation("https://x.com/explore", {
+      mirror: { ...defaultMirror(), degradedRoutes: ["x.home"] },
+      nowMs: 1_000,
+    });
+    expect(other.route).toBe("x.explore");
+    expect(other.active).toBe(true);
+
+    const shorts = planNavigation("https://www.youtube.com/shorts/dQw4w9WgXcQ", {
+      mirror: { ...defaultMirror(), degradedRoutes: ["youtube.shorts"] },
+      nowMs: 1_000,
+    });
+    expect(shorts.active).toBe(false);
+    expect(shorts.redirectUrl).toBeNull();
+
+    const restored = planNavigation("https://x.com/home", active);
+    applyNavigationPlan(root, restored);
+    expect(restored.active).toBe(true);
+    expect(root.dataset.aegisActive).toBe("1");
+  });
+
+  it("treats a mirror saved before degraded routes existed as fully active", () => {
+    const mirror = readMirror({
+      getItem: () =>
+        JSON.stringify({
+          purificationEnabled: true,
+          enabledSites: ["x"],
+          pauses: [],
+        }),
+    });
+    expect(mirror.degradedRoutes).toEqual([]);
+    const plan = planNavigation("https://x.com/home", { mirror, nowMs: 1_000 });
+    expect(plan.active).toBe(true);
+  });
+
+  it("follows window.navigation when the browser provides it", () => {
+    let hits = 0;
+    let navListener: (() => void) | undefined;
+    const win = {
+      history: {
+        pushState: () => undefined,
+        replaceState: () => undefined,
+      },
+      addEventListener: () => undefined,
+      navigation: {
+        addEventListener: (_type: string, listener: () => void) => {
+          navListener = listener;
+        },
+      },
+    } as unknown as Window;
+    watchHistory(win, () => {
+      hits += 1;
+    });
+    navListener?.();
+    expect(hits).toBe(1);
   });
 });

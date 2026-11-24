@@ -1,9 +1,11 @@
-import type { SiteId } from "@aegis/core";
+import type { PageRouteId, SiteId } from "@aegis/core";
 
 export interface SyncMirror {
   purificationEnabled: boolean;
   enabledSites: SiteId[];
   pauses: readonly { host: string; path: string; untilMs: number }[];
+  /** Routes whose remote manifest status is `degraded`. Static CSS stops while listed. */
+  degradedRoutes: readonly PageRouteId[];
 }
 
 export const MIRROR_STORAGE_KEY = "aegis.mirror";
@@ -21,6 +23,7 @@ export function defaultMirror(): SyncMirror {
     purificationEnabled: true,
     enabledSites: [...ALL_SITES],
     pauses: [],
+    degradedRoutes: [],
   };
 }
 
@@ -33,6 +36,7 @@ export function readMirror(storage: Pick<Storage, "getItem">): SyncMirror {
       purificationEnabled: parsed.purificationEnabled !== false,
       enabledSites: parsed.enabledSites,
       pauses: Array.isArray(parsed.pauses) ? parsed.pauses : [],
+      degradedRoutes: Array.isArray(parsed.degradedRoutes) ? parsed.degradedRoutes : [],
     };
   } catch {
     return fallback;

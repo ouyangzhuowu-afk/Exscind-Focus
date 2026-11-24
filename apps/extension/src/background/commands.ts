@@ -414,7 +414,7 @@ export async function handleCommand(
           domain: page.host,
           pageType: classified?.route ?? "unknown",
           ruleId: classified?.route ?? "none",
-          ruleVersion: BUNDLED_RULES_MANIFEST.version,
+          ruleVersion: state.remoteVersion || BUNDLED_RULES_MANIFEST.version,
           dayBucket: bucket,
         });
         if (payload) {
