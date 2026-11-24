@@ -1,7 +1,9 @@
 import {
   CIRCUIT_UNIQUE_LIMIT,
   CIRCUIT_WINDOW_MS,
+  DAY_MS,
   DEVICE_LIMIT,
+  FEEDBACK_BURST_WINDOW_MS,
   UNBIND_LIMIT,
   UNBIND_WINDOW_MS,
   isUtcDate,
@@ -20,6 +22,7 @@ import type {
   LicenseRecord,
   MaskedDeviceRecord,
   PauseRecord,
+  RecordTempPauseResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
@@ -58,6 +61,7 @@ export interface MemoryInspection {
     active: boolean;
   }[];
   unbindCount: number;
+  feedbackVoteCount: number;
 }
 
 function mask(device: DeviceRow): MaskedDeviceRecord {
@@ -83,6 +87,8 @@ export class MemoryStorage implements Storage {
   private readonly topUps = new Map<string, TopUpRecord>();
   private readonly devices: DeviceRow[] = [];
   private readonly unbinds: UnbindRow[] = [];
+  private readonly feedbackVotes = new Map<string, number>();
+  private readonly feedbackIpWindows = new Map<string, number>();
 
   async getManifest(): Promise<RulesManifest> {
     return cloneManifest(this.manifest);
@@ -97,7 +103,16 @@ export class MemoryStorage implements Storage {
     ruleVersion: string;
     dayBucket: string;
     nowMs: number;
-  }): Promise<{ uniqueCount: number; degraded: boolean }> {
+    voterHash: string;
+    ipHash: string;
+  }): Promise<RecordTempPauseResult> {
+    this.pruneFeedbackGuards(input.nowMs);
+    if (!this.claimFeedbackBurst(input.ipHash, input.nowMs)) {
+      return { ok: false, errorCode: "RATE_LIMITED" };
+    }
+    if (!this.claimFeedbackVote(input.voterHash, input.nowMs)) {
+      return { ok: false, errorCode: "RATE_LIMITED" };
+    }
     const key = circuitKey(input.ruleId, input.ruleVersion);
     const bucket = input.dayBucket.toLowerCase();
     const since = input.nowMs - CIRCUIT_WINDOW_MS;
@@ -124,7 +139,7 @@ export class MemoryStorage implements Storage {
         trippedAtMs: input.nowMs,
       });
     }
-    return { uniqueCount, degraded: this.degraded.has(key) };
+    return { ok: true, uniqueCount, degraded: this.degraded.has(key) };
   }
 
   async listDegraded(): Promise<readonly CircuitRecord[]> {
@@ -289,7 +304,33 @@ export class MemoryStorage implements Storage {
         active: row.active,
       })),
       unbindCount: this.unbinds.length,
+      feedbackVoteCount: this.feedbackVotes.size,
     };
+  }
+
+  private pruneFeedbackGuards(nowMs: number): void {
+    for (const [key, atMs] of this.feedbackVotes) {
+      if (nowMs - atMs >= DAY_MS) this.feedbackVotes.delete(key);
+    }
+    for (const [key, atMs] of this.feedbackIpWindows) {
+      if (nowMs - atMs >= DAY_MS) this.feedbackIpWindows.delete(key);
+    }
+  }
+
+  /** One request per IP per short window. The stored key is a hash, not an IP. */
+  private claimFeedbackBurst(ipHash: string, nowMs: number): boolean {
+    const started = this.feedbackIpWindows.get(ipHash);
+    if (started !== undefined && nowMs - started < FEEDBACK_BURST_WINDOW_MS) return false;
+    this.feedbackIpWindows.set(ipHash, nowMs);
+    return true;
+  }
+
+  /** One counted vote per daily hash. A repeat does not open another day bucket. */
+  private claimFeedbackVote(voterHash: string, nowMs: number): boolean {
+    const atMs = this.feedbackVotes.get(voterHash);
+    if (atMs !== undefined && nowMs - atMs < DAY_MS) return false;
+    this.feedbackVotes.set(voterHash, nowMs);
+    return true;
   }
 
   private markActivated(license: LicenseRecord, nowMs: number): void {

@@ -106,6 +106,15 @@ export const seedManifest: RulesManifest = {
   ],
 };
 
+/** Rule ids present in the current manifest (KV document or {@link seedManifest}). */
+export function manifestRuleIds(manifest: RulesManifest): ReadonlySet<string> {
+  const ids = new Set<string>();
+  for (const entry of manifest.sites) {
+    for (const item of entry.rules) ids.add(item.id);
+  }
+  return ids;
+}
+
 export function cloneManifest(manifest: RulesManifest): RulesManifest {
   return {
     schemaVersion: 1,

@@ -3,7 +3,9 @@ import type { Env } from "../env";
 import {
   CIRCUIT_UNIQUE_LIMIT,
   CIRCUIT_WINDOW_MS,
+  DAY_MS,
   DEVICE_LIMIT,
+  FEEDBACK_BURST_WINDOW_MS,
   UNBIND_LIMIT,
   UNBIND_WINDOW_MS,
   isUtcDate,
@@ -21,6 +23,7 @@ import type {
   LicenseRecord,
   MaskedDeviceRecord,
   PauseRecord,
+  RecordTempPauseResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
@@ -111,7 +114,12 @@ export function createCloudflareStorage(env: Env): Storage {
       await kv.put(MANIFEST_KEY, JSON.stringify(manifest));
     },
 
-    async recordTempPause(input) {
+    async recordTempPause(input): Promise<RecordTempPauseResult> {
+      const burst = await claimFeedbackBurst(db, input.ipHash, input.nowMs);
+      if (!burst) return { ok: false, errorCode: "RATE_LIMITED" };
+      const voted = await claimFeedbackVote(db, input.voterHash, input.nowMs);
+      if (!voted) return { ok: false, errorCode: "RATE_LIMITED" };
+
       const since = input.nowMs - CIRCUIT_WINDOW_MS;
       const bucket = input.dayBucket.toLowerCase();
       await db
@@ -156,7 +164,7 @@ export function createCloudflareStorage(env: Env): Storage {
           .run();
         degraded = true;
       }
-      return { uniqueCount, degraded };
+      return { ok: true, uniqueCount, degraded };
     },
 
     async listDegraded() {
@@ -308,42 +316,45 @@ export function createCloudflareStorage(env: Env): Storage {
         .first<{ active_count: number }>();
       const activeCount = Number(counted?.active_count ?? 0);
       if (activeCount >= DEVICE_LIMIT) {
-        const listed = await db
-          .prepare(
-            `SELECT device_id, license_key, label, anonymous_device_hash,
-                    last_active_date, activated_at_ms, active
-             FROM devices
-             WHERE license_key = ? AND active = 1
-             ORDER BY activated_at_ms ASC, device_id ASC`,
-          )
-          .bind(input.licenseKey)
-          .all<DeviceSqlRow>();
-        const devices: MaskedDeviceRecord[] = [];
-        for (const row of listed.results) devices.push(maskRow(row));
-        const limited: ActivateDeviceResult = {
+        return {
           ok: false,
           errorCode: "DEVICE_LIMIT_REACHED",
-          devices,
+          devices: await listActiveDevices(db, input.licenseKey),
         };
-        return limited;
       }
 
       if (existing) {
-        await db.batch([
-          db
-            .prepare(
-              `UPDATE devices
-               SET active = 1, label = ?, last_active_date = ?, activated_at_ms = ?
-               WHERE device_id = ? AND active = 0`,
-            )
-            .bind(input.label, date, input.nowMs, existing.device_id),
-          db
-            .prepare(
-              `UPDATE licenses SET activated_at_ms = ?
-               WHERE license_key = ? AND activated_at_ms IS NULL`,
-            )
-            .bind(input.nowMs, input.licenseKey),
-        ]);
+        const updated = await db
+          .prepare(
+            `UPDATE devices
+             SET active = 1, label = ?, last_active_date = ?, activated_at_ms = ?
+             WHERE device_id = ? AND active = 0
+               AND (SELECT COUNT(*) FROM devices WHERE license_key = ? AND active = 1) < ?`,
+          )
+          .bind(
+            input.label,
+            date,
+            input.nowMs,
+            existing.device_id,
+            input.licenseKey,
+            DEVICE_LIMIT,
+          )
+          .run();
+        if ((updated.meta.changes ?? 0) !== 1) {
+          const limited: ActivateDeviceResult = {
+            ok: false,
+            errorCode: "DEVICE_LIMIT_REACHED",
+            devices: await listActiveDevices(db, input.licenseKey),
+          };
+          return limited;
+        }
+        await db
+          .prepare(
+            `UPDATE licenses SET activated_at_ms = ?
+             WHERE license_key = ? AND activated_at_ms IS NULL`,
+          )
+          .bind(input.nowMs, input.licenseKey)
+          .run();
         return {
           ok: true,
           device: maskRow({
@@ -379,18 +390,11 @@ export function createCloudflareStorage(env: Env): Storage {
         )
         .run();
       if ((inserted.meta.changes ?? 0) !== 1) {
-        const listed = await db
-          .prepare(
-            `SELECT device_id, license_key, label, anonymous_device_hash,
-                    last_active_date, activated_at_ms, active
-             FROM devices WHERE license_key = ? AND active = 1
-             ORDER BY activated_at_ms ASC, device_id ASC`,
-          )
-          .bind(input.licenseKey)
-          .all<DeviceSqlRow>();
-        const devices: MaskedDeviceRecord[] = [];
-        for (const row of listed.results) devices.push(maskRow(row));
-        return { ok: false, errorCode: "DEVICE_LIMIT_REACHED", devices };
+        return {
+          ok: false,
+          errorCode: "DEVICE_LIMIT_REACHED",
+          devices: await listActiveDevices(db, input.licenseKey),
+        };
       }
       await db
         .prepare(
@@ -407,43 +411,46 @@ export function createCloudflareStorage(env: Env): Storage {
 
     async unbindDevice(input) {
       const since = input.nowMs - UNBIND_WINDOW_MS;
-      const counted = await db
-        .prepare(
-          `SELECT COUNT(*) AS unbind_count FROM unbind_events
-           WHERE license_key = ? AND at_ms >= ?`,
-        )
-        .bind(input.licenseKey, since)
-        .first<{ unbind_count: number }>();
-      if (Number(counted?.unbind_count ?? 0) >= UNBIND_LIMIT) {
-        return { ok: false, errorCode: "UNBIND_QUOTA_EXCEEDED", unbindsRemaining: 0 };
-      }
+      // The trigger devices_record_unbind inserts the quota row in this same
+      // statement, so the next writer sees it before its own conditional update.
       const updated = await db
         .prepare(
-          `UPDATE devices SET active = 0
-           WHERE license_key = ? AND device_id = ? AND active = 1`,
+          `UPDATE devices SET active = 0, unbound_at_ms = ?
+           WHERE license_key = ? AND device_id = ? AND active = 1
+             AND (SELECT COUNT(*) FROM unbind_events WHERE license_key = ? AND at_ms >= ?) < ?`,
+        )
+        .bind(
+          input.nowMs,
+          input.licenseKey,
+          input.deviceId,
+          input.licenseKey,
+          since,
+          UNBIND_LIMIT,
+        )
+        .run();
+      // The quota trigger writes the event in this same statement. SQLite's
+      // changes() counts the device row; a positive count means this unbind won.
+      if ((updated.meta.changes ?? 0) > 0) {
+        const after = await db
+          .prepare(
+            `SELECT COUNT(*) AS unbind_count FROM unbind_events
+             WHERE license_key = ? AND at_ms >= ?`,
+          )
+          .bind(input.licenseKey, since)
+          .first<{ unbind_count: number }>();
+        const used = Number(after?.unbind_count ?? UNBIND_LIMIT);
+        const remaining = Math.max(0, UNBIND_LIMIT - used);
+        const result: UnbindDeviceResult = { ok: true, unbindsRemaining: remaining };
+        return result;
+      }
+      const row = await db
+        .prepare(
+          `SELECT active FROM devices WHERE license_key = ? AND device_id = ?`,
         )
         .bind(input.licenseKey, input.deviceId)
-        .run();
-      if ((updated.meta.changes ?? 0) !== 1) {
-        return { ok: false, errorCode: "UNKNOWN_DEVICE" };
-      }
-      await db
-        .prepare(
-          `INSERT INTO unbind_events (license_key, device_id, at_ms) VALUES (?, ?, ?)`,
-        )
-        .bind(input.licenseKey, input.deviceId, input.nowMs)
-        .run();
-      const after = await db
-        .prepare(
-          `SELECT COUNT(*) AS unbind_count FROM unbind_events
-           WHERE license_key = ? AND at_ms >= ?`,
-        )
-        .bind(input.licenseKey, since)
-        .first<{ unbind_count: number }>();
-      const used = Number(after?.unbind_count ?? UNBIND_LIMIT);
-      const remaining = Math.max(0, UNBIND_LIMIT - used);
-      const result: UnbindDeviceResult = { ok: true, unbindsRemaining: remaining };
-      return result;
+        .first<{ active: number }>();
+      if (!row || row.active !== 1) return { ok: false, errorCode: "UNKNOWN_DEVICE" };
+      return { ok: false, errorCode: "UNBIND_QUOTA_EXCEEDED", unbindsRemaining: 0 };
     },
 
     async redeemCnTopUp(input) {
@@ -520,6 +527,69 @@ export function createCloudflareStorage(env: Env): Storage {
       return { ok: false, errorCode: "LICENSE_NOT_ACTIVATED" };
     },
   };
+}
+
+async function listActiveDevices(
+  db: D1Database,
+  licenseKey: string,
+): Promise<MaskedDeviceRecord[]> {
+  const listed = await db
+    .prepare(
+      `SELECT device_id, license_key, label, anonymous_device_hash,
+              last_active_date, activated_at_ms, active
+       FROM devices
+       WHERE license_key = ? AND active = 1
+       ORDER BY activated_at_ms ASC, device_id ASC`,
+    )
+    .bind(licenseKey)
+    .all<DeviceSqlRow>();
+  const devices: MaskedDeviceRecord[] = [];
+  for (const row of listed.results) devices.push(maskRow(row));
+  return devices;
+}
+
+/** True when this request owns the current 1-second window for the IP hash. */
+async function claimFeedbackBurst(
+  db: D1Database,
+  ipHash: string,
+  nowMs: number,
+): Promise<boolean> {
+  await db
+    .prepare(`DELETE FROM feedback_ip_windows WHERE window_started_at_ms <= ?`)
+    .bind(nowMs - DAY_MS)
+    .run();
+  const claimed = await db
+    .prepare(
+      `INSERT INTO feedback_ip_windows (ip_hash, window_started_at_ms)
+       VALUES (?1, ?2)
+       ON CONFLICT(ip_hash) DO UPDATE SET
+         window_started_at_ms = excluded.window_started_at_ms
+       WHERE ?2 - feedback_ip_windows.window_started_at_ms >= ?3`,
+    )
+    .bind(ipHash, nowMs, FEEDBACK_BURST_WINDOW_MS)
+    .run();
+  return (claimed.meta.changes ?? 0) === 1;
+}
+
+/** True when this daily voter hash has not already been counted. */
+async function claimFeedbackVote(
+  db: D1Database,
+  voterHash: string,
+  nowMs: number,
+): Promise<boolean> {
+  await db
+    .prepare(`DELETE FROM feedback_votes WHERE recorded_at_ms <= ?`)
+    .bind(nowMs - DAY_MS)
+    .run();
+  const claimed = await db
+    .prepare(
+      `INSERT INTO feedback_votes (voter_hash, recorded_at_ms)
+       VALUES (?, ?)
+       ON CONFLICT(voter_hash) DO NOTHING`,
+    )
+    .bind(voterHash, nowMs)
+    .run();
+  return (claimed.meta.changes ?? 0) === 1;
 }
 
 async function thisLicense(db: D1Database, licenseKey: string): Promise<LicenseRecord | null> {

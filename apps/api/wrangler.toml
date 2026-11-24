@@ -18,7 +18,8 @@ binding = "RULES_KV"
 id = "00000000000000000000000000000000"
 preview_id = "00000000000000000000000000000000"
 
-# Licenses, devices, top-up codes, pause buckets, circuit breakers.
+# Licenses, devices, top-up codes, pause buckets, circuit breakers,
+# and anonymous feedback vote hashes (no raw IPs).
 # No browsing history, full URLs, user IDs, or raw fingerprints.
 [[d1_databases]]
 binding = "DB"
