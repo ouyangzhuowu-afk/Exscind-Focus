@@ -10,6 +10,7 @@ import { CIRCUIT_WINDOW_MS } from "./domain/time";
 import type { DeclarativeRule, RulesManifest } from "@aegis/core";
 import {
   dayBucket,
+  feedbackIp,
   harness,
   pauseBody,
   postJson,
@@ -63,7 +64,7 @@ describe("GET /v1/rules/manifest.json", () => {
     for (let index = 1; index <= 10; index += 1) {
       const accepted = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
         dayBucket: dayBucket(index),
-      }));
+      }), feedbackIp(index));
       expect(accepted.status).toBe(200);
     }
     const response = await send(app, "/v1/rules/manifest.json");

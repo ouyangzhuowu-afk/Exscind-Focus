@@ -40,6 +40,10 @@ export interface CircuitRecord {
   trippedAtMs: number;
 }
 
+export type RecordTempPauseResult =
+  | { ok: true; uniqueCount: number; degraded: boolean }
+  | { ok: false; errorCode: "RATE_LIMITED" };
+
 export type ActivateDeviceResult =
   | { ok: true; device: MaskedDeviceRecord }
   | { ok: false; errorCode: "DEVICE_LIMIT_REACHED"; devices: readonly MaskedDeviceRecord[] }
@@ -71,7 +75,11 @@ export interface Storage {
     ruleVersion: string;
     dayBucket: string;
     nowMs: number;
-  }): Promise<{ uniqueCount: number; degraded: boolean }>;
+    /** SHA-256(dailySalt + clientIp + ruleId + ruleVersion). Never a raw IP. */
+    voterHash: string;
+    /** SHA-256(dailySalt + clientIp). Never a raw IP. */
+    ipHash: string;
+  }): Promise<RecordTempPauseResult>;
   listDegraded(): Promise<readonly CircuitRecord[]>;
   listPauseRecords(): Promise<readonly PauseRecord[]>;
 

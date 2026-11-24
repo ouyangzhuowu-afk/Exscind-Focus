@@ -41,6 +41,12 @@ export interface HttpResult {
   text: string;
   body: Record<string, unknown> | null;
   contentType: string | null;
+  header(name: string): string | null;
+}
+
+/** Distinct documentation-range addresses for per-IP feedback tests. */
+export function feedbackIp(index: number): Record<string, string> {
+  return { "cf-connecting-ip": `203.0.113.${index}` };
 }
 
 function parseBody(text: string): Record<string, unknown> | null {
@@ -67,6 +73,9 @@ export async function send(
     text,
     body: parseBody(text),
     contentType: response.headers.get("content-type"),
+    header(name: string) {
+      return response.headers.get(name);
+    },
   };
 }
 
