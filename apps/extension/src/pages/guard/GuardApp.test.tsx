@@ -1,0 +1,96 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createFocusMachine, reduceFocus, TEMP_RELEASE_MS, zhCN } from "@aegis/core";
+import type { CommandReply, ExtRequest } from "../../shared/messages";
+import { createPersisted, toSnapshot } from "../../shared/model";
+import { GuardApp } from "./GuardApp";
+
+const NOW = 1_700_000_000_000;
+const TAMPER_PASS_HINT = "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+
+afterEach(() => {
+  cleanup();
+});
+
+function reply(snapshot = baseSnapshot()): CommandReply {
+  return { ok: true, error: "", snapshot, exportText: "", banner: null };
+}
+
+function baseSnapshot() {
+  const snapshot = toSnapshot(createPersisted(NOW, "Asia/Shanghai"), NOW);
+  return {
+    ...snapshot,
+    focus: {
+      ...snapshot.focus,
+      tier: "pro" as const,
+      lock: { ...snapshot.focus.lock, passesRemaining: 2 },
+    },
+  };
+}
+
+describe("guard app", () => {
+  it("greys emergency pass on tamper pages", () => {
+    render(
+      <GuardApp
+        snapshot={baseSnapshot()}
+        tamper
+        dispatch={vi.fn(async () => reply())}
+      />,
+    );
+    const pass = screen.getByRole("button", {
+      name: zhCN.unlock.emergencyPass(2),
+    });
+    expect((pass as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(TAMPER_PASS_HINT)).toBeTruthy();
+  });
+
+  it("requires inline confirmation before guard-pass", async () => {
+    const dispatch = vi.fn(async (command: ExtRequest) => {
+      if (command.type === "guard-pass") return reply();
+      return reply();
+    });
+    const started = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    );
+    const snapshot = {
+      ...baseSnapshot(),
+      focus: started.state,
+    };
+    render(<GuardApp snapshot={snapshot} tamper={false} dispatch={dispatch} />);
+    fireEvent.click(screen.getByRole("button", { name: zhCN.unlock.emergencyPass(2) }));
+    expect(screen.getByText(/确定用掉 1 张紧急通行证/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "确认放行" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "guard-pass" });
+  });
+
+  it("shows result card after temporary release", () => {
+    const machine = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "use_pass", nowMs: NOW },
+    ).state;
+    const snapshot = {
+      ...baseSnapshot(),
+      nowMs: NOW,
+      focus: machine,
+    };
+    expect(machine.lock.releaseUntilMs).toBe(NOW + TEMP_RELEASE_MS);
+    render(<GuardApp snapshot={snapshot} tamper={false} dispatch={vi.fn(async () => reply())} />);
+    expect(screen.getByText("已临时放行 10 分钟")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "关闭此页" })).toBeTruthy();
+  });
+
+  it("shows backend errors inline", async () => {
+    const dispatch = vi.fn(async () => ({
+      ok: false,
+      error: "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期",
+      snapshot: baseSnapshot(),
+      exportText: "",
+      banner: null,
+    }));
+    render(<GuardApp snapshot={baseSnapshot()} tamper={false} dispatch={dispatch} />);
+    await fireEvent.click(screen.getByRole("button", { name: zhCN.unlock.emergencyPass(2) }));
+    await fireEvent.click(screen.getByRole("button", { name: "确认放行" }));
+    expect((await screen.findByRole("alert")).textContent).toContain(TAMPER_PASS_HINT);
+  });
+});

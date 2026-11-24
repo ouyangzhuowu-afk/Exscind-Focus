@@ -24,15 +24,14 @@ export function GuardRoot() {
     });
   }, [opened, tamper]);
 
-  async function dispatch(command: ExtRequest) {
+  async function dispatch(command: ExtRequest): Promise<CommandReply | null> {
     const reply = await send(command);
     if (reply?.snapshot) setSnapshot(reply.snapshot);
-    if (command.type === "guard-return" || command.type === "guard-confirm" || command.type === "guard-pass") {
-      if (reply?.ok) {
-        if (history.length > 1) history.back();
-        else window.close();
-      }
+    if (command.type === "guard-return" && reply?.ok) {
+      if (history.length > 1) history.back();
+      else window.close();
     }
+    return reply;
   }
 
   return <GuardApp snapshot={snapshot} tamper={tamper} dispatch={dispatch} />;
