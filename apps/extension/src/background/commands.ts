@@ -43,10 +43,45 @@ import { ACTIVATE_URL, FEEDBACK_URL, UNBIND_URL } from "../shared/endpoints";
 import { dayBucket } from "../shared/hash";
 import { TONIGHT_SCHEDULE_ID, tonightSchedule } from "../shared/scheduleTime";
 
+export interface GuardAttention {
+  tabVisible: boolean;
+  windowFocused: boolean;
+}
+
 export interface CommandContext {
   nowMs: number;
   online: boolean;
   fetchImpl: typeof fetch;
+  /** Service worker focus check. Cooldown ticks ignore the page's own flags. */
+  guardAttention?: GuardAttention;
+}
+
+export const MAX_COOLDOWN_TICK_MS = 2_500;
+
+const TAMPER_PASS_BLOCKED = "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+
+export function clampCooldownDeltaMs(
+  deltaMs: number,
+  nowMs: number,
+  lastTickAtMs: number | null,
+): number {
+  const requested =
+    deltaMs === Number.POSITIVE_INFINITY
+      ? Number.POSITIVE_INFINITY
+      : Number.isFinite(deltaMs)
+        ? Math.max(0, deltaMs)
+        : 0;
+  const wall =
+    lastTickAtMs === null || !Number.isFinite(lastTickAtMs)
+      ? MAX_COOLDOWN_TICK_MS
+      : Math.min(MAX_COOLDOWN_TICK_MS, Math.max(0, nowMs - lastTickAtMs));
+  return Math.min(requested, wall);
+}
+
+function cooldownAnchor(state: Persisted): number | null {
+  const value = state.lastCooldownTickAtMs;
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  return value;
 }
 
 export interface CommandOutcome {
@@ -514,10 +549,29 @@ export async function handleCommand(
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-tick": {
+      if (state.focus.phase.kind === "cooldown") {
+        const attention = ctx.guardAttention ?? { tabVisible: false, windowFocused: false };
+        const focused = attention.tabVisible === true && attention.windowFocused === true;
+        const deltaMs = focused
+          ? clampCooldownDeltaMs(command.deltaMs, nowMs, cooldownAnchor(state))
+          : 0;
+        const reduced = reduceFocus(state.focus, {
+          type: "focus_tick",
+          nowMs,
+          deltaMs,
+          tabVisible: focused,
+          windowFocused: focused,
+        });
+        return ok({
+          ...applyEffects(state, reduced, nowMs),
+          lastCooldownTickAtMs: nowMs,
+        });
+      }
+      const deltaMs = Number.isFinite(command.deltaMs) ? Math.max(0, command.deltaMs) : 0;
       const reduced = reduceFocus(state.focus, {
         type: "focus_tick",
         nowMs,
-        deltaMs: command.deltaMs,
+        deltaMs,
         tabVisible: command.tabVisible,
         windowFocused: command.windowFocused,
       });
@@ -534,6 +588,7 @@ export async function handleCommand(
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-pass": {
+      if (state.focus.extensionsTamper) return fail(state, TAMPER_PASS_BLOCKED);
       const reduced = reduceFocus(state.focus, { type: "use_pass", nowMs });
       if (reduced.error) return fail(state, explain(reduced.error));
       return ok(applyEffects(state, reduced, nowMs));

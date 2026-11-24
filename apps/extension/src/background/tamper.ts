@@ -2,7 +2,8 @@ import type { FocusLockState } from "@aegis/core";
 import { isFocusLocked } from "@aegis/core";
 
 export function extensionsTamperTarget(url: string): boolean {
-  return url.startsWith("chrome://extensions") || url.startsWith("edge://extensions");
+  const normalized = url.toLowerCase();
+  return normalized.startsWith("chrome://extensions") || normalized.startsWith("edge://extensions");
 }
 
 export function tamperRedirect(input: {
@@ -56,4 +57,40 @@ export function registerTamperGuards(
   api.tabs.onUpdated.addListener((tabId, info, tab) => {
     inspect(tabId, info.url ?? tab.url);
   });
+}
+
+/**
+ * True on the commit that enters a lock: ad-hoc start, schedule projection,
+ * or a stored release window whose expiry is applied on this commit.
+ */
+export function focusLockEngaged(
+  before: FocusLockState,
+  after: FocusLockState,
+  nowMs: number,
+): boolean {
+  if (!isFocusLocked(after, nowMs)) return false;
+  if (!isFocusLocked(before, nowMs)) return true;
+  const releaseEnded = before.releaseUntilMs !== null && before.releaseUntilMs <= nowMs;
+  return releaseEnded && after.releaseUntilMs === null;
+}
+
+export function extensionTabsToGuard(input: {
+  tabs: readonly { id?: number | undefined; url?: string | undefined }[];
+  lock: FocusLockState;
+  nowMs: number;
+  guardUrl: string;
+}): { tabId: number; url: string }[] {
+  const updates: { tabId: number; url: string }[] = [];
+  for (const tab of input.tabs) {
+    if (tab.id === undefined) continue;
+    const target = tamperRedirect({
+      url: tab.url ?? "",
+      lock: input.lock,
+      nowMs: input.nowMs,
+      guardUrl: input.guardUrl,
+    });
+    if (!target) continue;
+    updates.push({ tabId: tab.id, url: target });
+  }
+  return updates;
 }

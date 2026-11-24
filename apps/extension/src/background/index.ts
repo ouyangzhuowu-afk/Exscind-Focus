@@ -2,14 +2,16 @@ import {
   FREE_MAX_LOCK_MS,
   isProTier,
   reduceFocus,
+  type FocusLockState,
   type PageRouteId,
 } from "@aegis/core";
 import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
 import { scheduleAlarms } from "./alarms";
 import { handleCommand } from "./commands";
+import type { CommandContext, CommandOutcome, GuardAttention } from "./commands";
 import { syncOptionalIntentFromChrome } from "./optionalIntent";
 import { fetchRemoteRules } from "./remoteRules";
-import { registerTamperGuards } from "./tamper";
+import { extensionTabsToGuard, focusLockEngaged, registerTamperGuards } from "./tamper";
 import type { TamperChrome } from "./tamper";
 import type { ExtRequest } from "../shared/messages";
 import type { Persisted } from "../shared/model";
@@ -35,6 +37,9 @@ async function readPersisted(): Promise<Persisted> {
     next = { ...next, deviceHash: await sha256Hex(randomHex(32)) };
   }
   if (!Array.isArray(next.degradedRoutes)) next = { ...next, degradedRoutes: [] };
+  if (typeof next.lastCooldownTickAtMs !== "number" || !Number.isFinite(next.lastCooldownTickAtMs)) {
+    next = { ...next, lastCooldownTickAtMs: null };
+  }
   return withLocalCapabilities(next);
 }
 
@@ -99,51 +104,178 @@ export async function paintRemote(
   );
 }
 
-async function onAlarm(name: string): Promise<void> {
-  const nowMs = Date.now();
-  let state = await readPersisted();
-  if (name === "tonight" && state.settings.tonightLock && !isProTier(capabilityTier(state.license.tier))) {
-    const reduced = reduceFocus(state.focus, {
-      type: "start_ad_hoc",
-      nowMs,
-      durationMs: FREE_MAX_LOCK_MS,
-    });
-    if (!reduced.error) state = { ...state, focus: reduced.state, focusAccrualFromMs: nowMs };
-  }
-  if (name === "rules-refresh" || name === "startup") {
-    const remote = await fetchRemoteRules(fetch);
-    if (remote) {
-      const planned = planRemoteUpdate(state, remote);
-      state = planned.state;
-      if (planned.paint) {
-        await paintRemote(
-          (queryInfo) => chrome.tabs.query(queryInfo),
-          {
-            removeCSS: (details) => chrome.scripting.removeCSS(details),
-            insertCSS: (details) => chrome.scripting.insertCSS(details),
-          },
-          planned.paint.prevCss,
-          planned.paint.nextCss,
-        );
-      }
+let stateQueue: Promise<void> = Promise.resolve();
+
+export function enqueueStateOp<T>(operation: () => Promise<T>): Promise<T> {
+  const run = stateQueue.then(operation);
+  stateQueue = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+export interface StateIo {
+  read: () => Promise<Persisted>;
+  write: (state: Persisted, nowMs: number) => Promise<void>;
+  schedule?: (state: Persisted, nowMs: number) => Promise<void>;
+  broadcast?: (state: Persisted, nowMs: number) => Promise<void>;
+  sweep?: (state: Persisted, nowMs: number) => Promise<void>;
+}
+
+export async function verifyGuardFocus(
+  api: {
+    tabs: { get: (tabId: number) => Promise<{ active?: boolean; windowId?: number }> };
+    windows: { get: (windowId: number) => Promise<{ focused?: boolean }> };
+  },
+  tabId: number | undefined,
+): Promise<GuardAttention> {
+  if (tabId === undefined) return { tabVisible: false, windowFocused: false };
+  try {
+    const tab = await api.tabs.get(tabId);
+    if (tab.active !== true || tab.windowId === undefined) {
+      return { tabVisible: false, windowFocused: false };
     }
+    const parent = await api.windows.get(tab.windowId);
+    if (parent.focused !== true) return { tabVisible: false, windowFocused: false };
+    return { tabVisible: true, windowFocused: true };
+  } catch {
+    return { tabVisible: false, windowFocused: false };
   }
-  const projected = await handleCommand(state, { type: "get-snapshot" }, {
-    nowMs,
-    online: navigator.onLine,
-    fetchImpl: fetch,
+}
+
+export async function sweepOpenExtensionPages(
+  api: {
+    runtime: { getURL: (path: string) => string };
+    tabs: {
+      query: (
+        queryInfo: chrome.tabs.QueryInfo,
+      ) => Promise<ReadonlyArray<{ id?: number | undefined; url?: string | undefined }>>;
+      update: (tabId: number, props: { url: string }) => Promise<unknown> | void;
+    };
+  },
+  lock: FocusLockState,
+  nowMs: number,
+): Promise<void> {
+  let tabs: readonly { id?: number | undefined; url?: string | undefined }[] = [];
+  try {
+    tabs = await api.tabs.query({});
+  } catch {
+    return;
+  }
+  const guardUrl = `${api.runtime.getURL("guard.html")}?reason=extensions_tamper`;
+  const updates = extensionTabsToGuard({ tabs, lock, nowMs, guardUrl });
+  await Promise.all(
+    updates.map((item) => Promise.resolve(api.tabs.update(item.tabId, { url: item.url })).catch(() => undefined)),
+  );
+}
+
+export async function applySerializedCommand(
+  store: StateIo,
+  command: ExtRequest,
+  ctx: CommandContext,
+  extras?: {
+    prepare?: (state: Persisted, nowMs: number) => Promise<Persisted>;
+    attention?: () => Promise<GuardAttention>;
+    finalize?: (outcome: CommandOutcome, nowMs: number) => Promise<void>;
+  },
+): Promise<CommandOutcome> {
+  return enqueueStateOp(async () => {
+    const nowMs = ctx.nowMs;
+    const loaded = await store.read();
+    const prepared = extras?.prepare ? await extras.prepare(loaded, nowMs) : loaded;
+    const guardAttention = extras?.attention ? await extras.attention() : ctx.guardAttention;
+    const outcome = await handleCommand(prepared, command, {
+      nowMs,
+      online: ctx.online,
+      fetchImpl: ctx.fetchImpl,
+      ...(guardAttention ? { guardAttention } : {}),
+    });
+    await store.write(outcome.state, nowMs);
+    if (store.schedule) await store.schedule(outcome.state, nowMs);
+    if (store.broadcast) await store.broadcast(outcome.state, nowMs);
+    if (store.sweep && focusLockEngaged(loaded.focus.lock, outcome.state.focus.lock, nowMs)) {
+      await store.sweep(outcome.state, nowMs);
+    }
+    if (extras?.finalize) await extras.finalize(outcome, nowMs);
+    return outcome;
   });
-  await writePersisted(projected.state, nowMs);
-  await scheduleAlarms(projected.state, nowMs);
-  await broadcast(projected.state, nowMs);
-  if (name === "startup") {
-    await syncOptionalIntentFromChrome(projected.state.settings.allSitesOptIn);
-  }
+}
+
+const extensionStore: StateIo = {
+  read: () => readPersisted(),
+  write: (state, nowMs) => writePersisted(state, nowMs),
+  schedule: (state, nowMs) => scheduleAlarms(state, nowMs),
+  broadcast: (state, nowMs) => broadcast(state, nowMs),
+  sweep: (state, nowMs) =>
+    sweepOpenExtensionPages(
+      {
+        runtime: { getURL: (path) => chrome.runtime.getURL(path) },
+        tabs: {
+          query: (queryInfo) => chrome.tabs.query(queryInfo),
+          update: (tabId, props) => chrome.tabs.update(tabId, props),
+        },
+      },
+      state.focus.lock,
+      nowMs,
+    ),
+};
+
+function liveContext(): CommandContext {
+  return {
+    get nowMs() {
+      return Date.now();
+    },
+    get online() {
+      return navigator.onLine;
+    },
+    fetchImpl: fetch,
+  };
+}
+
+async function onAlarm(name: string): Promise<void> {
+  await applySerializedCommand(extensionStore, { type: "get-snapshot" }, liveContext(), {
+    prepare: async (state, nowMs) => {
+      let next = state;
+      if (name === "tonight" && next.settings.tonightLock && !isProTier(capabilityTier(next.license.tier))) {
+        const reduced = reduceFocus(next.focus, {
+          type: "start_ad_hoc",
+          nowMs,
+          durationMs: FREE_MAX_LOCK_MS,
+        });
+        if (!reduced.error) next = { ...next, focus: reduced.state, focusAccrualFromMs: nowMs };
+      }
+      if (name === "rules-refresh" || name === "startup") {
+        const remote = await fetchRemoteRules(fetch);
+        if (remote) {
+          const planned = planRemoteUpdate(next, remote);
+          next = planned.state;
+          if (planned.paint) {
+            await paintRemote(
+              (queryInfo) => chrome.tabs.query(queryInfo),
+              {
+                removeCSS: (details) => chrome.scripting.removeCSS(details),
+                insertCSS: (details) => chrome.scripting.insertCSS(details),
+              },
+              planned.paint.prevCss,
+              planned.paint.nextCss,
+            );
+          }
+        }
+      }
+      return next;
+    },
+    finalize: async (outcome) => {
+      if (name === "startup") {
+        await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+      }
+    },
+  });
 }
 
 function install(): void {
   chrome.runtime.onInstalled.addListener((details) => {
-    void (async () => {
+    void enqueueStateOp(async () => {
       const nowMs = Date.now();
       const state = await readPersisted();
       await writePersisted(state, nowMs);
@@ -151,7 +283,7 @@ function install(): void {
       if (details.reason === "install") {
         await chrome.tabs.create({ url: chrome.runtime.getURL("onboarding.html") });
       }
-    })();
+    });
   });
 
   chrome.runtime.onStartup.addListener(() => {
@@ -163,42 +295,50 @@ function install(): void {
   });
 
   chrome.runtime.onMessage.addListener((message: ExtRequest, sender, sendResponse) => {
-    void (async () => {
-      const nowMs = Date.now();
-      const state = await readPersisted();
-      const outcome = await handleCommand(state, message, {
-        nowMs,
-        online: navigator.onLine,
-        fetchImpl: fetch,
-      });
-      await writePersisted(outcome.state, nowMs);
-      await scheduleAlarms(outcome.state, nowMs);
-      await broadcast(outcome.state, nowMs);
-      if (message.type === "set-all-sites") {
-        await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
-      }
-      if (outcome.closeTab && sender.tab?.id !== undefined) {
-        await chrome.tabs.remove(sender.tab.id);
-      }
-      if (message.type === "guard-confirm" || message.type === "guard-pass") {
-        const release = outcome.state.focus.lock.releaseUntilMs;
-        if (release !== null) await scheduleAlarms(outcome.state, nowMs);
-      }
-      sendResponse({
-        ok: outcome.error.length === 0,
-        error: outcome.error,
-        snapshot: toSnapshot(outcome.state, nowMs),
-        exportText: outcome.exportText,
-        banner: outcome.banner,
-      });
-    })();
+    void applySerializedCommand(extensionStore, message, liveContext(), {
+      ...(message.type === "guard-tick"
+        ? {
+            attention: () =>
+              verifyGuardFocus(
+                {
+                  tabs: { get: (tabId) => chrome.tabs.get(tabId) },
+                  windows: { get: (windowId) => chrome.windows.get(windowId) },
+                },
+                sender.tab?.id,
+              ),
+          }
+        : {}),
+      finalize: async (outcome, nowMs) => {
+        if (message.type === "set-all-sites") {
+          await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+        }
+        if (outcome.closeTab && sender.tab?.id !== undefined) {
+          await chrome.tabs.remove(sender.tab.id);
+        }
+        if (
+          (message.type === "guard-confirm" || message.type === "guard-pass") &&
+          outcome.state.focus.lock.releaseUntilMs !== null
+        ) {
+          await scheduleAlarms(outcome.state, nowMs);
+        }
+        sendResponse({
+          ok: outcome.error.length === 0,
+          error: outcome.error,
+          snapshot: toSnapshot(outcome.state, nowMs),
+          exportText: outcome.exportText,
+          banner: outcome.banner,
+        });
+      },
+    });
     return true;
   });
 
-  registerTamperGuards(chrome as unknown as TamperChrome, async (nowMs) => {
-    const state = await readPersisted();
-    return reduceFocus(state.focus, { type: "tick", nowMs }).state.lock;
-  });
+  registerTamperGuards(chrome as unknown as TamperChrome, (nowMs) =>
+    enqueueStateOp(async () => {
+      const state = await readPersisted();
+      return reduceFocus(state.focus, { type: "tick", nowMs }).state.lock;
+    }),
+  );
 
   void onAlarm("startup");
 }
