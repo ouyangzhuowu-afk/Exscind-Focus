@@ -8,3 +8,6 @@ playwright-report/
 test-results/
 .DS_Store
 *.local
+release/
+apps/web/public/downloads/*.zip
+apps/web/public/downloads/*.sha256.txt
