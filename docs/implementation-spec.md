@@ -174,7 +174,7 @@ Pro+ 价格为 $29／年。已开启端到端加密同步的设备按下列结�
 
 `BILLING_ENABLED` 不是 `true` 时，`/v1/license/*` 与 `/v1/webhooks/*` 一律返回 HTTP 503，正文 `{ "code": "BILLING_NOT_ACTIVE" }`，不进入原有校验。为 `true` 时，激活、解绑、补差和 Lemon Squeezy webhook 保持原逻辑和单测。License / Pro 源码和单测保留。
 
-公测 UI 隐藏购买、支付、授权码输入和自助解绑。定价区保留正式版价格，并写明当前不开放支付。Popup 与官网顶部小标签为「V1.0 公开测试版 · 全部本地能力免费体验」，英文为 “V1.0 public beta · All local capabilities are free to try”。
+公测 UI 隐藏购买、支付、授权码输入和自助解绑。定价区保留正式版价格，并写明当前不开放支付。Popup 与官网顶部小标签为「V1.1 公开测试版 · 全部本地能力免费体验」，英文为 “V1.1 public beta · All local capabilities are free to try”。安装包文件名为 `exscind-v1.1.0-beta.zip`，扩展清单版本为 `1.1.0`。
 
 公测构建把本地专注状态机按 Pro 运行，用来打开周期排期、无限次 L1、BYOK、终身账本和导出。存储里的授权层级仍是免费，直到真正的激活接口写回。通行证用过之后不会因为再次读取而被填满。
 

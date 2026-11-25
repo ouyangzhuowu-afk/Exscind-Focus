@@ -1,4 +1,4 @@
-/* Aegis declarative rules for bilibili 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for bilibili 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .recommended-container_floor-aside {
   display: none !important;
 }
@@ -112,7 +112,7 @@ html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-nav="1"] 
   display: none !important;
 }
 
-/* Aegis declarative rules for youtube 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for youtube 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytd-rich-grid-renderer {
   display: none !important;
 }
@@ -210,7 +210,7 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1
   display: none !important;
 }
 
-/* Aegis declarative rules for zhihu 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for zhihu 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-recommend {
   display: none !important;
 }
@@ -297,7 +297,7 @@ html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"] 
   opacity: 0 !important;
 }
 
-/* Aegis declarative rules for x 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for x 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [aria-label='Timeline: Your Home Timeline'] {
   display: none !important;
 }
@@ -353,7 +353,7 @@ html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-search="1"] [dat
   display: none !important;
 }
 
-/* Aegis declarative rules for xiaohongshu 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for xiaohongshu 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-home="1"][data-aegis-route="xiaohongshu.explore"] .feeds-page section.note-item {
   display: none !important;
 }

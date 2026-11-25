@@ -1,4 +1,4 @@
-/* Aegis declarative rules for bilibili 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for bilibili 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .recommended-container_floor-aside {
   display: none !important;
 }

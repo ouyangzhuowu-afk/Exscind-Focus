@@ -30,7 +30,7 @@ const manifest = {
   manifest_version: 3,
   name: "Exscind 剔刃",
   short_name: "Exscind",
-  version: "1.0.0",
+  version: "1.1.0",
   description: "外科手术式剔除算法噪声，保留搜索与订阅。本地优先，首帧零闪烁。",
   action: {
     default_title: "Exscind 剔刃",

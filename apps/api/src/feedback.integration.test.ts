@@ -246,7 +246,7 @@ describe("POST /v1/feedback/temp-pause", () => {
     expect(first.status).toBe(200);
     const blocked = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
       ruleId: "bilibili.home",
-      ruleVersion: "1.0.0",
+      ruleVersion: YOUTUBE_HOME_RULE_V1,
       dayBucket: dayBucket(2),
     }), ip);
     expect(blocked.status).toBe(429);
@@ -256,7 +256,7 @@ describe("POST /v1/feedback/temp-pause", () => {
     clock.ms += FEEDBACK_BURST_WINDOW_MS;
     const later = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
       ruleId: "bilibili.home",
-      ruleVersion: "1.0.0",
+      ruleVersion: YOUTUBE_HOME_RULE_V1,
       dayBucket: dayBucket(2),
     }), ip);
     expect(later.status).toBe(200);
@@ -267,11 +267,11 @@ describe("POST /v1/feedback/temp-pause", () => {
   it("accepts extension pause ruleId/ruleVersion against the empty-KV seed", async () => {
     const { app, storage } = harness();
     const extensionShaped = [
-      { ruleId: "x.home", ruleVersion: "1.0.0" },
-      { ruleId: "youtube.home", ruleVersion: "1.0.0" },
-      { ruleId: "bilibili.home", ruleVersion: "1.0.0" },
-      { ruleId: "zhihu.home", ruleVersion: "1.0.0" },
-      { ruleId: "xiaohongshu.explore", ruleVersion: "1.0.0" },
+      { ruleId: "x.home", ruleVersion: YOUTUBE_HOME_RULE_V1 },
+      { ruleId: "youtube.home", ruleVersion: YOUTUBE_HOME_RULE_V1 },
+      { ruleId: "bilibili.home", ruleVersion: YOUTUBE_HOME_RULE_V1 },
+      { ruleId: "zhihu.home", ruleVersion: YOUTUBE_HOME_RULE_V1 },
+      { ruleId: "xiaohongshu.explore", ruleVersion: YOUTUBE_HOME_RULE_V1 },
     ] as const;
     for (const [index, pair] of extensionShaped.entries()) {
       const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
@@ -296,7 +296,7 @@ describe("POST /v1/feedback/temp-pause", () => {
     for (const [index, ruleId] of sectionRoutes.entries()) {
       const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
         ruleId,
-        ruleVersion: "1.0.0",
+        ruleVersion: YOUTUBE_HOME_RULE_V1,
         dayBucket: dayBucket(index + 20),
       }), feedbackIp(index + 20));
       expect(response.status, ruleId).toBe(200);

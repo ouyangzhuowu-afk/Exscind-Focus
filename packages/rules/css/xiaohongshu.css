@@ -1,4 +1,4 @@
-/* Aegis declarative rules for xiaohongshu 1.0.0. Static CSS, no remote executable code. */
+/* Aegis declarative rules for xiaohongshu 1.1.0. Static CSS, no remote executable code. */
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-home="1"][data-aegis-route="xiaohongshu.explore"] .feeds-page section.note-item {
   display: none !important;
 }

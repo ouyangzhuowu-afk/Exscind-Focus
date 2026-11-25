@@ -1,4 +1,4 @@
-export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.0.0-beta.zip";
+export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.1.0-beta.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
 
 export function isPublicBeta(mode: string | undefined = import.meta.env.VITE_RELEASE_MODE): boolean {

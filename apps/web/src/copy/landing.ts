@@ -157,7 +157,7 @@ const halfPriceZh =
 
 const zhCN = {
   beta: {
-    label: "V1.0 公开测试版 · 全部本地能力免费体验",
+    label: "V1.1 公开测试版 · 全部本地能力免费体验",
   },
   nav: {
     sandbox: "交互沙盒",
@@ -327,7 +327,7 @@ const zhCN = {
     contact: "联系反馈",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃（V1.0 公测版）",
+    title: "安装 Exscind 剔刃（V1.1 公测版）",
     lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费体验。",
     close: "关闭",
     backdrop: "关闭安装指引",
@@ -352,7 +352,7 @@ const zhCN = {
     copyEdge: "复制 Edge 的扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
-    download: "下载公测安装包（v1.0.0 .zip）",
+    download: "下载公测安装包（v1.1.0 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "校验码",
@@ -386,7 +386,7 @@ const zhCN = {
 
 const enUS = {
   beta: {
-    label: "V1.0 public beta · All local capabilities are free to try",
+    label: "V1.1 public beta · All local capabilities are free to try",
   },
   nav: {
     sandbox: "Sandbox",
@@ -556,7 +556,7 @@ const enUS = {
     contact: "Feedback",
   },
   installGuide: {
-    title: "Install Exscind (V1.0 public beta)",
+    title: "Install Exscind (V1.1 public beta)",
     lead: "Before the Chrome and Edge stores finish review, you can install it in about a minute. Every local feature is free to try.",
     close: "Close",
     backdrop: "Close the install guide",
@@ -581,7 +581,7 @@ const enUS = {
     copyEdge: "Copy the Edge extensions page",
     copied: "Copied",
     copyFailed: "Copy did not work. Select the address above and copy it yourself.",
-    download: "Download the beta package (v1.0.0 .zip)",
+    download: "Download the beta package (v1.1.0 .zip)",
     downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "Checksum",

@@ -92,8 +92,8 @@ npx wrangler pages deploy apps/web/dist --project-name exscind
 
 在仓库根目录执行。脚本会用当前环境变量构建扩展和官网，跑 `scripts/verify-prod-build.mjs`，再写出：
 
-- `release/exscind-v1.0.0-beta.zip`：解压后第一层就是 `manifest.json`，没有外层文件夹
-- `release/exscind-v1.0.0-beta.sha256.txt`：同一份包的 SHA-256
+- `release/exscind-v1.1.0-beta.zip`：解压后第一层就是 `manifest.json`，没有外层文件夹
+- `release/exscind-v1.1.0-beta.sha256.txt`：同一份包的 SHA-256
 
 `release/` 和 `apps/web/public/downloads/*.zip` 已被 git 忽略。不要把 zip 或校验码提交进仓库。
 
@@ -101,7 +101,7 @@ npx wrangler pages deploy apps/web/dist --project-name exscind
 
 ```bash
 pnpm pack:beta -- --copy-web
-export VITE_BETA_SHA256="$(awk '{print $1}' release/exscind-v1.0.0-beta.sha256.txt)"
+export VITE_BETA_SHA256="$(awk '{print $1}' release/exscind-v1.1.0-beta.sha256.txt)"
 pnpm --filter @aegis/web build
 npx wrangler pages deploy apps/web/dist --project-name exscind
 ```
@@ -112,7 +112,7 @@ npx wrangler pages deploy apps/web/dist --project-name exscind
 
 ```bash
 pnpm pack:beta -- --allow-placeholder
-unzip -l release/exscind-v1.0.0-beta.zip
+unzip -l release/exscind-v1.1.0-beta.zip
 ```
 
 列表第一层应有 `manifest.json`。不带 `--allow-placeholder` 时，API 地址仍是 `example.workers.dev`、`localhost` 或 `127.0.0.1` 会直接停住。
@@ -129,7 +129,7 @@ $env:VITE_API_BASE_URL = "https://aegis-api.<subdomain>.workers.dev"
 $env:VITE_WEB_BASE_URL = "https://exscind.pages.dev"
 $env:VITE_INSTALL_URL = "https://exscind.pages.dev/#install"
 pnpm pack:beta -- --copy-web
-$env:VITE_BETA_SHA256 = (Get-Content -Raw release\exscind-v1.0.0-beta.sha256.txt).Split(" ", [System.StringSplitOptions]::RemoveEmptyEntries)[0]
+$env:VITE_BETA_SHA256 = (Get-Content -Raw release\exscind-v1.1.0-beta.sha256.txt).Split(" ", [System.StringSplitOptions]::RemoveEmptyEntries)[0]
 pnpm --filter @aegis/web build
 npx wrangler pages deploy apps/web/dist --project-name exscind
 $env:API_BASE_URL = $env:VITE_API_BASE_URL
@@ -140,7 +140,7 @@ node scripts/smoke-prod-api.mjs
 
 ```powershell
 pnpm pack:beta -- --allow-placeholder
-tar -tf release\exscind-v1.0.0-beta.zip
+tar -tf release\exscind-v1.1.0-beta.zip
 ```
 
 `tar -tf` 的输出里应直接出现 `manifest.json`，而不是 `dist/manifest.json` 或再套一层文件夹。
