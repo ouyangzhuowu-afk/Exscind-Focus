@@ -24,7 +24,19 @@ describe("empty-KV seedManifest", () => {
       }
     }
 
-    const pauseRoutes = ["x.home", "youtube.home", "bilibili.home", "zhihu.home", "xiaohongshu.explore"];
+    const pauseRoutes = [
+      "x.home",
+      "youtube.home",
+      "bilibili.home",
+      "zhihu.home",
+      "xiaohongshu.explore",
+      "bilibili.section",
+      "youtube.section",
+      "zhihu.section",
+      "x.section",
+      "x.explore",
+      "xiaohongshu.section",
+    ];
     for (const route of pauseRoutes) {
       expect(seedIds).toContain(route);
     }

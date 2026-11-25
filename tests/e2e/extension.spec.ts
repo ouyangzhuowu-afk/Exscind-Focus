@@ -40,4 +40,50 @@ test.describe("MV3 extension load", () => {
     const fatal = errors.filter((line) => !/net::|Failed to fetch|ERR_/i.test(line));
     expect(fatal).toEqual([]);
   });
+
+  test("toggles five site pills, then five scene switches on options.html#sites", async () => {
+    test.setTimeout(180_000);
+    const extensionId = new URL(worker.url()).host;
+    const popup = await context.newPage();
+    try {
+      await popup.goto(`chrome-extension://${extensionId}/popup.html`, { waitUntil: "domcontentloaded" });
+      await expect(popup.getByRole("heading", { name: "剔刃净化" })).toBeVisible();
+      const sites = ["B站", "YouTube", "知乎", "X", "小红书"] as const;
+      for (const name of sites) {
+        const pill = popup.getByRole("switch", { name, exact: true });
+        await expect(pill).toHaveAttribute("aria-checked", "true");
+        await pill.click();
+        await expect(pill).toHaveAttribute("aria-checked", "false");
+        await pill.click();
+        await expect(pill).toHaveAttribute("aria-checked", "true");
+      }
+
+      const opened = context.waitForEvent("page");
+      await popup.getByRole("button", { name: /场景细调/ }).click();
+      const options = await opened;
+      try {
+        await options.waitForLoadState("domcontentloaded");
+        await expect(options).toHaveURL(/options\.html#sites$/);
+        await expect(options.getByRole("heading", { name: "站点与场景净化" })).toBeVisible();
+        const scenes = ["首页信息流", "专题与频道页", "侧边栏推荐", "搜索结果净化", "导航栏诱饵"] as const;
+        for (const site of sites) {
+          const tab = options.getByRole("tab", { name: site, exact: true });
+          await tab.click();
+          await expect(tab).toHaveAttribute("aria-selected", "true");
+          for (const scene of scenes) {
+            const toggle = options.getByRole("switch", { name: `${site}${scene}`, exact: true });
+            await expect(toggle).toHaveAttribute("aria-checked", "true");
+            await toggle.click();
+            await expect(toggle).toHaveAttribute("aria-checked", "false");
+            await toggle.click();
+            await expect(toggle).toHaveAttribute("aria-checked", "true");
+          }
+        }
+      } finally {
+        await options.close();
+      }
+    } finally {
+      await popup.close();
+    }
+  });
 });

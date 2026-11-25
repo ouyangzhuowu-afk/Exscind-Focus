@@ -252,8 +252,8 @@ const XHS_EXPLORE = `
   <a class="side-bar-link" href="/notification">消息通知</a>
   <div class="publish-container"><a href="/publish">发布</a></div>
   <a href="https://creator.xiaohongshu.com/">创作服务</a>
-  <div class="feeds-page"><section class="note-item" data-fixture="hide"></section></div>
-  <div class="feeds-container" data-fixture="hide"></div>
+  <div class="feeds-page"><section class="note-item" data-fixture="hide">推荐信息流</section></div>
+  <div class="feeds-container" data-fixture="hide">推荐信息流</div>
   <div class="channel-scroll-container" data-fixture="hide"></div>
   <div class="search-dropdown" data-fixture="hide"></div>
 `;
@@ -272,6 +272,76 @@ const XHS_NOTE = `
   <div class="recommend-list" data-fixture="hide"></div>
   <button class="player-next" data-fixture="hide">下一条</button>
   <button class="xgplayer-next" data-fixture="hide">连播</button>
+`;
+
+const BILIBILI_SECTION = `
+  <header class="bili-header">
+    <form class="nav-search-form"><input class="nav-search-input" placeholder="搜索" /></form>
+    <a href="https://space.bilibili.com/1/favlist">收藏夹</a>
+  </header>
+  <div class="center-search-container"><div class="search-panel" data-fixture="hide"></div></div>
+  <div class="header-channel" data-fixture="hide"><a href="https://live.bilibili.com/" data-fixture="hide">直播</a></div>
+  <div class="channel-layout" data-fixture="hide">推荐信息流</div>
+  <div class="popular-video-container" data-fixture="hide">热门分区</div>
+  <div class="rank-list" data-fixture="hide">排行榜</div>
+`;
+
+const YOUTUBE_SECTION = `
+  <ytd-searchbox><input id="search" /></ytd-searchbox>
+  <ytd-browse page-subtype="subscriptions">
+    <ytd-rich-grid-renderer><a href="/watch?v=sub1">订阅列表</a></ytd-rich-grid-renderer>
+  </ytd-browse>
+  <ytd-browse page-subtype="channels">
+    <ytd-rich-grid-renderer><a href="/watch?v=ch1">频道视频</a></ytd-rich-grid-renderer>
+  </ytd-browse>
+  <ytd-browse page-subtype="history">
+    <ytd-rich-item-renderer><a href="/watch?v=h1">观看历史</a></ytd-rich-item-renderer>
+  </ytd-browse>
+  <ytd-browse page-subtype="explore">
+    <ytd-rich-grid-renderer data-fixture="hide">推荐信息流</ytd-rich-grid-renderer>
+    <ytd-reel-shelf-renderer data-fixture="hide">Shorts 架</ytd-reel-shelf-renderer>
+  </ytd-browse>
+  <ytd-browse page-subtype="trending">
+    <ytd-rich-grid-renderer data-fixture="hide">热门信息流</ytd-rich-grid-renderer>
+  </ytd-browse>
+  <ytd-merch-shelf-renderer data-fixture="hide">商品栏</ytd-merch-shelf-renderer>
+  <ytd-companion-slot-renderer data-fixture="hide">伴侣广告</ytd-companion-slot-renderer>
+`;
+
+const ZHIHU_SECTION = `
+  <form class="SearchBar"><input class="SearchBar-input" placeholder="搜索" /></form>
+  <a class="AppHeader-tabsLink" href="/follow">关注时间线</a>
+  <div class="Topstory-follow"><a href="/question/1">已关注动态</a></div>
+  <div class="Profile-main"><a href="/people/me">个人主页</a></div>
+  <div class="ExploreHomePage-contentSection" data-fixture="hide">发现信息流</div>
+  <div class="ExploreSpecialCard" data-fixture="hide">推荐信息流</div>
+  <div class="ExploreRoundtableCard" data-fixture="hide">圆桌推荐</div>
+  <a class="AppHeader-tabsLink" href="/hot" data-fixture="hide">热榜</a>
+  <div class="GlobalSideBar"><div class="Card" data-fixture="hide">侧栏推荐</div></div>
+`;
+
+const X_SECTION = `
+  <input data-testid="SearchBox_Search_Input" />
+  <a href="/i/bookmarks">书签</a>
+  <a href="/alice/lists">Lists</a>
+  <article data-testid="tweet"><p>社区推文</p><button data-testid="reply">回复</button></article>
+  <div data-testid="placementTracking" data-fixture="hide">推荐信息流</div>
+  <div data-testid="sidebarColumn">
+    <section><input data-testid="SearchBox_Search_Input" /></section>
+    <section data-fixture="hide"><div data-testid="trend">趋势</div></section>
+  </div>
+`;
+
+const XHS_SECTION = `
+  <input class="search-input" placeholder="搜索" />
+  <a class="side-bar-link" href="/user/profile/abc">个人主页</a>
+  <div class="user-page">
+    <section class="note-item"><a href="/explore/abc">我的笔记</a></section>
+  </div>
+  <div class="channel-container" data-fixture="hide">推荐信息流</div>
+  <div class="channel-list" data-fixture="hide">频道流</div>
+  <div class="side-nav"><a href="/explore" data-fixture="hide">发现</a></div>
+  <div class="bottom-channel" data-fixture="hide">底部频道</div>
 `;
 
 const XHS_SEARCH = `
@@ -293,17 +363,31 @@ export const ACCEPTANCE_PAGES: readonly AcceptancePage[] = [
   { id: "bilibili.video", site: "bilibili", route: "bilibili.video", urls: ["https://www.bilibili.com/video/BV1xx411c7mD"], keep: "#bilibili-player", primary: "标题简介保留", html: BILIBILI_VIDEO },
   { id: "bilibili.dynamic", site: "bilibili", route: "bilibili.dynamic", urls: ["https://t.bilibili.com/"], keep: ".bili-dyn-list a", primary: "已关注时间线", html: BILIBILI_DYNAMIC },
   { id: "bilibili.search", site: "bilibili", route: "bilibili.search", urls: ["https://search.bilibili.com/all?keyword=react"], keep: ".video-list-body a", primary: "搜索结果", html: BILIBILI_SEARCH },
+  { id: "bilibili.section", site: "bilibili", route: "bilibili.section", urls: ["https://www.bilibili.com/v/tech"], keep: "input.nav-search-input", primary: "收藏夹", html: BILIBILI_SECTION },
   { id: "youtube.home", site: "youtube", route: "youtube.home", urls: ["https://www.youtube.com/"], keep: "input#search", primary: "订阅", html: YOUTUBE_HOME },
   { id: "youtube.watch", site: "youtube", route: "youtube.watch", urls: ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"], keep: "#movie_player", primary: "当前视频", html: YOUTUBE_WATCH },
   { id: "youtube.shorts", site: "youtube", route: "youtube.watch", urls: ["https://www.youtube.com/shorts/dQw4w9WgXcQ"], keep: "#movie_player", primary: "当前视频", html: YOUTUBE_SHORTS, extra: "youtube-shorts" },
   { id: "youtube.search", site: "youtube", route: "youtube.search", urls: ["https://www.youtube.com/results?search_query=react"], keep: "ytd-video-renderer a", primary: "匹配视频", html: YOUTUBE_SEARCH },
+  {
+    id: "youtube.section",
+    site: "youtube",
+    route: "youtube.section",
+    urls: ["https://www.youtube.com/feed/subscriptions", "https://www.youtube.com/@channel"],
+    keep: "ytd-browse[page-subtype='subscriptions'] a",
+    primary: "订阅列表",
+    html: YOUTUBE_SECTION,
+    extra: "pair",
+  },
   { id: "zhihu.home", site: "zhihu", route: "zhihu.home", urls: ["https://www.zhihu.com/", "https://www.zhihu.com/hot"], keep: "input.SearchBar-input", primary: "关注时间线", html: ZHIHU_HOME, extra: "pair" },
   { id: "zhihu.question", site: "zhihu", route: "zhihu.question", urls: ["https://www.zhihu.com/question/123456", "https://zhuanlan.zhihu.com/p/123456"], keep: ".QuestionRichText", primary: "问答正文", html: ZHIHU_QUESTION, extra: "pair" },
   { id: "zhihu.search", site: "zhihu", route: "zhihu.search", urls: ["https://www.zhihu.com/search?q=react"], keep: ".SearchResult-Card a", primary: "匹配结果", html: ZHIHU_SEARCH },
+  { id: "zhihu.section", site: "zhihu", route: "zhihu.section", urls: ["https://www.zhihu.com/topic/1"], keep: "input.SearchBar-input", primary: "关注时间线", html: ZHIHU_SECTION },
   { id: "x.home", site: "x", route: "x.home", urls: ["https://x.com/home"], keep: "[data-testid='SearchBox_Search_Input']", primary: "正在关注", html: X_HOME, extra: "x-home" },
   { id: "x.status", site: "x", route: "x.status", urls: ["https://x.com/alice/status/1"], keep: "article[data-testid='tweet']", primary: "原推文", html: X_STATUS },
   { id: "x.explore", site: "x", route: "x.explore", urls: ["https://x.com/explore", "https://x.com/search?q=focus"], keep: "[data-testid='SearchBox_Search_Input']", primary: "匹配结果", html: X_EXPLORE, extra: "pair" },
-  { id: "xiaohongshu.explore", site: "xiaohongshu", route: "xiaohongshu.explore", urls: ["https://www.xiaohongshu.com/explore"], keep: "input.search-input", primary: "个人主页", html: XHS_EXPLORE },
+  { id: "x.section", site: "x", route: "x.section", urls: ["https://x.com/i/bookmarks"], keep: "article[data-testid='tweet']", primary: "社区推文", html: X_SECTION },
+  { id: "xiaohongshu.explore", site: "xiaohongshu", route: "xiaohongshu.explore", urls: ["https://www.xiaohongshu.com/explore", "https://www.xiaohongshu.com/explore?channel_id=homefeed"], keep: "input.search-input", primary: "个人主页", html: XHS_EXPLORE, extra: "pair" },
+  { id: "xiaohongshu.section", site: "xiaohongshu", route: "xiaohongshu.section", urls: ["https://www.xiaohongshu.com/discovery/food"], keep: "input.search-input", primary: "个人主页", html: XHS_SECTION },
   { id: "xiaohongshu.note", site: "xiaohongshu", route: "xiaohongshu.note", urls: ["https://www.xiaohongshu.com/explore/abc123note"], keep: ".note-content .desc", primary: "笔记正文", html: XHS_NOTE },
   { id: "xiaohongshu.search", site: "xiaohongshu", route: "xiaohongshu.search", urls: ["https://www.xiaohongshu.com/search_result?keyword=react"], keep: ".search-feeds a", primary: "匹配笔记", html: XHS_SEARCH },
 ];
