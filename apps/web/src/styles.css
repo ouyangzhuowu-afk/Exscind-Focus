@@ -1,149 +1,121 @@
+@import "@aegis/tokens/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-  background: var(--aegis-canvas);
-  color: var(--aegis-text);
-  font-family: var(--aegis-font-sans);
+@layer base {
+  html {
+    background-color: #07080a;
+    color: #ecebe6;
+    font-family: var(--aegis-font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #07080a;
+    color: #ecebe6;
+    overflow-x: hidden;
+  }
 }
 
-:focus-visible {
-  outline: 1px solid var(--aegis-sage);
-  outline-offset: 2px;
+.hero-title {
+  font-size: clamp(28px, 5.4vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 600;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
+.calm-line {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--aegis-duration-dissolve) var(--aegis-ease-detent),
+    transform var(--aegis-duration-dissolve) var(--aegis-ease-detent);
 }
 
-::selection {
-  background: color-mix(in srgb, var(--aegis-sage) 18%, transparent);
-}
-
-.toggle-track {
-  position: relative;
-  width: 52px;
-  height: 28px;
-  flex: none;
-  border-radius: 9999px;
-  background: #e6e4dc;
-  transition: background-color 220ms var(--aegis-ease-detent);
-}
-
-[data-theme="dark"] .toggle-track {
-  background: #2b3038;
-}
-
-.toggle-track[data-on="true"] {
-  background: var(--aegis-sage);
-}
-
-.toggle-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 9999px;
-  background: #ffffff;
-  transition: transform 220ms var(--aegis-ease-detent);
-}
-
-[data-theme="dark"] .toggle-knob {
-  background: #ecebe6;
-}
-
-.toggle-track[data-on="true"] .toggle-knob {
-  transform: translateX(24px);
+.calm-line[data-state="on"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .noise-layer {
-  transform-origin: center center;
   transition:
     opacity var(--aegis-duration-dissolve) var(--aegis-ease-detent),
-    transform var(--aegis-duration-dissolve) var(--aegis-ease-detent),
-    filter var(--aegis-duration-dissolve) var(--aegis-ease-detent);
+    filter var(--aegis-duration-dissolve) var(--aegis-ease-detent),
+    transform var(--aegis-duration-dissolve) var(--aegis-ease-detent);
 }
 
 .noise-layer[data-state="dissolved"] {
   opacity: 0;
+  filter: blur(8px);
   transform: scale(0.985);
-  filter: blur(4px);
   pointer-events: none;
 }
 
-.calm-line {
-  transition: opacity var(--aegis-duration-dissolve) var(--aegis-ease-detent);
+/* ── Linear / Raycast Obsidian Atmosphere ─────────────────────────────── */
+
+.obsidian-grid {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
-.calm-line[data-state="off"] {
-  opacity: 0;
+.obsidian-aurora {
+  background:
+    radial-gradient(62% 48% at 50% 0%, rgba(52, 211, 153, 0.16), transparent 72%),
+    radial-gradient(40% 35% at 82% 18%, rgba(95, 163, 135, 0.10), transparent 70%);
 }
 
-.hero-title {
-  text-wrap: balance;
-  font-size: clamp(26px, 6.8vw, 32px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+.obsidian-glass-nav {
+  background: rgba(7, 8, 10, 0.78);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@media (min-width: 768px) {
-  .hero-title {
-    font-size: clamp(32px, 4.4vw, 50px);
+.obsidian-card {
+  background: linear-gradient(180deg, rgba(22, 26, 34, 0.92), rgba(14, 17, 23, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.obsidian-card-hover {
+  transition:
+    border-color 180ms var(--aegis-ease-detent),
+    box-shadow 220ms var(--aegis-ease-detent),
+    transform 180ms var(--aegis-ease-detent);
+}
+
+.obsidian-card-hover:hover {
+  border-color: rgba(52, 211, 153, 0.28);
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.85),
+    0 0 32px -12px rgba(52, 211, 153, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+}
+
+@keyframes border-beam-spin {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
   }
 }
 
-.focus-arc {
-  transition: stroke 220ms var(--aegis-ease-detent);
+.border-beam-line {
+  animation: border-beam-spin 4.5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .noise-layer,
-  .calm-line,
-  .toggle-track,
-  .toggle-knob {
-    transition-duration: 1ms;
+  .border-beam-line {
+    animation: none;
   }
-}
-
-
-/* ── Commercial SaaS Visual Polish ────────────────────────────────────── */
-
-.aegis-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-.aegis-hero-glow {
-  background: radial-gradient(
-    55% 45% at 50% 0%,
-    rgba(59, 110, 92, 0.11),
-    transparent 72%
-  );
-}
-
-.aegis-glass-nav {
-  background: var(--aegis-glass);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border-bottom: 1px solid var(--aegis-glass-border);
-}
-
-.aegis-card-elevated {
-  background: var(--aegis-card);
-  border: 1px solid var(--aegis-border);
-  box-shadow: var(--aegis-shadow-sm), var(--aegis-inset-highlight);
-  transition:
-    transform 180ms var(--aegis-ease-detent),
-    box-shadow 180ms var(--aegis-ease-detent),
-    border-color 180ms var(--aegis-ease-detent);
-}
-
-.aegis-card-elevated:hover {
-  box-shadow: var(--aegis-shadow-md), var(--aegis-inset-highlight);
 }

@@ -17,7 +17,28 @@ for (const [site, css] of Object.entries(SITE_CSS)) {
   }
 }
 
-writeFileSync(resolve(dist, "purify.css"), ALL_SITES_CSS);
+const HOMEPAGE_RESCUE_CSS = `
+/* Exscind homepage header contrast rescue */
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .bili-header {
+  min-height: 64px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e6e4dc !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .bili-header .bili-header__bar {
+  position: relative !important;
+  background: #ffffff !important;
+  color: #18181b !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .bili-header .bili-header__bar a,
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .bili-header .bili-header__bar span,
+html[data-aegis-active="1"][data-aegis-site="bilibili"][data-aegis-cat-home="1"][data-aegis-route="bilibili.home"] .bili-header .bili-header__bar svg {
+  color: #18181b !important;
+  fill: currentColor;
+}
+`;
+
+writeFileSync(resolve(dist, "purify.css"), `${ALL_SITES_CSS}\n${HOMEPAGE_RESCUE_CSS}`);
 writeFileSync(resolve(icons, "blade.svg"), readFileSync(resolve(here, "../icons/blade.svg")));
 
 for (const size of [16, 32, 48, 128]) {
@@ -78,7 +99,7 @@ if (bootstrapBytes > 8192) {
   throw new Error(`bootstrap.js is ${bootstrapBytes} bytes; keep the document_start bundle under 8KB raw`);
 }
 
-const required = ["background.js", "popup.html", "guard.html", "onboarding.html", "options.html", "purify.css", "bootstrap.js", "intent-host.js"];
+const required = ["background.js", "popup.html", "guard.html", "onboarding.html", "options.html", "purify.css", "bootstrap.js", "intent-host.js", "portal.js"];
 for (const file of required) {
   statSync(resolve(dist, file));
 }

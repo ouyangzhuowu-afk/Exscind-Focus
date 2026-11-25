@@ -7,17 +7,20 @@ import {
   ArrowRight,
   BarChart3,
   Lock,
+  Moon,
   Settings,
   ShieldCheck,
   ShieldOff,
   SlidersHorizontal,
   Sparkles,
+  Sun,
 } from "lucide-react";
 import type { ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { todayEntry } from "../../shared/model";
 import { normalizePage } from "../../shared/feedback";
 import { formatHms } from "../../shared/format";
+import { SiteIcon } from "../../ui/SiteIcons";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
@@ -146,7 +149,27 @@ export function PopupView({
     <div className="popup">
       <header className="topbar">
         <Wordmark />
-        <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
+          <button
+            type="button"
+            className="icon-btn"
+            style={{ width: 26, height: 26, borderRadius: 999 }}
+            aria-label={snapshot.settings.themeMode === "light" ? "切换深色模式" : "切换浅色模式"}
+            onClick={() =>
+              dispatch({
+                type: "set-theme",
+                themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+              })
+            }
+          >
+            {snapshot.settings.themeMode === "light" ? (
+              <Moon className="icon-sm" />
+            ) : (
+              <Sun className="icon-sm" />
+            )}
+          </button>
+        </div>
       </header>
       {error ? (
         <p className="error-bar alert" role="alert">
@@ -212,7 +235,7 @@ export function PopupView({
                       })
                     }
                   >
-                    <span className="site-pill-dot" aria-hidden="true" />
+                    <SiteIcon site={site} className="icon-sm" />
                     <span>{SITE_LABEL[site]}</span>
                   </button>
                 );

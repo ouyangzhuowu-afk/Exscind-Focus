@@ -1,7 +1,4 @@
 /* Aegis declarative rules for x 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [aria-label='Timeline: Your Home Timeline'] {
-  display: none !important;
-}
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [aria-label='Timeline: For you'] {
   display: none !important;
 }

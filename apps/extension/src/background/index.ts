@@ -281,6 +281,14 @@ async function onAlarm(name: string): Promise<void> {
   });
 }
 
+const PORTAL_HOME_ROUTES = new Set([
+  "bilibili.home",
+  "youtube.home",
+  "zhihu.home",
+  "x.home",
+  "xiaohongshu.explore",
+]);
+
 function install(): void {
   chrome.runtime.onInstalled.addListener((details) => {
     void enqueueStateOp(async () => {
@@ -302,7 +310,11 @@ function install(): void {
     void onAlarm(alarm.name);
   });
 
-  chrome.runtime.onMessage.addListener((message: ExtRequest, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((rawMessage: ExtRequest, sender, sendResponse) => {
+    const message: ExtRequest =
+      rawMessage.type === "pause-page" && rawMessage.tabId < 0 && sender.tab?.id !== undefined
+        ? { ...rawMessage, tabId: sender.tab.id }
+        : rawMessage;
     void applySerializedCommand(extensionStore, message, liveContext(), {
       ...(message.type === "guard-tick"
         ? {
@@ -319,6 +331,15 @@ function install(): void {
       finalize: async (outcome, nowMs) => {
         if (message.type === "set-all-sites") {
           await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+        }
+        if (
+          message.type === "purified-view" &&
+          PORTAL_HOME_ROUTES.has(message.route) &&
+          sender.tab?.id !== undefined
+        ) {
+          await chrome.scripting
+            .executeScript({ target: { tabId: sender.tab.id }, files: ["portal.js"] })
+            .catch(() => undefined);
         }
         if (outcome.closeTab && sender.tab?.id !== undefined) {
           await chrome.tabs.remove(sender.tab.id);

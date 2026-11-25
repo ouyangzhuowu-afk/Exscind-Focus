@@ -19,22 +19,26 @@
       "category": "home",
       "routePattern": "^/$",
       "hides": [
+        ".bili-feed4-layout",
         ".recommended-container_floor-aside",
         ".recommended-swipe",
         ".bili-channel-floor",
         ".bili-video-card__cover video",
         ".feed2",
-        ".bili-feed4",
-        ".floor-single-card"
+        ".floor-single-card",
+        ".bili-header__banner",
+        ".bili-header__channel"
       ],
       "hideSelectors": [
+        ".bili-feed4-layout",
         ".recommended-container_floor-aside",
         ".recommended-swipe",
         ".bili-channel-floor",
         ".bili-video-card__cover video",
         ".feed2",
-        ".bili-feed4",
-        ".floor-single-card"
+        ".floor-single-card",
+        ".bili-header__banner",
+        ".bili-header__channel"
       ],
       "preserves": [
         "form.nav-search-form",
@@ -58,7 +62,7 @@
         ".bili-header a[href*='member.bilibili.com/platform/home']",
         "a.header-upload-entry"
       ],
-      "selector": ".recommended-container_floor-aside, .recommended-swipe, .bili-channel-floor, .bili-video-card__cover video, .feed2, .bili-feed4, .floor-single-card"
+      "selector": ".bili-feed4-layout, .recommended-container_floor-aside, .recommended-swipe, .bili-channel-floor, .bili-video-card__cover video, .feed2, .floor-single-card, .bili-header__banner, .bili-header__channel"
     },
     {
       "id": "bilibili.video",
@@ -297,10 +301,12 @@
       "category": "nav",
       "routePattern": "^/",
       "hides": [
+        ".bili-header__channel",
         ".header-channel",
         "a[href^='https://live.bilibili.com']"
       ],
       "hideSelectors": [
+        ".bili-header__channel",
         ".header-channel",
         "a[href^='https://live.bilibili.com']"
       ],
@@ -326,7 +332,7 @@
         ".bili-header a[href*='member.bilibili.com/platform/home']",
         "a.header-upload-entry"
       ],
-      "selector": ".header-channel, a[href^='https://live.bilibili.com']"
+      "selector": ".bili-header__channel, .header-channel, a[href^='https://live.bilibili.com']"
     }
   ]
 }

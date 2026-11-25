@@ -18,6 +18,7 @@
   "dependencies": {
     "@aegis/core": "workspace:*",
     "@aegis/tokens": "workspace:*",
+    "framer-motion": "^12.15.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"

@@ -14,14 +14,17 @@ import {
   CalendarClock,
   Globe,
   KeyRound,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
 } from "lucide-react";
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
 import { webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
+import { SiteIcon } from "../../ui/SiteIcons";
 import { Wordmark } from "../../ui/BladeMark";
 import { ExscindToggle } from "../../ui/Toggle";
 import { scheduleWeekdayLabel } from "./scheduleLabels";
@@ -54,12 +57,37 @@ const SITE_LABELS: Record<SiteId, { name: string; domain: string }> = {
   xiaohongshu: { name: "小红书", domain: "xiaohongshu.com" },
 };
 
-const SCENE_META: Record<RuleCategory, { title: string; desc: string }> = {
-  home: { title: "首页信息流", desc: "隐藏首页推荐瀑布流、热榜与猜你喜欢" },
-  section: { title: "专题与频道页", desc: "净化分区、话题、频道与探索页的推荐流" },
-  sidebar: { title: "侧边栏推荐", desc: "移除详情页右侧相关视频、热议与广告卡片" },
-  search: { title: "搜索结果净化", desc: "保留搜索框与精准结果，剔除热搜词与干扰" },
-  nav: { title: "导航栏诱饵", desc: "隐藏红点角标、热门入口与多余发现按钮" },
+const SCENE_META: Record<RuleCategory, { title: string; desc: string; hides: string; keeps: string }> = {
+  home: {
+    title: "首页信息流",
+    desc: "屏蔽首页推荐瀑布流、轮播与热榜",
+    hides: "隐藏：推荐流/热榜",
+    keeps: "保留：搜索/个人入口",
+  },
+  section: {
+    title: "专题与频道页",
+    desc: "净化分区、话题、频道与探索页的推荐流",
+    hides: "隐藏：分区推荐",
+    keeps: "保留：订阅/正文",
+  },
+  sidebar: {
+    title: "侧边栏推荐",
+    desc: "移除详情页右侧相关视频、热议与广告卡片",
+    hides: "隐藏：侧栏相关/广告",
+    keeps: "保留：播放器/目录",
+  },
+  search: {
+    title: "搜索结果净化",
+    desc: "保留搜索框与精准结果，剔除热搜词与干扰",
+    hides: "隐藏：热搜/推广",
+    keeps: "保留：搜索框/结果",
+  },
+  nav: {
+    title: "导航栏诱饵",
+    desc: "隐藏红点角标、热门入口与多余发现按钮",
+    hides: "隐藏：发现/直播角标",
+    keeps: "保留：核心导航",
+  },
 };
 
 function localPro(tier: LicenseTier): boolean {
@@ -122,7 +150,26 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
   return (
     <div className="options-shell">
       <nav className="options-nav" aria-label="设置导航">
-        <Wordmark />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <Wordmark />
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={snapshot.settings.themeMode === "light" ? "切换深色模式" : "切换浅色模式"}
+            onClick={() =>
+              void dispatch({
+                type: "set-theme",
+                themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+              })
+            }
+          >
+            {snapshot.settings.themeMode === "light" ? (
+              <Moon className="icon-sm" />
+            ) : (
+              <Sun className="icon-sm" />
+            )}
+          </button>
+        </div>
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 4 }}>
           {NAV.map(([id, label]) => {
             const Icon = NAV_ICON[id];
@@ -206,6 +253,7 @@ function SitesPanel({
               className="site-tab"
               onClick={() => setActiveSite(site)}
             >
+              <SiteIcon site={site} className="icon-sm" />
               <span
                 className="status-dot"
                 style={{
@@ -247,6 +295,10 @@ function SitesPanel({
                 <div className="scene-meta">
                   <span className="scene-name">{info.title}</span>
                   <span className="scene-desc">{info.desc}</span>
+                  <div className="scene-tags">
+                    <span className="scene-tag-hide">{info.hides}</span>
+                    <span className="scene-tag-keep">{info.keeps}</span>
+                  </div>
                 </div>
                 <ExscindToggle
                   pressed={on}

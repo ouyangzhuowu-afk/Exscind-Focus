@@ -20,13 +20,11 @@
       "category": "home",
       "routePattern": "^/home(?:/.*)?$",
       "hides": [
-        "[aria-label='Timeline: Your Home Timeline']",
         "[aria-label='Timeline: For you']",
         "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
         "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
       ],
       "hideSelectors": [
-        "[aria-label='Timeline: Your Home Timeline']",
         "[aria-label='Timeline: For you']",
         "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
         "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
@@ -45,7 +43,7 @@
         "[data-testid='SideNav_NewTweet_Button']",
         "[role='tablist'] > div:nth-child(2) [role='tab']"
       ],
-      "selector": "[aria-label='Timeline: Your Home Timeline'], [aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
+      "selector": "[aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
     },
     {
       "id": "x.status",

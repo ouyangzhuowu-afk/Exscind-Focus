@@ -119,7 +119,7 @@ export function defaultSettings(): Settings {
     purificationEnabled: true,
     enabledSites: [...ALL_SITES],
     siteCategories: normalizeSiteCategories(undefined),
-    themeMode: "auto",
+    themeMode: "dark",
     byokEnabled: false,
     byokConsent: false,
     byokEndpoint: "",

@@ -32,7 +32,10 @@ export function App() {
   }, []);
 
   return (
-    <div data-theme="light" className="min-h-screen bg-canvas text-ink">
+    <div
+      data-theme="dark"
+      className="min-h-screen overflow-x-hidden bg-[#07080A] text-ink selection:bg-emerald-500/25 selection:text-emerald-200"
+    >
       <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} onOpenInstall={openInstall} />
       <main>
         <Hero copy={copy} onOpenInstall={openInstall} />

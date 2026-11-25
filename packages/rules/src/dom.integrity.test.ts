@@ -4,24 +4,31 @@ import { BUNDLED_RULES_MANIFEST, SITE_CSS } from "./index";
 
 const FIXTURES: Record<string, string> = {
   "bilibili.home": `
-    <header class="bili-header">
-      <form class="nav-search-form"><input class="nav-search-input" placeholder="热搜" /></form>
-      <a href="https://t.bilibili.com/">动态</a>
-      <a href="https://space.bilibili.com/1/favlist">收藏</a>
-      <a href="https://www.bilibili.com/watchlater">稍后</a>
-      <a href="https://www.bilibili.com/history">历史</a>
-      <div class="header-avatar-wrap"><a href="https://space.bilibili.com/1">我</a></div>
-      <a href="https://member.bilibili.com/platform/home">创作</a>
-      <a class="header-upload-entry" href="https://member.bilibili.com/platform/upload/video/frame">投稿</a>
-    </header>
-    <div class="center-search-container"><div class="search-panel" data-fixture="hide"></div></div>
-    <div class="recommended-container_floor-aside" data-fixture="hide"></div>
-    <div class="recommended-swipe" data-fixture="hide"></div>
-    <div class="bili-channel-floor" data-fixture="hide"></div>
-    <div class="bili-video-card__cover"><video data-fixture="hide"></video></div>
-    <div class="feed2" data-fixture="hide"></div>
-    <div class="bili-feed4" data-fixture="hide"></div>
-    <div class="floor-single-card" data-fixture="hide"></div>
+    <div class="bili-feed4">
+      <header class="bili-header">
+        <div class="bili-header__bar">
+          <form class="nav-search-form"><input class="nav-search-input" placeholder="热搜" /></form>
+          <a href="https://t.bilibili.com/">动态</a>
+          <a href="https://space.bilibili.com/1/favlist">收藏</a>
+          <a href="https://www.bilibili.com/watchlater">稍后</a>
+          <a href="https://www.bilibili.com/history">历史</a>
+          <div class="header-avatar-wrap"><a href="https://space.bilibili.com/1">我</a></div>
+          <a href="https://member.bilibili.com/platform/home">创作</a>
+          <a class="header-upload-entry" href="https://member.bilibili.com/platform/upload/video/frame">投稿</a>
+        </div>
+        <div class="bili-header__banner" data-fixture="hide"></div>
+        <div class="bili-header__channel" data-fixture="hide"></div>
+      </header>
+      <div class="center-search-container"><div class="search-panel" data-fixture="hide"></div></div>
+      <main class="bili-feed4-layout" data-fixture="hide">
+        <div class="recommended-container_floor-aside" data-fixture="hide"></div>
+        <div class="recommended-swipe" data-fixture="hide"></div>
+        <div class="bili-channel-floor" data-fixture="hide"></div>
+        <div class="bili-video-card__cover"><video data-fixture="hide"></video></div>
+        <div class="feed2" data-fixture="hide"></div>
+        <div class="floor-single-card" data-fixture="hide"></div>
+      </main>
+    </div>
   `,
   "bilibili.video": `
     <button class="bpx-player-ctrl-playbackrate">倍速</button>
@@ -204,10 +211,9 @@ const FIXTURES: Record<string, string> = {
         <div role="presentation"><a role="tab" href="/home" aria-selected="true">For you</a></div>
         <div role="presentation"><a role="tab" href="/home" aria-selected="false">Following</a></div>
       </div>
-      <section aria-label="Timeline: Your Home Timeline" data-fixture="hide">
+      <section aria-label="Timeline: For you" data-fixture="hide">
         <div data-testid="cellInnerDiv"></div>
       </section>
-      <section aria-label="Timeline: For you" data-fixture="hide"></section>
     </div>
     <input data-testid="SearchBox_Search_Input" />
     <a href="/i/bookmarks">书签</a>
@@ -328,6 +334,7 @@ const FIXTURES: Record<string, string> = {
       <a href="https://member.bilibili.com/platform/home">创作</a>
       <a class="header-upload-entry" href="https://member.bilibili.com/platform/upload/video/frame">投稿</a>
     </header>
+    <div class="bili-header__channel" data-fixture="hide"></div>
     <div class="header-channel" data-fixture="hide">
       <a href="https://live.bilibili.com/" data-fixture="hide">直播</a>
     </div>
