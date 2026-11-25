@@ -48,6 +48,7 @@ export function projectManifest(
         version: rule.version,
         status,
         scope: rule.scope,
+        category: rule.category,
         hides: [...rule.hides],
         preserves: [...rule.preserves],
         ...(rule.page !== undefined ? { page: rule.page } : {}),

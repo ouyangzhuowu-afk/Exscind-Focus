@@ -184,6 +184,7 @@ describe("POST /v1/feedback/temp-pause", () => {
           routePattern: "^/$",
           status: "active",
           scope: "similar_path",
+          category: "home",
           hides: ["recommend-grid"],
           preserves: ["search"],
         }],

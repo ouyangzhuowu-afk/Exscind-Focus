@@ -17,22 +17,19 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "home",
       "routePattern": "^/home(?:/.*)?$",
       "hides": [
         "[aria-label='Timeline: Your Home Timeline']",
         "[aria-label='Timeline: For you']",
         "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
-        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']",
-        "[data-testid='sidebarColumn'] [data-testid='trend']",
-        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
       ],
       "hideSelectors": [
         "[aria-label='Timeline: Your Home Timeline']",
         "[aria-label='Timeline: For you']",
         "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
-        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']",
-        "[data-testid='sidebarColumn'] [data-testid='trend']",
-        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
       ],
       "preserves": [
         "[data-testid='SearchBox_Search_Input']",
@@ -48,7 +45,7 @@
         "[data-testid='SideNav_NewTweet_Button']",
         "[role='tablist'] > div:nth-child(2) [role='tab']"
       ],
-      "selector": "[aria-label='Timeline: Your Home Timeline'], [aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv'], [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell']"
+      "selector": "[aria-label='Timeline: Your Home Timeline'], [aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
     },
     {
       "id": "x.status",
@@ -58,6 +55,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "sidebar",
       "routePattern": "^/[^/]+/status/[^/]+(?:/.*)?$",
       "hides": [
         "[data-testid='cellInnerDiv']:has(h2[role='heading'])",
@@ -95,16 +93,15 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "section",
       "routePattern": "^/(?:explore|search)(?:/.*)?$",
       "hides": [
         "[aria-label='Timeline: Explore']",
-        "[data-testid='trend']",
-        "[data-testid='typeaheadDropdown']"
+        "[data-testid='trend']"
       ],
       "hideSelectors": [
         "[aria-label='Timeline: Explore']",
-        "[data-testid='trend']",
-        "[data-testid='typeaheadDropdown']"
+        "[data-testid='trend']"
       ],
       "preserves": [
         "[data-testid='SearchBox_Search_Input']",
@@ -124,7 +121,139 @@
         "[aria-label='Timeline: Search timeline']",
         "[aria-label='Timeline: Search timeline'] article[data-testid='tweet']"
       ],
-      "selector": "[aria-label='Timeline: Explore'], [data-testid='trend'], [data-testid='typeaheadDropdown']"
+      "selector": "[aria-label='Timeline: Explore'], [data-testid='trend']"
+    },
+    {
+      "id": "x.section",
+      "ruleId": "x.section",
+      "page": "x.section",
+      "route": "x.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:i|notifications|[^/]+)(?:/.*)?$",
+      "hides": [
+        "[data-testid='placementTracking']"
+      ],
+      "hideSelectors": [
+        "[data-testid='placementTracking']"
+      ],
+      "preserves": [
+        "article[data-testid='tweet']",
+        "[data-testid='bookmark']",
+        "[data-testid='reply']",
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']"
+      ],
+      "preservedSelectors": [
+        "article[data-testid='tweet']",
+        "[data-testid='bookmark']",
+        "[data-testid='reply']",
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']"
+      ],
+      "selector": "[data-testid='placementTracking']"
+    },
+    {
+      "id": "x.site.sidebar",
+      "ruleId": "x.site.sidebar",
+      "page": "x.section",
+      "route": "x.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/",
+      "hides": [
+        "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input']))",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "hideSelectors": [
+        "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input']))",
+        "[data-testid='sidebarColumn'] [data-testid='trend']",
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+      ],
+      "preserves": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "preservedSelectors": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "selector": "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input'])), [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell']"
+    },
+    {
+      "id": "x.site.nav",
+      "ruleId": "x.site.nav",
+      "page": "x.section",
+      "route": "x.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/",
+      "hides": [
+        "[data-testid='AppTabBar_Explore_Link']",
+        "a[href='/i/grok']",
+        "a[href='/i/premium_sign_up']"
+      ],
+      "hideSelectors": [
+        "[data-testid='AppTabBar_Explore_Link']",
+        "a[href='/i/grok']",
+        "a[href='/i/premium_sign_up']"
+      ],
+      "preserves": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "preservedSelectors": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "selector": "[data-testid='AppTabBar_Explore_Link'], a[href='/i/grok'], a[href='/i/premium_sign_up']"
+    },
+    {
+      "id": "x.site.search",
+      "ruleId": "x.site.search",
+      "page": "x.section",
+      "route": "x.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/",
+      "hides": [
+        "[data-testid='typeaheadDropdown']"
+      ],
+      "hideSelectors": [
+        "[data-testid='typeaheadDropdown']"
+      ],
+      "preserves": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "preservedSelectors": [
+        "[data-testid='SearchBox_Search_Input']",
+        "a[href='/i/bookmarks']",
+        "a[href$='/lists']",
+        "[data-testid='SideNav_NewTweet_Button']"
+      ],
+      "selector": "[data-testid='typeaheadDropdown']"
     }
   ]
 }

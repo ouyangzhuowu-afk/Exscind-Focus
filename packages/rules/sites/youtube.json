@@ -1,6 +1,10 @@
 {
   "siteId": "youtube",
-  "hostPatterns": ["youtube.com", "www.youtube.com", "m.youtube.com"],
+  "hostPatterns": [
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com"
+  ],
   "rules": [
     {
       "id": "youtube.home",
@@ -10,6 +14,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "home",
       "routePattern": "^/$",
       "hides": [
         "ytd-browse[page-subtype='home'] ytd-rich-grid-renderer",
@@ -53,6 +58,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "sidebar",
       "routePattern": "^/watch$",
       "hides": [
         "#related",
@@ -108,6 +114,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "nav",
       "routePattern": "^/shorts/[A-Za-z0-9_-]{11}$",
       "hides": [
         "ytd-shorts #navigation-button-down",
@@ -143,18 +150,27 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "site",
+      "category": "nav",
       "routePattern": "^/",
       "hides": [
         "ytd-guide-entry-renderer a[href='/shorts']",
         "ytd-mini-guide-entry-renderer a[href='/shorts']",
         "ytd-guide-entry-renderer a[title='Shorts']",
-        "ytd-mini-guide-entry-renderer a[title='Shorts']"
+        "ytd-mini-guide-entry-renderer a[title='Shorts']",
+        "ytd-guide-entry-renderer a[href='/feed/explore']",
+        "ytd-guide-entry-renderer a[href='/feed/trending']",
+        "ytd-mini-guide-entry-renderer a[href='/feed/explore']",
+        "ytd-guide-section-renderer:has(a[href='/feed/explore'])"
       ],
       "hideSelectors": [
         "ytd-guide-entry-renderer a[href='/shorts']",
         "ytd-mini-guide-entry-renderer a[href='/shorts']",
         "ytd-guide-entry-renderer a[title='Shorts']",
-        "ytd-mini-guide-entry-renderer a[title='Shorts']"
+        "ytd-mini-guide-entry-renderer a[title='Shorts']",
+        "ytd-guide-entry-renderer a[href='/feed/explore']",
+        "ytd-guide-entry-renderer a[href='/feed/trending']",
+        "ytd-mini-guide-entry-renderer a[href='/feed/explore']",
+        "ytd-guide-section-renderer:has(a[href='/feed/explore'])"
       ],
       "preserves": [
         "ytd-searchbox input#search",
@@ -170,7 +186,7 @@
         "ytd-guide-entry-renderer a[href='/playlist?list=WL']",
         "a[href^='https://studio.youtube.com']"
       ],
-      "selector": "ytd-guide-entry-renderer a[href='/shorts'], ytd-mini-guide-entry-renderer a[href='/shorts'], ytd-guide-entry-renderer a[title='Shorts'], ytd-mini-guide-entry-renderer a[title='Shorts']"
+      "selector": "ytd-guide-entry-renderer a[href='/shorts'], ytd-mini-guide-entry-renderer a[href='/shorts'], ytd-guide-entry-renderer a[title='Shorts'], ytd-mini-guide-entry-renderer a[title='Shorts'], ytd-guide-entry-renderer a[href='/feed/explore'], ytd-guide-entry-renderer a[href='/feed/trending'], ytd-mini-guide-entry-renderer a[href='/feed/explore'], ytd-guide-section-renderer:has(a[href='/feed/explore'])"
     },
     {
       "id": "youtube.search",
@@ -180,6 +196,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "search",
       "routePattern": "^/results$",
       "hides": [
         "ytd-search ytd-reel-shelf-renderer",
@@ -204,6 +221,74 @@
         "ytd-search ytd-channel-renderer a"
       ],
       "selector": "ytd-search ytd-reel-shelf-renderer, ytd-search ytd-shelf-renderer, ytd-horizontal-card-list-renderer"
+    },
+    {
+      "id": "youtube.section",
+      "ruleId": "youtube.section",
+      "page": "youtube.section",
+      "route": "youtube.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:shorts|feed|gaming|channel|playlist)(?:/.*)?$",
+      "hides": [
+        "ytd-browse[page-subtype='explore'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='trending'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='explore'] ytd-reel-shelf-renderer",
+        "ytd-browse[page-subtype='explore'] ytm-shorts-lockup-view-model"
+      ],
+      "hideSelectors": [
+        "ytd-browse[page-subtype='explore'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='trending'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='explore'] ytd-reel-shelf-renderer",
+        "ytd-browse[page-subtype='explore'] ytm-shorts-lockup-view-model"
+      ],
+      "preserves": [
+        "ytd-searchbox input#search",
+        "ytd-browse[page-subtype='subscriptions'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='history'] ytd-rich-item-renderer",
+        "ytd-browse[page-subtype='channels'] ytd-rich-grid-renderer",
+        "ytd-playlist-panel-renderer"
+      ],
+      "preservedSelectors": [
+        "ytd-searchbox input#search",
+        "ytd-browse[page-subtype='subscriptions'] ytd-rich-grid-renderer",
+        "ytd-browse[page-subtype='history'] ytd-rich-item-renderer",
+        "ytd-browse[page-subtype='channels'] ytd-rich-grid-renderer",
+        "ytd-playlist-panel-renderer"
+      ],
+      "selector": "ytd-browse[page-subtype='explore'] ytd-rich-grid-renderer, ytd-browse[page-subtype='trending'] ytd-rich-grid-renderer, ytd-browse[page-subtype='explore'] ytd-reel-shelf-renderer, ytd-browse[page-subtype='explore'] ytm-shorts-lockup-view-model"
+    },
+    {
+      "id": "youtube.site",
+      "ruleId": "youtube.site",
+      "page": "youtube.section",
+      "route": "youtube.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/",
+      "hides": [
+        "ytd-merch-shelf-renderer",
+        "ytd-companion-slot-renderer"
+      ],
+      "hideSelectors": [
+        "ytd-merch-shelf-renderer",
+        "ytd-companion-slot-renderer"
+      ],
+      "preserves": [
+        "ytd-searchbox input#search",
+        "ytd-browse[page-subtype='subscriptions'] ytd-rich-grid-renderer",
+        "#movie_player"
+      ],
+      "preservedSelectors": [
+        "ytd-searchbox input#search",
+        "ytd-browse[page-subtype='subscriptions'] ytd-rich-grid-renderer",
+        "#movie_player"
+      ],
+      "selector": "ytd-merch-shelf-renderer, ytd-companion-slot-renderer"
     }
   ]
 }

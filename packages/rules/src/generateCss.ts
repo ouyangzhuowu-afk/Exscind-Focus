@@ -7,7 +7,7 @@ import type {
 import { assertSafeSelector } from "./selectorSafety";
 
 function rulePrefix(siteId: SiteId, rule: DeclarativeRule): string {
-  const active = `html[data-aegis-active="1"][data-aegis-site="${siteId}"]`;
+  const active = `html[data-aegis-active="1"][data-aegis-site="${siteId}"][data-aegis-cat-${rule.category}="1"]`;
   switch (rule.scope) {
     case "site":
       return active;

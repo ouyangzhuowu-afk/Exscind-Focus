@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { RULE_CATEGORIES, type SiteId } from "@aegis/core";
 import { describe, expect, it } from "vitest";
 import { ACCEPTANCE_ROUTES, BUNDLED_RULES_MANIFEST } from "./index";
 import { packagePath } from "./packagePath";
@@ -14,7 +15,7 @@ const SITE_FILES = [
 
 const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   "bilibili.home": ["/"],
-  "bilibili.video": ["/video/BV1xx411c7mD"],
+  "bilibili.video": ["/video/BV1xx411c7mD", "/video/BV1xx411c7mD/p2", "/list/ml123"],
   "bilibili.dynamic": ["/", "/opus"],
   "bilibili.search": ["/search", "/search/all"],
   "youtube.home": ["/"],
@@ -28,9 +29,89 @@ const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   "x.home": ["/home", "/home/following"],
   "x.status": ["/alice/status/20", "/alice/status/20/photo/1"],
   "x.explore": ["/explore", "/explore/tabs/trending", "/search", "/search/top"],
-  "xiaohongshu.explore": ["/explore"],
+  "xiaohongshu.explore": ["/", "/explore"],
   "xiaohongshu.note": ["/explore/64f0aabbccdd"],
   "xiaohongshu.search": ["/search_result", "/search_result/notes"],
+  "bilibili.section": ["/popular", "/v/tech", "/bangumi", "/123"],
+  "bilibili.site.search": ["/", "/video/BV1"],
+  "bilibili.site.nav": ["/", "/popular"],
+  "youtube.section": ["/shorts", "/feed/explore", "/feed/subscriptions", "/gaming", "/channel/UCxxxx", "/playlist"],
+  "youtube.site": ["/", "/watch"],
+  "zhihu.section": ["/explore", "/topic/1", "/follow", "/people/me", "/question/waiting"],
+  "zhihu.site.nav": ["/", "/follow"],
+  "zhihu.site.sidebar": ["/", "/question/1"],
+  "zhihu.site.search": ["/", "/search"],
+  "x.section": ["/alice", "/i/bookmarks", "/notifications", "/settings"],
+  "x.site.sidebar": ["/", "/home", "/alice"],
+  "x.site.nav": ["/", "/explore"],
+  "x.site.search": ["/", "/home"],
+  "xiaohongshu.section": ["/discovery/foo", "/board/1", "/user/profile/abc", "/notification"],
+  "xiaohongshu.site.nav": ["/", "/explore"],
+  "xiaohongshu.site.search": ["/", "/explore/64f0aabbccdd"],
+};
+
+const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
+  bilibili: [
+    ".feed2",
+    ".bili-feed4",
+    ".floor-single-card",
+    ".channel-layout",
+    ".popular-video-container",
+    ".rank-list",
+    ".header-channel",
+    ".trending",
+    ".recommend-list-v1",
+    ".next-play",
+    ".bpx-player-ending-related",
+    ".ad-report",
+    ".video-card-ad-small",
+  ],
+  youtube: [
+    "ytd-rich-grid-renderer",
+    "ytd-reel-shelf-renderer",
+    "ytm-shorts-lockup-view-model",
+    "ytd-merch-shelf-renderer",
+    "ytd-companion-slot-renderer",
+    "#related",
+    ".ytp-ce-element",
+    "ytd-guide-section-renderer",
+    "ytd-browse[page-subtype='subscriptions']",
+    "ytd-browse[page-subtype='history']",
+  ],
+  zhihu: [
+    ".Topstory-recommend",
+    ".Topstory-hot",
+    ".ExploreHomePage-contentSection",
+    ".ExploreSpecialCard",
+    ".ExploreRoundtableCard",
+    ".GlobalSideBar",
+    ".Pc-card",
+    ".Pc-word",
+    ".Question-sideColumn",
+    ".Modal-wrapper:has(.signFlowModal)",
+    ".Topstory-follow",
+  ],
+  x: [
+    "[data-testid='sidebarColumn']",
+    "[data-testid='AppTabBar_Explore_Link']",
+    "a[href='/i/grok']",
+    "a[href='/i/premium_sign_up']",
+    "[data-testid='placementTracking']",
+    "[data-testid='SearchBox_Search_Input']",
+  ],
+  xiaohongshu: [
+    "#exploreFeeds",
+    ".feeds-container",
+    ".channel-container",
+    ".channel-list",
+    ".search-dropdown",
+    ".hot-list",
+    ".trending-wrapper",
+    ".note-scroller .related-note",
+    ".bottom-channel",
+    ".side-nav",
+    ".user-page",
+  ],
 };
 
 describe("bundled declarative rules", () => {
@@ -49,7 +130,12 @@ describe("bundled declarative rules", () => {
         site.rules.map((rule) => rule.page),
       ),
     );
-    expect([...pages].sort()).toEqual([...ACCEPTANCE_ROUTES].sort());
+    for (const route of ACCEPTANCE_ROUTES) {
+      expect(pages.has(route), route).toBe(true);
+    }
+    for (const siteId of SITE_FILES) {
+      expect(pages.has(`${siteId}.section`), siteId).toBe(true);
+    }
 
     for (const route of ACCEPTANCE_ROUTES) {
       const rules = BUNDLED_RULES_MANIFEST.sites
@@ -95,14 +181,30 @@ describe("bundled declarative rules", () => {
     }
   });
 
-  it("scopes the Shorts nav hide to the whole YouTube site and other rules to a route", () => {
+  it("gives every site a whole-site chassis, a section rule, and all five categories", () => {
     const rules = BUNDLED_RULES_MANIFEST.sites.flatMap((site) => site.rules);
     const nav = rules.find((rule) => rule.id === "youtube.shorts.nav");
     expect(nav?.scope).toBe("site");
+    expect(nav?.category).toBe("nav");
     expect(nav?.page).toBe("youtube.shorts");
-    for (const rule of rules) {
-      if (rule.id === "youtube.shorts.nav") continue;
-      expect(rule.scope).toBe("similar_path");
+
+    for (const site of BUNDLED_RULES_MANIFEST.sites) {
+      expect(site.rules.some((rule) => rule.scope === "site"), site.siteId).toBe(true);
+      expect(
+        site.rules.some((rule) => rule.page === `${site.siteId}.section` && rule.category === "section"),
+        site.siteId,
+      ).toBe(true);
+      const categories = new Set(site.rules.map((rule) => rule.category));
+      expect([...categories].sort(), site.siteId).toEqual([...RULE_CATEGORIES].sort());
+    }
+  });
+
+  it("keeps the calibrated DOM selectors from the open-source rule sets", () => {
+    for (const site of SITE_FILES) {
+      const raw = readFileSync(packagePath(`sites/${site}.json`), "utf8");
+      for (const selector of REQUIRED_SELECTORS[site]) {
+        expect(raw, `${site} ${selector}`).toContain(selector);
+      }
     }
   });
 });

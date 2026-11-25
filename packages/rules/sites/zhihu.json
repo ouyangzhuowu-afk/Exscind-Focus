@@ -1,6 +1,10 @@
 {
   "siteId": "zhihu",
-  "hostPatterns": ["zhihu.com", "www.zhihu.com", "zhuanlan.zhihu.com"],
+  "hostPatterns": [
+    "zhihu.com",
+    "www.zhihu.com",
+    "zhuanlan.zhihu.com"
+  ],
   "rules": [
     {
       "id": "zhihu.home",
@@ -10,28 +14,17 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "home",
       "routePattern": "^/(?:hot(?:/.*)?)?$",
       "hides": [
         ".Topstory-recommend",
         ".Topstory-hot",
-        ".HotList",
-        "a.AppHeader-tabsLink[href='/hot']",
-        ".GlobalSideBar .Card",
-        ".ZhihuAd",
-        ".RecommendUsers",
-        ".SearchBar-dropdown",
-        ".SearchBar-input::placeholder"
+        ".HotList"
       ],
       "hideSelectors": [
         ".Topstory-recommend",
         ".Topstory-hot",
-        ".HotList",
-        "a.AppHeader-tabsLink[href='/hot']",
-        ".GlobalSideBar .Card",
-        ".ZhihuAd",
-        ".RecommendUsers",
-        ".SearchBar-dropdown",
-        ".SearchBar-input::placeholder"
+        ".HotList"
       ],
       "preserves": [
         "form.SearchBar",
@@ -49,7 +42,7 @@
         "a.AppHeader-profile",
         "a.AppHeader-write"
       ],
-      "selector": ".Topstory-recommend, .Topstory-hot, .HotList, a.AppHeader-tabsLink[href='/hot'], .GlobalSideBar .Card, .ZhihuAd, .RecommendUsers, .SearchBar-dropdown, .SearchBar-input::placeholder"
+      "selector": ".Topstory-recommend, .Topstory-hot, .HotList"
     },
     {
       "id": "zhihu.question",
@@ -59,6 +52,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "sidebar",
       "routePattern": "^/(?:question/[0-9]+(?:/.*)?|p/[0-9A-Za-z]+)$",
       "hides": [
         ".Question-sideColumn .RelatedQuestions",
@@ -68,7 +62,8 @@
         ".ExtraRecommend",
         ".OpenInAppButton",
         ".AppDownloadModal",
-        ".Catalog-Recommend"
+        ".Catalog-Recommend",
+        ".Question-sideColumn > .Card:not(.Catalog)"
       ],
       "hideSelectors": [
         ".Question-sideColumn .RelatedQuestions",
@@ -78,7 +73,8 @@
         ".ExtraRecommend",
         ".OpenInAppButton",
         ".AppDownloadModal",
-        ".Catalog-Recommend"
+        ".Catalog-Recommend",
+        ".Question-sideColumn > .Card:not(.Catalog)"
       ],
       "preserves": [
         ".QuestionHeader",
@@ -104,7 +100,7 @@
         ".AuthorInfo a",
         "button.FavButton"
       ],
-      "selector": ".Question-sideColumn .RelatedQuestions, .RelatedReadings, .Post-Recommend, .Recommendations-Main, .ExtraRecommend, .OpenInAppButton, .AppDownloadModal, .Catalog-Recommend"
+      "selector": ".Question-sideColumn .RelatedQuestions, .RelatedReadings, .Post-Recommend, .Recommendations-Main, .ExtraRecommend, .OpenInAppButton, .AppDownloadModal, .Catalog-Recommend, .Question-sideColumn > .Card:not(.Catalog)"
     },
     {
       "id": "zhihu.search",
@@ -114,18 +110,23 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "search",
       "routePattern": "^/search(?:/.*)?$",
       "hides": [
         ".SearchSideBar",
         ".AutoComplete-menu .HotSearch",
         ".SearchResult-Card--ad",
-        ".KfeCollection-PcSaltCard"
+        ".KfeCollection-PcSaltCard",
+        ".Pc-card",
+        ".Pc-word"
       ],
       "hideSelectors": [
         ".SearchSideBar",
         ".AutoComplete-menu .HotSearch",
         ".SearchResult-Card--ad",
-        ".KfeCollection-PcSaltCard"
+        ".KfeCollection-PcSaltCard",
+        ".Pc-card",
+        ".Pc-word"
       ],
       "preserves": [
         "input.SearchBar-input",
@@ -139,7 +140,143 @@
         ".Search-filter button",
         ".SearchResult-Card a"
       ],
-      "selector": ".SearchSideBar, .AutoComplete-menu .HotSearch, .SearchResult-Card--ad, .KfeCollection-PcSaltCard"
+      "selector": ".SearchSideBar, .AutoComplete-menu .HotSearch, .SearchResult-Card--ad, .KfeCollection-PcSaltCard, .Pc-card, .Pc-word"
+    },
+    {
+      "id": "zhihu.section",
+      "ruleId": "zhihu.section",
+      "page": "zhihu.section",
+      "route": "zhihu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:explore|topic|roundtable|special|follow|people|question/waiting)(?:/.*)?$",
+      "hides": [
+        ".ExploreHomePage-contentSection",
+        ".ExploreSpecialCard",
+        ".ExploreRoundtableCard"
+      ],
+      "hideSelectors": [
+        ".ExploreHomePage-contentSection",
+        ".ExploreSpecialCard",
+        ".ExploreRoundtableCard"
+      ],
+      "preserves": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        ".Topstory-follow",
+        ".Profile-main"
+      ],
+      "preservedSelectors": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        ".Topstory-follow",
+        ".Profile-main"
+      ],
+      "selector": ".ExploreHomePage-contentSection, .ExploreSpecialCard, .ExploreRoundtableCard"
+    },
+    {
+      "id": "zhihu.site.nav",
+      "ruleId": "zhihu.site.nav",
+      "page": "zhihu.section",
+      "route": "zhihu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/",
+      "hides": [
+        "a.AppHeader-tabsLink[href='/hot']",
+        ".Modal-wrapper:has(.signFlowModal)"
+      ],
+      "hideSelectors": [
+        "a.AppHeader-tabsLink[href='/hot']",
+        ".Modal-wrapper:has(.signFlowModal)"
+      ],
+      "preserves": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        "a[href*='/collections']",
+        "a.AppHeader-profile",
+        "a.AppHeader-write"
+      ],
+      "preservedSelectors": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        "a[href*='/collections']",
+        "a.AppHeader-profile",
+        "a.AppHeader-write"
+      ],
+      "selector": "a.AppHeader-tabsLink[href='/hot'], .Modal-wrapper:has(.signFlowModal)"
+    },
+    {
+      "id": "zhihu.site.sidebar",
+      "ruleId": "zhihu.site.sidebar",
+      "page": "zhihu.section",
+      "route": "zhihu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/",
+      "hides": [
+        ".GlobalSideBar .Card",
+        ".ZhihuAd",
+        ".RecommendUsers"
+      ],
+      "hideSelectors": [
+        ".GlobalSideBar .Card",
+        ".ZhihuAd",
+        ".RecommendUsers"
+      ],
+      "preserves": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        ".Topstory-follow"
+      ],
+      "preservedSelectors": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']",
+        ".Topstory-follow"
+      ],
+      "selector": ".GlobalSideBar .Card, .ZhihuAd, .RecommendUsers"
+    },
+    {
+      "id": "zhihu.site.search",
+      "ruleId": "zhihu.site.search",
+      "page": "zhihu.section",
+      "route": "zhihu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/",
+      "hides": [
+        ".SearchBar-dropdown",
+        ".SearchBar-input::placeholder"
+      ],
+      "hideSelectors": [
+        ".SearchBar-dropdown",
+        ".SearchBar-input::placeholder"
+      ],
+      "preserves": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']"
+      ],
+      "preservedSelectors": [
+        "form.SearchBar",
+        "input.SearchBar-input",
+        "a.AppHeader-tabsLink[href='/follow']"
+      ],
+      "selector": ".SearchBar-dropdown, .SearchBar-input::placeholder"
     }
   ]
 }

@@ -22,6 +22,7 @@ export function cloneManifest(manifest: RulesManifest): RulesManifest {
         version: item.version,
         status: item.status,
         scope: item.scope,
+        category: item.category,
         hides: [...item.hides],
         preserves: [...item.preserves],
         ...(item.page !== undefined ? { page: item.page } : {}),

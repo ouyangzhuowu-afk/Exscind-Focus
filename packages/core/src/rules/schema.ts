@@ -1,9 +1,10 @@
 import { z } from "zod";
-import type {
-  DeclarativeRule,
-  PageRouteId,
-  RulesManifest,
-  SiteId,
+import {
+  RULE_CATEGORIES,
+  type DeclarativeRule,
+  type PageRouteId,
+  type RulesManifest,
+  type SiteId,
 } from "../contracts";
 
 const SITE_IDS = {
@@ -19,19 +20,24 @@ const PAGE_ROUTES = {
   "bilibili.video": true,
   "bilibili.dynamic": true,
   "bilibili.search": true,
+  "bilibili.section": true,
   "youtube.home": true,
   "youtube.watch": true,
   "youtube.shorts": true,
   "youtube.search": true,
+  "youtube.section": true,
   "zhihu.home": true,
   "zhihu.question": true,
   "zhihu.search": true,
+  "zhihu.section": true,
   "x.home": true,
   "x.status": true,
   "x.explore": true,
+  "x.section": true,
   "xiaohongshu.explore": true,
   "xiaohongshu.note": true,
   "xiaohongshu.search": true,
+  "xiaohongshu.section": true,
 } as const satisfies Record<PageRouteId, true>;
 
 function enumKeys<T extends string>(record: Record<T, true>): [T, ...T[]] {
@@ -137,6 +143,7 @@ export const declarativeRuleSchema = z
     version: z.string().trim().min(1),
     status: z.enum(["active", "degraded"]),
     scope: z.enum(["similar_path", "current_page", "site"]),
+    category: z.enum(RULE_CATEGORIES),
     hides: z.array(z.string()),
     preserves: z.array(z.string()),
     page: z.enum(enumKeys(PAGE_ROUTES)).optional(),
@@ -167,6 +174,7 @@ function toRule(input: z.infer<typeof declarativeRuleSchema>): DeclarativeRule {
     version: input.version,
     status: input.status,
     scope: input.scope,
+    category: input.category,
     hides: input.hides,
     preserves: input.preserves,
   };
