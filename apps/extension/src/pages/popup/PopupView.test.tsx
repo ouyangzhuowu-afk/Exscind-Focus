@@ -63,22 +63,27 @@ describe("popup view", () => {
     });
   });
 
-  it("toggles a site from the five-site panel", () => {
+  it("toggles a site directly from the always-visible five-site pills", () => {
     const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const onSites = vi.fn();
     render(
       <PopupView
         snapshot={baseSnapshot()}
-        tabUrl="https://www.bilibili.com/"
+        tabUrl="https://www.bilibili.com/v/tech/"
         tabId={1}
         nowMs={NOW}
         error=""
         dispatch={dispatch}
         onLedger={() => undefined}
         onSettings={() => undefined}
+        onSites={onSites}
         onUnlock={() => undefined}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "管理 5 个站点" }));
+    expect(screen.getByText(/bilibili\.section/)).toBeTruthy();
+    for (const label of ["B站", "YouTube", "知乎", "X", "小红书"]) {
+      expect(screen.getByRole("switch", { name: label })).toBeTruthy();
+    }
     fireEvent.click(screen.getByRole("switch", { name: "B站" }));
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -86,6 +91,8 @@ describe("popup view", () => {
         sites: expect.not.arrayContaining(["bilibili"]),
       }),
     );
+    fireEvent.click(screen.getByRole("button", { name: /场景细调/ }));
+    expect(onSites).toHaveBeenCalled();
   });
 
 });

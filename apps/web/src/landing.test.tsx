@@ -269,4 +269,14 @@ describe("public beta install guide", () => {
     expect(screen.getByText(/下载遇到问题/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
+
+  it("supports switching all 5 platforms in the sandbox and renders FeatureBento", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByText("不只是隐藏首页，而是全站级的注意力边界。")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "知乎" }));
+    expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "zhihu");
+    await user.click(screen.getByRole("tab", { name: "小红书" }));
+    expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "xiaohongshu");
+  });
 });

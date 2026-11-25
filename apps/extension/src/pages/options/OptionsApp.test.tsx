@@ -114,4 +114,17 @@ describe("options app", () => {
       expect(screen.getByText("已保存")).toBeTruthy();
     });
   });
+
+  it("switches platforms and toggles per-site scene categories", () => {
+    const dispatch = mockDispatch();
+    render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={dispatch} />);
+    fireEvent.click(screen.getByRole("button", { name: "站点净化" }));
+    fireEvent.click(screen.getByRole("tab", { name: "知乎" }));
+    fireEvent.click(screen.getByRole("switch", { name: "知乎专题与频道页" }));
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "save-site-categories",
+      site: "zhihu",
+      categories: ["home", "sidebar", "search", "nav"],
+    });
+  });
 });

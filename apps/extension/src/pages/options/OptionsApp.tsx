@@ -1,6 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
-import type { FocusSchedule, LicenseRegion, LicenseTier, Weekday } from "@aegis/core";
-import { isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import type {
+  FocusSchedule,
+  LicenseRegion,
+  LicenseTier,
+  RuleCategory,
+  SiteId,
+  Weekday,
+} from "@aegis/core";
+import { RULE_CATEGORIES, isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import { presetSiteOrder } from "@aegis/rules";
+import {
+  BarChart3,
+  CalendarClock,
+  Globe,
+  KeyRound,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
 import { webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
@@ -11,6 +27,7 @@ import { ExscindToggle } from "../../ui/Toggle";
 import { scheduleWeekdayLabel } from "./scheduleLabels";
 
 const NAV = [
+  ["sites", "站点净化"],
   ["ledger", "注意力账本"],
   ["schedule", "专注排期"],
   ["intent", "意图防火墙"],
@@ -19,6 +36,31 @@ const NAV = [
 ] as const;
 
 type SectionId = (typeof NAV)[number][0];
+
+const NAV_ICON: Record<SectionId, typeof Globe> = {
+  sites: Globe,
+  ledger: BarChart3,
+  schedule: CalendarClock,
+  intent: Sparkles,
+  license: KeyRound,
+  privacy: ShieldCheck,
+};
+
+const SITE_LABELS: Record<SiteId, { name: string; domain: string }> = {
+  bilibili: { name: "B站", domain: "bilibili.com" },
+  youtube: { name: "YouTube", domain: "youtube.com" },
+  zhihu: { name: "知乎", domain: "zhihu.com" },
+  x: { name: "X", domain: "x.com" },
+  xiaohongshu: { name: "小红书", domain: "xiaohongshu.com" },
+};
+
+const SCENE_META: Record<RuleCategory, { title: string; desc: string }> = {
+  home: { title: "首页信息流", desc: "隐藏首页推荐瀑布流、热榜与猜你喜欢" },
+  section: { title: "专题与频道页", desc: "净化分区、话题、频道与探索页的推荐流" },
+  sidebar: { title: "侧边栏推荐", desc: "移除详情页右侧相关视频、热议与广告卡片" },
+  search: { title: "搜索结果净化", desc: "保留搜索框与精准结果，剔除热搜词与干扰" },
+  nav: { title: "导航栏诱饵", desc: "隐藏红点角标、热门入口与多余发现按钮" },
+};
 
 function localPro(tier: LicenseTier): boolean {
   return isPublicBeta() || isProTier(tier);
@@ -67,9 +109,9 @@ interface OptionsProps {
 }
 
 export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
-  const initial = (location.hash.replace("#", "") || "ledger") as SectionId;
+  const initial = (location.hash.replace("#", "") || "sites") as SectionId;
   const [section, setSection] = useState<SectionId>(
-    NAV.some((item) => item[0] === initial) ? initial : "ledger",
+    NAV.some((item) => item[0] === initial) ? initial : "sites",
   );
 
   function open(next: SectionId) {
@@ -79,18 +121,29 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
 
   return (
     <div className="options-shell">
-      <nav className="options-nav">
+      <nav className="options-nav" aria-label="设置导航">
         <Wordmark />
-        <div style={{ marginTop: 28 }}>
-          {NAV.map(([id, label]) => (
-            <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => open(id)}>
-              {label}
-            </button>
-          ))}
+        <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 4 }}>
+          {NAV.map(([id, label]) => {
+            const Icon = NAV_ICON[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                className="nav-item"
+                aria-current={section === id ? "page" : undefined}
+                onClick={() => open(id)}
+              >
+                <Icon className="icon" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
       <main className="options-main">
-        {error ? <p className="ochre">{error}</p> : null}
+        {error ? <p className="alert">{error}</p> : null}
+        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "ledger" ? <LedgerPanel snapshot={snapshot} dispatch={dispatch} onUpgrade={() => open("license")} /> : null}
         {section === "schedule" ? <SchedulePanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} /> : null}
@@ -98,6 +151,114 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
         {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} /> : null}
       </main>
     </div>
+  );
+}
+
+function SitesPanel({
+  snapshot,
+  dispatch,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+}) {
+  const [activeSite, setActiveSite] = useState<SiteId>("bilibili");
+  const siteEnabled = snapshot.settings.enabledSites.includes(activeSite);
+  const categories = snapshot.settings.siteCategories?.[activeSite] ?? RULE_CATEGORIES;
+  const meta = SITE_LABELS[activeSite];
+
+  function toggleSiteMaster(enabled: boolean) {
+    const next = enabled
+      ? Array.from(new Set([...snapshot.settings.enabledSites, activeSite]))
+      : snapshot.settings.enabledSites.filter((item) => item !== activeSite);
+    void dispatch({ type: "save-sites", sites: next });
+  }
+
+  function toggleCategory(category: RuleCategory) {
+    const has = categories.includes(category);
+    const next = has
+      ? categories.filter((item) => item !== category)
+      : RULE_CATEGORIES.filter((item) => item === category || categories.includes(item));
+    void dispatch({
+      type: "save-site-categories",
+      site: activeSite,
+      categories: next,
+    });
+  }
+
+  return (
+    <section aria-label="站点净化">
+      <div className="panel-header">
+        <h1 className="panel-title">站点与场景净化</h1>
+        <p className="panel-desc">
+          为 5 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。
+        </p>
+      </div>
+
+      <div className="site-tabs" role="tablist" aria-label="选择平台" style={{ marginTop: 16 }}>
+        {presetSiteOrder.map((site) => {
+          const on = snapshot.settings.enabledSites.includes(site);
+          return (
+            <button
+              key={site}
+              type="button"
+              role="tab"
+              aria-selected={activeSite === site}
+              className="site-tab"
+              onClick={() => setActiveSite(site)}
+            >
+              <span
+                className="status-dot"
+                style={{
+                  background: on ? "var(--aegis-sage)" : "var(--aegis-border)",
+                }}
+                aria-hidden="true"
+              />
+              <span>{SITE_LABELS[site].name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="card" style={{ marginTop: 14 }}>
+        <div className="card-head">
+          <div className="card-title-group">
+            <span className="card-kicker mono">{meta.domain}</span>
+            <h2 className="card-title">{meta.name} 净化总开关</h2>
+            <p className="muted">
+              关闭后，{meta.name} 全站将保持原始页面，不再注入任何净化规则。
+            </p>
+          </div>
+          <ExscindToggle
+            pressed={siteEnabled}
+            label={`${meta.name}净化总开关`}
+            onChange={toggleSiteMaster}
+          />
+        </div>
+
+        <div className="scene-grid" style={{ marginTop: 8 }}>
+          {RULE_CATEGORIES.map((category) => {
+            const on = categories.includes(category);
+            const info = SCENE_META[category];
+            return (
+              <div
+                key={category}
+                className={on && siteEnabled ? "scene-card is-on" : "scene-card"}
+              >
+                <div className="scene-meta">
+                  <span className="scene-name">{info.title}</span>
+                  <span className="scene-desc">{info.desc}</span>
+                </div>
+                <ExscindToggle
+                  pressed={on}
+                  label={`${meta.name}${info.title}`}
+                  onChange={() => toggleCategory(category)}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 

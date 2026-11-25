@@ -67,6 +67,9 @@ export function PopupRoot() {
       onSettings={() => {
         if (chrome.runtime.openOptionsPage) void chrome.runtime.openOptionsPage();
       }}
+      onSites={() => {
+        void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#sites") });
+      }}
       onUnlock={() => {
         void chrome.tabs.create({ url: chrome.runtime.getURL("guard.html") });
       }}

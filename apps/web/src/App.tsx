@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { CopyLocale, LicenseRegion } from "@aegis/core";
 import { landingFor } from "./copy/landing";
+import { FeatureBento } from "./components/FeatureBento";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
@@ -35,6 +36,7 @@ export function App() {
       <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} onOpenInstall={openInstall} />
       <main>
         <Hero copy={copy} onOpenInstall={openInstall} />
+        <FeatureBento locale={locale} />
         <FocusShowcase copy={copy} locale={locale} />
         <PrivacySection copy={copy} />
         <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} />

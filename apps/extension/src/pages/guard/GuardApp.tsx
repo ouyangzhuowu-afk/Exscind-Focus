@@ -45,7 +45,11 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
       snapshot.focus.timeZone,
     );
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("aegis.theme", snapshot.settings.themeMode);
+    try {
+      globalThis.localStorage?.setItem("aegis.theme", snapshot.settings.themeMode);
+    } catch {
+      // Ignore storage access errors in restricted test environments.
+    }
   }, [snapshot, tamper]);
 
   const phaseKind = snapshot?.focus.phase.kind;

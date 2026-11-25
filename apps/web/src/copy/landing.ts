@@ -679,4 +679,4 @@ export function pricesFor(region: LicenseRegion): PriceColumn {
   }
 }
 
-export const REPO_URL = "https://github.com/ouyangzhuowu-afk/Aegis";
+export const REPO_URL = "https://github.com/ouyangzhuowu-afk/Exscind";

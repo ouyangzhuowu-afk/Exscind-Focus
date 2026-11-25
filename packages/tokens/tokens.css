@@ -30,6 +30,20 @@
   --aegis-text-secondary: #66655F;
   --aegis-sage: #3B6E5C;
   --aegis-ochre: #B4692D;
+  /* Commercial surface depth, shadows & glass tokens */
+  --aegis-surface-subtle: #F1EFE9;
+  --aegis-surface-hover: #ECE9E1;
+  --aegis-glass: rgba(247, 246, 242, 0.82);
+  --aegis-glass-border: rgba(24, 24, 27, 0.08);
+  --aegis-sage-soft: rgba(59, 110, 92, 0.10);
+  --aegis-sage-ring: rgba(59, 110, 92, 0.22);
+  --aegis-ochre-soft: rgba(180, 105, 45, 0.10);
+  --aegis-ochre-ring: rgba(180, 105, 45, 0.24);
+  --aegis-shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --aegis-shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px -2px rgba(24, 24, 27, 0.04);
+  --aegis-shadow-md: 0 2px 4px rgba(24, 24, 27, 0.04), 0 12px 32px -8px rgba(24, 24, 27, 0.08);
+  --aegis-shadow-lg: 0 8px 20px -4px rgba(24, 24, 27, 0.08), 0 24px 56px -12px rgba(24, 24, 27, 0.12);
+  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 [data-theme="dark"] {
@@ -43,6 +57,20 @@
   --aegis-text-secondary: #8E939D;
   --aegis-sage: #5FA387;
   --aegis-ochre: #D68A4A;
+  /* Commercial dark surface depth, shadows & glass tokens */
+  --aegis-surface-subtle: #1B1F25;
+  --aegis-surface-hover: #22272E;
+  --aegis-glass: rgba(14, 16, 18, 0.80);
+  --aegis-glass-border: rgba(255, 255, 255, 0.08);
+  --aegis-sage-soft: rgba(95, 163, 135, 0.14);
+  --aegis-sage-ring: rgba(95, 163, 135, 0.28);
+  --aegis-ochre-soft: rgba(214, 138, 74, 0.14);
+  --aegis-ochre-ring: rgba(214, 138, 74, 0.28);
+  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --aegis-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.30), 0 8px 20px -4px rgba(0, 0, 0, 0.35);
+  --aegis-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.36), 0 16px 40px -8px rgba(0, 0, 0, 0.45);
+  --aegis-shadow-lg: 0 12px 28px -6px rgba(0, 0, 0, 0.48), 0 32px 64px -16px rgba(0, 0, 0, 0.60);
+  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .aegis-mono {
