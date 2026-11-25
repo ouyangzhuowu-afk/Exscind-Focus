@@ -285,6 +285,28 @@ describe("POST /v1/feedback/temp-pause", () => {
       extensionShaped.map((pair) => pair.ruleId),
     );
 
+    const sectionRoutes = [
+      "bilibili.section",
+      "youtube.section",
+      "zhihu.section",
+      "x.section",
+      "x.explore",
+      "xiaohongshu.section",
+    ] as const;
+    for (const [index, ruleId] of sectionRoutes.entries()) {
+      const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
+        ruleId,
+        ruleVersion: "1.0.0",
+        dayBucket: dayBucket(index + 20),
+      }), feedbackIp(index + 20));
+      expect(response.status, ruleId).toBe(200);
+      expect(response.body).toEqual({ ok: true, uniqueBuckets: 1, degraded: false });
+    }
+    expect(storage.inspect().pauses.map((row) => row.ruleId)).toEqual([
+      ...extensionShaped.map((pair) => pair.ruleId),
+      ...sectionRoutes,
+    ]);
+
     const legacyFormalId = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
       ruleId: "x.home.for-you",
       ruleVersion: "1",

@@ -146,6 +146,153 @@ test("records no unapproved upload across purified pages and extension pages", a
   }
 });
 
+const SECTION_RESTORE = [
+  {
+    url: "https://www.bilibili.com/v/tech",
+    site: "bilibili",
+    route: "bilibili.section",
+    siteLabel: "B站",
+    sceneLabel: "专题与频道页",
+    feed: ".channel-layout",
+    keep: "input.nav-search-input",
+    protectedText: "收藏夹",
+  },
+  {
+    url: "https://www.youtube.com/@channel",
+    site: "youtube",
+    route: "youtube.section",
+    siteLabel: "YouTube",
+    sceneLabel: "专题与频道页",
+    feed: "ytd-browse[page-subtype='explore'] ytd-rich-grid-renderer",
+    keep: "ytd-browse[page-subtype='channels'] a",
+    protectedText: "频道视频",
+  },
+  {
+    url: "https://www.youtube.com/feed/subscriptions",
+    site: "youtube",
+    route: "youtube.section",
+    siteLabel: "YouTube",
+    sceneLabel: "专题与频道页",
+    feed: "ytd-browse[page-subtype='explore'] ytd-rich-grid-renderer",
+    keep: "ytd-browse[page-subtype='subscriptions'] a",
+    protectedText: "订阅列表",
+  },
+  {
+    url: "https://www.zhihu.com/topic/1",
+    site: "zhihu",
+    route: "zhihu.section",
+    siteLabel: "知乎",
+    sceneLabel: "专题与频道页",
+    feed: ".ExploreSpecialCard",
+    keep: "input.SearchBar-input",
+    protectedText: "关注时间线",
+  },
+  {
+    url: "https://x.com/i/bookmarks",
+    site: "x",
+    route: "x.section",
+    siteLabel: "X",
+    sceneLabel: "专题与频道页",
+    feed: "[data-testid='placementTracking']",
+    keep: "a[href='/i/bookmarks']",
+    protectedText: "社区推文",
+  },
+  {
+    url: "https://www.xiaohongshu.com/explore?channel_id=homefeed",
+    site: "xiaohongshu",
+    route: "xiaohongshu.explore",
+    siteLabel: "小红书",
+    sceneLabel: "首页信息流",
+    feed: ".feeds-container",
+    keep: "input.search-input",
+    protectedText: "个人主页",
+  },
+  {
+    url: "https://www.xiaohongshu.com/discovery/food",
+    site: "xiaohongshu",
+    route: "xiaohongshu.section",
+    siteLabel: "小红书",
+    sceneLabel: "专题与频道页",
+    feed: ".channel-container",
+    keep: "input.search-input",
+    protectedText: "个人主页",
+  },
+] as const;
+
+for (const item of SECTION_RESTORE) {
+  test(`${item.route} hides the feed on ${item.url} and restores it when the site or scene switch is off`, async () => {
+    const page = await context.newPage();
+    const options = await context.newPage();
+    const popup = await context.newPage();
+    try {
+      await page.goto(item.url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("html")).toHaveAttribute("data-aegis-active", "1");
+      await expect(page.locator("html")).toHaveAttribute("data-aegis-site", item.site);
+      await expect(page.locator("html")).toHaveAttribute("data-aegis-route", item.route);
+      const feed = page.locator(item.feed).first();
+      const keep = page.locator(item.keep).first();
+      await expect(feed).toBeHidden();
+      await expect(keep).toBeVisible();
+      await expect(page.getByText(item.protectedText).first()).toBeVisible();
+
+      await options.goto(extensionUrl(extensionId, "options.html#sites"), { waitUntil: "domcontentloaded" });
+      await expect(options).toHaveURL(/options\.html#sites$/);
+      await expect(options.getByRole("heading", { name: "站点与场景净化" })).toBeVisible();
+      await options.getByRole("tab", { name: item.siteLabel, exact: true }).click();
+      const scene = options.getByRole("switch", { name: `${item.siteLabel}${item.sceneLabel}`, exact: true });
+      await expect(scene).toHaveAttribute("aria-checked", "true");
+      await scene.click();
+      await expect(scene).toHaveAttribute("aria-checked", "false");
+      await expect(feed).toBeVisible();
+      await expect(keep).toBeVisible();
+      await expect(page.getByText(item.protectedText).first()).toBeVisible();
+
+      await scene.click();
+      await expect(scene).toHaveAttribute("aria-checked", "true");
+      await expect(feed).toBeHidden();
+
+      await popup.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
+      const pill = popup.getByRole("switch", { name: item.siteLabel, exact: true });
+      await expect(pill).toHaveAttribute("aria-checked", "true");
+      await pill.click();
+      await expect(pill).toHaveAttribute("aria-checked", "false");
+      await expect(page.locator("html")).not.toHaveAttribute("data-aegis-active", /.+/);
+      await expect(feed).toBeVisible();
+      await expect(page.getByText(item.protectedText).first()).toBeVisible();
+
+      await pill.click();
+      await expect(pill).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator("html")).toHaveAttribute("data-aegis-active", "1");
+      await expect(feed).toBeHidden();
+    } finally {
+      try {
+        await resetPurification();
+      } finally {
+        await popup.close().catch(() => undefined);
+        await options.close().catch(() => undefined);
+        await page.close().catch(() => undefined);
+      }
+    }
+  });
+}
+
+async function resetPurification(): Promise<void> {
+  const scratch = await context.newPage();
+  try {
+    await scratch.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
+    await scratch.evaluate(async () => {
+      const sites = ["bilibili", "youtube", "zhihu", "x", "xiaohongshu"];
+      const categories = ["home", "section", "sidebar", "search", "nav"];
+      await chrome.runtime.sendMessage({ type: "save-sites", sites });
+      for (const site of sites) {
+        await chrome.runtime.sendMessage({ type: "save-site-categories", site, categories });
+      }
+    });
+  } finally {
+    await scratch.close();
+  }
+}
+
 async function assertShorts(page: Page, pageCase: AcceptancePage): Promise<void> {
   await page.goto("https://www.youtube.com/shorts/dQw4w9WgXcQ", { waitUntil: "domcontentloaded" });
   await page.waitForURL(/\/watch\?v=dQw4w9WgXcQ/);
