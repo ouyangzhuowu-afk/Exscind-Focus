@@ -1,11 +1,11 @@
 # Stage A：V1.0 公开测试版上线与真机五站验收
 
-> Status: DRAFT
+> Status: APPROVED
 > Owner: T1 (Antigravity / Gemini 4 Neon)
 > Product: Exscind（剔刃）
 > Created: 2026-11-25
 > Updated: 2026-11-25
-> ApprovedBy: （用户确认后填写）
+> ApprovedBy: 项目负责人（按推荐项 C / A / A 确认，2026-11-25）
 > DoneAt: （上线与真机验收完成后填写）
 
 <!--
@@ -16,23 +16,23 @@ Status 流转：
 -->
 
 ## 0. 需你拍板
-> 未拍板前保持 `Status: DRAFT`，禁止 Cursor 动工及任何 Cloudflare 线上部署操作。
+> 以下 3 项已全部按 C / A / A 拍板锁定，蓝图已进入 `Status: APPROVED`，Cursor 可按第 5 节逐模块施工；`#3` 完成后进入 `#4` Cloudflare 部署。
 
 1. **议题：官网「安装」按钮在商店上架（Stage B）前如何承接公测用户下载？（现状缺陷：当前 `VITE_INSTALL_URL` 指向 `#install`，按钮就在 `#install` 内部，用户点击后原地无反应）**
    - 选项 A：官网提供公测安装抽屉（3 步图文指引），安装包托管在 GitHub Releases（`exscind-v1.0.0-beta.zip`）。好处是免费带版本记录；风险是国内用户访问 GitHub Releases 下载经常超时失败。
    - 选项 B：安装包放在 Cloudflare Pages 静态路径 `/downloads/exscind-v1.0.0-beta.zip` 随官网发布。好处是国内直连更稳；代价是缺少开源校验归档页。
    - 选项 C：双通道分发——官网安装抽屉主按钮直连 Cloudflare Pages 静态包（`/downloads/exscind-v1.0.0-beta.zip`），下方附 GitHub Releases 备用下载链接与 SHA-256 校验值；二进制 ZIP 不提交进 git，仅构建部署时生成。
-   - **推荐**：选项 C。B 站/知乎/小红书核心用户以国内为主，主下放 Pages 保障成功率，备用走 GitHub Releases 便于透明校验，几乎零额外成本。
+   - **已拍板：选项 C**（双通道分发：主下载直连 Cloudflare Pages 静态包 `/downloads/exscind-v1.0.0-beta.zip`，抽屉底部附 GitHub Releases 备用下载链接与 SHA-256 校验值；二进制 ZIP 不提交进 git）。
 
 2. **议题：Stage A 公测阶段线上域名策略**
    - 选项 A：使用 Cloudflare 免费默认子域（`https://aegis-api.<subdomain>.workers.dev` 与 `https://exscind.pages.dev`）。零费用、零备案/DNS 等待，当天上线；符合当前 `verify-prod-build.mjs` 校验口径。
    - 选项 B：立即绑定自定义正式域名（如 `exscind.app` / `api.exscind.app`）。品牌感更强，但需额外配置域名与 DNS，并需同步放宽 `verify-prod-build.mjs` 的 `.workers.dev` / `.pages.dev` 校验。
-   - **推荐**：选项 A。先用免费默认域名跑通公测和真机五站，Stage B 商业化前再统一切换正式域名。
+   - **已拍板：选项 A**（使用 Cloudflare 免费默认子域 `aegis-api.<subdomain>.workers.dev` 与 `exscind.pages.dev`，Stage B 商业化前再换正式域名）。
 
 3. **议题：Cloudflare 线上资源创建与部署授权（触发先问清单）**
    - 选项 A：批准在你的 Cloudflare 免费额度内创建并部署：D1 数据库 `aegis`（应用 `0001_init.sql` + `0002_feedback_guard.sql`）、KV `RULES_KV`、Worker `aegis-api`（`BILLING_ENABLED="false"`）、Pages 项目 `exscind`；登录由你通过 `wrangler login` 亲自授权，真实 ID 与 Token 绝不入库。
    - 选项 B：暂不部署线上资源，仅先由 Cursor 完成打包脚本与官网安装指引改造。
-   - **推荐**：选项 A。代码加固已闭环，早一天上公测就能早一天拿到真机五站 DOM 反馈。
+   - **已拍板：选项 A**（已批准在 Cloudflare 免费额度内创建并部署 D1 `aegis`（含 `0001` + `0002` 迁移）、KV `RULES_KV`、Worker `aegis-api`（`BILLING_ENABLED="false"`）与 Pages `exscind`；由本人通过 `wrangler login` 授权，真实 ID 与 Token 绝不入库）。
 
 ---
 
@@ -137,11 +137,11 @@ Status 流转：
 
 ## 5. 施工拆分与验收清单
 
-> 每个子模块独立开一次 Cursor 新会话（关闭 Fast，控制在 256k 上下文内）。需先等本蓝图顶部改为 `Status: APPROVED` 后再由 Cursor 动工。
+> 本蓝图已为 `Status: APPROVED`，请按序号逐模块开新会话施工（每次新会话默认先读 `GEMINI.md`、`AGENTS.md` 与本蓝图，关闭 Fast，控制在 256k 上下文内）。
 
 | 序号 | 子模块 | 路由 | 交付物（精确文件） | 验收标准（可勾选） | 依赖 |
 | :---: | :--- | :---: | :--- | :--- | :---: |
-| 1 | 公测打包脚本与冒烟增强 | **T3** Composer 2.5 | `scripts/pack-beta.mjs`、`scripts/smoke-prod-api.mjs`、`package.json`（新增 `pack:beta` 脚本）、`.gitignore` | - [ ] `scripts/pack-beta.mjs` 默认拒绝 `example.workers.dev` / `localhost` 占位地址，支持 `--allow-placeholder` 本地演练<br>- [ ] 产出 `release/exscind-v1.0.0-beta.zip`（根目录直接含 `manifest.json`，无多余外层目录）与 `release/exscind-v1.0.0-beta.sha256.txt`，并支持 `--copy-web` 复制到 `apps/web/public/downloads/`<br>- [ ] `.gitignore` 忽略 `release/` 与 `apps/web/public/downloads/*.zip`<br>- [ ] `smoke-prod-api.mjs` 补充验证 manifest 17 条规则与非法 `ruleId` 返回 400 | 拍板完成 |
+| 1 | 公测打包脚本与冒烟增强 | **T3** Composer 2.5 | `scripts/pack-beta.mjs`、`scripts/smoke-prod-api.mjs`、`package.json`（新增 `pack:beta` 脚本）、`.gitignore` | - [ ] `scripts/pack-beta.mjs` 默认拒绝 `example.workers.dev` / `localhost` 占位地址，支持 `--allow-placeholder` 本地演练<br>- [ ] 产出 `release/exscind-v1.0.0-beta.zip`（根目录直接含 `manifest.json`，无多余外层目录）与 `release/exscind-v1.0.0-beta.sha256.txt`，并支持 `--copy-web` 复制到 `apps/web/public/downloads/`<br>- [ ] `.gitignore` 忽略 `release/` 与 `apps/web/public/downloads/*.zip`<br>- [ ] `smoke-prod-api.mjs` 补充验证 manifest 17 条规则与非法 `ruleId` 返回 400 | — |
 | 2 | 官网公测安装指引抽屉 | **T2** Grok 4.7 | `apps/web/src/components/InstallDrawer.tsx`、`apps/web/src/App.tsx`、`apps/web/src/components/Hero.tsx`、`apps/web/src/components/Navbar.tsx`、`apps/web/src/copy/landing.ts`、`apps/web/src/lib/release.ts`、`apps/web/src/landing.test.tsx` | - [ ] 公测模式下点击 Hero / Navbar 安装按钮打开 `InstallDrawer`（不再原地空跳 `#install`）<br>- [ ] 抽屉含中英双语 3 步指引、一键复制 `chrome://extensions` & `edge://extensions`、主下载按钮与备用下载链、可选 SHA-256 展示<br>- [ ] Stage B 商店 URL 配置时仍直跳外部商店链接<br>- [ ] 桌面端与移动端无溢出，支持 `Esc` / 遮罩关闭<br>- [ ] `pnpm --filter @aegis/web test` 与 `build` 全过 | #1 |
 | 3 | 部署文档、真机核验清单与全仓回归 | **T3** Composer 2.5 | `docs/deploy-cloudflare.md`（补充 `0002_feedback_guard.sql`、PowerShell 命令、`pack:beta` 流程与真机五站 17 项逐条核验表）、全仓回归验证 | - [ ] `pnpm build && pnpm typecheck && pnpm lint` 零报错<br>- [ ] `pnpm -r --if-present test` 全部通过<br>- [ ] `node scripts/verify-prod-build.mjs` 通过<br>- [ ] 本地用 `--allow-placeholder` 演练 `pnpm pack:beta` 生成可解压 ZIP 通过 | #2 |
 | 4 | Cloudflare Stage A 线上部署与真机五站验收 | **人工授权 + CLI** | 线上 D1（两份迁移）、KV、Worker `aegis-api`、Pages `exscind`、真实 `exscind-v1.0.0-beta.zip` 与真机五站 17 项实测 | - [ ] `wrangler login` 授权完成，线上 D1 / KV / Worker / Pages 就绪，`BILLING_ENABLED="false"`<br>- [ ] `API_BASE_URL=<真实地址> node scripts/smoke-prod-api.mjs` 全部通过<br>- [ ] 真实 `https://<project>.pages.dev` 与 `/privacy` 可访问，点击安装可下载真实 ZIP<br>- [ ] 真机 Chrome/Edge 加载后五站 17 项验收通过，发现的真实站点选择器差异登记处理 | #3 + 人工授权 |
