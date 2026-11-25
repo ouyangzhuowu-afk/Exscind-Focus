@@ -1,12 +1,13 @@
 import type { LandingCopy } from "../copy/landing";
-import { installUrl } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
+import { InstallAction } from "./InstallDrawer";
 
 interface HeroProps {
   readonly copy: LandingCopy;
+  readonly onOpenInstall: () => void;
 }
 
-export function Hero({ copy }: HeroProps) {
+export function Hero({ copy, onOpenInstall }: HeroProps) {
   return (
     <div className="mx-auto w-full max-w-[1120px] px-5 pb-20 pt-6">
       <div className="mx-auto max-w-[720px] text-center">
@@ -22,12 +23,11 @@ export function Hero({ copy }: HeroProps) {
         <DenoiseSandbox copy={copy} />
       </div>
       <div id="install" className="mt-[28px] flex flex-wrap items-center justify-center gap-3">
-        <a
-          href={installUrl()}
+        <InstallAction
+          label={copy.hero.install}
+          onOpen={onOpenInstall}
           className="inline-flex h-11 items-center justify-center rounded-[8px] bg-sage px-5 text-[14px] text-white"
-        >
-          {copy.hero.install}
-        </a>
+        />
         <a
           href="#method"
           className="inline-flex h-11 items-center justify-center rounded-[8px] border border-border px-5 text-[14px] text-ink"

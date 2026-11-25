@@ -6,6 +6,9 @@ interface ImportMetaEnv {
   readonly VITE_WEB_BASE_URL?: string;
   readonly VITE_INSTALL_URL?: string;
   readonly VITE_RELEASE_MODE?: string;
+  readonly VITE_BETA_ZIP_URL?: string;
+  readonly VITE_BETA_BACKUP_URL?: string;
+  readonly VITE_BETA_SHA256?: string;
 }
 
 interface ImportMeta {

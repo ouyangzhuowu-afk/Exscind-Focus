@@ -4,6 +4,7 @@ import { landingFor } from "./copy/landing";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
+import { InstallDrawer } from "./components/InstallDrawer";
 import { Navbar } from "./components/Navbar";
 import { PricingSection } from "./components/PricingSection";
 import { PrivacySection } from "./components/PrivacySection";
@@ -14,8 +15,10 @@ export function App() {
   const [locale, setLocale] = useState<CopyLocale>("zh-CN");
   const [region, setRegion] = useState<LicenseRegion>("cn");
   const [unbindOpen, setUnbindOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const copy = landingFor(locale);
   const beta = isPublicBeta();
+  const openInstall = () => setInstallOpen(true);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -29,14 +32,15 @@ export function App() {
 
   return (
     <div data-theme="light" className="min-h-screen bg-canvas text-ink">
-      <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} />
+      <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} onOpenInstall={openInstall} />
       <main>
-        <Hero copy={copy} />
+        <Hero copy={copy} onOpenInstall={openInstall} />
         <FocusShowcase copy={copy} locale={locale} />
         <PrivacySection copy={copy} />
         <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} />
       </main>
       <Footer copy={copy} onUnbind={() => setUnbindOpen(true)} showUnbind={!beta} />
+      <InstallDrawer open={installOpen} copy={copy} onClose={() => setInstallOpen(false)} />
       {beta ? null : (
         <UnbindDrawer
           open={unbindOpen}

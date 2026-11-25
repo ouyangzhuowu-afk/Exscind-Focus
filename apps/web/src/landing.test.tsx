@@ -1,10 +1,11 @@
 import { validateEssay } from "@aegis/core";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { PricingSection } from "./components/PricingSection";
 import { landingFor } from "./copy/landing";
+import * as release from "./lib/release";
 
 const HALF_PRICE = "任意有效买断授权持有者（pro / pro_ai）享终身 5 折（$14.5/年）";
 
@@ -148,5 +149,124 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "解绑此设备" }));
     expect(screen.getByRole("status")).toHaveTextContent("未发送。演示模式把这次填写留在本地。");
     expect(screen.getByRole("textbox", { name: "授权码" })).toHaveValue("PRO-KEY");
+  });
+});
+
+describe("public beta install guide", () => {
+  const SHA = "ab".repeat(32);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  function openGuide() {
+    vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
+  }
+
+  it("opens from the hero and the navbar, then closes from the backdrop and Escape", async () => {
+    openGuide();
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.queryByRole("link", { name: "一键免费安装（Chrome / Edge）" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
+    const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.0 公测版）" });
+    expect(dialog).toHaveClass("overflow-y-auto", "sm:max-w-[520px]");
+    expect(dialog.parentElement).toHaveClass("items-end", "sm:items-center");
+    const guide = within(dialog);
+    expect(guide.getByText("01")).toBeInTheDocument();
+    expect(guide.getByText("02")).toBeInTheDocument();
+    expect(guide.getByText("03")).toBeInTheDocument();
+    expect(guide.getByText("chrome://extensions")).toBeInTheDocument();
+    expect(guide.getByText("edge://extensions")).toBeInTheDocument();
+    expect(guide.queryByText("校验码")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "关闭安装指引" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: (name: string) => name === "免费安装" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("keeps a store URL as a direct link", () => {
+    vi.spyOn(release, "opensInstallGuide").mockReturnValue(false);
+    vi.spyOn(release, "installUrl").mockReturnValue("https://chromewebstore.google.com/detail/exscind");
+    render(<App />);
+    const store = "https://chromewebstore.google.com/detail/exscind";
+    expect(screen.getByRole("link", { name: "一键免费安装（Chrome / Edge）" })).toHaveAttribute("href", store);
+    expect(screen.getByRole("link", { name: (name: string) => name === "免费安装" })).toHaveAttribute("href", store);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("copies the extensions pages, shows the checksum, and confirms the download", async () => {
+    openGuide();
+    vi.spyOn(release, "betaSha256").mockReturnValue(SHA);
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: (name: string) => name === "免费安装" }));
+
+    await user.click(screen.getByRole("button", { name: "复制 Chrome 的扩展页地址" }));
+    expect(writeText).toHaveBeenCalledWith("chrome://extensions");
+    expect(screen.getByRole("button", { name: "已复制" })).toHaveClass("text-sage");
+
+    await user.click(screen.getByRole("button", { name: "复制 Edge 的扩展页地址" }));
+    expect(writeText).toHaveBeenCalledWith("edge://extensions");
+
+    await user.click(screen.getByRole("button", { name: "复制校验码" }));
+    expect(writeText).toHaveBeenCalledWith(SHA);
+    expect(screen.getByText(SHA)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "下载公测安装包（v1.0.0 .zip）" }));
+    expect(screen.getByRole("link", { name: "下载公测安装包（v1.0.0 .zip）" })).toHaveAttribute(
+      "href",
+      "/downloads/exscind-v1.0.0-beta.zip",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步加载文件夹");
+    expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveAttribute(
+      "href",
+      "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest",
+    );
+
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByRole("dialog", { name: "Install Exscind (V1.0 public beta)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download the beta package (v1.0.0 .zip)" })).toBeInTheDocument();
+  });
+
+  it("puts the copy label back after 2 seconds", async () => {
+    vi.useFakeTimers();
+    openGuide();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    act(() => {
+      screen.getByRole("button", { name: (name: string) => name === "免费安装" }).click();
+    });
+    act(() => {
+      screen.getByRole("button", { name: "复制 Chrome 的扩展页地址" }).click();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("button", { name: "已复制" })).toBeInTheDocument();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(screen.getByRole("button", { name: "复制 Chrome 的扩展页地址" })).toBeInTheDocument();
+  });
+
+  it("disables the main download and highlights the backup when the package address is unusable", async () => {
+    openGuide();
+    vi.spyOn(release, "betaZipUrl").mockReturnValue("notaurl");
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
+    expect(screen.getByRole("button", { name: "下载公测安装包（v1.0.0 .zip）" })).toBeDisabled();
+    expect(screen.getByText(/下载遇到问题/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 });
