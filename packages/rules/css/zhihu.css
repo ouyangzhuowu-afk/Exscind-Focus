@@ -1,65 +1,86 @@
 /* Aegis declarative rules for zhihu 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .Topstory-recommend {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-recommend {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .Topstory-hot {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-hot {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .HotList {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .HotList {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] a.AppHeader-tabsLink[href='/hot'] {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Question-sideColumn .RelatedQuestions {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .GlobalSideBar .Card {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .RelatedReadings {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .ZhihuAd {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Post-Recommend {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .RecommendUsers {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Recommendations-Main {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .SearchBar-dropdown {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .ExtraRecommend {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.home"] .SearchBar-input::placeholder {
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .OpenInAppButton {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .AppDownloadModal {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Catalog-Recommend {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Question-sideColumn > .Card:not(.Catalog) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .SearchSideBar {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .AutoComplete-menu .HotSearch {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .SearchResult-Card--ad {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .KfeCollection-PcSaltCard {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .Pc-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"][data-aegis-route="zhihu.search"] .Pc-word {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-section="1"][data-aegis-route="zhihu.section"] .ExploreHomePage-contentSection {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-section="1"][data-aegis-route="zhihu.section"] .ExploreSpecialCard {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-section="1"][data-aegis-route="zhihu.section"] .ExploreRoundtableCard {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-nav="1"] a.AppHeader-tabsLink[href='/hot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-nav="1"] .Modal-wrapper:has(.signFlowModal) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"] .GlobalSideBar .Card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"] .ZhihuAd {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"] .RecommendUsers {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"] .SearchBar-dropdown {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"] .SearchBar-input::placeholder {
   color: transparent !important;
   opacity: 0 !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .Question-sideColumn .RelatedQuestions {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .RelatedReadings {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .Post-Recommend {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .Recommendations-Main {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .ExtraRecommend {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .OpenInAppButton {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .AppDownloadModal {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.question"] .Catalog-Recommend {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.search"] .SearchSideBar {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.search"] .AutoComplete-menu .HotSearch {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.search"] .SearchResult-Card--ad {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-route="zhihu.search"] .KfeCollection-PcSaltCard {
-  display: none !important;
 }

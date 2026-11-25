@@ -15,6 +15,7 @@ function rule(overrides: Partial<DeclarativeRule> = {}): DeclarativeRule {
     version: "1.0.0",
     status: "active",
     scope: "similar_path",
+    category: "home",
     hides: ["related"],
     preserves: ["player"],
     page: "youtube.watch",

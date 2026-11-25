@@ -9,6 +9,7 @@ const home = {
   version: "1",
   status: "active",
   scope: "similar_path",
+  category: "home",
   hides: [".noise"],
   preserves: ["input"],
   page: "x.home",
@@ -31,7 +32,7 @@ describe("remote rule compilation", () => {
     const compiled = compileRemoteManifest(base);
     expect(compiled.version).toBe("9");
     expect(compiled.css).toContain(
-      'html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-route="x.home"] .noise',
+      'html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] .noise',
     );
     expect(compiled.css).not.toContain(".noise{display:none!important}");
     expect(compiled.degradedRoutes).toEqual([]);

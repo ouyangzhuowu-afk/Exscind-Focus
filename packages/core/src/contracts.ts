@@ -12,29 +12,41 @@ export type SiteId =
   | "xiaohongshu";
 
 /**
- * The 17 acceptance routes.
+ * Acceptance routes plus one section fallback per site.
+ * A matched five-site host never stays unclassified: unknown paths use `*.section`.
  * `zhihu.home` covers `/` and `/hot`.
- * `zhihu.question` covers `/question/*` and `zhuanlan`.
+ * `zhihu.question` covers numeric `/question/*` and `zhuanlan`.
  * `x.explore` covers `/explore` and `/search`.
+ * `xiaohongshu.explore` covers `/` and `/explore`.
  */
 export type PageRouteId =
   | "bilibili.home"
   | "bilibili.video"
   | "bilibili.dynamic"
   | "bilibili.search"
+  | "bilibili.section"
   | "youtube.home"
   | "youtube.watch"
   | "youtube.shorts"
   | "youtube.search"
+  | "youtube.section"
   | "zhihu.home"
   | "zhihu.question"
   | "zhihu.search"
+  | "zhihu.section"
   | "x.home"
   | "x.status"
   | "x.explore"
+  | "x.section"
   | "xiaohongshu.explore"
   | "xiaohongshu.note"
-  | "xiaohongshu.search";
+  | "xiaohongshu.search"
+  | "xiaohongshu.section";
+
+/** Scene switch. Each declarative rule belongs to exactly one. */
+export const RULE_CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;
+
+export type RuleCategory = (typeof RULE_CATEGORIES)[number];
 
 export type RuleStatus = "active" | "degraded";
 
@@ -53,6 +65,7 @@ export interface DeclarativeRule {
   version: string;
   status: RuleStatus;
   scope: RuleScope;
+  category: RuleCategory;
   hides: readonly string[];
   preserves: readonly string[];
   page?: PageRouteId;

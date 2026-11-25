@@ -29,10 +29,10 @@ describe("generateCss", () => {
   it("adds the route attribute except for the site-wide Shorts nav hide", () => {
     const youtube = SITE_CSS.youtube;
     expect(youtube).toContain(
-      'html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-route="youtube.shorts"] ytd-shorts #navigation-button-down',
+      'html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"][data-aegis-route="youtube.shorts"] ytd-shorts #navigation-button-down',
     );
     expect(youtube).toContain(
-      'html[data-aegis-active="1"][data-aegis-site="youtube"] ytd-guide-entry-renderer a[href=\'/shorts\']',
+      'html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytd-guide-entry-renderer a[href=\'/shorts\']',
     );
     const navLine = youtube
       .split("\n")
@@ -40,11 +40,13 @@ describe("generateCss", () => {
     expect(navLine).toBeDefined();
     expect(navLine).not.toContain("data-aegis-route");
 
-    for (const rule of BUNDLED_RULES_MANIFEST.sites.flatMap((site) => site.rules)) {
-      if (rule.scope === "site" || rule.page === undefined) continue;
-      expect(SITE_CSS[rule.page.split(".")[0] as "bilibili"]).toBeDefined();
-      const siteId = rule.page.split(".")[0] as keyof typeof SITE_CSS;
-      expect(SITE_CSS[siteId]).toContain(`[data-aegis-route="${rule.page}"]`);
+    for (const site of BUNDLED_RULES_MANIFEST.sites) {
+      for (const rule of site.rules) {
+        const css = SITE_CSS[site.siteId];
+        expect(css, rule.id).toContain(`[data-aegis-cat-${rule.category}="1"]`);
+        if (rule.scope === "site") continue;
+        expect(css, rule.id).toContain(`[data-aegis-route="${rule.page}"]`);
+      }
     }
   });
 
@@ -101,6 +103,7 @@ describe("generateCss", () => {
               version: "9.9.9",
               status: "degraded",
               scope: "similar_path",
+              category: "home",
               hides: [".for-you"],
               preserves: [".search"],
               page: "x.home",
@@ -129,6 +132,7 @@ describe("generateCss", () => {
                   version: "1.0.0",
                   status: "active",
                   scope: "similar_path",
+                  category: "home",
                   hides: ["div{color:red}"],
                   preserves: [".search"],
                   page: "x.home",

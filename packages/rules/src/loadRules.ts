@@ -1,6 +1,7 @@
 import type {
   DeclarativeRule,
   PageRouteId,
+  RuleCategory,
   RuleScope,
   RuleStatus,
   RulesManifest,
@@ -34,6 +35,39 @@ export const ACCEPTANCE_ROUTES = [
   "xiaohongshu.note",
   "xiaohongshu.search",
 ] as const satisfies readonly PageRouteId[];
+
+const PAGE_ROUTES = {
+  "bilibili.home": true,
+  "bilibili.video": true,
+  "bilibili.dynamic": true,
+  "bilibili.search": true,
+  "bilibili.section": true,
+  "youtube.home": true,
+  "youtube.watch": true,
+  "youtube.shorts": true,
+  "youtube.search": true,
+  "youtube.section": true,
+  "zhihu.home": true,
+  "zhihu.question": true,
+  "zhihu.search": true,
+  "zhihu.section": true,
+  "x.home": true,
+  "x.status": true,
+  "x.explore": true,
+  "x.section": true,
+  "xiaohongshu.explore": true,
+  "xiaohongshu.note": true,
+  "xiaohongshu.search": true,
+  "xiaohongshu.section": true,
+} as const satisfies Record<PageRouteId, true>;
+
+const CATEGORIES = {
+  home: true,
+  section: true,
+  sidebar: true,
+  search: true,
+  nav: true,
+} as const satisfies Record<RuleCategory, true>;
 
 const SITE_IDS = [
   "bilibili",
@@ -93,8 +127,12 @@ function parseRule(value: unknown): DeclarativeRule {
   if (route !== page) {
     throw new Error(`route must match page for ${id}`);
   }
-  if (!ACCEPTANCE_ROUTES.includes(page as PageRouteId)) {
+  if (!Object.prototype.hasOwnProperty.call(PAGE_ROUTES, page)) {
     throw new Error(`Unknown route ${page} on ${id}`);
+  }
+  const category = readString(value, "category");
+  if (!Object.prototype.hasOwnProperty.call(CATEGORIES, category)) {
+    throw new Error(`Invalid category on ${id}`);
   }
   const hides = readStringList(value, "hides");
   const hideSelectors = readStringList(value, "hideSelectors");
@@ -130,6 +168,7 @@ function parseRule(value: unknown): DeclarativeRule {
     version,
     status: status as RuleStatus,
     scope: scope as RuleScope,
+    category: category as RuleCategory,
     hides,
     preserves,
     page: page as PageRouteId,
@@ -186,9 +225,9 @@ function buildManifest(): RulesManifest {
       }
     }
   }
-  for (const route of ACCEPTANCE_ROUTES) {
+  for (const route of Object.keys(PAGE_ROUTES) as PageRouteId[]) {
     if (!seenPages.has(route)) {
-      throw new Error(`Missing acceptance route ${route}`);
+      throw new Error(`Missing route ${route}`);
     }
   }
   return {

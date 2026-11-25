@@ -1,6 +1,9 @@
 {
   "siteId": "xiaohongshu",
-  "hostPatterns": ["xiaohongshu.com", "www.xiaohongshu.com"],
+  "hostPatterns": [
+    "xiaohongshu.com",
+    "www.xiaohongshu.com"
+  ],
   "rules": [
     {
       "id": "xiaohongshu.explore",
@@ -10,20 +13,19 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
-      "routePattern": "^/explore$",
+      "category": "home",
+      "routePattern": "^/(?:explore)?$",
       "hides": [
         ".feeds-page section.note-item",
         ".feeds-container",
         ".channel-scroll-container",
-        ".search-dropdown",
-        "input.search-input::placeholder"
+        "#exploreFeeds"
       ],
       "hideSelectors": [
         ".feeds-page section.note-item",
         ".feeds-container",
         ".channel-scroll-container",
-        ".search-dropdown",
-        "input.search-input::placeholder"
+        "#exploreFeeds"
       ],
       "preserves": [
         "input.search-input",
@@ -41,7 +43,7 @@
         ".publish-container a",
         "a[href^='https://creator.xiaohongshu.com']"
       ],
-      "selector": ".feeds-page section.note-item, .feeds-container, .channel-scroll-container, .search-dropdown, input.search-input::placeholder"
+      "selector": ".feeds-page section.note-item, .feeds-container, .channel-scroll-container, #exploreFeeds"
     },
     {
       "id": "xiaohongshu.note",
@@ -51,18 +53,21 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "sidebar",
       "routePattern": "^/explore/[A-Za-z0-9_-]+$",
       "hides": [
         ".related-feeds",
         ".recommend-list",
         ".player-next",
-        ".xgplayer-next"
+        ".xgplayer-next",
+        ".note-scroller .related-note"
       ],
       "hideSelectors": [
         ".related-feeds",
         ".recommend-list",
         ".player-next",
-        ".xgplayer-next"
+        ".xgplayer-next",
+        ".note-scroller .related-note"
       ],
       "preserves": [
         ".media-container",
@@ -82,7 +87,7 @@
         ".interact-container .like-wrapper",
         ".author-container a"
       ],
-      "selector": ".related-feeds, .recommend-list, .player-next, .xgplayer-next"
+      "selector": ".related-feeds, .recommend-list, .player-next, .xgplayer-next, .note-scroller .related-note"
     },
     {
       "id": "xiaohongshu.search",
@@ -92,20 +97,25 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "search",
       "routePattern": "^/search_result(?:/.*)?$",
       "hides": [
         ".guess-search",
         ".hot-queries",
         ".ads-card",
         ".commercial-card",
-        ".unrelated-topic-card"
+        ".unrelated-topic-card",
+        ".hot-list",
+        ".trending-wrapper"
       ],
       "hideSelectors": [
         ".guess-search",
         ".hot-queries",
         ".ads-card",
         ".commercial-card",
-        ".unrelated-topic-card"
+        ".unrelated-topic-card",
+        ".hot-list",
+        ".trending-wrapper"
       ],
       "preserves": [
         "input.search-input",
@@ -119,7 +129,115 @@
         ".filter-box .sort-type button",
         ".search-feeds section.note-item a"
       ],
-      "selector": ".guess-search, .hot-queries, .ads-card, .commercial-card, .unrelated-topic-card"
+      "selector": ".guess-search, .hot-queries, .ads-card, .commercial-card, .unrelated-topic-card, .hot-list, .trending-wrapper"
+    },
+    {
+      "id": "xiaohongshu.section",
+      "ruleId": "xiaohongshu.section",
+      "page": "xiaohongshu.section",
+      "route": "xiaohongshu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:discovery|board|user|notification)(?:/.*)?$",
+      "hides": [
+        ".channel-container",
+        ".channel-list"
+      ],
+      "hideSelectors": [
+        ".channel-container",
+        ".channel-list"
+      ],
+      "preserves": [
+        "input.search-input",
+        ".user-page .note-item a",
+        ".user-page .collection a",
+        "a.side-bar-link[href*='/user/profile']"
+      ],
+      "preservedSelectors": [
+        "input.search-input",
+        ".user-page .note-item a",
+        ".user-page .collection a",
+        "a.side-bar-link[href*='/user/profile']"
+      ],
+      "selector": ".channel-container, .channel-list"
+    },
+    {
+      "id": "xiaohongshu.site.nav",
+      "ruleId": "xiaohongshu.site.nav",
+      "page": "xiaohongshu.section",
+      "route": "xiaohongshu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/",
+      "hides": [
+        ".bottom-channel",
+        ".side-nav a[href='/explore']"
+      ],
+      "hideSelectors": [
+        ".bottom-channel",
+        ".side-nav a[href='/explore']"
+      ],
+      "preserves": [
+        "input.search-input",
+        "a.side-bar-link[href*='/user/profile']",
+        "a.side-bar-link[href*='/collection']",
+        "a.side-bar-link[href*='/notification']",
+        ".publish-container a",
+        "a[href^='https://creator.xiaohongshu.com']"
+      ],
+      "preservedSelectors": [
+        "input.search-input",
+        "a.side-bar-link[href*='/user/profile']",
+        "a.side-bar-link[href*='/collection']",
+        "a.side-bar-link[href*='/notification']",
+        ".publish-container a",
+        "a[href^='https://creator.xiaohongshu.com']"
+      ],
+      "selector": ".bottom-channel, .side-nav a[href='/explore']"
+    },
+    {
+      "id": "xiaohongshu.site.search",
+      "ruleId": "xiaohongshu.site.search",
+      "page": "xiaohongshu.section",
+      "route": "xiaohongshu.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/",
+      "hides": [
+        ".search-dropdown",
+        ".hot-list",
+        ".trending-wrapper",
+        "input.search-input::placeholder"
+      ],
+      "hideSelectors": [
+        ".search-dropdown",
+        ".hot-list",
+        ".trending-wrapper",
+        "input.search-input::placeholder"
+      ],
+      "preserves": [
+        "input.search-input",
+        "a.side-bar-link[href*='/user/profile']",
+        "a.side-bar-link[href*='/collection']",
+        "a.side-bar-link[href*='/notification']",
+        ".publish-container a",
+        "a[href^='https://creator.xiaohongshu.com']"
+      ],
+      "preservedSelectors": [
+        "input.search-input",
+        "a.side-bar-link[href*='/user/profile']",
+        "a.side-bar-link[href*='/collection']",
+        "a.side-bar-link[href*='/notification']",
+        ".publish-container a",
+        "a[href^='https://creator.xiaohongshu.com']"
+      ],
+      "selector": ".search-dropdown, .hot-list, .trending-wrapper, input.search-input::placeholder"
     }
   ]
 }

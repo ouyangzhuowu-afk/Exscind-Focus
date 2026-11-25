@@ -140,12 +140,14 @@ describe("classifyUrl", () => {
     ).toBe("youtube.shorts");
   });
 
-  it("rejects malformed Shorts paths instead of keeping extra segments", () => {
-    expect(classifyUrl("https://www.youtube.com/shorts/")).toBeNull();
-    expect(classifyUrl("https://www.youtube.com/shorts/short")).toBeNull();
-    expect(
-      classifyUrl(`https://www.youtube.com/shorts/${SHORTS_ID}/extra`),
-    ).toBeNull();
+  it("sends malformed Shorts paths to the section fallback without a redirect", () => {
+    for (const url of [
+      "https://www.youtube.com/shorts/",
+      "https://www.youtube.com/shorts/short",
+      `https://www.youtube.com/shorts/${SHORTS_ID}/extra`,
+    ]) {
+      expect(classifyUrl(url)).toEqual({ site: "youtube", route: "youtube.section" });
+    }
     expect(classifyUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).not.toHaveProperty(
       "redirectUrl",
     );
@@ -168,9 +170,26 @@ describe("classifyUrl", () => {
       site: "bilibili",
       route: "bilibili.search",
     });
-    expect(classifyUrl("https://www.bilibili.com/popular")).toBeNull();
-    expect(classifyUrl("https://space.bilibili.com/1")).toBeNull();
-    expect(classifyUrl("https://www.bilibili.com/video/BV1/extra")).toBeNull();
+    expect(classifyUrl("https://www.bilibili.com/popular")).toEqual({
+      site: "bilibili",
+      route: "bilibili.section",
+    });
+    expect(classifyUrl("https://space.bilibili.com/1")).toEqual({
+      site: "bilibili",
+      route: "bilibili.section",
+    });
+    expect(classifyUrl("https://www.bilibili.com/video/BV1/extra")).toEqual({
+      site: "bilibili",
+      route: "bilibili.video",
+    });
+    expect(classifyUrl("https://www.bilibili.com/list/ml123")).toEqual({
+      site: "bilibili",
+      route: "bilibili.video",
+    });
+    expect(classifyUrl("https://live.bilibili.com/")).toEqual({
+      site: "bilibili",
+      route: "bilibili.section",
+    });
   });
 
   it("keeps Zhihu home, hot, questions, and columns apart", () => {
@@ -192,8 +211,22 @@ describe("classifyUrl", () => {
       site: "zhihu",
       route: "zhihu.question",
     });
-    expect(classifyUrl("https://www.zhihu.com/people/me")).toBeNull();
-    expect(classifyUrl("https://www.zhihu.com/question/not-numeric")).toBeNull();
+    expect(classifyUrl("https://www.zhihu.com/people/me")).toEqual({
+      site: "zhihu",
+      route: "zhihu.section",
+    });
+    expect(classifyUrl("https://www.zhihu.com/question/not-numeric")).toEqual({
+      site: "zhihu",
+      route: "zhihu.section",
+    });
+    expect(classifyUrl("https://www.zhihu.com/question/waiting")).toEqual({
+      site: "zhihu",
+      route: "zhihu.section",
+    });
+    expect(classifyUrl("https://www.zhihu.com/follow")).toEqual({
+      site: "zhihu",
+      route: "zhihu.section",
+    });
   });
 
   it("keeps X home, status, explore, and search apart", () => {
@@ -217,8 +250,9 @@ describe("classifyUrl", () => {
       site: "x",
       route: "x.explore",
     });
-    expect(classifyUrl("https://x.com/alice")).toBeNull();
-    expect(classifyUrl("https://x.com/settings")).toBeNull();
+    expect(classifyUrl("https://x.com/alice")).toEqual({ site: "x", route: "x.section" });
+    expect(classifyUrl("https://x.com/settings")).toEqual({ site: "x", route: "x.section" });
+    expect(classifyUrl("https://x.com/i/bookmarks")).toEqual({ site: "x", route: "x.section" });
     expect(classifyUrl("https://x.com/home")?.route).not.toBe("x.status");
     expect(classifyUrl("https://x.com/alice/status/20")?.route).not.toBe("x.home");
     expect(classifyUrl("https://x.com/explore")?.route).not.toBe("x.home");
@@ -244,7 +278,14 @@ describe("classifyUrl", () => {
       site: "xiaohongshu",
       route: "xiaohongshu.search",
     });
-    expect(classifyUrl("https://www.xiaohongshu.com/user/profile/abc")).toBeNull();
+    expect(classifyUrl("https://www.xiaohongshu.com/")).toEqual({
+      site: "xiaohongshu",
+      route: "xiaohongshu.explore",
+    });
+    expect(classifyUrl("https://www.xiaohongshu.com/user/profile/abc")).toEqual({
+      site: "xiaohongshu",
+      route: "xiaohongshu.section",
+    });
     expect(
       classifyUrl("https://www.xiaohongshu.com/explore/64f0aabbccdd"),
     ).not.toHaveProperty("redirectUrl");
@@ -253,9 +294,29 @@ describe("classifyUrl", () => {
     );
   });
 
-  it("ignores studio and other unmatched subdomains", () => {
-    expect(classifyUrl("https://studio.youtube.com/")).toBeNull();
-    expect(classifyUrl("https://music.youtube.com/")).toBeNull();
-    expect(classifyUrl("https://www.youtube.com/feed/subscriptions")).toBeNull();
+  it("keeps every five-site host on a route, including section pages", () => {
+    const cases = [
+      ["https://bangumi.bilibili.com/anime", "bilibili", "bilibili.section"],
+      ["https://www.bilibili.com/v/tech", "bilibili", "bilibili.section"],
+      ["https://www.bilibili.com/popular/rank", "bilibili", "bilibili.section"],
+      ["https://studio.youtube.com/", "youtube", "youtube.home"],
+      ["https://music.youtube.com/watch", "youtube", "youtube.watch"],
+      ["https://www.youtube.com/feed/subscriptions", "youtube", "youtube.section"],
+      ["https://www.youtube.com/feed/history", "youtube", "youtube.section"],
+      ["https://www.youtube.com/feed/explore", "youtube", "youtube.section"],
+      ["https://www.youtube.com/feed/trending", "youtube", "youtube.section"],
+      ["https://www.youtube.com/@channel", "youtube", "youtube.section"],
+      ["https://www.youtube.com/playlist?list=PL1", "youtube", "youtube.section"],
+      ["https://www.zhihu.com/explore", "zhihu", "zhihu.section"],
+      ["https://www.zhihu.com/topic/1", "zhihu", "zhihu.section"],
+      ["https://x.com/notifications", "x", "x.section"],
+      ["https://www.xiaohongshu.com/discovery/food", "xiaohongshu", "xiaohongshu.section"],
+      ["https://www.xiaohongshu.com/board/1", "xiaohongshu", "xiaohongshu.section"],
+    ] as const;
+    for (const [url, site, route] of cases) {
+      expect(classifyUrl(url), url).toEqual({ site, route });
+    }
+    expect(classifyUrl("https://example.com/")).toBeNull();
+    expect(classifyUrl("https://notbilibili.com/")).toBeNull();
   });
 });

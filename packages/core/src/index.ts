@@ -1,6 +1,7 @@
 export {
   LICENSE_ACTIVATE_REQUEST_KEYS,
   LICENSE_UNBIND_REQUEST_KEYS,
+  RULE_CATEGORIES,
 } from "./contracts";
 
 export type {
@@ -30,6 +31,7 @@ export type {
   LicenseUnbindResponse,
   MaskedDevice,
   PageRouteId,
+  RuleCategory,
   RuleScope,
   RuleStatus,
   RulesManifest,

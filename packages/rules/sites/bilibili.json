@@ -16,22 +16,25 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "home",
       "routePattern": "^/$",
       "hides": [
         ".recommended-container_floor-aside",
         ".recommended-swipe",
         ".bili-channel-floor",
         ".bili-video-card__cover video",
-        ".center-search-container .search-panel",
-        ".nav-search-input::placeholder"
+        ".feed2",
+        ".bili-feed4",
+        ".floor-single-card"
       ],
       "hideSelectors": [
         ".recommended-container_floor-aside",
         ".recommended-swipe",
         ".bili-channel-floor",
         ".bili-video-card__cover video",
-        ".center-search-container .search-panel",
-        ".nav-search-input::placeholder"
+        ".feed2",
+        ".bili-feed4",
+        ".floor-single-card"
       ],
       "preserves": [
         "form.nav-search-form",
@@ -55,7 +58,7 @@
         ".bili-header a[href*='member.bilibili.com/platform/home']",
         "a.header-upload-entry"
       ],
-      "selector": ".recommended-container_floor-aside, .recommended-swipe, .bili-channel-floor, .bili-video-card__cover video, .center-search-container .search-panel, .nav-search-input::placeholder"
+      "selector": ".recommended-container_floor-aside, .recommended-swipe, .bili-channel-floor, .bili-video-card__cover video, .feed2, .bili-feed4, .floor-single-card"
     },
     {
       "id": "bilibili.video",
@@ -65,7 +68,8 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
-      "routePattern": "^/video/[^/]+$",
+      "category": "sidebar",
+      "routePattern": "^/(?:video/.+|list/.+)$",
       "hides": [
         "#reco_list",
         ".rec-footer",
@@ -73,7 +77,12 @@
         ".pop-live-small-mode",
         ".bpx-player-ending-wrap",
         ".bilibili-player-ending-panel",
-        ".bpx-player-ctrl-setting-autonext"
+        ".bpx-player-ctrl-setting-autonext",
+        ".recommend-list-v1",
+        ".next-play",
+        ".bpx-player-ending-related",
+        ".ad-report",
+        ".video-card-ad-small"
       ],
       "hideSelectors": [
         "#reco_list",
@@ -82,7 +91,12 @@
         ".pop-live-small-mode",
         ".bpx-player-ending-wrap",
         ".bilibili-player-ending-panel",
-        ".bpx-player-ctrl-setting-autonext"
+        ".bpx-player-ctrl-setting-autonext",
+        ".recommend-list-v1",
+        ".next-play",
+        ".bpx-player-ending-related",
+        ".ad-report",
+        ".video-card-ad-small"
       ],
       "preserves": [
         ".bpx-player-ctrl-playbackrate",
@@ -110,7 +124,7 @@
         ".video-note",
         "#commentapp bili-comments"
       ],
-      "selector": "#reco_list, .rec-footer, .video-page-card-small, .pop-live-small-mode, .bpx-player-ending-wrap, .bilibili-player-ending-panel, .bpx-player-ctrl-setting-autonext"
+      "selector": "#reco_list, .rec-footer, .video-page-card-small, .pop-live-small-mode, .bpx-player-ending-wrap, .bilibili-player-ending-panel, .bpx-player-ctrl-setting-autonext, .recommend-list-v1, .next-play, .bpx-player-ending-related, .ad-report, .video-card-ad-small"
     },
     {
       "id": "bilibili.dynamic",
@@ -120,6 +134,7 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "sidebar",
       "routePattern": "^/",
       "hides": [
         ".right-sidebar .trending-card",
@@ -157,20 +172,23 @@
       "version": "1.0.0",
       "status": "active",
       "scope": "similar_path",
+      "category": "search",
       "routePattern": "^/search(?:/.*)?$",
       "hides": [
         ".suggest-panel .trending-item",
         ".everyone-search",
         ".search-right-recommend",
         ".search-footer-recommend",
-        ".ad-card"
+        ".ad-card",
+        ".trending"
       ],
       "hideSelectors": [
         ".suggest-panel .trending-item",
         ".everyone-search",
         ".search-right-recommend",
         ".search-footer-recommend",
-        ".ad-card"
+        ".ad-card",
+        ".trending"
       ],
       "preserves": [
         ".search-input-container input",
@@ -184,7 +202,131 @@
         ".video-list-body a",
         ".pagination-container a"
       ],
-      "selector": ".suggest-panel .trending-item, .everyone-search, .search-right-recommend, .search-footer-recommend, .ad-card"
+      "selector": ".suggest-panel .trending-item, .everyone-search, .search-right-recommend, .search-footer-recommend, .ad-card, .trending"
+    },
+    {
+      "id": "bilibili.section",
+      "ruleId": "bilibili.section",
+      "page": "bilibili.section",
+      "route": "bilibili.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:v|c|popular|ranking|read|anime|bangumi|festival|[0-9]+)(?:/.*)?$",
+      "hides": [
+        ".channel-layout",
+        ".popular-video-container",
+        ".rank-list"
+      ],
+      "hideSelectors": [
+        ".channel-layout",
+        ".popular-video-container",
+        ".rank-list"
+      ],
+      "preserves": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-dyn-list",
+        ".fav-list a",
+        ".history-list a",
+        ".bpx-player-container",
+        "#commentapp bili-comments"
+      ],
+      "preservedSelectors": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-dyn-list",
+        ".fav-list a",
+        ".history-list a",
+        ".bpx-player-container",
+        "#commentapp bili-comments"
+      ],
+      "selector": ".channel-layout, .popular-video-container, .rank-list"
+    },
+    {
+      "id": "bilibili.site.search",
+      "ruleId": "bilibili.site.search",
+      "page": "bilibili.section",
+      "route": "bilibili.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/",
+      "hides": [
+        ".center-search-container .search-panel",
+        ".nav-search-input::placeholder"
+      ],
+      "hideSelectors": [
+        ".center-search-container .search-panel",
+        ".nav-search-input::placeholder"
+      ],
+      "preserves": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "preservedSelectors": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "selector": ".center-search-container .search-panel, .nav-search-input::placeholder"
+    },
+    {
+      "id": "bilibili.site.nav",
+      "ruleId": "bilibili.site.nav",
+      "page": "bilibili.section",
+      "route": "bilibili.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/",
+      "hides": [
+        ".header-channel",
+        "a[href^='https://live.bilibili.com']"
+      ],
+      "hideSelectors": [
+        ".header-channel",
+        "a[href^='https://live.bilibili.com']"
+      ],
+      "preserves": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "preservedSelectors": [
+        "form.nav-search-form",
+        "input.nav-search-input",
+        ".bili-header a[href='https://t.bilibili.com/']",
+        ".bili-header a[href*='/favlist']",
+        ".bili-header a[href*='/watchlater']",
+        ".bili-header a[href*='/history']",
+        ".header-avatar-wrap a",
+        ".bili-header a[href*='member.bilibili.com/platform/home']",
+        "a.header-upload-entry"
+      ],
+      "selector": ".header-channel, a[href^='https://live.bilibili.com']"
     }
   ]
 }

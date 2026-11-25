@@ -19,6 +19,9 @@ const FIXTURES: Record<string, string> = {
     <div class="recommended-swipe" data-fixture="hide"></div>
     <div class="bili-channel-floor" data-fixture="hide"></div>
     <div class="bili-video-card__cover"><video data-fixture="hide"></video></div>
+    <div class="feed2" data-fixture="hide"></div>
+    <div class="bili-feed4" data-fixture="hide"></div>
+    <div class="floor-single-card" data-fixture="hide"></div>
   `,
   "bilibili.video": `
     <button class="bpx-player-ctrl-playbackrate">倍速</button>
@@ -39,6 +42,11 @@ const FIXTURES: Record<string, string> = {
     <div class="bpx-player-ending-wrap" data-fixture="hide"></div>
     <div class="bilibili-player-ending-panel" data-fixture="hide"></div>
     <button class="bpx-player-ctrl-setting-autonext" data-fixture="hide">连播</button>
+    <div class="recommend-list-v1" data-fixture="hide"></div>
+    <div class="next-play" data-fixture="hide"></div>
+    <div class="bpx-player-ending-related" data-fixture="hide"></div>
+    <div class="ad-report" data-fixture="hide"></div>
+    <div class="video-card-ad-small" data-fixture="hide"></div>
   `,
   "bilibili.dynamic": `
     <div class="bili-dyn-list"><a href="https://t.bilibili.com/1">时间线</a></div>
@@ -63,6 +71,7 @@ const FIXTURES: Record<string, string> = {
     <div class="search-right-recommend" data-fixture="hide"></div>
     <div class="search-footer-recommend" data-fixture="hide"></div>
     <div class="ad-card" data-fixture="hide"></div>
+    <div class="trending" data-fixture="hide"></div>
   `,
   "youtube.home": `
     <ytd-searchbox><input id="search" /></ytd-searchbox>
@@ -122,6 +131,10 @@ const FIXTURES: Record<string, string> = {
     <a href="https://studio.youtube.com/">Studio</a>
     <ytd-guide-entry-renderer><a href="/shorts" title="Shorts" data-fixture="hide">Shorts</a></ytd-guide-entry-renderer>
     <ytd-mini-guide-entry-renderer><a href="/shorts" title="Shorts" data-fixture="hide">Shorts</a></ytd-mini-guide-entry-renderer>
+    <ytd-guide-entry-renderer><a href="/feed/explore" data-fixture="hide">探索</a></ytd-guide-entry-renderer>
+    <ytd-guide-entry-renderer><a href="/feed/trending" data-fixture="hide">热门</a></ytd-guide-entry-renderer>
+    <ytd-mini-guide-entry-renderer><a href="/feed/explore" data-fixture="hide">探索</a></ytd-mini-guide-entry-renderer>
+    <ytd-guide-section-renderer data-fixture="hide"><a href="/feed/explore">探索分区</a></ytd-guide-section-renderer>
   `,
   "youtube.search": `
     <ytd-searchbox><input id="search" /></ytd-searchbox>
@@ -160,7 +173,11 @@ const FIXTURES: Record<string, string> = {
     <div class="ContentItem-actions"><button>评论</button></div>
     <div class="AuthorInfo"><a href="/people/author">作者</a></div>
     <button class="FavButton">收藏</button>
-    <div class="Question-sideColumn"><div class="RelatedQuestions" data-fixture="hide"></div></div>
+    <div class="Question-sideColumn">
+      <div class="RelatedQuestions" data-fixture="hide"></div>
+      <div class="Card" data-fixture="hide">推广</div>
+      <div class="Card Catalog"><a href="#section">目录</a></div>
+    </div>
     <div class="RelatedReadings" data-fixture="hide"></div>
     <div class="Post-Recommend" data-fixture="hide"></div>
     <div class="Recommendations-Main" data-fixture="hide"></div>
@@ -178,6 +195,8 @@ const FIXTURES: Record<string, string> = {
     <div class="AutoComplete-menu"><div class="HotSearch" data-fixture="hide"></div></div>
     <div class="SearchResult-Card--ad" data-fixture="hide"></div>
     <div class="KfeCollection-PcSaltCard" data-fixture="hide"></div>
+    <div class="Pc-card" data-fixture="hide"></div>
+    <div class="Pc-word" data-fixture="hide"></div>
   `,
   "x.home": `
     <div data-testid="primaryColumn">
@@ -240,6 +259,7 @@ const FIXTURES: Record<string, string> = {
     <div class="feeds-page"><section class="note-item" data-fixture="hide"></section></div>
     <div class="feeds-container" data-fixture="hide"></div>
     <div class="channel-scroll-container" data-fixture="hide"></div>
+    <div id="exploreFeeds" data-fixture="hide"></div>
     <div class="search-dropdown" data-fixture="hide"></div>
   `,
   "xiaohongshu.note": `
@@ -256,6 +276,7 @@ const FIXTURES: Record<string, string> = {
     <div class="recommend-list" data-fixture="hide"></div>
     <button class="player-next" data-fixture="hide">下一条</button>
     <button class="xgplayer-next" data-fixture="hide">连播</button>
+    <div class="note-scroller"><div class="related-note" data-fixture="hide"></div></div>
   `,
   "xiaohongshu.search": `
     <input class="search-input" />
@@ -269,8 +290,174 @@ const FIXTURES: Record<string, string> = {
     <div class="ads-card" data-fixture="hide"></div>
     <div class="commercial-card" data-fixture="hide"></div>
     <div class="unrelated-topic-card" data-fixture="hide"></div>
+    <div class="hot-list" data-fixture="hide"></div>
+    <div class="trending-wrapper" data-fixture="hide"></div>
+  `,
+  "bilibili.section": `
+    <form class="nav-search-form"><input class="nav-search-input" /></form>
+    <div class="bili-dyn-list"><a href="https://t.bilibili.com/1">动态</a></div>
+    <div class="fav-list"><a href="/favlist">收藏</a></div>
+    <div class="history-list"><a href="/history">历史</a></div>
+    <div class="bpx-player-container"><video></video></div>
+    <div id="commentapp"><bili-comments></bili-comments></div>
+    <div class="channel-layout" data-fixture="hide"></div>
+    <div class="popular-video-container" data-fixture="hide"></div>
+    <div class="rank-list" data-fixture="hide"></div>
+  `,
+  "bilibili.site.search": `
+    <header class="bili-header">
+      <form class="nav-search-form"><input class="nav-search-input" placeholder="热搜" /></form>
+      <a href="https://t.bilibili.com/">动态</a>
+      <a href="https://space.bilibili.com/1/favlist">收藏</a>
+      <a href="https://www.bilibili.com/watchlater">稍后</a>
+      <a href="https://www.bilibili.com/history">历史</a>
+      <div class="header-avatar-wrap"><a href="https://space.bilibili.com/1">我</a></div>
+      <a href="https://member.bilibili.com/platform/home">创作</a>
+      <a class="header-upload-entry" href="https://member.bilibili.com/platform/upload/video/frame">投稿</a>
+    </header>
+    <div class="center-search-container"><div class="search-panel" data-fixture="hide"></div></div>
+  `,
+  "bilibili.site.nav": `
+    <header class="bili-header">
+      <form class="nav-search-form"><input class="nav-search-input" /></form>
+      <a href="https://t.bilibili.com/">动态</a>
+      <a href="https://space.bilibili.com/1/favlist">收藏</a>
+      <a href="https://www.bilibili.com/watchlater">稍后</a>
+      <a href="https://www.bilibili.com/history">历史</a>
+      <div class="header-avatar-wrap"><a href="https://space.bilibili.com/1">我</a></div>
+      <a href="https://member.bilibili.com/platform/home">创作</a>
+      <a class="header-upload-entry" href="https://member.bilibili.com/platform/upload/video/frame">投稿</a>
+    </header>
+    <div class="header-channel" data-fixture="hide">
+      <a href="https://live.bilibili.com/" data-fixture="hide">直播</a>
+    </div>
+  `,
+  "youtube.section": `
+    <ytd-searchbox><input id="search" /></ytd-searchbox>
+    <ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer><a href="/watch?v=1">订阅</a></ytd-rich-grid-renderer></ytd-browse>
+    <ytd-browse page-subtype="history"><ytd-rich-item-renderer><a href="/watch?v=2">历史</a></ytd-rich-item-renderer></ytd-browse>
+    <ytd-browse page-subtype="channels"><ytd-rich-grid-renderer><a href="/watch?v=3">频道</a></ytd-rich-grid-renderer></ytd-browse>
+    <ytd-playlist-panel-renderer><a href="/playlist?list=PL1">列表</a></ytd-playlist-panel-renderer>
+    <ytd-browse page-subtype="explore">
+      <ytd-rich-grid-renderer data-fixture="hide"></ytd-rich-grid-renderer>
+      <ytd-reel-shelf-renderer data-fixture="hide"></ytd-reel-shelf-renderer>
+      <ytm-shorts-lockup-view-model data-fixture="hide"></ytm-shorts-lockup-view-model>
+    </ytd-browse>
+    <ytd-browse page-subtype="trending">
+      <ytd-rich-grid-renderer data-fixture="hide"></ytd-rich-grid-renderer>
+    </ytd-browse>
+  `,
+  "youtube.site": `
+    <ytd-searchbox><input id="search" /></ytd-searchbox>
+    <ytd-browse page-subtype="subscriptions"><ytd-rich-grid-renderer><a href="/watch?v=1">订阅</a></ytd-rich-grid-renderer></ytd-browse>
+    <div id="movie_player"><video></video></div>
+    <ytd-merch-shelf-renderer data-fixture="hide"></ytd-merch-shelf-renderer>
+    <ytd-companion-slot-renderer data-fixture="hide"></ytd-companion-slot-renderer>
+  `,
+  "zhihu.section": `
+    <form class="SearchBar"><input class="SearchBar-input" /></form>
+    <a class="AppHeader-tabsLink" href="/follow">关注</a>
+    <div class="Topstory-follow"><a href="/question/1">关注流</a></div>
+    <div class="Profile-main"><a href="/people/me">主页</a></div>
+    <div class="ExploreHomePage-contentSection" data-fixture="hide"></div>
+    <div class="ExploreSpecialCard" data-fixture="hide"></div>
+    <div class="ExploreRoundtableCard" data-fixture="hide"></div>
+  `,
+  "zhihu.site.nav": `
+    <form class="SearchBar"><input class="SearchBar-input" /></form>
+    <a class="AppHeader-tabsLink" href="/follow">关注</a>
+    <a href="https://www.zhihu.com/collections">收藏</a>
+    <a class="AppHeader-profile" href="/people/me">我</a>
+    <a class="AppHeader-write" href="/write">写回答</a>
+    <a class="AppHeader-tabsLink" href="/hot" data-fixture="hide">热榜</a>
+    <div class="Modal-wrapper" data-fixture="hide"><div class="signFlowModal">登录</div></div>
+  `,
+  "zhihu.site.sidebar": `
+    <form class="SearchBar"><input class="SearchBar-input" /></form>
+    <a class="AppHeader-tabsLink" href="/follow">关注</a>
+    <div class="Topstory-follow"><a href="/question/1">关注流</a></div>
+    <div class="GlobalSideBar"><div class="Card" data-fixture="hide"></div></div>
+    <div class="ZhihuAd" data-fixture="hide"></div>
+    <div class="RecommendUsers" data-fixture="hide"></div>
+  `,
+  "zhihu.site.search": `
+    <form class="SearchBar"><input class="SearchBar-input" placeholder="热搜" /></form>
+    <a class="AppHeader-tabsLink" href="/follow">关注</a>
+    <div class="SearchBar-dropdown" data-fixture="hide"></div>
+  `,
+  "x.section": `
+    <input data-testid="SearchBox_Search_Input" />
+    <a href="/i/bookmarks">书签</a>
+    <a href="/alice/lists">Lists</a>
+    <article data-testid="tweet">
+      <a href="/alice/status/1">推文</a>
+      <button data-testid="reply">回复</button>
+      <button data-testid="bookmark">收藏</button>
+    </article>
+    <div data-testid="placementTracking" data-fixture="hide">推广</div>
+  `,
+  "x.site.sidebar": `
+    <a href="/i/bookmarks">书签</a>
+    <a href="/alice/lists">Lists</a>
+    <a data-testid="SideNav_NewTweet_Button" href="/compose/post">发帖</a>
+    <div data-testid="sidebarColumn">
+      <section><input data-testid="SearchBox_Search_Input" /></section>
+      <section data-fixture="hide">
+        <div data-testid="trend" data-fixture="hide"></div>
+        <div data-testid="UserCell" data-fixture="hide"></div>
+      </section>
+    </div>
+  `,
+  "x.site.nav": `
+    <input data-testid="SearchBox_Search_Input" />
+    <a href="/i/bookmarks">书签</a>
+    <a href="/alice/lists">Lists</a>
+    <a data-testid="SideNav_NewTweet_Button" href="/compose/post">发帖</a>
+    <a data-testid="AppTabBar_Explore_Link" href="/explore" data-fixture="hide">探索</a>
+    <a href="/i/grok" data-fixture="hide">Grok</a>
+    <a href="/i/premium_sign_up" data-fixture="hide">Premium</a>
+  `,
+  "x.site.search": `
+    <input data-testid="SearchBox_Search_Input" />
+    <a href="/i/bookmarks">书签</a>
+    <a href="/alice/lists">Lists</a>
+    <a data-testid="SideNav_NewTweet_Button" href="/compose/post">发帖</a>
+    <div data-testid="typeaheadDropdown" data-fixture="hide"></div>
+  `,
+  "xiaohongshu.section": `
+    <input class="search-input" />
+    <a class="side-bar-link" href="/user/profile/abc">我</a>
+    <div class="user-page">
+      <section class="note-item"><a href="/explore/abc">笔记</a></section>
+      <div class="collection"><a href="/collection">收藏</a></div>
+    </div>
+    <div class="channel-container" data-fixture="hide"></div>
+    <div class="channel-list" data-fixture="hide"></div>
+  `,
+  "xiaohongshu.site.nav": `
+    <input class="search-input" />
+    <a class="side-bar-link" href="/user/profile/abc">我</a>
+    <a class="side-bar-link" href="/user/profile/abc/collection">收藏</a>
+    <a class="side-bar-link" href="/notification">消息</a>
+    <div class="publish-container"><a href="/publish">发布</a></div>
+    <a href="https://creator.xiaohongshu.com/">创作服务</a>
+    <div class="side-nav"><a href="/explore" data-fixture="hide">发现</a></div>
+    <div class="bottom-channel" data-fixture="hide"></div>
+  `,
+  "xiaohongshu.site.search": `
+    <input class="search-input" placeholder="热点" />
+    <a class="side-bar-link" href="/user/profile/abc">我</a>
+    <a class="side-bar-link" href="/user/profile/abc/collection">收藏</a>
+    <a class="side-bar-link" href="/notification">消息</a>
+    <div class="publish-container"><a href="/publish">发布</a></div>
+    <a href="https://creator.xiaohongshu.com/">创作服务</a>
+    <div class="search-dropdown" data-fixture="hide"></div>
+    <div class="hot-list" data-fixture="hide"></div>
+    <div class="trending-wrapper" data-fixture="hide"></div>
   `,
 };
+
+const CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;
 
 function mount(site: SiteId, route: string, html: string, active = true): void {
   document.head.replaceChildren();
@@ -283,6 +470,9 @@ function mount(site: SiteId, route: string, html: string, active = true): void {
   }
   root.setAttribute("data-aegis-site", site);
   root.setAttribute("data-aegis-route", route);
+  for (const category of CATEGORIES) {
+    root.setAttribute(`data-aegis-cat-${category}`, "1");
+  }
   const style = document.createElement("style");
   style.textContent = SITE_CSS[site];
   document.head.appendChild(style);
@@ -315,6 +505,9 @@ describe("declarative hide and preserve fixtures", () => {
     document.documentElement.removeAttribute("data-aegis-active");
     document.documentElement.removeAttribute("data-aegis-site");
     document.documentElement.removeAttribute("data-aegis-route");
+    for (const category of CATEGORIES) {
+      document.documentElement.removeAttribute(`data-aegis-cat-${category}`);
+    }
   });
 
   it("keeps preserved controls visible and hides only the marked targets", () => {
@@ -431,5 +624,22 @@ describe("declarative hide and preserve fixtures", () => {
     document.documentElement.removeAttribute("data-aegis-active");
     expect(isHidden(fresh(shorts as Element))).toBe(false);
     expect(isHidden(subscriptions as Element)).toBe(false);
+  });
+
+  it("hides a feed only while its category switch is on", () => {
+    const html = FIXTURES["bilibili.home"];
+    expect(html).toBeDefined();
+    mount("bilibili", "bilibili.home", html ?? "");
+    const feed = document.querySelector(".feed2");
+    const hotSearch = document.querySelector(".search-panel");
+    expect(feed).not.toBeNull();
+    expect(hotSearch).not.toBeNull();
+    expect(isHidden(feed as Element)).toBe(true);
+    expect(isHidden(hotSearch as Element)).toBe(true);
+
+    document.documentElement.setAttribute("data-aegis-cat-home", "0");
+    expect(isHidden(fresh(feed as Element))).toBe(false);
+    expect(isHidden(fresh(hotSearch as Element))).toBe(true);
+    expect(isHidden(document.querySelector("input.nav-search-input") as Element)).toBe(false);
   });
 });
