@@ -111,6 +111,27 @@ export interface LandingCopy {
     readonly github: string;
     readonly contact: string;
   };
+  readonly installGuide: {
+    readonly title: string;
+    readonly lead: string;
+    readonly close: string;
+    readonly backdrop: string;
+    readonly steps: readonly [
+      { readonly index: string; readonly title: string; readonly body: string },
+      { readonly index: string; readonly title: string; readonly body: string },
+      { readonly index: string; readonly title: string; readonly body: string },
+    ];
+    readonly copyChrome: string;
+    readonly copyEdge: string;
+    readonly copied: string;
+    readonly copyFailed: string;
+    readonly download: string;
+    readonly downloadHint: string;
+    readonly backup: string;
+    readonly shaLabel: string;
+    readonly copySha: string;
+    readonly unavailable: string;
+  };
   readonly unbind: {
     readonly title: string;
     readonly policy: string;
@@ -304,6 +325,39 @@ const zhCN = {
     unbind: "自助解绑旧设备",
     github: "GitHub / 更新日志",
     contact: "联系反馈",
+  },
+  installGuide: {
+    title: "安装 Exscind 剔刃（V1.0 公测版）",
+    lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费体验。",
+    close: "关闭",
+    backdrop: "关闭安装指引",
+    steps: [
+      {
+        index: "01",
+        title: "下载并解压",
+        body: "点下方按钮下载公测安装包，解压到一个你找得到的文件夹。",
+      },
+      {
+        index: "02",
+        title: "加载这个文件夹",
+        body: "复制下面的地址，粘贴到地址栏打开扩展程序页面，再打开右上角的「开发者模式」。然后点「加载已解压的扩展程序」，选中刚才解压的文件夹。",
+      },
+      {
+        index: "03",
+        title: "确认已经装好",
+        body: "列表里出现「剔刃」就可以用了。点浏览器工具栏的拼图图标，把它固定出来，下次更好找。",
+      },
+    ],
+    copyChrome: "复制 Chrome 的扩展页地址",
+    copyEdge: "复制 Edge 的扩展页地址",
+    copied: "已复制",
+    copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
+    download: "下载公测安装包（v1.0.0 .zip）",
+    downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
+    backup: "备用下载（GitHub Releases）",
+    shaLabel: "校验码",
+    copySha: "复制校验码",
+    unavailable: "下载遇到问题？点下方备用链接，或直接解压后打开浏览器的“扩展程序”页面开启右上角开发者模式。",
   },
   unbind: {
     title: "自助解绑旧设备",
@@ -500,6 +554,40 @@ const enUS = {
     unbind: "Unbind an old device",
     github: "GitHub / changelog",
     contact: "Feedback",
+  },
+  installGuide: {
+    title: "Install Exscind (V1.0 public beta)",
+    lead: "Before the Chrome and Edge stores finish review, you can install it in about a minute. Every local feature is free to try.",
+    close: "Close",
+    backdrop: "Close the install guide",
+    steps: [
+      {
+        index: "01",
+        title: "Download and unzip",
+        body: "Use the button below to download the beta package, then unzip it into a folder you can find again.",
+      },
+      {
+        index: "02",
+        title: "Load that folder",
+        body: "Copy the address for your browser and paste it into the address bar. Turn on Developer mode in the top-right corner. Then click Load unpacked, and select the unzipped folder.",
+      },
+      {
+        index: "03",
+        title: "Check that it is there",
+        body: "When Exscind shows up in the list, it is ready. Pin it from the puzzle icon in the toolbar so you can find it next time.",
+      },
+    ],
+    copyChrome: "Copy the Chrome extensions page",
+    copyEdge: "Copy the Edge extensions page",
+    copied: "Copied",
+    copyFailed: "Copy did not work. Select the address above and copy it yourself.",
+    download: "Download the beta package (v1.0.0 .zip)",
+    downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
+    backup: "Backup download (GitHub Releases)",
+    shaLabel: "Checksum",
+    copySha: "Copy checksum",
+    unavailable:
+      "Trouble downloading? Use the backup link below. Or unzip the package, open the extensions page, and turn on Developer mode in the top-right corner.",
   },
   unbind: {
     title: "Unbind an old device",

@@ -1,17 +1,18 @@
 import type { CopyLocale } from "@aegis/core";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
-import { installUrl } from "../lib/release";
 import { BladeMark } from "./BladeMark";
+import { InstallAction } from "./InstallDrawer";
 
 interface NavbarProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
   readonly onLocale: (locale: CopyLocale) => void;
   readonly beta: boolean;
+  readonly onOpenInstall: () => void;
 }
 
-export function Navbar({ copy, locale, onLocale, beta }: NavbarProps) {
+export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarProps) {
   const links = [
     { href: "#sandbox", label: copy.nav.sandbox },
     { href: "#method", label: copy.nav.method },
@@ -74,12 +75,11 @@ export function Navbar({ copy, locale, onLocale, beta }: NavbarProps) {
               EN
             </button>
           </div>
-          <a
-            href={installUrl()}
+          <InstallAction
+            label={copy.nav.install}
+            onOpen={onOpenInstall}
             className="inline-flex h-8 items-center rounded-full bg-sage px-3.5 text-[13px] text-white"
-          >
-            {copy.nav.install}
-          </a>
+          />
         </div>
       </div>
     </header>

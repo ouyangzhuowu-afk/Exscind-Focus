@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { apiBase } from "./unbind";
-import { installUrl, isPrivacyPath, isPublicBeta } from "./release";
+import {
+  BETA_BACKUP_FALLBACK,
+  BETA_ZIP_FALLBACK,
+  betaBackupUrl,
+  betaSha256,
+  betaZipUrl,
+  installUrl,
+  isDownloadAddress,
+  isPrivacyPath,
+  isPublicBeta,
+  opensInstallGuide,
+} from "./release";
+
+const SHA = "a".repeat(64);
+const WEB = "https://exscind.pages.dev";
 
 describe("web release gate", () => {
   it("keeps install and privacy paths on build-time values", () => {
@@ -14,5 +28,29 @@ describe("web release gate", () => {
     expect(isPrivacyPath("/")).toBe(false);
     expect(apiBase(undefined)).toBeNull();
     expect(apiBase("https://aegis-api.example.workers.dev/")).toBe("https://aegis-api.example.workers.dev");
+  });
+
+  it("opens the install guide only for the public beta on this site", () => {
+    expect(opensInstallGuide(undefined, "#install", WEB)).toBe(false);
+    expect(opensInstallGuide("public_beta", "#install", undefined)).toBe(true);
+    expect(opensInstallGuide("public_beta", "  ", WEB)).toBe(true);
+    expect(opensInstallGuide("public_beta", `${WEB}/#install`, `${WEB}/`)).toBe(true);
+    expect(opensInstallGuide("public_beta", "https://chromewebstore.google.com/detail/exscind", WEB)).toBe(false);
+    expect(opensInstallGuide("public_beta", "https://microsoftedge.microsoft.com/addons/detail/exscind", WEB)).toBe(false);
+    expect(opensInstallGuide("public_beta", "https://exscind.pages.dev.evil.example/#install", WEB)).toBe(false);
+    expect(opensInstallGuide("public_beta", `${WEB}/#install`, undefined)).toBe(false);
+  });
+
+  it("falls back for blank beta downloads and hides a checksum that is not 64 hex characters", () => {
+    expect(betaZipUrl(undefined)).toBe(BETA_ZIP_FALLBACK);
+    expect(betaZipUrl("  ")).toBe(BETA_ZIP_FALLBACK);
+    expect(betaBackupUrl(undefined)).toBe(BETA_BACKUP_FALLBACK);
+    expect(betaSha256(undefined)).toBeNull();
+    expect(betaSha256("not-a-hash")).toBeNull();
+    expect(betaSha256(`  ${SHA.toUpperCase()}  `)).toBe(SHA);
+    expect(isDownloadAddress(BETA_ZIP_FALLBACK)).toBe(true);
+    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.0.0-beta.zip")).toBe(true);
+    expect(isDownloadAddress("notaurl")).toBe(false);
+    expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
   });
 });
