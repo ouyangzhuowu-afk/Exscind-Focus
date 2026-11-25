@@ -57,6 +57,32 @@ describe("remote rule compilation", () => {
     expect(compiled.degradedRoutes).toEqual(["x.home", "x.explore"]);
   });
 
+  it("records a degraded section route and keeps its selectors out of the sheet", () => {
+    const section = {
+      ...home,
+      id: "bilibili.section",
+      page: "bilibili.section",
+      category: "section",
+      selector: ".popular-video-container",
+      hides: [".popular-video-container"],
+      routePattern: "^/popular",
+      status: "degraded" as const,
+    };
+    const compiled = compileRemoteManifest({
+      schemaVersion: 1,
+      version: "9",
+      sites: [
+        {
+          siteId: "bilibili",
+          hostPatterns: ["bilibili.com"],
+          rules: [section],
+        },
+      ],
+    });
+    expect(compiled.css).not.toContain(".popular-video-container");
+    expect(compiled.degradedRoutes).toEqual(["bilibili.section"]);
+  });
+
   it("rejects unsafe selectors before any css is emitted", () => {
     const unsafe = structuredClone(base);
     const rule = unsafe.sites[0]?.rules[0];

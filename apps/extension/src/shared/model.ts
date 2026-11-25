@@ -9,6 +9,7 @@ import type {
   LicenseRegion,
   LicenseTier,
   PageRouteId,
+  RuleCategory,
   SiteId,
 } from "@aegis/core";
 import {
@@ -24,7 +25,7 @@ import {
   zonedParts,
 } from "@aegis/core";
 import type { SyncMirror } from "./mirror";
-import { ALL_SITES } from "./mirror";
+import { ALL_SITES, normalizeSiteCategories } from "./mirror";
 import { capabilityTier } from "./release";
 
 export type ThemeMode = "auto" | "light" | "dark";
@@ -33,6 +34,8 @@ export type ByokProvider = "off" | "openai" | "deepseek" | "ollama";
 export interface Settings {
   purificationEnabled: boolean;
   enabledSites: SiteId[];
+  /** Per-site scene switches. Missing on older installs; readers fill every scene on. */
+  siteCategories: Record<SiteId, readonly RuleCategory[]>;
   themeMode: ThemeMode;
   byokEnabled: boolean;
   byokConsent: boolean;
@@ -115,6 +118,7 @@ export function defaultSettings(): Settings {
   return {
     purificationEnabled: true,
     enabledSites: [...ALL_SITES],
+    siteCategories: normalizeSiteCategories(undefined),
     themeMode: "auto",
     byokEnabled: false,
     byokConsent: false,
@@ -232,6 +236,14 @@ export function normalizePersistedLicense(state: Persisted): Persisted {
   };
 }
 
+/** Older installs have no scene map. Fill every scene on and leave the rest of settings alone. */
+export function normalizeSettings(settings: Settings): Settings {
+  return {
+    ...settings,
+    siteCategories: normalizeSiteCategories(settings.siteCategories),
+  };
+}
+
 export function withLocalCapabilities(
   state: Persisted,
   mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
@@ -296,6 +308,7 @@ export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
   return {
     purificationEnabled: state.settings.purificationEnabled,
     enabledSites: state.settings.enabledSites,
+    siteCategories: normalizeSiteCategories(state.settings.siteCategories),
     pauses: state.pauses
       .filter((pause) => pause.untilMs > nowMs)
       .map((pause) => ({

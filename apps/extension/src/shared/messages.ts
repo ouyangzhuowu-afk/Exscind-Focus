@@ -1,4 +1,4 @@
-import type { FocusSchedule, LicenseRegion, SiteId } from "@aegis/core";
+import type { FocusSchedule, LicenseRegion, RuleCategory, SiteId } from "@aegis/core";
 import type { ByokProvider, PublicSnapshot, ThemeMode } from "./model";
 
 export interface DeviationBanner {
@@ -35,6 +35,7 @@ export type ExtRequest =
   | { type: "guard-confirm" }
   | { type: "guard-pass" }
   | { type: "save-sites"; sites: SiteId[] }
+  | { type: "save-site-categories"; site: SiteId; categories: RuleCategory[] }
   | { type: "set-tonight"; enabled: boolean }
   | { type: "add-schedule"; schedule: FocusSchedule }
   | { type: "update-schedule"; schedule: FocusSchedule }

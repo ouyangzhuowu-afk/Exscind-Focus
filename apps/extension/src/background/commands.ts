@@ -37,6 +37,7 @@ import {
 import { askByok, testByokConnection } from "./byok";
 import type { DeviationBanner, ExtRequest } from "../shared/messages";
 import { withLocalCapabilities, type LicenseDevice, type Persisted } from "../shared/model";
+import { ALL_SITES, categoriesFrom, normalizeSiteCategories } from "../shared/mirror";
 import { capabilityTier } from "../shared/release";
 import { buildTempPauseFeedback, normalizePage } from "../shared/feedback";
 import { ACTIVATE_URL, FEEDBACK_URL, UNBIND_URL } from "../shared/endpoints";
@@ -408,6 +409,21 @@ export async function handleCommand(
         ...state,
         settings: { ...state.settings, enabledSites: [...command.sites] },
       });
+    case "save-site-categories": {
+      if (!ALL_SITES.includes(command.site) || !Array.isArray(command.categories)) {
+        return fail(state, "无法保存这个站点的净化项。");
+      }
+      return ok({
+        ...state,
+        settings: {
+          ...state.settings,
+          siteCategories: {
+            ...normalizeSiteCategories(state.settings.siteCategories),
+            [command.site]: categoriesFrom(command.categories),
+          },
+        },
+      });
+    }
     case "set-all-sites":
       return ok({
         ...state,

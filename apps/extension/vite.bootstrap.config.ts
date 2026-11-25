@@ -11,12 +11,15 @@ function slimRules(): Plugin {
     ["x", "packages/rules/sites/x.json"],
     ["xiaohongshu", "packages/rules/sites/xiaohongshu.json"],
   ] as const;
-  const manifest = {
-    schemaVersion: 1,
-    version: "1.0.0",
+    const manifest = {
     sites: sites.map(([siteId, file]) => {
       const json = JSON.parse(readFileSync(resolve(root, file), "utf8")) as { hostPatterns: string[] };
-      return { siteId, hostPatterns: json.hostPatterns, rules: [] };
+      // Subdomains already match the parent suffix, so the document_start bundle keeps one pattern per site family.
+      const hostPatterns = json.hostPatterns.filter(
+        (pattern, _, all) =>
+          !all.some((other) => other !== pattern && (pattern === other || pattern.endsWith(`.${other}`))),
+      );
+      return { siteId, hostPatterns };
     }),
   };
   const code = `export const BUNDLED_RULES_MANIFEST = ${JSON.stringify(manifest)};\nexport const ACCEPTANCE_ROUTES = [];\n`;
@@ -30,7 +33,7 @@ function slimRules(): Plugin {
     },
     load(id) {
       if (id !== "\0aegis-rules-classify") return null;
-      return `export { classifyUrl } from ${JSON.stringify(classifier)};`;
+      return `export { classifyUrl, pagePath } from ${JSON.stringify(classifier)};`;
     },
     transform(_source, id) {
       const normalized = id.replace(/\\/g, "/");

@@ -1,0 +1,110 @@
+import { RULE_CATEGORIES } from "@aegis/core";
+import { describe, expect, it } from "vitest";
+import { handleCommand } from "./commands";
+import { createPersisted, normalizeSettings, type Settings } from "../shared/model";
+import {
+  readMirror,
+  SCENE_CATEGORIES,
+  writeMirror,
+} from "../shared/mirror";
+
+const NOW = Date.parse("2026-11-25T03:00:00.000Z");
+
+describe("site scene switches", () => {
+  it("uses the same scene ids the style sheet gates on", () => {
+    expect(SCENE_CATEGORIES).toEqual(RULE_CATEGORIES);
+  });
+
+  it("fills every scene for an install that never stored them", () => {
+    const state = createPersisted(NOW, "UTC");
+    const legacy = { ...state.settings, siteCategories: undefined } as unknown as Settings;
+    const next = normalizeSettings(legacy);
+    expect(next.enabledSites).toEqual(state.settings.enabledSites);
+    expect(next.tonightLock).toBe(state.settings.tonightLock);
+    expect(next.byokApiKey).toBe("");
+    expect(next.siteCategories.bilibili).toEqual([...RULE_CATEGORIES]);
+    expect(next.siteCategories.xiaohongshu).toEqual([...RULE_CATEGORIES]);
+
+    const mirror = readMirror({
+      getItem: () =>
+        JSON.stringify({
+          purificationEnabled: true,
+          enabledSites: ["zhihu"],
+          pauses: [],
+          degradedRoutes: [],
+        }),
+    });
+    expect(mirror.enabledSites).toEqual(["zhihu"]);
+    expect(mirror.siteCategories.zhihu).toEqual([...SCENE_CATEGORIES]);
+    expect(mirror.siteCategories.youtube).toEqual([...SCENE_CATEGORIES]);
+  });
+
+  it("keeps a site that turned scenes off and fills sites the record never mentioned", () => {
+    const mirror = readMirror({
+      getItem: () =>
+        JSON.stringify({
+          purificationEnabled: true,
+          enabledSites: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu"],
+          siteCategories: { youtube: ["search", "nope", "search"] },
+          pauses: [],
+          degradedRoutes: [],
+        }),
+    });
+    expect(mirror.siteCategories.youtube).toEqual(["search"]);
+    expect(mirror.siteCategories.bilibili).toEqual([...SCENE_CATEGORIES]);
+
+    const cleared = readMirror({
+      getItem: () =>
+        JSON.stringify({
+          purificationEnabled: true,
+          enabledSites: ["x"],
+          siteCategories: { x: [] },
+          pauses: [],
+          degradedRoutes: [],
+        }),
+    });
+    expect(cleared.enabledSites).toEqual(["x"]);
+    expect(cleared.siteCategories.x).toEqual([]);
+  });
+
+  it("saves one site's scenes and leaves the schedule, ledger, and other sites", async () => {
+    const state = createPersisted(NOW, "UTC");
+    const outcome = await handleCommand(
+      state,
+      { type: "save-site-categories", site: "bilibili", categories: ["nav", "home", "nav"] },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(outcome.error).toBe("");
+    expect(outcome.state.focus).toEqual(state.focus);
+    expect(outcome.state.ledger).toEqual(state.ledger);
+    expect(outcome.state.settings.enabledSites).toEqual(state.settings.enabledSites);
+    expect(outcome.state.settings.siteCategories.bilibili).toEqual(["home", "nav"]);
+    expect(outcome.state.settings.siteCategories.youtube).toEqual([...RULE_CATEGORIES]);
+
+    const stored = new Map<string, string>();
+    writeMirror(
+      {
+        setItem: (key, value) => {
+          stored.set(key, value);
+        },
+      },
+      {
+        purificationEnabled: true,
+        enabledSites: outcome.state.settings.enabledSites,
+        siteCategories: outcome.state.settings.siteCategories,
+        pauses: [],
+        degradedRoutes: [],
+      },
+    );
+    const roundTrip = readMirror({ getItem: (key) => stored.get(key) ?? null });
+    expect(roundTrip.siteCategories.bilibili).toEqual(["home", "nav"]);
+
+    const rejected = await handleCommand(
+      state,
+      { type: "save-site-categories", site: "bilibili", categories: "home" as unknown as never },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(rejected.error).toBe("无法保存这个站点的净化项。");
+    expect(rejected.state.settings.siteCategories.bilibili).toEqual([...RULE_CATEGORIES]);
+  });
+});
