@@ -1,6 +1,7 @@
+import { SITE_CSS } from "@aegis/rules";
 import { describe, expect, it } from "vitest";
 import { applyNavigationPlan, commitNavigation, planNavigation, watchHistory } from "./navigate";
-import { defaultMirror, readMirror } from "../shared/mirror";
+import { defaultMirror, readMirror, SCENE_CATEGORIES } from "../shared/mirror";
 
 const active = {
   mirror: defaultMirror(),
@@ -45,6 +46,9 @@ describe("bootstrap navigation", () => {
     expect(root.dataset.aegisActive).toBe("1");
     expect(root.dataset.aegisSite).toBe("x");
     expect(root.dataset.aegisRoute).toBe("x.home");
+    for (const category of SCENE_CATEGORIES) {
+      expect(root.getAttribute(`data-aegis-cat-${category}`)).toBe("1");
+    }
 
     const replaced: string[] = [];
     const fake = {
@@ -136,5 +140,75 @@ describe("bootstrap navigation", () => {
     });
     navListener?.();
     expect(hits).toBe(1);
+  });
+
+  it("purifies a section page and swaps scene marks without leaving the page", () => {
+    const explore = planNavigation("https://www.xiaohongshu.com/", active);
+    expect(explore.route).toBe("xiaohongshu.explore");
+    expect(explore.active).toBe(true);
+
+    const style = document.createElement("style");
+    style.textContent = SITE_CSS.bilibili;
+    document.head.appendChild(style);
+    document.body.innerHTML = '<div class="feed2" id="feed"></div><div class="header-channel" id="nav"></div>';
+    const root = document.documentElement;
+    const restyle = (id: string): Element => {
+      const current = document.querySelector(`#${id}`);
+      if (!current) throw new Error(`missing #${id}`);
+      const clone = current.cloneNode(true);
+      if (!(clone instanceof Element)) throw new Error(`missing #${id}`);
+      current.replaceWith(clone);
+      return clone;
+    };
+    try {
+      const section = planNavigation("https://www.bilibili.com/popular", active);
+      expect(section.site).toBe("bilibili");
+      expect(section.route).toBe("bilibili.section");
+      expect(section.active).toBe(true);
+      expect(section.categories).toEqual([...SCENE_CATEGORIES]);
+
+      const home = planNavigation("https://www.bilibili.com/", active);
+      applyNavigationPlan(root, home);
+      const feed = restyle("feed");
+      const nav = restyle("nav");
+      expect(getComputedStyle(feed).display).toBe("none");
+      expect(getComputedStyle(nav).display).toBe("none");
+
+      const searchOnly = planNavigation("https://www.bilibili.com/", {
+        mirror: {
+          ...defaultMirror(),
+          siteCategories: {
+            ...defaultMirror().siteCategories,
+            bilibili: ["search"],
+          },
+        },
+        nowMs: 1_000,
+      });
+      applyNavigationPlan(root, searchOnly);
+      expect(root.getAttribute("data-aegis-route")).toBe("bilibili.home");
+      expect(root.getAttribute("data-aegis-cat-search")).toBe("1");
+      expect(root.getAttribute("data-aegis-cat-home")).toBeNull();
+      expect(root.getAttribute("data-aegis-cat-nav")).toBeNull();
+      expect(getComputedStyle(restyle("feed")).display).not.toBe("none");
+      expect(getComputedStyle(restyle("nav")).display).not.toBe("none");
+
+      const youtube = planNavigation("https://www.youtube.com/feed/explore", {
+        mirror: defaultMirror(),
+        nowMs: 1_000,
+      });
+      applyNavigationPlan(root, youtube);
+      expect(youtube.route).toBe("youtube.section");
+      expect(root.getAttribute("data-aegis-site")).toBe("youtube");
+      expect(root.getAttribute("data-aegis-cat-home")).toBe("1");
+    } finally {
+      style.remove();
+      document.body.replaceChildren();
+      for (const category of SCENE_CATEGORIES) {
+        root.removeAttribute(`data-aegis-cat-${category}`);
+      }
+      root.removeAttribute("data-aegis-active");
+      root.removeAttribute("data-aegis-site");
+      root.removeAttribute("data-aegis-route");
+    }
   });
 });

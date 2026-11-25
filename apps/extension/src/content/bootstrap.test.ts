@@ -99,10 +99,14 @@ describe("bootstrap watchers", () => {
     }
     const saved = JSON.parse(stored.get(MIRROR_STORAGE_KEY) ?? "{}") as {
       purificationEnabled: boolean;
+      enabledSites: string[];
+      siteCategories: Record<string, string[]>;
       degradedRoutes: string[];
       extra?: boolean;
     };
     expect(saved.purificationEnabled).toBe(false);
+    expect(saved.enabledSites).toEqual(["x"]);
+    expect(saved.siteCategories.youtube).toEqual(["home", "section", "sidebar", "search", "nav"]);
     expect(saved.degradedRoutes).toEqual(["not-a-route", "x.home"]);
     expect(saved.extra).toBeUndefined();
   });

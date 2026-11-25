@@ -15,7 +15,14 @@ import { extensionTabsToGuard, focusLockEngaged, registerTamperGuards } from "./
 import type { TamperChrome } from "./tamper";
 import type { ExtRequest } from "../shared/messages";
 import type { Persisted } from "../shared/model";
-import { createPersisted, mirrorFromState, PERSIST_KEY, toSnapshot, withLocalCapabilities } from "../shared/model";
+import {
+  createPersisted,
+  mirrorFromState,
+  normalizeSettings,
+  PERSIST_KEY,
+  toSnapshot,
+  withLocalCapabilities,
+} from "../shared/model";
 import { capabilityTier } from "../shared/release";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
 import { FIVE_SITE_HOSTS } from "../shared/hosts";
@@ -32,6 +39,7 @@ async function readPersisted(): Promise<Persisted> {
   }
   const state = raw as Persisted;
   let next = state;
+  next = { ...next, settings: normalizeSettings(next.settings) };
   if (next.salt.length < 16) next = { ...next, salt: randomHex(32) };
   if (next.deviceHash.length < 16) {
     next = { ...next, deviceHash: await sha256Hex(randomHex(32)) };

@@ -1,12 +1,14 @@
 import type { PageRouteId, SiteId } from "@aegis/core";
-import { classifyUrl } from "@aegis/rules";
-import type { SyncMirror } from "../shared/mirror";
+import { classifyUrl, pagePath } from "@aegis/rules";
+import type { SceneCategory, SyncMirror } from "../shared/mirror";
+import { SCENE_CATEGORIES } from "../shared/mirror";
 
 export interface NavigationPlan {
   redirectUrl: string | null;
   site: SiteId | null;
   route: PageRouteId | null;
   active: boolean;
+  categories: readonly SceneCategory[];
 }
 
 export interface NavigationContext {
@@ -14,20 +16,10 @@ export interface NavigationContext {
   nowMs: number;
 }
 
-function pathOf(url: string): string {
-  try {
-    let path = new URL(url).pathname;
-    if (path.length > 1 && path.endsWith("/")) path = path.replace(/\/+$/, "");
-    return path;
-  } catch {
-    return "/";
-  }
-}
-
 export function planNavigation(href: string, context: NavigationContext): NavigationPlan {
   const classified = classifyUrl(href);
   if (!classified) {
-    return { redirectUrl: null, site: null, route: null, active: false };
+    return { redirectUrl: null, site: null, route: null, active: false, categories: [] };
   }
   let host = "";
   try {
@@ -35,7 +27,7 @@ export function planNavigation(href: string, context: NavigationContext): Naviga
   } catch {
     host = "";
   }
-  const path = pathOf(href);
+  const path = pagePath(href);
   const paused = context.mirror.pauses.some(
     (pause) => pause.host === host && pause.path === path && pause.untilMs > context.nowMs,
   );
@@ -47,11 +39,13 @@ export function planNavigation(href: string, context: NavigationContext): Naviga
     purificationOn && classified.route === "youtube.shorts" && classified.redirectUrl
       ? classified.redirectUrl
       : null;
+  const stored = context.mirror.siteCategories[classified.site];
   return {
     redirectUrl,
     site: classified.site,
     route: classified.route,
     active: purificationOn,
+    categories: stored ?? SCENE_CATEGORIES,
   };
 }
 
@@ -62,6 +56,11 @@ export function applyNavigationPlan(root: HTMLElement, plan: NavigationPlan): vo
   else delete root.dataset.aegisRoute;
   if (plan.active) root.dataset.aegisActive = "1";
   else delete root.dataset.aegisActive;
+  for (const category of SCENE_CATEGORIES) {
+    const name = `data-aegis-cat-${category}`;
+    if (plan.categories.includes(category)) root.setAttribute(name, "1");
+    else root.removeAttribute(name);
+  }
 }
 
 export function commitNavigation(win: Window, plan: NavigationPlan): void {

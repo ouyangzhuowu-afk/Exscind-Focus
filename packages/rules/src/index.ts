@@ -24,5 +24,5 @@ export const ALL_SITES_CSS = generateAllSitesCss(BUNDLED_RULES_MANIFEST);
 
 export { generateAllSitesCss, generateSiteCss };
 export { ACCEPTANCE_ROUTES } from "./loadRules";
-export { classifyUrl } from "./routeClassifier";
+export { classifyUrl, pagePath } from "./routeClassifier";
 export type { RouteClassification } from "./routeClassifier";
