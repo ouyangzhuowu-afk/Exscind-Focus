@@ -60,7 +60,39 @@ describe("GET /v1/rules/manifest.json", () => {
   });
 
   it("marks a tripped rule version degraded and leaves the next version active", async () => {
-    const { app, clock } = harness();
+    const { app, storage, clock } = harness();
+    await storage.putManifest({
+      schemaVersion: 1,
+      version: "9.9.9",
+      sites: [{
+        siteId: "youtube",
+        hostPatterns: ["youtube.com"],
+        rules: [
+          {
+            id: YOUTUBE_HOME_RULE_ID,
+            version: YOUTUBE_HOME_RULE_V1,
+            page: "youtube.home",
+            selector: '[data-aegis-route="youtube.home"] ytd-rich-grid-renderer',
+            routePattern: "^/$",
+            status: "active",
+            scope: "similar_path",
+            hides: ["recommend-grid"],
+            preserves: ["search"],
+          },
+          {
+            id: YOUTUBE_HOME_RULE_ID,
+            version: YOUTUBE_HOME_RULE_V2,
+            page: "youtube.home",
+            selector: '[data-aegis-route="youtube.home"] ytd-rich-grid-renderer',
+            routePattern: "^/$",
+            status: "active",
+            scope: "similar_path",
+            hides: ["recommend-grid"],
+            preserves: ["search"],
+          },
+        ],
+      }],
+    });
     for (let index = 1; index <= 10; index += 1) {
       const accepted = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
         dayBucket: dayBucket(index),
@@ -81,6 +113,25 @@ describe("GET /v1/rules/manifest.json", () => {
       "degraded",
       "active",
     ]);
+  });
+
+  it("projects empty-KV seed fuse onto the route page the extension reads", async () => {
+    const { app } = harness();
+    for (let index = 1; index <= 10; index += 1) {
+      const accepted = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
+        ruleId: "x.home",
+        ruleVersion: "1.0.0",
+        dayBucket: dayBucket(index),
+      }), feedbackIp(index));
+      expect(accepted.status).toBe(200);
+      expect(accepted.body?.["degraded"]).toBe(index === 10);
+    }
+    const manifest = asManifest((await send(app, "/v1/rules/manifest.json")).body);
+    const xHome = rulesNamed(manifest, "x.home");
+    expect(xHome).toHaveLength(1);
+    expect(xHome[0]?.status).toBe("degraded");
+    expect(xHome[0]?.page).toBe("x.home");
+    expect(xHome[0]?.version).toBe("1.0.0");
   });
 
   it("drops rules that carry executable CSS or markup", async () => {

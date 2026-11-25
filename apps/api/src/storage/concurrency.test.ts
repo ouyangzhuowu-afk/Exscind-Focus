@@ -286,8 +286,8 @@ describe("D1 anonymous feedback guard", () => {
       ipHash,
     });
     const blocked = await storage.recordTempPause({
-      ruleId: "bilibili.home.feed",
-      ruleVersion: "1",
+      ruleId: "bilibili.home",
+      ruleVersion: "1.0.0",
       dayBucket: dayBucket(2),
       nowMs: T0,
       voterHash: "56".repeat(32),
@@ -300,8 +300,8 @@ describe("D1 anonymous feedback guard", () => {
     ]);
 
     const later = await storage.recordTempPause({
-      ruleId: "bilibili.home.feed",
-      ruleVersion: "1",
+      ruleId: "bilibili.home",
+      ruleVersion: "1.0.0",
       dayBucket: dayBucket(2),
       nowMs: T0 + FEEDBACK_BURST_WINDOW_MS,
       voterHash: "56".repeat(32),
