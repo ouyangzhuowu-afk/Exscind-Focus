@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@aegis/core": "workspace:*",
+    "@aegis/rules": "workspace:*",
     "hono": "^4.10.4",
     "zod": "^3.24.2"
   },

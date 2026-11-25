@@ -244,8 +244,8 @@ describe("POST /v1/feedback/temp-pause", () => {
     const first = await postJson(app, "/v1/feedback/temp-pause", pauseBody(), ip);
     expect(first.status).toBe(200);
     const blocked = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
-      ruleId: "bilibili.home.feed",
-      ruleVersion: "1",
+      ruleId: "bilibili.home",
+      ruleVersion: "1.0.0",
       dayBucket: dayBucket(2),
     }), ip);
     expect(blocked.status).toBe(429);
@@ -254,13 +254,43 @@ describe("POST /v1/feedback/temp-pause", () => {
 
     clock.ms += FEEDBACK_BURST_WINDOW_MS;
     const later = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
-      ruleId: "bilibili.home.feed",
-      ruleVersion: "1",
+      ruleId: "bilibili.home",
+      ruleVersion: "1.0.0",
       dayBucket: dayBucket(2),
     }), ip);
     expect(later.status).toBe(200);
     expect(later.body).toEqual({ ok: true, uniqueBuckets: 1, degraded: false });
     expect(storage.inspect().feedbackVoteCount).toBe(2);
+  });
+
+  it("accepts extension pause ruleId/ruleVersion against the empty-KV seed", async () => {
+    const { app, storage } = harness();
+    const extensionShaped = [
+      { ruleId: "x.home", ruleVersion: "1.0.0" },
+      { ruleId: "youtube.home", ruleVersion: "1.0.0" },
+      { ruleId: "bilibili.home", ruleVersion: "1.0.0" },
+      { ruleId: "zhihu.home", ruleVersion: "1.0.0" },
+      { ruleId: "xiaohongshu.explore", ruleVersion: "1.0.0" },
+    ] as const;
+    for (const [index, pair] of extensionShaped.entries()) {
+      const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
+        ...pair,
+        dayBucket: dayBucket(index + 1),
+      }), feedbackIp(index + 1));
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ ok: true, uniqueBuckets: 1, degraded: false });
+    }
+    expect(storage.inspect().pauses.map((row) => row.ruleId)).toEqual(
+      extensionShaped.map((pair) => pair.ruleId),
+    );
+
+    const legacyFormalId = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
+      ruleId: "x.home.for-you",
+      ruleVersion: "1",
+      dayBucket: dayBucket(99),
+    }), feedbackIp(99));
+    expect(legacyFormalId.status).toBe(400);
+    expect(legacyFormalId.body).toEqual({ ok: false, errorCode: "INVALID_PAYLOAD" });
   });
 });
 

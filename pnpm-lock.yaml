@@ -35,6 +35,9 @@ importers:
       '@aegis/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@aegis/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
       hono:
         specifier: ^4.10.4
         version: 4.13.19

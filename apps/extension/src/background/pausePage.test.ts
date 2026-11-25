@@ -36,11 +36,18 @@ describe("pause-page rule version", () => {
     const state = { ...createPersisted(NOW, "UTC"), remoteVersion: "2.4.1" };
     const { bodies } = await pause(state);
     expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.ruleId).toBe("x.home");
     expect(bodies[0]?.ruleVersion).toBe("2.4.1");
   });
 
   it("reports the bundled version when no remote manifest has been stored", async () => {
     const { bodies } = await pause(createPersisted(NOW, "UTC"));
+    expect(bodies[0]?.ruleId).toBe("x.home");
     expect(bodies[0]?.ruleVersion).toBe(BUNDLED_RULES_MANIFEST.version);
+    expect(
+      BUNDLED_RULES_MANIFEST.sites.some((site) =>
+        site.rules.some((rule) => rule.id === "x.home" && rule.version === bodies[0]?.ruleVersion),
+      ),
+    ).toBe(true);
   });
 });
