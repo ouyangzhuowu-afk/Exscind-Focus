@@ -1,12 +1,12 @@
 # V1.0 架构加固、契约收口与 Cursor 施工路线图
 
-> Status: APPROVED
+> Status: DONE
 > Owner: T1 (Antigravity / Gemini 4 Neon)
 > Product: Exscind（剔刃）
 > Created: 2026-11-24
-> Updated: 2026-11-24
+> Updated: 2026-11-25
 > ApprovedBy: 项目负责人（按推荐项 B / B / A 确认，2026-11-24）
-> DoneAt: （施工完成后填写）
+> DoneAt: 2026-11-25（PR #16–#24 已全部合入 main；#8 热力图/海报按拍板留作公测后独立开启）
 
 <!--
 Status 流转：
