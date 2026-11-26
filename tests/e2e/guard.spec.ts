@@ -39,7 +39,7 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     await guard.goto(extensionUrl(extensionId, "guard.html"), { waitUntil: "domcontentloaded" });
     const essay = guard.getByRole("textbox", { name: "解锁原因" });
     await expect(essay).toBeVisible();
-    await expect(guard.getByText(/请用 50 字向自己说明原因/)).toBeVisible();
+    await expect(guard.getByText(/请用 50 字向(?:明早的)?自己说明原因/)).toBeVisible();
 
     await essay.fill("已经写了一点");
     await guard.evaluate(() => {
@@ -98,7 +98,7 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     const guard = await context.newPage();
     await guard.goto(extensionUrl(extensionId, "guard.html?reason=extensions_tamper"), { waitUntil: "domcontentloaded" });
     await expect(guard.getByText("高危管理路径保护 · 扩展管理页")).toBeVisible();
-    await expect(guard.getByText(/请用 150 字向自己说明原因/)).toBeVisible();
+    await expect(guard.getByText(/请用 150 字向(?:明早的)?自己说明原因/)).toBeVisible();
     const essay = guard.getByRole("textbox", { name: "解锁原因" });
     await essay.fill("测试测试测试");
     await expect(guard.getByText("2 / 150")).toBeVisible();

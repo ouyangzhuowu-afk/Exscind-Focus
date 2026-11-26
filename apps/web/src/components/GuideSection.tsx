@@ -6,6 +6,7 @@ import { CrosshairCorners, FadeUp, SpecularCell } from "./MotionPrimitives";
 interface GuideSectionProps {
   readonly locale: CopyLocale;
   readonly onOpenInstall: () => void;
+  readonly onOpenFeedback?: () => void;
 }
 
 const GUIDE_CONTENT = {
@@ -16,6 +17,7 @@ const GUIDE_CONTENT = {
       "从安装加载到 7 天温和戒断节奏，扩展设置页内也同步内置了「新手指南」面板，随时可回查。",
     openInstall: "打开 1 分钟安装指引",
     openFullDoc: "阅读完整文档（docs/user-guide.md）",
+    openFeedback: "5 秒反馈漏网 / 误杀",
     steps: [
       {
         index: "01",
@@ -54,6 +56,7 @@ const GUIDE_CONTENT = {
       "Follow this quick walkthrough from installation to daily focus habits. The same guide also lives inside Extension Options -> Newcomer Guide.",
     openInstall: "Open 1-min Install Guide",
     openFullDoc: "Read Full Guide (docs/user-guide.md)",
+    openFeedback: "5s Badcase Feedback",
     steps: [
       {
         index: "01",
@@ -89,7 +92,7 @@ const GUIDE_CONTENT = {
 
 const STEP_ICONS = [Download, ShieldAlert, BookOpen, Sliders] as const;
 
-export function GuideSection({ locale, onOpenInstall }: GuideSectionProps) {
+export function GuideSection({ locale, onOpenInstall, onOpenFeedback }: GuideSectionProps) {
   const t = locale === "zh-CN" ? GUIDE_CONTENT.zh : GUIDE_CONTENT.en;
 
   return (
@@ -129,6 +132,15 @@ export function GuideSection({ locale, onOpenInstall }: GuideSectionProps) {
                 <span>{t.openFullDoc}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
+              {onOpenFeedback ? (
+                <button
+                  type="button"
+                  onClick={onOpenFeedback}
+                  className="inline-flex h-9 items-center rounded-full border border-white/15 bg-[#0A0A0C] px-4 text-[12.5px] text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
+                >
+                  {t.openFeedback}
+                </button>
+              ) : null}
             </div>
           </div>
         </FadeUp>

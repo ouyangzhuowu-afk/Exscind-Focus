@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CopyLocale, LicenseRegion } from "@aegis/core";
 import { landingFor } from "./copy/landing";
 import { FeatureBento } from "./components/FeatureBento";
+import { FeedbackDrawer } from "./components/FeedbackDrawer";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
 import { GuideSection } from "./components/GuideSection";
@@ -18,9 +19,11 @@ export function App() {
   const [region, setRegion] = useState<LicenseRegion>("cn");
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const copy = landingFor(locale);
   const beta = isPublicBeta();
   const openInstall = () => setInstallOpen(true);
+  const openFeedback = () => setFeedbackOpen(true);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -42,12 +45,18 @@ export function App() {
         <Hero copy={copy} onOpenInstall={openInstall} />
         <FeatureBento locale={locale} />
         <FocusShowcase copy={copy} locale={locale} />
-        <GuideSection locale={locale} onOpenInstall={openInstall} />
+        <GuideSection locale={locale} onOpenInstall={openInstall} onOpenFeedback={openFeedback} />
         <PrivacySection copy={copy} />
         <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} onOpenInstall={openInstall} />
       </main>
-      <Footer copy={copy} onUnbind={() => setUnbindOpen(true)} showUnbind={!beta} />
+      <Footer
+        copy={copy}
+        onUnbind={() => setUnbindOpen(true)}
+        onFeedback={openFeedback}
+        showUnbind={!beta}
+      />
       <InstallDrawer open={installOpen} copy={copy} onClose={() => setInstallOpen(false)} />
+      <FeedbackDrawer open={feedbackOpen} locale={locale} onClose={() => setFeedbackOpen(false)} />
       {beta ? null : (
         <UnbindDrawer
           open={unbindOpen}

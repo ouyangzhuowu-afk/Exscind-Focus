@@ -5,10 +5,11 @@ import { BladeMark } from "./BladeMark";
 interface FooterProps {
   readonly copy: LandingCopy;
   readonly onUnbind: () => void;
+  readonly onFeedback?: () => void;
   readonly showUnbind?: boolean;
 }
 
-export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterProps) {
+export function Footer({ copy, onUnbind, onFeedback, showUnbind = !isPublicBeta() }: FooterProps) {
   return (
     <footer className="bg-[#050506]">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-x border-white/[0.08] px-5 py-10 sm:px-8">
@@ -36,12 +37,22 @@ export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterP
           <a href={REPO_URL} className="text-[13px] text-zinc-500 transition-colors hover:text-white">
             {copy.footer.github}
           </a>
-          <a
-            href={`${REPO_URL}/issues`}
-            className="text-[13px] text-zinc-500 transition-colors hover:text-white"
-          >
-            {copy.footer.contact}
-          </a>
+          {onFeedback ? (
+            <button
+              type="button"
+              onClick={onFeedback}
+              className="text-[13px] text-zinc-500 transition-colors hover:text-white"
+            >
+              {copy.footer.contact}
+            </button>
+          ) : (
+            <a
+              href={`${REPO_URL}/issues`}
+              className="text-[13px] text-zinc-500 transition-colors hover:text-white"
+            >
+              {copy.footer.contact}
+            </a>
+          )}
         </div>
       </div>
     </footer>

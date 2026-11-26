@@ -9,7 +9,7 @@ import {
   isUtcDate,
   utcDate,
 } from "../domain/time";
-import { newDeviceId } from "../domain/ids";
+import { newDeviceId, newFeedbackId } from "../domain/ids";
 import { circuitKey } from "../domain/safety";
 import { cloneManifest, seedManifest } from "../domain/manifest";
 import { decideCnUpgrade, decideGlobalUpgrade } from "../domain/upgrade";
@@ -23,9 +23,11 @@ import type {
   MaskedDeviceRecord,
   PauseRecord,
   RecordTempPauseResult,
+  RecordUserFeedbackResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
+  UserFeedbackRecord,
 } from "./types";
 
 interface DeviceRow {
@@ -62,6 +64,7 @@ export interface MemoryInspection {
   }[];
   unbindCount: number;
   feedbackVoteCount: number;
+  feedbackReports: readonly UserFeedbackRecord[];
 }
 
 function mask(device: DeviceRow): MaskedDeviceRecord {
@@ -89,6 +92,8 @@ export class MemoryStorage implements Storage {
   private readonly unbinds: UnbindRow[] = [];
   private readonly feedbackVotes = new Map<string, number>();
   private readonly feedbackIpWindows = new Map<string, number>();
+  private readonly feedbackReports: UserFeedbackRecord[] = [];
+  private readonly feedbackReportWindows = new Map<string, number[]>();
 
   async getManifest(): Promise<RulesManifest> {
     return cloneManifest(this.manifest);
@@ -277,6 +282,40 @@ export class MemoryStorage implements Storage {
     return { ok: true, tier: "pro_ai", idempotent: false };
   }
 
+  async recordUserFeedback(input: {
+    kind: UserFeedbackRecord["kind"];
+    site: UserFeedbackRecord["site"];
+    route: string;
+    message: string;
+    extensionVersion: string;
+    clientSurface: UserFeedbackRecord["clientSurface"];
+    ipHash: string;
+    nowMs: number;
+  }): Promise<RecordUserFeedbackResult> {
+    const windowMs = 3_600_000;
+    const recent = (this.feedbackReportWindows.get(input.ipHash) ?? []).filter(
+      (atMs) => input.nowMs - atMs < windowMs,
+    );
+    if (recent.length >= 5) {
+      this.feedbackReportWindows.set(input.ipHash, recent);
+      return { ok: false, errorCode: "RATE_LIMITED" };
+    }
+    recent.push(input.nowMs);
+    this.feedbackReportWindows.set(input.ipHash, recent);
+    const id = newFeedbackId();
+    this.feedbackReports.push({
+      id,
+      kind: input.kind,
+      site: input.site,
+      route: input.route,
+      message: input.message,
+      extensionVersion: input.extensionVersion,
+      clientSurface: input.clientSurface,
+      createdAtMs: input.nowMs,
+    });
+    return { ok: true, id };
+  }
+
   /** Test view. Omits device hashes, domains, URLs, and webhook payloads. */
   inspect(): MemoryInspection {
     const pauses: PauseRecord[] = [];
@@ -305,6 +344,7 @@ export class MemoryStorage implements Storage {
       })),
       unbindCount: this.unbinds.length,
       feedbackVoteCount: this.feedbackVotes.size,
+      feedbackReports: [...this.feedbackReports],
     };
   }
 

@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const port = Number(process.env.PLAYWRIGHT_PORT || 14173);
+const baseURL = `http://127.0.0.1:${port}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -10,13 +13,13 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     ...devices["Desktop Chrome"],
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
     headless: true,
     viewport: { width: 1280, height: 800 },
   },
   webServer: {
-    command: "python3 -m http.server 4173 --bind 127.0.0.1 --directory apps/web/dist",
-    url: "http://127.0.0.1:4173",
+    command: "node scripts/serve-web-dist.mjs",
+    url: baseURL,
     reuseExistingServer: false,
     timeout: 30_000,
   },

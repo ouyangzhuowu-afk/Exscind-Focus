@@ -5,5 +5,6 @@ export type AppEnv = {
     storage: Storage;
     now: () => number;
     webhookSecret: string;
+    feedbackWebhookUrl: string;
   };
 };

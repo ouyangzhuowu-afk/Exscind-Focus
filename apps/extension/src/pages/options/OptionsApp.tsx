@@ -15,13 +15,14 @@ import {
   CalendarClock,
   Globe,
   KeyRound,
+  MessageSquarePlus,
   Moon,
   ShieldCheck,
   Sparkles,
   Sun,
 } from "lucide-react";
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
-import { officialSiteUrl, webBaseUrl } from "../../shared/endpoints";
+import { officialSiteUrl, REPORT_FEEDBACK_URL, webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
@@ -37,6 +38,7 @@ const NAV = [
   ["intent", "意图防火墙"],
   ["license", "授权与设备"],
   ["privacy", "隐私边界"],
+  ["feedback", "体验反馈"],
   ["guide", "新手指南"],
 ] as const;
 
@@ -49,6 +51,7 @@ const NAV_ICON: Record<SectionId, typeof Globe> = {
   intent: Sparkles,
   license: KeyRound,
   privacy: ShieldCheck,
+  feedback: MessageSquarePlus,
   guide: BookOpen,
 };
 
@@ -200,6 +203,7 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
         {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "license" ? <LicensePanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} /> : null}
+        {section === "feedback" ? <FeedbackPanel /> : null}
         {section === "guide" ? <GuidePanel onOpen={open} /> : null}
       </main>
     </div>
@@ -1072,6 +1076,193 @@ function GuidePanel({ onOpen }: { onOpen: (section: SectionId) => void }) {
           </a>
         </div>
       </div>
+    </section>
+  );
+}
+
+type FeedbackKind = "leak" | "false_positive" | "ux_suggestion";
+type FeedbackSite = SiteId | "other";
+
+const VALID_FEEDBACK_SITES = new Set<string>([
+  "bilibili",
+  "youtube",
+  "zhihu",
+  "x",
+  "xiaohongshu",
+  "douyin",
+  "other",
+]);
+
+function initialFeedbackContext(): { site: FeedbackSite; route: string } {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const siteParam = params.get("site") ?? "";
+    const routeParam = (params.get("route") ?? "").trim().slice(0, 80);
+    return {
+      site: VALID_FEEDBACK_SITES.has(siteParam) ? (siteParam as FeedbackSite) : "douyin",
+      route: /^[a-z0-9._-]+$/i.test(routeParam) ? routeParam : "douyin.home",
+    };
+  } catch {
+    return { site: "douyin", route: "douyin.home" };
+  }
+}
+
+function FeedbackPanel() {
+  const initial = useMemo(initialFeedbackContext, []);
+  const [kind, setKind] = useState<FeedbackKind>("leak");
+  const [site, setSite] = useState<FeedbackSite>(initial.site);
+  const [route, setRoute] = useState<string>(initial.route);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const extVersion =
+    typeof chrome !== "undefined" && chrome.runtime?.getManifest
+      ? chrome.runtime.getManifest().version
+      : "1.4.0";
+
+  const previewPayload = {
+    kind,
+    site,
+    route: route.trim() || `${site}.page`,
+    message: message.trim(),
+    extensionVersion: extVersion,
+    clientSurface: "extension" as const,
+  };
+
+  async function submitFeedback(event: React.FormEvent) {
+    event.preventDefault();
+    if (previewPayload.message.length < 2) {
+      setStatus({ type: "err", text: "请至少填写 2 个字的简要描述。" });
+      return;
+    }
+    setBusy(true);
+    setStatus(null);
+    try {
+      const response = await fetch(REPORT_FEEDBACK_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(previewPayload),
+      });
+      const body = (await response.json().catch(() => null)) as
+        | { ok?: boolean; id?: string; errorCode?: string }
+        | null;
+      if (response.ok && body?.ok && body.id) {
+        setMessage("");
+        setStatus({ type: "ok", text: `已收到，反馈编号 ${body.id}` });
+      } else if (response.status === 429 || body?.errorCode === "RATE_LIMITED") {
+        setStatus({ type: "err", text: "提交过于频繁，请 1 小时后再试或前往 GitHub 提交截图。" });
+      } else {
+        setStatus({ type: "err", text: "暂时未能送达反馈服务，请稍后重试或附截图提交 GitHub Issue。" });
+      }
+    } catch {
+      setStatus({ type: "err", text: "网络不可用或服务未响应，请稍后重试或通过 GitHub 提交。" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section aria-label="体验反馈">
+      <div className="panel-header">
+        <h1 className="panel-title">5 秒脱敏体验反馈</h1>
+        <p className="panel-desc">
+          遇到推荐/广告漏网、正常按钮被误藏或有体验建议，直接在这里提交；不附带 Cookie、完整网址或账号身份。
+        </p>
+      </div>
+
+      <form className="card" style={{ marginTop: 16 }} onSubmit={(e) => void submitFeedback(e)}>
+        <div className="scene-grid">
+          <label className="field-block">
+            <span className="field-label">问题类型</span>
+            <select
+              aria-label="问题类型"
+              className="field"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as FeedbackKind)}
+            >
+              <option value="leak">漏网：仍有推荐 / 广告 / 翻页</option>
+              <option value="false_positive">误杀：正常功能被隐藏</option>
+              <option value="ux_suggestion">体验建议</option>
+            </select>
+          </label>
+          <label className="field-block">
+            <span className="field-label">所属平台</span>
+            <select
+              aria-label="所属平台"
+              className="field"
+              value={site}
+              onChange={(e) => {
+                const nextSite = e.target.value as FeedbackSite;
+                setSite(nextSite);
+                setRoute(`${nextSite === "other" ? "web" : nextSite}.home`);
+              }}
+            >
+              {presetSiteOrder.map((id) => (
+                <option key={id} value={id}>
+                  {SITE_LABELS[id].name}
+                </option>
+              ))}
+              <option value="other">其他平台 / 扩展自身</option>
+            </select>
+          </label>
+        </div>
+
+        <label className="field-block" style={{ marginTop: 12 }}>
+          <span className="field-label">页面路由标识（不含 URL 参数）</span>
+          <input
+            aria-label="页面路由标识"
+            className="field mono"
+            value={route}
+            maxLength={80}
+            onChange={(e) => setRoute(e.target.value)}
+          />
+        </label>
+
+        <label className="field-block" style={{ marginTop: 12 }}>
+          <span className="field-label">具体表现或建议（2–400 字）</span>
+          <textarea
+            aria-label="具体表现或建议"
+            className="field"
+            rows={4}
+            maxLength={400}
+            placeholder="例如：抖音左上角“短剧”按钮隐藏后留下空白灰块，或某页滚轮仍可切视频…"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+          />
+        </label>
+
+        <div className="wire" style={{ marginTop: 12 }}>
+          <p className="mono" style={{ margin: 0, fontSize: 12 }}>
+            将发送的脱敏字段：{JSON.stringify({ kind: previewPayload.kind, site: previewPayload.site, route: previewPayload.route, extensionVersion: extVersion })}
+          </p>
+        </div>
+
+        {status ? (
+          <p
+            role="status"
+            className={status.type === "ok" ? "subline" : "ochre"}
+            style={{ marginTop: 10 }}
+          >
+            {status.text}
+          </p>
+        ) : null}
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, alignItems: "center" }}>
+          <button type="submit" className="btn-primary" style={{ width: "auto", padding: "0 18px" }} disabled={busy}>
+            {busy ? "发送中…" : "提交脱敏反馈"}
+          </button>
+          <a
+            className="btn-line"
+            href="https://github.com/ouyangzhuowu-afk/Exscind/issues/new/choose"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+          >
+            需附截图？前往 GitHub 模板提交 →
+          </a>
+        </div>
+      </form>
     </section>
   );
 }

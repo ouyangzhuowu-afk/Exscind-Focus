@@ -66,6 +66,7 @@ describe("popup view", () => {
   it("toggles a site directly from the always-visible six-site pills and links wordmark to official site", () => {
     const dispatch = vi.fn<(command: ExtRequest) => void>();
     const onSites = vi.fn();
+    const onFeedback = vi.fn();
     render(
       <PopupView
         snapshot={baseSnapshot()}
@@ -77,6 +78,7 @@ describe("popup view", () => {
         onLedger={() => undefined}
         onSettings={() => undefined}
         onSites={onSites}
+        onFeedback={onFeedback}
         onUnlock={() => undefined}
       />,
     );
@@ -97,6 +99,8 @@ describe("popup view", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /场景细调/ }));
     expect(onSites).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "体验反馈" }));
+    expect(onFeedback).toHaveBeenCalled();
   });
 
 });

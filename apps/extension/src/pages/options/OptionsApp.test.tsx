@@ -147,4 +147,31 @@ describe("options app", () => {
     fireEvent.click(screen.getByRole("button", { name: /前往站点与场景细调/ }));
     expect(screen.getByRole("heading", { name: "站点与场景净化" })).toBeTruthy();
   });
+
+  it("submits anonymized user feedback report and displays confirmation id", async () => {
+    const fetchSpy = vi.fn(async () =>
+      new Response(JSON.stringify({ ok: true, id: "fb_0123456789abcdef" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    try {
+      render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
+      fireEvent.click(screen.getByRole("button", { name: "体验反馈" }));
+      expect(screen.getByRole("heading", { name: "5 秒脱敏体验反馈" })).toBeTruthy();
+
+      fireEvent.change(screen.getByLabelText("具体表现或建议"), {
+        target: { value: "抖音推荐卡片还在显示" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "提交脱敏反馈" }));
+
+      await waitFor(() => {
+        expect(screen.getByRole("status").textContent).toContain("fb_0123456789abcdef");
+      });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

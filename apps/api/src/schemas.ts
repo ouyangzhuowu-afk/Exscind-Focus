@@ -37,6 +37,39 @@ export const tempPauseSchema = z
   })
   .strict();
 
+export const userFeedbackSchema = z
+  .object({
+    kind: z.enum(["leak", "false_positive", "ux_suggestion"]),
+    site: z.enum(["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin", "other"]),
+    route: z
+      .string()
+      .trim()
+      .min(1)
+      .max(80)
+      .regex(/^[a-z0-9._-]+$/i),
+    message: z
+      .string()
+      .trim()
+      .min(2)
+      .max(400)
+      .refine((v) => !hasControlCharOrKeepNewline(v)),
+    extensionVersion: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/),
+    clientSurface: z.enum(["extension", "web"]),
+  })
+  .strict();
+
+function hasControlCharOrKeepNewline(value: string): boolean {
+  for (const char of value) {
+    const code = char.charCodeAt(0);
+    if (code === 10 || code === 13 || code === 9) continue;
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
+
 export const activateSchema = z
   .object({
     licenseKey: licenseKeySchema,

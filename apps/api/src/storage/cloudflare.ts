@@ -11,7 +11,7 @@ import {
   isUtcDate,
   utcDate,
 } from "../domain/time";
-import { newDeviceId } from "../domain/ids";
+import { newDeviceId, newFeedbackId } from "../domain/ids";
 import { cloneManifest, seedManifest } from "../domain/manifest";
 import { decideCnUpgrade, decideGlobalUpgrade } from "../domain/upgrade";
 import type {
@@ -24,6 +24,7 @@ import type {
   MaskedDeviceRecord,
   PauseRecord,
   RecordTempPauseResult,
+  RecordUserFeedbackResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
@@ -525,6 +526,40 @@ export function createCloudflareStorage(env: Env): Storage {
         return { ok: true, tier: "pro_ai", idempotent: true };
       }
       return { ok: false, errorCode: "LICENSE_NOT_ACTIVATED" };
+    },
+
+    async recordUserFeedback(input): Promise<RecordUserFeedbackResult> {
+      const since = input.nowMs - 3_600_000;
+      const counted = await db
+        .prepare(
+          `SELECT COUNT(*) AS cnt FROM user_feedback_reports
+           WHERE ip_hash = ? AND created_at_ms > ?`,
+        )
+        .bind(input.ipHash, since)
+        .first<{ cnt: number }>();
+      if (Number(counted?.cnt ?? 0) >= 5) {
+        return { ok: false, errorCode: "RATE_LIMITED" };
+      }
+      const id = newFeedbackId();
+      await db
+        .prepare(
+          `INSERT INTO user_feedback_reports
+             (id, kind, site, route, message, extension_version, client_surface, ip_hash, created_at_ms)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(
+          id,
+          input.kind,
+          input.site,
+          input.route,
+          input.message,
+          input.extensionVersion,
+          input.clientSurface,
+          input.ipHash,
+          input.nowMs,
+        )
+        .run();
+      return { ok: true, id };
     },
   };
 }

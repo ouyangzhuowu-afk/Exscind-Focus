@@ -1,0 +1,58 @@
+name: "站点净化 Badcase / 误杀反馈"
+description: "反馈 B站 / YouTube / 知乎 / X / 小红书 / 抖音 上的漏网推荐、广告、滚轮翻页或正常按钮误藏"
+title: "[Badcase] "
+labels: ["bug", "site-rules"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢提交！请务必确认 **不要粘贴 Cookie、个人主页 URL、登录二维码或个人隐私内容**。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: "所属平台"
+      options:
+        - "抖音 (douyin.com)"
+        - "B 站 (bilibili.com)"
+        - "YouTube (youtube.com)"
+        - "知乎 (zhihu.com)"
+        - "X / Twitter (x.com)"
+        - "小红书 (xiaohongshu.com)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "问题类型"
+      options:
+        - "漏网：仍有推荐流 / 广告 / 短剧 / 小游戏 / 翻页未拦截"
+        - "误杀：搜索、关注、朋友、评论、我的等正常功能被隐藏或点不动"
+        - "布局异常：隐藏后留下空白块或无法滚动评论区"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "扩展版本与浏览器"
+      placeholder: "例如：Exscind v1.4.0 / Chrome 131 / Windows"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "页面路径与具体现象（请去掉 URL 中的 ?query 参数）"
+      placeholder: "例如：打开 https://www.douyin.com/follow 后，左侧某新按钮未隐藏，或鼠标滚轮仍能切换下一条视频…"
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: "可选：只读 DOM 探针输出（在 F12 控制台运行，不含任何 Cookie/账号信息）"
+      description: |
+        在出现异常的页面按 F12 打开 Console，运行以下只读代码并粘贴输出：
+        `(() => ({ host: location.host, path: location.pathname, site: document.documentElement.dataset.aegisSite, route: document.documentElement.dataset.aegisRoute, state: document.documentElement.dataset.aegisState, scenes: document.documentElement.dataset.aegisScenes }))()`
+      placeholder: '{"host":"www.douyin.com","path":"/","site":"douyin","route":"douyin.home","state":"active","scenes":"..."}'
+  - type: markdown
+    attributes:
+      value: |
+        ### 可直接拖拽截图到上方或此处（建议打码头像与用户名）

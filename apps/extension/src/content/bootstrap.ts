@@ -1,5 +1,3 @@
-import { mountDeviationBanner, unmountDeviationBanner } from "./banner";
-import type { DeviationBanner } from "./banner";
 import { commitNavigation, planNavigation, watchHistory } from "./navigate";
 import { readMirror, writeMirror } from "../shared/mirror";
 import type { SyncMirror } from "../shared/mirror";
@@ -75,25 +73,15 @@ function report(win: Window, countView: boolean): void {
     nowMs: Date.now(),
   });
   if (!plan.active || !plan.route) {
-    unmountDeviationBanner(win.document);
+    win.document.getElementById("aegis-l1-host")?.remove();
     return;
   }
   const page = facts(win.document, win.location.href);
   api.sendMessage(
     { type: "intent-check", ...page },
-    (response: { banner?: DeviationBanner | null } | undefined) => {
-      if (response?.banner) {
-        mountDeviationBanner(win.document, response.banner, (action) => {
-          let host = "";
-          try {
-            host = new URL(win.location.href).hostname;
-          } catch {
-            host = "";
-          }
-          api.sendMessage({ type: "intent-action", action, host });
-        });
-      } else {
-        unmountDeviationBanner(win.document);
+    (response: { banner?: unknown } | undefined) => {
+      if (!response?.banner) {
+        win.document.getElementById("aegis-l1-host")?.remove();
       }
     },
   );

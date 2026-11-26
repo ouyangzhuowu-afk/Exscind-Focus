@@ -1,0 +1,29 @@
+name: "产品功能与体验建议"
+description: "提交新平台适配、专注锁、意图防火墙或新手引导相关的功能建议"
+title: "[Suggestion] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: "所属模块"
+      options:
+        - "六站净化规则"
+        - "专注锁 / 定时排期"
+        - "L1 意图防火墙 / BYOK"
+        - "新手指南 / 官网 / 安装体验"
+        - "其他"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "遇到的场景与痛点"
+      placeholder: "你在什么使用场景下觉得哪里不够顺手？"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "期望的改进方式"
+      placeholder: "如果由你设计，会希望它如何工作？"

@@ -3,7 +3,7 @@ import type { AppEnv } from "../context";
 import { manifestRuleIds } from "../domain/manifest";
 import { utcDate } from "../domain/time";
 import { json, preflight, PUBLIC_JSON_HEADERS, readJson, rejectPayload } from "../http";
-import { tempPauseSchema } from "../schemas";
+import { tempPauseSchema, userFeedbackSchema } from "../schemas";
 
 const FEEDBACK_HEADERS = {
   "cache-control": "no-store",
@@ -53,6 +53,46 @@ export function registerFeedbackRoutes(app: Hono<AppEnv>): void {
       uniqueBuckets: result.uniqueCount,
       degraded: result.degraded,
     }, 200, FEEDBACK_HEADERS);
+  });
+
+  app.options("/v1/feedback/report", (c) => preflight(c, "POST, OPTIONS"));
+  app.post("/v1/feedback/report", async (c) => {
+    const payload = await readJson(c);
+    const parsed = userFeedbackSchema.safeParse(payload);
+    if (!parsed.success) return rejectPayload(c, FEEDBACK_HEADERS);
+    const storage = c.get("storage");
+    const nowMs = c.get("now")();
+    const dailySalt = utcDate(nowMs);
+    const clientIp = c.req.header("cf-connecting-ip") ?? "";
+    const ipHash = await feedbackIpHash(dailySalt, clientIp);
+    const result = await storage.recordUserFeedback({
+      kind: parsed.data.kind,
+      site: parsed.data.site,
+      route: parsed.data.route,
+      message: parsed.data.message,
+      extensionVersion: parsed.data.extensionVersion,
+      clientSurface: parsed.data.clientSurface,
+      ipHash,
+      nowMs,
+    });
+    if (!result.ok) {
+      return json(c, { ok: false, errorCode: result.errorCode }, 429, FEEDBACK_HEADERS);
+    }
+    const webhookUrl = c.get("feedbackWebhookUrl");
+    if (webhookUrl.startsWith("https://")) {
+      void fetch(webhookUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          msg_type: "text",
+          content: {
+            text: `[Exscind ${parsed.data.kind}] (${parsed.data.site}/${parsed.data.route} · v${parsed.data.extensionVersion} · ${parsed.data.clientSurface})\n${parsed.data.message}\n# ${result.id}`,
+          },
+          report: { id: result.id, ...parsed.data },
+        }),
+      }).catch(() => undefined);
+    }
+    return json(c, { ok: true, id: result.id }, 200, FEEDBACK_HEADERS);
   });
 }
 

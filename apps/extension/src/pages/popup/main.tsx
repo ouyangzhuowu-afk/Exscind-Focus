@@ -2,6 +2,7 @@ import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../ui/extension.css";
 import { isNightProtection, zonedParts } from "@aegis/core";
+import { classifyUrl } from "@aegis/rules";
 import type { CommandReply, ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { PERSIST_KEY, snapshotFromStored } from "../../shared/model";
@@ -122,6 +123,13 @@ export function PopupRoot() {
       }}
       onSites={() => {
         void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#sites") });
+      }}
+      onFeedback={() => {
+        const hit = classifyUrl(tab.url);
+        const query = hit
+          ? `?site=${encodeURIComponent(hit.site)}&route=${encodeURIComponent(hit.route)}`
+          : "";
+        void chrome.tabs.create({ url: chrome.runtime.getURL(`options.html${query}#feedback`) });
       }}
       onUnlock={() => {
         void chrome.tabs.create({ url: chrome.runtime.getURL("guard.html") });

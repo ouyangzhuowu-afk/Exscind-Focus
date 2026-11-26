@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BarChart3,
   Lock,
+  MessageSquarePlus,
   Moon,
   Settings,
   ShieldCheck,
@@ -98,6 +99,7 @@ interface PopupViewProps {
   onLedger: () => void;
   onSettings: () => void;
   onSites?: () => void;
+  onFeedback?: () => void;
   onUnlock: () => void;
 }
 
@@ -111,6 +113,7 @@ export function PopupView({
   onLedger,
   onSettings,
   onSites,
+  onFeedback,
   onUnlock,
 }: PopupViewProps) {
   const [minutes, setMinutes] = useState<25 | 45 | 60>(25);
@@ -346,6 +349,14 @@ export function PopupView({
           }}
         />
         <span className="icon-pair">
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="体验反馈"
+            onClick={onFeedback ?? onSettings}
+          >
+            <MessageSquarePlus className="icon-sm" />
+          </button>
           <button type="button" className="icon-btn" aria-label="注意力账本" onClick={onLedger}>
             <BarChart3 className="icon-sm" />
           </button>

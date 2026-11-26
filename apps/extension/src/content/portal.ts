@@ -606,6 +606,7 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
       attached: false,
       onWheel: (event: WheelEvent) => {
         if (!state || state.mode === "off") return;
+        if (win.document.documentElement.getAttribute("data-aegis-active") !== "1") return;
         if (event.ctrlKey || event.metaKey) return;
         const rawDelta =
           event.deltaY !== 0
@@ -625,6 +626,7 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
       },
       onKeyDown: (event: KeyboardEvent) => {
         if (!state || state.mode === "off") return;
+        if (win.document.documentElement.getAttribute("data-aegis-active") !== "1") return;
         if (!LOCK_KEYS.has(event.key)) return;
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
         if (isEditableElement(event.target) || isEditableElement(win.document.activeElement)) {

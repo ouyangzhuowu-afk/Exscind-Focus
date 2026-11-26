@@ -198,8 +198,8 @@ const X_HOME = `
       <div role="presentation"><a role="tab" href="/home" aria-selected="true">For you</a></div>
       <div role="presentation"><a role="tab" href="/home" aria-selected="false">正在关注</a></div>
     </div>
-    <section aria-label="Timeline: Your Home Timeline" data-fixture="hide">
-      <div data-testid="cellInnerDiv"></div>
+    <section aria-label="Timeline: Your Home Timeline">
+      <div data-testid="cellInnerDiv" data-fixture="hide"></div>
     </section>
     <section aria-label="Timeline: For you" data-fixture="hide"></section>
   </div>
@@ -338,8 +338,10 @@ const XHS_SECTION = `
   <div class="user-page">
     <section class="note-item"><a href="/explore/abc">我的笔记</a></section>
   </div>
-  <div class="channel-container" data-fixture="hide">推荐信息流</div>
-  <div class="channel-list" data-fixture="hide">频道流</div>
+  <div class="feeds-page">
+    <div class="feeds-container" data-fixture="hide">推荐信息流</div>
+    <div class="channel-scroll-container" data-fixture="hide">频道流</div>
+  </div>
   <div class="side-nav"><a href="/explore" data-fixture="hide">发现</a></div>
   <div class="bottom-channel" data-fixture="hide">底部频道</div>
 `;

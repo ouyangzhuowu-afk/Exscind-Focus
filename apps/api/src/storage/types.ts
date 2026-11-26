@@ -44,6 +44,21 @@ export type RecordTempPauseResult =
   | { ok: true; uniqueCount: number; degraded: boolean }
   | { ok: false; errorCode: "RATE_LIMITED" };
 
+export interface UserFeedbackRecord {
+  id: string;
+  kind: "leak" | "false_positive" | "ux_suggestion";
+  site: "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin" | "other";
+  route: string;
+  message: string;
+  extensionVersion: string;
+  clientSurface: "extension" | "web";
+  createdAtMs: number;
+}
+
+export type RecordUserFeedbackResult =
+  | { ok: true; id: string }
+  | { ok: false; errorCode: "RATE_LIMITED" };
+
 export type ActivateDeviceResult =
   | { ok: true; device: MaskedDeviceRecord }
   | { ok: false; errorCode: "DEVICE_LIMIT_REACHED"; devices: readonly MaskedDeviceRecord[] }
@@ -108,4 +123,15 @@ export interface Storage {
   }): Promise<CnUpgradeResult>;
 
   upgradeGlobalLicense(licenseKey: string): Promise<GlobalUpgradeResult>;
+
+  recordUserFeedback(input: {
+    kind: UserFeedbackRecord["kind"];
+    site: UserFeedbackRecord["site"];
+    route: string;
+    message: string;
+    extensionVersion: string;
+    clientSurface: UserFeedbackRecord["clientSurface"];
+    ipHash: string;
+    nowMs: number;
+  }): Promise<RecordUserFeedbackResult>;
 }

@@ -373,6 +373,11 @@ function install(): void {
         if (portalRoute) {
           await ensurePortalInjected(sender.tab?.id, portalRoute);
         }
+        if (message.type === "intent-check" && outcome.banner && sender.tab?.id !== undefined) {
+          await chrome.scripting
+            .executeScript({ target: { tabId: sender.tab.id }, files: ["intent-host.js"] })
+            .catch(() => undefined);
+        }
         if (outcome.closeTab && sender.tab?.id !== undefined) {
           await chrome.tabs.remove(sender.tab.id);
         }

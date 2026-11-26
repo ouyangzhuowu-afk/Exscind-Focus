@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app";
 import {
   YOUTUBE_HOME_RULE_ID,
@@ -316,6 +316,79 @@ describe("POST /v1/feedback/temp-pause", () => {
     }), feedbackIp(99));
     expect(legacyFormalId.status).toBe(400);
     expect(legacyFormalId.body).toEqual({ ok: false, errorCode: "INVALID_PAYLOAD" });
+  });
+
+  it("records structured user feedback reports, enforces strict payload & 5/hr rate limit, and dispatches optional webhook", async () => {
+    const fetchSpy = vi.fn(async () => new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    const storage = new MemoryStorage();
+    let nowMs = T0;
+    const app = createApp({
+      storage,
+      now: () => nowMs,
+      feedbackWebhookUrl: "https://open.feishu.cn/open-apis/bot/v2/hook/test",
+    });
+
+    const bad = await postJson(app, "/v1/feedback/report", {
+      kind: "leak",
+      site: "douyin",
+      route: "douyin.home",
+      message: "抖音推荐还在",
+      extensionVersion: "1.4.0",
+      clientSurface: "extension",
+      extraCookie: "forbidden",
+    }, feedbackIp(1));
+    expect(bad.status).toBe(400);
+    expect(bad.header("access-control-allow-origin")).toBe("*");
+
+    const tooShort = await postJson(app, "/v1/feedback/report", {
+      kind: "ux_suggestion",
+      site: "other",
+      route: "web.guide",
+      message: "a",
+      extensionVersion: "1.4.0",
+      clientSurface: "web",
+    }, feedbackIp(1));
+    expect(tooShort.status).toBe(400);
+
+    for (let i = 0; i < 5; i += 1) {
+      const ok = await postJson(app, "/v1/feedback/report", {
+        kind: "leak",
+        site: "douyin",
+        route: "douyin.home",
+        message: `测试反馈条目 ${i + 1}`,
+        extensionVersion: "1.4.0",
+        clientSurface: "extension",
+      }, feedbackIp(2));
+      expect(ok.status).toBe(200);
+      expect(ok.body?.["ok"]).toBe(true);
+      expect(String(ok.body?.["id"])).toMatch(/^fb_[0-9a-f]{16}$/);
+    }
+    expect(storage.inspect().feedbackReports).toHaveLength(5);
+    expect(fetchSpy).toHaveBeenCalledTimes(5);
+
+    const limited = await postJson(app, "/v1/feedback/report", {
+      kind: "leak",
+      site: "douyin",
+      route: "douyin.home",
+      message: "第六条应该限流",
+      extensionVersion: "1.4.0",
+      clientSurface: "extension",
+    }, feedbackIp(2));
+    expect(limited.status).toBe(429);
+    expect(limited.body).toEqual({ ok: false, errorCode: "RATE_LIMITED" });
+
+    nowMs += 3_600_001;
+    const recovered = await postJson(app, "/v1/feedback/report", {
+      kind: "false_positive",
+      site: "zhihu",
+      route: "zhihu.question",
+      message: "窗口过期后恢复提交",
+      extensionVersion: "1.4.0",
+      clientSurface: "extension",
+    }, feedbackIp(2));
+    expect(recovered.status).toBe(200);
+    vi.unstubAllGlobals();
   });
 });
 

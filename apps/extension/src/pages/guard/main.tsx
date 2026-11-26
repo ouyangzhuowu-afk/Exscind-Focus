@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../ui/extension.css";
 import type { ExtRequest } from "../../shared/messages";
@@ -24,7 +24,7 @@ export function GuardRoot() {
     });
   }, [opened, tamper]);
 
-  async function dispatch(command: ExtRequest): Promise<CommandReply | null> {
+  const dispatch = useCallback(async (command: ExtRequest): Promise<CommandReply | null> => {
     const reply = await send(command);
     if (reply?.snapshot) setSnapshot(reply.snapshot);
     if (command.type === "guard-return" && reply?.ok) {
@@ -32,7 +32,7 @@ export function GuardRoot() {
       else window.close();
     }
     return reply;
-  }
+  }, []);
 
   return <GuardApp snapshot={snapshot} tamper={tamper} dispatch={dispatch} />;
 }

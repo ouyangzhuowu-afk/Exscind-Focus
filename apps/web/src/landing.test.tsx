@@ -295,4 +295,16 @@ describe("public beta install guide", () => {
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "douyin");
     expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
   });
+
+  it("opens the sanitized feedback drawer from GuideSection and Footer", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "5 秒反馈漏网 / 误杀" }));
+    const dialog = screen.getByRole("dialog", { name: "5 秒脱敏体验反馈" });
+    expect(dialog).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "提交脱敏反馈" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("请至少输入 2 个字的具体描述。");
+    await user.click(within(dialog).getByRole("button", { name: "关闭" }));
+    expect(screen.queryByRole("dialog", { name: "5 秒脱敏体验反馈" })).not.toBeInTheDocument();
+  });
 });

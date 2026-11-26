@@ -61,8 +61,15 @@ function watch(win: Window, onChange: () => void): void {
   win.addEventListener("hashchange", onChange);
 }
 
-/** L1 on hosts outside the five static matches. Registered only after optional host permission. */
+/** L1 on hosts outside preset matches, or mounted on demand when L1 detects deviation. */
 export function startOptionalIntent(win: Window): void {
+  const flagged = win as Window & { __exscindIntentHost?: boolean };
+  if (flagged.__exscindIntentHost) {
+    report(win);
+    return;
+  }
+  flagged.__exscindIntentHost = true;
+
   const run = () => {
     report(win);
   };
