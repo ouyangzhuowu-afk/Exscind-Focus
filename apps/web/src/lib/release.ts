@@ -1,5 +1,43 @@
+import type { LicenseRegion } from "@aegis/core";
+
 export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.0.0-beta.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
+
+export type CheckoutPlan = "annual" | "lifetime";
+
+export function checkoutUrl(
+  region: LicenseRegion,
+  plan: CheckoutPlan,
+  env: {
+    readonly cnAnnual?: string | undefined;
+    readonly cnLifetime?: string | undefined;
+    readonly globalAnnual?: string | undefined;
+    readonly globalLifetime?: string | undefined;
+  } = {
+    cnAnnual: import.meta.env.VITE_CHECKOUT_CN_ANNUAL_URL,
+    cnLifetime: import.meta.env.VITE_CHECKOUT_CN_LIFETIME_URL,
+    globalAnnual: import.meta.env.VITE_CHECKOUT_GLOBAL_ANNUAL_URL,
+    globalLifetime: import.meta.env.VITE_CHECKOUT_GLOBAL_LIFETIME_URL,
+  },
+): string | null {
+  const raw =
+    region === "cn"
+      ? plan === "annual"
+        ? env.cnAnnual
+        : env.cnLifetime
+      : plan === "annual"
+        ? env.globalAnnual
+        : env.globalLifetime;
+  if (raw === undefined) return null;
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
 
 export function isPublicBeta(mode: string | undefined = import.meta.env.VITE_RELEASE_MODE): boolean {
   return mode === "public_beta";

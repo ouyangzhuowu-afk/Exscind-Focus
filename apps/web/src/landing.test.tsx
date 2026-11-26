@@ -77,16 +77,22 @@ describe("Exscind landing", () => {
     render(<App />);
 
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥79");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("¥29/年");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥99");
+    expect(screen.getByTestId("roi-result")).toHaveTextContent("365 小时");
+
+    await user.click(screen.getByRole("button", { name: "120m" }));
+    expect(screen.getByTestId("roi-result")).toHaveTextContent("730 小时");
 
     await user.click(screen.getByRole("tab", { name: /Global/ }));
     expect(screen.getByTestId("price-free")).toHaveTextContent("$0");
-    expect(screen.getByTestId("price-early")).toHaveTextContent("$12");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("$19");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("$15/yr");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("$19");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("$39");
 
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
 
     await user.click(screen.getByRole("button", { name: "EN" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/retrieval tool/i);
@@ -113,13 +119,14 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
       "当前全部本地能力均可免费使用。以下是完整版本定价方案，暂未开启在线支付。",
     );
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥79");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥99");
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
   });
 
-  it("renders streamlined two-tier pricing without premature Pro+ or Pro AI tiers", () => {
+  it("renders hybrid three-tier pricing without premature Pro+ or Pro AI tiers", () => {
     render(<App />);
+    expect(screen.getByTestId("tier-annual")).toBeInTheDocument();
     expect(screen.getByTestId("tier-pro")).toBeInTheDocument();
     expect(screen.queryByTestId("tier-pro-ai")).not.toBeInTheDocument();
     expect(screen.queryByTestId("tier-pro-plus")).not.toBeInTheDocument();

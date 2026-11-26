@@ -42,7 +42,7 @@ export function App() {
         <FeatureBento locale={locale} />
         <FocusShowcase copy={copy} locale={locale} />
         <PrivacySection copy={copy} />
-        <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} />
+        <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} onOpenInstall={openInstall} />
       </main>
       <Footer copy={copy} onUnbind={() => setUnbindOpen(true)} showUnbind={!beta} />
       <InstallDrawer open={installOpen} copy={copy} onClose={() => setInstallOpen(false)} />

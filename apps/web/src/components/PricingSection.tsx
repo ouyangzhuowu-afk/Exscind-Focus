@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { LicenseRegion } from "@aegis/core";
 import { Check } from "lucide-react";
 import { pricesFor, type LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
-import { isPublicBeta } from "../lib/release";
+import { checkoutUrl, isPublicBeta } from "../lib/release";
+import { InstallAction } from "./InstallDrawer";
 import { CrosshairCorners, FadeUp } from "./MotionPrimitives";
 
 interface PricingSectionProps {
@@ -10,15 +12,24 @@ interface PricingSectionProps {
   readonly region: LicenseRegion;
   readonly onRegion: (region: LicenseRegion) => void;
   readonly showBeta?: boolean;
+  readonly onOpenInstall?: () => void;
 }
+
+const MINUTES_OPTIONS = [30, 60, 90, 120] as const;
 
 export function PricingSection({
   copy,
   region,
   onRegion,
   showBeta = isPublicBeta(),
+  onOpenInstall = () => undefined,
 }: PricingSectionProps) {
   const prices = pricesFor(region);
+  const [dailyMinutes, setDailyMinutes] = useState<number>(60);
+  const annualHours = Math.round((dailyMinutes * 365) / 60);
+  const fullDays = (annualHours / 24).toFixed(1);
+  const annualCheckout = checkoutUrl(region, "annual");
+  const lifetimeCheckout = checkoutUrl(region, "lifetime");
 
   return (
     <section id="pricing" className="border-b border-white/[0.08] bg-[#050506]">
@@ -42,6 +53,39 @@ export function PricingSection({
           ) : null}
         </FadeUp>
 
+        {/* Interactive Time-Reclaimed ROI Bar */}
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#09090B] px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[13px] text-zinc-300">{copy.pricing.calcLabel}</span>
+            <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#050506] p-1">
+              {MINUTES_OPTIONS.map((mins) => (
+                <button
+                  key={mins}
+                  type="button"
+                  aria-pressed={dailyMinutes === mins}
+                  onClick={() => setDailyMinutes(mins)}
+                  className={cx(
+                    "btn-tactile rounded-full px-2.5 py-0.5 font-mono text-[11.5px] transition-colors",
+                    dailyMinutes === mins
+                      ? "bg-white font-semibold text-black"
+                      : "text-zinc-400 hover:text-white",
+                  )}
+                >
+                  {mins}m
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span data-testid="roi-result" className="font-mono text-[13px] font-medium text-white">
+              {copy.pricing.calcResult(annualHours, fullDays)}
+            </span>
+            <span className="font-mono text-[11.5px] text-zinc-400">
+              {copy.pricing.calcAnchor(prices.perDay)}
+            </span>
+          </div>
+        </div>
+
         <div
           role="tablist"
           aria-label={copy.pricing.regionLabel}
@@ -59,47 +103,111 @@ export function PricingSection({
           />
         </div>
 
-        <div className="mt-8 grid max-w-[880px] gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-2">
-          <article className="bg-[#09090B] p-7 sm:p-8">
-            <h3 className="text-[16px] font-medium text-white">{copy.pricing.freeName}</h3>
-            <p data-testid="price-free" className="mt-4 font-mono text-[36px] font-medium leading-none text-white tabular-nums">
-              {prices.free}
-            </p>
-            <p className="mt-2.5 text-[13px] text-zinc-500">{copy.pricing.forever}</p>
-            <FeatureList items={copy.pricing.freeFeatures} />
+        <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-3">
+          <article className="flex flex-col justify-between bg-[#09090B] p-7 sm:p-8">
+            <div>
+              <h3 className="text-[16px] font-medium text-white">{copy.pricing.freeName}</h3>
+              <p data-testid="price-free" className="mt-4 font-mono text-[36px] font-medium leading-none text-white tabular-nums">
+                {prices.free}
+              </p>
+              <p className="mt-2.5 text-[13px] text-zinc-500">{copy.pricing.forever}</p>
+              <FeatureList items={copy.pricing.freeFeatures} />
+            </div>
+            <div className="mt-7 pt-2">
+              <InstallAction
+                label={copy.pricing.freeCta}
+                onOpen={onOpenInstall}
+                className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full border border-white/15 bg-transparent px-4 text-[13px] font-medium text-zinc-200 hover:border-white/35 hover:text-white"
+              />
+            </div>
+          </article>
+
+          <article data-testid="tier-annual" className="flex flex-col justify-between bg-[#09090B] p-7 sm:p-8">
+            <div>
+              <h3 className="text-[16px] font-medium text-white">{copy.pricing.annualName}</h3>
+              <p data-testid="price-annual" className="mt-4 font-mono text-[36px] font-medium leading-none text-white tabular-nums">
+                {prices.annual}
+              </p>
+              <p className="mt-2.5 text-[12.5px] text-zinc-400">{copy.pricing.annualNote}</p>
+              <FeatureList items={copy.pricing.proFeatures} />
+            </div>
+            <div className="mt-7 pt-2">
+              <PlanAction
+                href={annualCheckout}
+                label={copy.pricing.annualCta}
+                onFallback={onOpenInstall}
+                className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full border border-white/20 bg-white/[0.05] px-4 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.1]"
+              />
+            </div>
           </article>
 
           <article
             data-testid="tier-pro"
-            className="relative overflow-hidden border-t-[1.5px] border-t-white bg-[#0F0F12] p-7 sm:p-8"
+            className="relative flex flex-col justify-between overflow-hidden border-t-[1.5px] border-t-white bg-[#0F0F12] p-7 sm:p-8"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[16px] font-medium text-white">{copy.pricing.proName}</h3>
-              <span className="rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white">
-                {copy.pricing.proBadge}
-              </span>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[16px] font-medium text-white">{copy.pricing.proName}</h3>
+                <span className="rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white">
+                  {copy.pricing.proBadge}
+                </span>
+              </div>
+              <div className="mt-4 flex items-baseline gap-3">
+                <span
+                  data-testid="price-early"
+                  className="font-mono text-[36px] font-medium leading-none text-white tabular-nums"
+                >
+                  {prices.early}
+                </span>
+                <span
+                  data-testid="price-regular"
+                  aria-label={copy.pricing.regular}
+                  className="font-mono text-[16px] text-zinc-500 line-through tabular-nums"
+                >
+                  {prices.regular}
+                </span>
+              </div>
+              <p className="mt-2.5 text-[12.5px] font-medium text-zinc-200">{copy.pricing.proAnchor}</p>
+              <p className="mt-1 text-[12px] text-zinc-400">{copy.pricing.buyoutNote}</p>
+              <FeatureList items={copy.pricing.proFeatures} />
             </div>
-            <div className="mt-4 flex items-baseline gap-3">
-              <span
-                data-testid="price-early"
-                className="font-mono text-[36px] font-medium leading-none text-white tabular-nums"
-              >
-                {prices.early}
-              </span>
-              <span
-                data-testid="price-regular"
-                aria-label={copy.pricing.regular}
-                className="font-mono text-[16px] text-zinc-500 line-through tabular-nums"
-              >
-                {prices.regular}
-              </span>
+            <div className="mt-7 pt-2">
+              <PlanAction
+                href={lifetimeCheckout}
+                label={copy.pricing.proCta}
+                onFallback={onOpenInstall}
+                className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200"
+              />
             </div>
-            <p className="mt-2.5 text-[12.5px] text-zinc-400">{copy.pricing.buyoutNote}</p>
-            <FeatureList items={copy.pricing.proFeatures} />
           </article>
         </div>
       </div>
     </section>
+  );
+}
+
+function PlanAction({
+  href,
+  label,
+  className,
+  onFallback,
+}: {
+  readonly href: string | null;
+  readonly label: string;
+  readonly className: string;
+  readonly onFallback: () => void;
+}) {
+  if (href !== null) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={className}>
+        {label}
+      </a>
+    );
+  }
+  return (
+    <button type="button" onClick={onFallback} className={className}>
+      {label}
+    </button>
   );
 }
 

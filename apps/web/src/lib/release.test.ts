@@ -6,6 +6,7 @@ import {
   betaBackupUrl,
   betaSha256,
   betaZipUrl,
+  checkoutUrl,
   installUrl,
   isDownloadAddress,
   isPrivacyPath,
@@ -52,5 +53,20 @@ describe("web release gate", () => {
     expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.0.0-beta.zip")).toBe(true);
     expect(isDownloadAddress("notaurl")).toBe(false);
     expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
+  });
+
+  it("returns valid https checkout URLs and rejects blank or non-https links", () => {
+    expect(
+      checkoutUrl("cn", "lifetime", {
+        cnLifetime: "https://afdian.com/a/exscind",
+      }),
+    ).toBe("https://afdian.com/a/exscind");
+    expect(
+      checkoutUrl("global", "annual", {
+        globalAnnual: "https://exscind.lemonsqueezy.com/checkout/buy/annual",
+      }),
+    ).toBe("https://exscind.lemonsqueezy.com/checkout/buy/annual");
+    expect(checkoutUrl("cn", "annual", { cnAnnual: "   " })).toBeNull();
+    expect(checkoutUrl("global", "lifetime", { globalLifetime: "http://insecure.example" })).toBeNull();
   });
 });

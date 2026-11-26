@@ -89,15 +89,24 @@ export interface LandingCopy {
     readonly regionLabel: string;
     readonly cn: string;
     readonly global: string;
+    readonly calcLabel: string;
+    readonly calcResult: (hours: number, days: string) => string;
+    readonly calcAnchor: (perDay: string) => string;
     readonly forever: string;
     readonly freeName: string;
+    readonly freeCta: string;
     readonly freeFeatures: readonly string[];
+    readonly annualName: string;
+    readonly annualNote: string;
+    readonly annualCta: string;
     readonly proName: string;
     readonly proBadge: string;
     readonly early: string;
     readonly regular: string;
     readonly devices: string;
+    readonly proAnchor: string;
     readonly buyoutNote: string;
+    readonly proCta: string;
     readonly proFeatures: readonly string[];
   };
   readonly footer: {
@@ -280,20 +289,29 @@ const zhCN = {
     regionLabel: "计价地区",
     cn: "中国大陆（¥ 微信/支付宝发卡）",
     global: "Global（$ Lemon Squeezy）",
+    calcLabel: "每天大约被推荐流偷走多少分钟？",
+    calcResult: (hours, days) => `每年流失 ${hours} 小时（约 ${days} 个整天）`,
+    calcAnchor: (perDay) => `Pro 早鸟首年折合每天仅 ${perDay}`,
     forever: "永久免费",
     freeName: "免费",
+    freeCta: "免费使用基础版",
     freeFeatures: [
       "五站首页首帧 0ms 零闪烁净化",
       "基础定时锁：单次最长 60 分钟，15 秒倒计时解锁",
       "每日 1 次 L1 意图防火墙体验",
       "近 7 天本地注意力账本",
     ],
+    annualName: "Pro 年付",
+    annualNote: "灵活按年订阅 · 3 台设备 · 随时取消",
+    annualCta: "订阅 Pro 年付",
     proName: "Pro 买断",
     proBadge: "限时早鸟",
     early: "早鸟买断",
     regular: "正式原价",
     devices: "3 台设备",
+    proAnchor: "不到两年年费，永久拥有",
     buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新",
+    proCta: "锁定早鸟买断",
     proFeatures: [
       "五站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
       "完整多时段专注排期（工作日 / 深夜自动锁）",
@@ -499,20 +517,29 @@ const enUS = {
     regionLabel: "Currency region",
     cn: "Mainland China (¥ WeChat / Alipay)",
     global: "Global ($ Lemon Squeezy)",
+    calcLabel: "Minutes lost to feeds each day?",
+    calcResult: (hours, days) => `${hours} hours lost/year (~${days} full days)`,
+    calcAnchor: (perDay) => `Early-bird Pro works out to ${perDay}/day in year 1`,
     forever: "Free forever",
     freeName: "Free",
+    freeCta: "Start with Free",
     freeFeatures: [
       "0ms flicker-free home feed cleanup across five sites",
       "Basic focus lock: up to 60 min with a 15-second cooldown",
       "1 daily L1 intent firewall session",
       "7-day local attention ledger",
     ],
+    annualName: "Pro Annual",
+    annualNote: "Flexible annual plan · 3 devices · cancel anytime",
+    annualCta: "Start Pro Annual",
     proName: "Pro buyout",
     proBadge: "EARLY BIRD",
     early: "Early bird",
     regular: "Regular",
     devices: "3 devices",
+    proAnchor: "Less than 2 years of Pro — yours forever",
     buyoutNote: "One-time buyout · 3 devices · all V1.x updates",
+    proCta: "Lock in Early-Bird Buyout",
     proFeatures: [
       "Full-route cleanup across 5 sites (home / sections / sidebar / search / nav)",
       "Full multi-window focus schedules (workdays / late-night lock)",
@@ -607,27 +634,35 @@ export function landingFor(locale: CopyLocale): LandingCopy {
 export const priceTable = {
   cn: {
     free: "¥0",
-    early: "¥49",
-    regular: "¥79",
+    annual: "¥29/年",
+    early: "¥59",
+    regular: "¥99",
+    perDay: "¥0.16",
   },
   global: {
     free: "$0",
-    early: "$12",
-    regular: "$19",
+    annual: "$15/yr",
+    early: "$19",
+    regular: "$39",
+    perDay: "$0.05",
   },
 } as const satisfies Record<
   LicenseRegion,
   {
     readonly free: string;
+    readonly annual: string;
     readonly early: string;
     readonly regular: string;
+    readonly perDay: string;
   }
 >;
 
 export interface PriceColumn {
   readonly free: string;
+  readonly annual: string;
   readonly early: string;
   readonly regular: string;
+  readonly perDay: string;
 }
 
 export function pricesFor(region: LicenseRegion): PriceColumn {

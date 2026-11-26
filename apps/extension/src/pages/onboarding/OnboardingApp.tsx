@@ -21,8 +21,11 @@ interface OnboardingProps {
 export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: OnboardingProps) {
   const [step, setStep] = useState(1);
   const [sites, setSites] = useState<SiteId[]>(SITES.map((site) => site.id));
+  const [dailyMinutes, setDailyMinutes] = useState(60);
   const [previewOn, setPreviewOn] = useState(false);
   const [tonight, setTonight] = useState(false);
+  const annualHours = Math.round((dailyMinutes * 365) / 60);
+  const annualDays = (annualHours / 24).toFixed(1);
 
   return (
     <main className="onboard">
@@ -61,6 +64,27 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
                   </button>
                 );
               })}
+            </div>
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--aegis-border)" }}>
+              <p className="subline" style={{ margin: "0 0 8px" }}>
+                每天大约刷多久推荐流？
+              </p>
+              <div className="durations" style={{ margin: 0 }}>
+                {([30, 60, 90, 120] as const).map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    className="chip"
+                    aria-pressed={dailyMinutes === mins}
+                    onClick={() => setDailyMinutes(mins)}
+                  >
+                    {mins} 分钟
+                  </button>
+                ))}
+              </div>
+              <p className="subline mono" style={{ marginTop: 10 }}>
+                按此节奏，每年约被算法偷走 {annualHours} 小时（≈ {annualDays} 天）
+              </p>
             </div>
           </>
         ) : null}

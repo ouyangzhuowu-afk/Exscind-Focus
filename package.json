@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:e2e": "pnpm --filter @aegis/extension build && pnpm --filter @aegis/web build && playwright install chromium && playwright test",
     "lint": "eslint .",
-    "pack:beta": "node scripts/pack-beta.mjs"
+    "pack:beta": "node scripts/pack-beta.mjs",
+    "package:store": "node scripts/package-store.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.16.0",

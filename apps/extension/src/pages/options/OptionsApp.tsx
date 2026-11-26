@@ -337,6 +337,16 @@ function LedgerPanel({
   }, [snapshot]);
   const max = Math.max(1, ...days.map((day) => day.focusMinutes));
   const pro = localPro(snapshot.license.tier);
+  const [reportCopied, setReportCopied] = useState(false);
+  const base = webBaseUrl() || "https://exscind.pages.dev";
+
+  const copyWeeklyReport = () => {
+    const summary = `Exscind 剔刃 · 本周专注战报：专注 ${snapshot.totals.focusMinutes} 分钟 · 抵御冲动 ${snapshot.totals.impulseResistedCount} 次 · 连续专注 ${snapshot.ledger.streakDays} 天 ${base}`;
+    void navigator.clipboard?.writeText(summary).then(() => {
+      setReportCopied(true);
+      window.setTimeout(() => setReportCopied(false), 2000);
+    });
+  };
   return (
     <section>
       <h1>{zhCN.ledger.title}</h1>
@@ -378,6 +388,12 @@ function LedgerPanel({
         </div>
       </div>
       <div className="wire">
+        <div className="row-line">
+          <span>本周专注战报</span>
+          <button type="button" className="linkish" onClick={copyWeeklyReport}>
+            {reportCopied ? "已复制战报" : "复制分享战报"}
+          </button>
+        </div>
         <div className="row-line">
           <span>JSON · CSV 导出</span>
           {pro ? (
@@ -712,13 +728,21 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
 }
 
 function LicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+  const site = webBaseUrl();
   if (isPublicBeta()) {
     return (
       <section>
         <h1>授权与设备</h1>
         <p className="lede">{PUBLIC_BETA_LABEL_ZH}</p>
         <p className="subline">{PUBLIC_BETA_LABEL_EN}</p>
-        <p className="lede">支付、授权码输入和自助解绑在公开测试期间关闭。周期排期、无限次 L1、BYOK、终身账本和导出留在这台设备上。</p>
+        <p className="lede">当前全部本地能力均可免费使用。周期排期、无限次 L1、BYOK、终身账本和导出留在这台设备上。</p>
+        {site.length > 0 ? (
+          <p style={{ marginTop: 16 }}>
+            <a className="linkish" href={`${site}/#pricing`} target="_blank" rel="noreferrer">
+              查看 Pro 早鸟买断与年付方案 →
+            </a>
+          </p>
+        ) : null}
       </section>
     );
   }
