@@ -1,11 +1,11 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../ui/extension.css";
 import { isNightProtection, zonedParts } from "@aegis/core";
-import type { ExtRequest } from "../../shared/messages";
-import type { CommandReply } from "../../shared/messages";
+import type { CommandReply, ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { PERSIST_KEY, snapshotFromStored } from "../../shared/model";
+import { Wordmark } from "../../ui/BladeMark";
 import { resolveTheme } from "../../ui/theme";
 import { PopupView } from "./PopupView";
 
@@ -30,30 +30,31 @@ function readStoredSnapshot(nowMs: number): Promise<PublicSnapshot | null> {
 
 export function PopupRoot() {
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [tab, setTab] = useState<{ id: number; url: string }>({ id: -1, url: "" });
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [error, setError] = useState("");
-  const [failed, setFailed] = useState(false);
+
+  const loadSnapshot = useCallback(async () => {
+    setLoadFailed(false);
+    const stored = await readStoredSnapshot(Date.now());
+    if (stored) setSnapshot((current) => current ?? stored);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const reply = await send({ type: "get-snapshot" });
+      if (reply?.snapshot) {
+        setSnapshot(reply.snapshot);
+        setLoadFailed(false);
+        return;
+      }
+      if (attempt < 2) {
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+      }
+    }
+    setLoadFailed(true);
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    void readStoredSnapshot(Date.now()).then((stored) => {
-      if (cancelled || !stored) return;
-      setSnapshot((current) => current ?? stored);
-    });
-    void (async () => {
-      for (let attempt = 0; attempt < 4; attempt += 1) {
-        const reply = await send({ type: "get-snapshot" });
-        if (cancelled) return;
-        if (reply?.snapshot) {
-          setSnapshot(reply.snapshot);
-          setFailed(false);
-          return;
-        }
-        await new Promise((resolve) => window.setTimeout(resolve, 120 * (attempt + 1)));
-      }
-      if (!cancelled) setFailed(true);
-    })();
+    void loadSnapshot();
     if (typeof chrome !== "undefined" && chrome.tabs?.query) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         const current = tabs[0];
@@ -62,11 +63,8 @@ export function PopupRoot() {
       });
     }
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, []);
+    return () => window.clearInterval(timer);
+  }, [loadSnapshot]);
 
   useEffect(() => {
     if (!snapshot) return;
@@ -80,9 +78,22 @@ export function PopupRoot() {
   if (!snapshot) {
     return (
       <div className="popup">
-        <p className="muted" role="status">
-          {failed ? "面板没有打开。请再点一次右上角的剔刃图标。" : "正在打开剔刃…"}
-        </p>
+        <header className="topbar">
+          <Wordmark />
+        </header>
+        <section className="card">
+          <h2>{loadFailed ? "扩展后台暂时未响应" : "正在唤醒剔刃…"}</h2>
+          <p className="muted">
+            {loadFailed
+              ? "后台服务刚刚休眠或尚未就绪，点击下方按钮即可重新连接。"
+              : "正在读取本地净化规则与专注状态，不经过任何远程服务器。"}
+          </p>
+          {loadFailed ? (
+            <button type="button" className="btn-primary" onClick={() => void loadSnapshot()}>
+              重试
+            </button>
+          ) : null}
+        </section>
       </div>
     );
   }

@@ -61,7 +61,7 @@ async function writePersisted(state: Persisted, nowMs: number): Promise<void> {
 
 async function broadcast(state: Persisted, nowMs: number): Promise<void> {
   const mirror = mirrorFromState(state, nowMs);
-  const tabs = await chrome.tabs.query({});
+  const tabs = await chrome.tabs.query({}).catch(() => []);
   await Promise.all(
     tabs.map(async (tab) => {
       if (tab.id === undefined) return;
@@ -241,37 +241,38 @@ function liveContext(): CommandContext {
   };
 }
 
+export async function refreshRemoteRulesInBackground(
+  store: StateIo,
+  fetchImpl: typeof fetch,
+  paint?: (prevCss: string, nextCss: string) => Promise<void>,
+): Promise<boolean> {
+  const remote = await fetchRemoteRules(fetchImpl);
+  if (!remote) return false;
+  const paintTask = await enqueueStateOp(async () => {
+    const nowMs = Date.now();
+    const current = await store.read();
+    const planned = planRemoteUpdate(current, remote);
+    await store.write(planned.state, nowMs);
+    return planned.paint;
+  });
+  if (paintTask && paint) {
+    await paint(paintTask.prevCss, paintTask.nextCss).catch(() => undefined);
+  }
+  return true;
+}
+
 async function onAlarm(name: string): Promise<void> {
   await applySerializedCommand(extensionStore, { type: "get-snapshot" }, liveContext(), {
     prepare: async (state, nowMs) => {
-      let next = state;
-      if (name === "tonight" && next.settings.tonightLock && !isProTier(capabilityTier(next.license.tier))) {
-        const reduced = reduceFocus(next.focus, {
+      if (name === "tonight" && state.settings.tonightLock && !isProTier(capabilityTier(state.license.tier))) {
+        const reduced = reduceFocus(state.focus, {
           type: "start_ad_hoc",
           nowMs,
           durationMs: FREE_MAX_LOCK_MS,
         });
-        if (!reduced.error) next = { ...next, focus: reduced.state, focusAccrualFromMs: nowMs };
+        if (!reduced.error) return { ...state, focus: reduced.state, focusAccrualFromMs: nowMs };
       }
-      if (name === "rules-refresh" || name === "startup") {
-        const remote = await fetchRemoteRules(fetch);
-        if (remote) {
-          const planned = planRemoteUpdate(next, remote);
-          next = planned.state;
-          if (planned.paint) {
-            await paintRemote(
-              (queryInfo) => chrome.tabs.query(queryInfo),
-              {
-                removeCSS: (details) => chrome.scripting.removeCSS(details),
-                insertCSS: (details) => chrome.scripting.insertCSS(details),
-              },
-              planned.paint.prevCss,
-              planned.paint.nextCss,
-            );
-          }
-        }
-      }
-      return next;
+      return state;
     },
     finalize: async (outcome) => {
       if (name === "startup") {
@@ -279,6 +280,19 @@ async function onAlarm(name: string): Promise<void> {
       }
     },
   });
+  if (name === "rules-refresh" || name === "startup") {
+    void refreshRemoteRulesInBackground(extensionStore, fetch, (prevCss, nextCss) =>
+      paintRemote(
+        (queryInfo) => chrome.tabs.query(queryInfo),
+        {
+          removeCSS: (details) => chrome.scripting.removeCSS(details),
+          insertCSS: (details) => chrome.scripting.insertCSS(details),
+        },
+        prevCss,
+        nextCss,
+      ),
+    );
+  }
 }
 
 const PORTAL_HOME_ROUTES = new Set([
@@ -359,6 +373,14 @@ function install(): void {
           banner: outcome.banner,
         });
       },
+    }).catch((err: unknown) => {
+      sendResponse({
+        ok: false,
+        error: err instanceof Error ? err.message : "操作没有完成，请稍后再试。",
+        snapshot: null,
+        exportText: "",
+        banner: null,
+      });
     });
     return true;
   });

@@ -77,22 +77,27 @@ describe("Exscind landing", () => {
     render(<App />);
 
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
-    expect(screen.getByTestId("price-annual")).toHaveTextContent("¥29/年");
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥99");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("¥59/年");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥149");
     expect(screen.getByTestId("roi-result")).toHaveTextContent("730 小时");
+
+    await user.click(screen.getByTestId("billing-quarterly"));
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("¥19.9/季");
 
     await user.click(screen.getByRole("button", { name: "8h" }));
     expect(screen.getByTestId("roi-result")).toHaveTextContent("2920 小时");
 
     await user.click(screen.getByRole("tab", { name: /Global/ }));
     expect(screen.getByTestId("price-free")).toHaveTextContent("$0");
-    expect(screen.getByTestId("price-annual")).toHaveTextContent("$15/yr");
-    expect(screen.getByTestId("price-early")).toHaveTextContent("$19");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("$39");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("$6.9/qtr");
+    await user.click(screen.getByTestId("billing-annual"));
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("$19/yr");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("$29");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("$49");
 
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
 
     await user.click(screen.getByRole("button", { name: "EN" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/retrieval tool/i);
@@ -119,8 +124,8 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
       "当前全部本地能力均可免费使用。以下是完整版本定价方案，暂未开启在线支付。",
     );
-    expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥99");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("¥149");
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
   });
 

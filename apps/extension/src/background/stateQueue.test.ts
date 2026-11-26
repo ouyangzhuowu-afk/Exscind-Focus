@@ -3,6 +3,7 @@ import type { FocusLockState } from "@aegis/core";
 import {
   applySerializedCommand,
   enqueueStateOp,
+  refreshRemoteRulesInBackground,
   sweepOpenExtensionPages,
   verifyGuardFocus,
 } from "./index";
@@ -96,6 +97,24 @@ describe("serial state queue", () => {
       { attention: async () => ({ tabVisible: true, windowFocused: false }) },
     );
     expect(current().focus.phase).toEqual({ kind: "cooldown", elapsedMs: 0 });
+  });
+
+  it("does not block get-snapshot while background remote rules fetch is pending", async () => {
+    const { store } = memoryStore(createPersisted(NOW, "UTC"));
+    let releaseFetch!: () => void;
+    const hangingFetch: typeof fetch = () =>
+      new Promise<Response>((resolve) => {
+        releaseFetch = () => resolve(new Response("no", { status: 503 }));
+      });
+    const pendingRefresh = refreshRemoteRulesInBackground(store, hangingFetch);
+    const snap = await applySerializedCommand(store, { type: "get-snapshot" }, {
+      nowMs: NOW,
+      online: true,
+      fetchImpl,
+    });
+    expect(snap.error).toBe("");
+    releaseFetch();
+    expect(await pendingRefresh).toBe(false);
   });
 });
 

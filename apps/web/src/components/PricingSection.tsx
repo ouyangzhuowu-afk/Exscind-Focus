@@ -26,9 +26,10 @@ export function PricingSection({
 }: PricingSectionProps) {
   const prices = pricesFor(region);
   const [dailyHours, setDailyHours] = useState<number>(2);
+  const [billingCycle, setBillingCycle] = useState<"annual" | "quarterly">("annual");
   const annualHours = dailyHours * 365;
   const fullDays = (annualHours / 24).toFixed(1);
-  const annualCheckout = checkoutUrl(region, "annual");
+  const subCheckout = checkoutUrl(region, billingCycle);
   const lifetimeCheckout = checkoutUrl(region, "lifetime");
 
   return (
@@ -124,17 +125,57 @@ export function PricingSection({
 
           <article data-testid="tier-annual" className="flex flex-col justify-between bg-[#09090B] p-7 sm:p-8">
             <div>
-              <h3 className="text-[16px] font-medium text-white">{copy.pricing.annualName}</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[16px] font-medium text-white">
+                  {billingCycle === "annual" ? copy.pricing.annualName : copy.pricing.subName}
+                </h3>
+                <div
+                  role="group"
+                  aria-label={copy.pricing.subName}
+                  className="inline-flex items-center rounded-full border border-white/15 bg-[#050506] p-0.5"
+                >
+                  <button
+                    type="button"
+                    data-testid="billing-annual"
+                    aria-pressed={billingCycle === "annual"}
+                    onClick={() => setBillingCycle("annual")}
+                    className={cx(
+                      "rounded-full px-2.5 py-0.5 font-mono text-[10.5px] transition-colors",
+                      billingCycle === "annual"
+                        ? "bg-white font-semibold text-black"
+                        : "text-zinc-400 hover:text-white",
+                    )}
+                  >
+                    {copy.pricing.billingAnnual}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="billing-quarterly"
+                    aria-pressed={billingCycle === "quarterly"}
+                    onClick={() => setBillingCycle("quarterly")}
+                    className={cx(
+                      "rounded-full px-2.5 py-0.5 font-mono text-[10.5px] transition-colors",
+                      billingCycle === "quarterly"
+                        ? "bg-white font-semibold text-black"
+                        : "text-zinc-400 hover:text-white",
+                    )}
+                  >
+                    {copy.pricing.billingQuarterly}
+                  </button>
+                </div>
+              </div>
               <p data-testid="price-annual" className="mt-4 font-mono text-[36px] font-medium leading-none text-white tabular-nums">
-                {prices.annual}
+                {billingCycle === "annual" ? prices.annual : prices.quarterly}
               </p>
-              <p className="mt-2.5 text-[12.5px] text-zinc-400">{copy.pricing.annualNote}</p>
+              <p className="mt-2.5 text-[12.5px] text-zinc-400">
+                {billingCycle === "annual" ? copy.pricing.annualNote : copy.pricing.quarterlyNote}
+              </p>
               <FeatureList items={copy.pricing.proFeatures} />
             </div>
             <div className="mt-7 pt-2">
               <PlanAction
-                href={annualCheckout}
-                label={copy.pricing.annualCta}
+                href={subCheckout}
+                label={billingCycle === "annual" ? copy.pricing.annualCta : copy.pricing.quarterlyCta}
                 onFallback={onOpenInstall}
                 className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full border border-white/20 bg-white/[0.05] px-4 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.1]"
               />
