@@ -22,6 +22,9 @@ const ACCEPTANCE_ROUTES = [
   "xiaohongshu.explore",
   "xiaohongshu.note",
   "xiaohongshu.search",
+  "douyin.home",
+  "douyin.video",
+  "douyin.search",
 ];
 
 const base = process.env.API_BASE_URL?.trim().replace(/\/$/, "") ?? "";
@@ -62,8 +65,8 @@ const manifestBody = await manifest.json();
 if (manifestBody?.schemaVersion !== 1) {
   fail(`manifest schemaVersion ${JSON.stringify(manifestBody?.schemaVersion)}`);
 }
-if (!Array.isArray(manifestBody?.sites) || manifestBody.sites.length !== 5) {
-  fail(`manifest must list 5 sites, got ${manifestBody?.sites?.length ?? "missing"}`);
+if (!Array.isArray(manifestBody?.sites) || manifestBody.sites.length !== 6) {
+  fail(`manifest must list 6 sites, got ${manifestBody?.sites?.length ?? "missing"}`);
 }
 const pages = new Set();
 for (const site of manifestBody.sites) {
@@ -76,8 +79,8 @@ for (const site of manifestBody.sites) {
 for (const route of ACCEPTANCE_ROUTES) {
   if (!pages.has(route)) fail(`manifest missing acceptance route ${route}`);
 }
-if (pages.size < 17) {
-  fail(`manifest must cover 17 acceptance routes, got ${pages.size}`);
+if (pages.size < 20) {
+  fail(`manifest must cover 20 acceptance routes, got ${pages.size}`);
 }
 
 const extra = await fetch(`${base}/v1/feedback/temp-pause`, {
