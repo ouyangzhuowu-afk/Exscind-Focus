@@ -142,26 +142,30 @@
       "category": "section",
       "routePattern": "^/(?:discovery|board|user|notification)(?:/.*)?$",
       "hides": [
-        ".channel-container",
-        ".channel-list"
+        ".feeds-page .channel-scroll-container",
+        ".feeds-page #exploreFeeds",
+        ".feeds-page .feeds-container"
       ],
       "hideSelectors": [
-        ".channel-container",
-        ".channel-list"
+        ".feeds-page .channel-scroll-container",
+        ".feeds-page #exploreFeeds",
+        ".feeds-page .feeds-container"
       ],
       "preserves": [
         "input.search-input",
         ".user-page .note-item a",
         ".user-page .collection a",
-        "a.side-bar-link[href*='/user/profile']"
+        "a.side-bar-link[href*='/user/profile']",
+        ".side-bar .channel-list"
       ],
       "preservedSelectors": [
         "input.search-input",
         ".user-page .note-item a",
         ".user-page .collection a",
-        "a.side-bar-link[href*='/user/profile']"
+        "a.side-bar-link[href*='/user/profile']",
+        ".side-bar .channel-list"
       ],
-      "selector": ".channel-container, .channel-list"
+      "selector": ".feeds-page .channel-scroll-container, .feeds-page #exploreFeeds, .feeds-page .feeds-container"
     },
     {
       "id": "xiaohongshu.site.nav",

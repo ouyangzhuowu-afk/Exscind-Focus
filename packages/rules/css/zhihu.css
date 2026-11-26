@@ -1,4 +1,13 @@
 /* Aegis declarative rules for zhihu 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-mainColumn {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .TopstoryMain {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] #TopstoryContent {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-recommend {
   display: none !important;
 }
@@ -6,6 +15,9 @@ html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][da
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .HotList {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-container .GlobalSideBar {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Question-sideColumn .RelatedQuestions {

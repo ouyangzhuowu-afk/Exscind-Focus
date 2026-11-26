@@ -155,19 +155,29 @@ const FIXTURES: Record<string, string> = {
     <ytd-horizontal-card-list-renderer data-fixture="hide"></ytd-horizontal-card-list-renderer>
   `,
   "zhihu.home": `
-    <form class="SearchBar"><input class="SearchBar-input" placeholder="热搜" /></form>
-    <a class="AppHeader-tabsLink" href="/follow">关注</a>
-    <a href="https://www.zhihu.com/collections">收藏</a>
-    <a class="AppHeader-profile" href="/people/me">我</a>
-    <a class="AppHeader-write" href="/write">写回答</a>
-    <div class="Topstory-recommend" data-fixture="hide"></div>
-    <div class="Topstory-hot" data-fixture="hide"></div>
-    <div class="HotList" data-fixture="hide"></div>
-    <a class="AppHeader-tabsLink" href="/hot" data-fixture="hide">热榜</a>
-    <div class="GlobalSideBar"><div class="Card" data-fixture="hide"></div></div>
+    <header class="AppHeader">
+      <form class="SearchBar"><input class="SearchBar-input" placeholder="热搜" /></form>
+      <a class="AppHeader-tabsLink" href="/follow">关注</a>
+      <a href="https://www.zhihu.com/collections">收藏</a>
+      <a class="AppHeader-profile" href="/people/me">我</a>
+      <a class="AppHeader-write" href="/write">写回答</a>
+      <a class="AppHeader-tabsLink" href="/hot" data-fixture="hide">热榜</a>
+      <div class="SearchBar-dropdown" data-fixture="hide"></div>
+    </header>
+    <div class="Topstory-container">
+      <div class="Topstory-mainColumn" data-fixture="hide">
+        <div id="TopstoryContent" data-fixture="hide">
+          <div class="TopstoryMain" data-fixture="hide">
+            <div class="Topstory-recommend" data-fixture="hide"></div>
+            <div class="Topstory-hot" data-fixture="hide"></div>
+            <div class="HotList" data-fixture="hide"></div>
+          </div>
+        </div>
+      </div>
+      <div class="GlobalSideBar" data-fixture="hide"><div class="Card" data-fixture="hide"></div></div>
+    </div>
     <div class="ZhihuAd" data-fixture="hide"></div>
     <div class="RecommendUsers" data-fixture="hide"></div>
-    <div class="SearchBar-dropdown" data-fixture="hide"></div>
   `,
   "zhihu.question": `
     <div class="QuestionHeader">问题</div>
@@ -207,12 +217,15 @@ const FIXTURES: Record<string, string> = {
   `,
   "x.home": `
     <div data-testid="primaryColumn">
-      <div role="tablist">
-        <div role="presentation"><a role="tab" href="/home" aria-selected="true">For you</a></div>
-        <div role="presentation"><a role="tab" href="/home" aria-selected="false">Following</a></div>
+      <div class="sticky-header">
+        <div role="tablist">
+          <div role="presentation"><a role="tab" href="/home" aria-selected="true">For you</a></div>
+          <div role="presentation"><a role="tab" href="/home" aria-selected="false">Following</a></div>
+        </div>
       </div>
+      <section aria-label="时间线：为你推荐" data-fixture="hide"></section>
       <section aria-label="Timeline: For you" data-fixture="hide">
-        <div data-testid="cellInnerDiv"></div>
+        <div data-testid="cellInnerDiv" data-fixture="hide"></div>
       </section>
     </div>
     <input data-testid="SearchBox_Search_Input" />
@@ -413,6 +426,8 @@ const FIXTURES: Record<string, string> = {
         <div data-testid="trend" data-fixture="hide"></div>
         <div data-testid="UserCell" data-fixture="hide"></div>
       </section>
+      <aside data-fixture="hide"></aside>
+      <div data-testid="placementTracking" data-fixture="hide"></div>
     </div>
   `,
   "x.site.nav": `
@@ -433,13 +448,20 @@ const FIXTURES: Record<string, string> = {
   `,
   "xiaohongshu.section": `
     <input class="search-input" />
-    <a class="side-bar-link" href="/user/profile/abc">我</a>
+    <aside class="side-bar">
+      <ul class="channel-list">
+        <li><a class="side-bar-link" href="/user/profile/abc">我</a></li>
+      </ul>
+    </aside>
     <div class="user-page">
       <section class="note-item"><a href="/explore/abc">笔记</a></section>
       <div class="collection"><a href="/collection">收藏</a></div>
     </div>
-    <div class="channel-container" data-fixture="hide"></div>
-    <div class="channel-list" data-fixture="hide"></div>
+    <div class="feeds-page">
+      <div class="channel-scroll-container" data-fixture="hide"></div>
+      <div id="exploreFeeds" data-fixture="hide"></div>
+      <div class="feeds-container" data-fixture="hide"></div>
+    </div>
   `,
   "xiaohongshu.site.nav": `
     <input class="search-input" />

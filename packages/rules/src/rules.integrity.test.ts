@@ -102,8 +102,8 @@ const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
   xiaohongshu: [
     "#exploreFeeds",
     ".feeds-container",
-    ".channel-container",
-    ".channel-list",
+    ".feeds-page .channel-scroll-container",
+    ".side-bar .channel-list",
     ".search-dropdown",
     ".hot-list",
     ".trending-wrapper",

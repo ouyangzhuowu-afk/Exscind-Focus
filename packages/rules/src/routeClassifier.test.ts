@@ -230,6 +230,10 @@ describe("classifyUrl", () => {
   });
 
   it("keeps X home, status, explore, and search apart", () => {
+    expect(classifyUrl("https://x.com/")).toEqual({
+      site: "x",
+      route: "x.home",
+    });
     expect(classifyUrl("https://x.com/home/")).toEqual({
       site: "x",
       route: "x.home",

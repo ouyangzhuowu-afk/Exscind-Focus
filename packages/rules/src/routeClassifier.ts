@@ -93,7 +93,7 @@ function classifyZhihu(hostname: string, pathname: string): RouteClassification 
 
 function classifyX(pathname: string): RouteClassification {
   if (/^\/[^/]+\/status\/[^/]+(?:\/.*)?$/.test(pathname)) return leaf("x", "status");
-  if (segment(pathname, "/home") !== undefined) return leaf("x", "home");
+  if (pathname === "/" || segment(pathname, "/home") !== undefined) return leaf("x", "home");
   if (segment(pathname, "/explore") !== undefined || segment(pathname, "/search") !== undefined) {
     return leaf("x", "explore");
   }

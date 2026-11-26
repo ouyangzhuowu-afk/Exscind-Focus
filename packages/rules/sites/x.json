@@ -18,16 +18,18 @@
       "status": "active",
       "scope": "similar_path",
       "category": "home",
-      "routePattern": "^/home(?:/.*)?$",
+      "routePattern": "^/(?:home(?:/.*)?)?$",
       "hides": [
+        "[data-testid='primaryColumn']:has([role='tablist'] [role='presentation']:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv']",
+        "[data-testid='primaryColumn']:has([role='tablist'] > div:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv']",
         "[aria-label='Timeline: For you']",
-        "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
-        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
+        "[aria-label='时间线：为你推荐']"
       ],
       "hideSelectors": [
+        "[data-testid='primaryColumn']:has([role='tablist'] [role='presentation']:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv']",
+        "[data-testid='primaryColumn']:has([role='tablist'] > div:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv']",
         "[aria-label='Timeline: For you']",
-        "[role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv']",
-        "[role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
+        "[aria-label='时间线：为你推荐']"
       ],
       "preserves": [
         "[data-testid='SearchBox_Search_Input']",
@@ -43,7 +45,7 @@
         "[data-testid='SideNav_NewTweet_Button']",
         "[role='tablist'] > div:nth-child(2) [role='tab']"
       ],
-      "selector": "[aria-label='Timeline: For you'], [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'], [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv']"
+      "selector": "[data-testid='primaryColumn']:has([role='tablist'] [role='presentation']:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv'], [data-testid='primaryColumn']:has([role='tablist'] > div:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv'], [aria-label='Timeline: For you'], [aria-label='时间线：为你推荐']"
     },
     {
       "id": "x.status",
@@ -168,12 +170,16 @@
       "hides": [
         "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input']))",
         "[data-testid='sidebarColumn'] [data-testid='trend']",
-        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']",
+        "[data-testid='sidebarColumn'] aside",
+        "[data-testid='sidebarColumn'] [data-testid='placementTracking']"
       ],
       "hideSelectors": [
         "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input']))",
         "[data-testid='sidebarColumn'] [data-testid='trend']",
-        "[data-testid='sidebarColumn'] [data-testid='UserCell']"
+        "[data-testid='sidebarColumn'] [data-testid='UserCell']",
+        "[data-testid='sidebarColumn'] aside",
+        "[data-testid='sidebarColumn'] [data-testid='placementTracking']"
       ],
       "preserves": [
         "[data-testid='SearchBox_Search_Input']",
@@ -187,7 +193,7 @@
         "a[href$='/lists']",
         "[data-testid='SideNav_NewTweet_Button']"
       ],
-      "selector": "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input'])), [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell']"
+      "selector": "[data-testid='sidebarColumn'] section:not(:has([data-testid='SearchBox_Search_Input'])), [data-testid='sidebarColumn'] [data-testid='trend'], [data-testid='sidebarColumn'] [data-testid='UserCell'], [data-testid='sidebarColumn'] aside, [data-testid='sidebarColumn'] [data-testid='placementTracking']"
     },
     {
       "id": "x.site.nav",

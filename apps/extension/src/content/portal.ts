@@ -241,7 +241,15 @@ export function syncPortal(doc: Document): void {
   const site = (root.getAttribute("data-aegis-site") ?? "") as SiteId;
 
   const existing = doc.getElementById(HOST_ID);
-  if (!active || !catHome || !HOME_ROUTES.has(route) || !(site in SITE_PORTAL)) {
+  const xFollowingActive =
+    site === "x" &&
+    route === "x.home" &&
+    Boolean(
+      doc.querySelector(
+        "[data-testid='primaryColumn'] [role='tablist'] > div:nth-child(2) [role='tab'][aria-selected='true'], [data-testid='primaryColumn'] [role='tablist'] [role='presentation']:nth-child(2) [role='tab'][aria-selected='true']",
+      ),
+    );
+  if (!active || !catHome || !HOME_ROUTES.has(route) || !(site in SITE_PORTAL) || xFollowingActive) {
     existing?.remove();
     return;
   }

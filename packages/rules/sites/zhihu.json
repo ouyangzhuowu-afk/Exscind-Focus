@@ -17,14 +17,22 @@
       "category": "home",
       "routePattern": "^/(?:hot(?:/.*)?)?$",
       "hides": [
+        ".Topstory-mainColumn",
+        ".TopstoryMain",
+        "#TopstoryContent",
         ".Topstory-recommend",
         ".Topstory-hot",
-        ".HotList"
+        ".HotList",
+        ".Topstory-container .GlobalSideBar"
       ],
       "hideSelectors": [
+        ".Topstory-mainColumn",
+        ".TopstoryMain",
+        "#TopstoryContent",
         ".Topstory-recommend",
         ".Topstory-hot",
-        ".HotList"
+        ".HotList",
+        ".Topstory-container .GlobalSideBar"
       ],
       "preserves": [
         "form.SearchBar",
@@ -42,7 +50,7 @@
         "a.AppHeader-profile",
         "a.AppHeader-write"
       ],
-      "selector": ".Topstory-recommend, .Topstory-hot, .HotList"
+      "selector": ".Topstory-mainColumn, .TopstoryMain, #TopstoryContent, .Topstory-recommend, .Topstory-hot, .HotList, .Topstory-container .GlobalSideBar"
     },
     {
       "id": "zhihu.question",

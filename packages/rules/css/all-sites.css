@@ -220,6 +220,15 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1
 }
 
 /* Aegis declarative rules for zhihu 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-mainColumn {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .TopstoryMain {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] #TopstoryContent {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-recommend {
   display: none !important;
 }
@@ -227,6 +236,9 @@ html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][da
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .HotList {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-home="1"][data-aegis-route="zhihu.home"] .Topstory-container .GlobalSideBar {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-sidebar="1"][data-aegis-route="zhihu.question"] .Question-sideColumn .RelatedQuestions {
@@ -307,13 +319,16 @@ html[data-aegis-active="1"][data-aegis-site="zhihu"][data-aegis-cat-search="1"] 
 }
 
 /* Aegis declarative rules for x 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [data-testid='primaryColumn']:has([role='tablist'] [role='presentation']:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [data-testid='primaryColumn']:has([role='tablist'] > div:first-child [role='tab'][aria-selected='true']) section [data-testid='cellInnerDiv'] {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [aria-label='Timeline: For you'] {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [role='tablist']:has(> [role='presentation']:first-child:has(> [aria-selected='true'])) ~ section [data-testid='cellInnerDiv'] {
-  display: none !important;
-}
-html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [role='tablist']:has(> div:first-child:has(> [aria-selected='true'])) ~ div [data-testid='cellInnerDiv'] {
+html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-home="1"][data-aegis-route="x.home"] [aria-label='时间线：为你推荐'] {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-sidebar="1"][data-aegis-route="x.status"] [data-testid='cellInnerDiv']:has(h2[role='heading']) {
@@ -344,6 +359,12 @@ html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-sidebar="1"] [da
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-sidebar="1"] [data-testid='sidebarColumn'] [data-testid='UserCell'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-sidebar="1"] [data-testid='sidebarColumn'] aside {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-sidebar="1"] [data-testid='sidebarColumn'] [data-testid='placementTracking'] {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="x"][data-aegis-cat-nav="1"] [data-testid='AppTabBar_Explore_Link'] {
@@ -408,10 +429,13 @@ html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-search
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-search="1"][data-aegis-route="xiaohongshu.search"] .trending-wrapper {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .channel-container {
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .feeds-page .channel-scroll-container {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .channel-list {
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .feeds-page #exploreFeeds {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .feeds-page .feeds-container {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-nav="1"] .bottom-channel {
