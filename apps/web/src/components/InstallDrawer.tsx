@@ -95,20 +95,20 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
       <button
         type="button"
         aria-label={guide.backdrop}
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+        className="absolute inset-0 bg-[#141413]/45 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-title"
-        className="arch-surface relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[10px] border border-white/15 bg-[#09090B] p-6 sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[10px]"
+        className="relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[10px] border border-[#141413]/15 bg-[#FCFBF8] p-6 text-ink shadow-xl sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[10px]"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="install-title" className="text-[18px] text-ink" style={{ letterSpacing: "-0.025em" }}>
             {guide.title}
           </h2>
-          <button type="button" onClick={onClose} className="shrink-0 text-[13px] text-muted">
+          <button type="button" onClick={onClose} className="shrink-0 text-[13px] text-muted hover:text-ink">
             {guide.close}
           </button>
         </div>
@@ -146,7 +146,7 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
             <a
               href={zipUrl}
               download="exscind-v1.0.0-beta.zip"
-              className="inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-sage px-4 text-center text-[14px] text-white"
+              className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-sage px-4 text-center text-[14px] text-white"
               onClick={() => setStarted(true)}
             >
               {guide.download}
