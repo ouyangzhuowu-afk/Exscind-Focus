@@ -1,11 +1,19 @@
 import { useState } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
 import { EyeOff, Lock, ShieldCheck, Terminal, Zap } from "lucide-react";
-import { CrosshairCorners, FadeUp, SiteLogo } from "./MotionPrimitives";
+import { CrosshairCorners, FadeUp, SiteLogo, TiltSpotlightCard } from "./MotionPrimitives";
 
 interface FeatureBentoProps {
   locale: CopyLocale;
 }
+
+const SITE_BRAND_PILL: Record<SiteId, string> = {
+  bilibili: "border-[#FB7299]/35 bg-[#FB7299]/10 text-[#FB7299]",
+  youtube: "border-[#FF3B30]/35 bg-[#FF3B30]/10 text-[#FF5E57]",
+  zhihu: "border-[#3B82F6]/35 bg-[#3B82F6]/10 text-[#60A5FA]",
+  x: "border-white/25 bg-white/10 text-white",
+  xiaohongshu: "border-[#FF2442]/35 bg-[#FF2442]/10 text-[#FF4D67]",
+};
 
 const BENTO_COPY = {
   zh: {
@@ -104,43 +112,44 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
     <section
       id="features"
       aria-label={t.eyebrow}
-      className="border-b border-white/[0.08] bg-black"
+      className="border-b border-white/[0.08] bg-[#050608]"
     >
       <div className="relative mx-auto max-w-[1120px] border-x border-white/[0.08] px-5 py-24 sm:px-8">
         <CrosshairCorners />
 
         <FadeUp className="max-w-2xl">
-          <p className="font-mono text-[11px] font-medium tracking-[0.12em] text-zinc-500">
+          <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-cyan-400">
             {t.eyebrow}
           </p>
-          <h2 className="mt-3 text-[28px] font-semibold leading-[1.2] tracking-[-0.03em] text-white sm:text-[36px]">
+          <h2 className="mt-3 text-[28px] font-semibold leading-[1.2] tracking-[-0.03em] text-white sm:text-[38px]">
             {t.title}
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">{t.subtitle}</p>
         </FadeUp>
 
-        {/* Hairline 1px Divided Architectural Bento Grid */}
-        <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-12">
+        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Card 1 */}
-          <article className="bg-[#09090B] p-6 sm:p-8 lg:col-span-7">
-            <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-              <span>{t.cards.matrix.index}</span>
-              <span>{t.cards.matrix.badge}</span>
+          <TiltSpotlightCard tone="indigo" className="p-6 sm:p-7 lg:col-span-7">
+            <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+              <span className="text-indigo-300">{t.cards.matrix.index}</span>
+              <span className="rounded-full border border-indigo-400/25 bg-indigo-500/10 px-2.5 py-0.5 text-indigo-300">
+                {t.cards.matrix.badge}
+              </span>
             </div>
-            <h3 className="mt-4 text-[19px] font-semibold tracking-tight text-white">
+            <h3 className="mt-4 text-[20px] font-semibold tracking-tight text-white">
               {t.cards.matrix.title}
             </h3>
             <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
               {t.cards.matrix.body}
             </p>
-            <div className="mt-6 rounded-lg border border-white/[0.08] bg-black p-4">
+            <div className="mt-6 rounded-xl border border-white/[0.08] bg-[#050608] p-4">
               <div className="flex flex-wrap gap-2">
                 {t.cards.matrix.sites.map((site) => (
                   <span
                     key={site.id}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#09090B] px-2.5 py-1 text-[12px] font-medium text-zinc-200"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${SITE_BRAND_PILL[site.id]}`}
                   >
-                    <SiteLogo site={site.id} className="h-3.5 w-3.5 text-zinc-300" />
+                    <SiteLogo site={site.id} className="h-3.5 w-3.5" />
                     {site.label}
                   </span>
                 ))}
@@ -157,10 +166,10 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                           prev.includes(scene) ? prev.filter((x) => x !== scene) : [...prev, scene],
                         )
                       }
-                      className={`flex items-center justify-between rounded-md border px-2.5 py-2 text-[11.5px] font-medium transition-colors ${
+                      className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-[11.5px] font-medium transition-all ${
                         enabled
-                          ? "border-white bg-white text-black"
-                          : "border-white/[0.08] bg-[#09090B] text-zinc-500 hover:text-zinc-300"
+                          ? "border-cyan-400/45 bg-cyan-400/15 text-cyan-200"
+                          : "border-white/[0.08] bg-[#0B0C10] text-zinc-500 hover:text-zinc-300"
                       }`}
                     >
                       <span>{scene}</span>
@@ -170,99 +179,105 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                 })}
               </div>
             </div>
-          </article>
+          </TiltSpotlightCard>
 
           {/* Card 2 */}
-          <article className="flex flex-col justify-between bg-[#09090B] p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-                <span>{t.cards.speed.index}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Zap className="h-3 w-3" aria-hidden="true" />
-                  {t.cards.speed.badge}
-                </span>
+          <TiltSpotlightCard tone="cyan" className="p-6 sm:p-7 lg:col-span-5">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+                  <span className="text-cyan-300">{t.cards.speed.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 text-cyan-300">
+                    <Zap className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.speed.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[20px] font-semibold tracking-tight text-white">
+                  {t.cards.speed.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
+                  {t.cards.speed.body}
+                </p>
               </div>
-              <h3 className="mt-4 text-[19px] font-semibold tracking-tight text-white">
-                {t.cards.speed.title}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
-                {t.cards.speed.body}
-              </p>
+              <div className="mt-6 space-y-2.5 rounded-xl border border-white/[0.08] bg-[#050608] p-4">
+                <div className="flex items-center justify-between text-[11.5px]">
+                  <span className="font-mono text-cyan-300">Exscind (document_start)</span>
+                  <span className="font-mono font-semibold text-cyan-300">0 ms</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-full w-2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.9)]" />
+                </div>
+                <div className="flex items-center justify-between pt-1 text-[11.5px]">
+                  <span className="font-mono text-zinc-500">Legacy JS-hide extensions</span>
+                  <span className="font-mono text-amber-300">~380 ms flicker</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-full w-3/4 rounded-full bg-amber-400/75" />
+                </div>
+              </div>
             </div>
-            <div className="mt-6 space-y-2.5 rounded-lg border border-white/[0.08] bg-black p-4">
-              <div className="flex items-center justify-between text-[11.5px]">
-                <span className="font-mono text-white">Exscind (document_start)</span>
-                <span className="font-mono font-semibold text-white">0 ms</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                <div className="h-full w-2 rounded-full bg-white" />
-              </div>
-              <div className="flex items-center justify-between pt-1 text-[11.5px]">
-                <span className="font-mono text-zinc-500">Legacy JS-hide extensions</span>
-                <span className="font-mono text-zinc-400">~380 ms flicker</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                <div className="h-full w-3/4 rounded-full bg-zinc-600" />
-              </div>
-            </div>
-          </article>
+          </TiltSpotlightCard>
 
           {/* Card 3 */}
-          <article className="flex flex-col justify-between bg-[#09090B] p-6 sm:p-8 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-                <span>{t.cards.lock.index}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Lock className="h-3 w-3" aria-hidden="true" />
-                  {t.cards.lock.badge}
+          <TiltSpotlightCard tone="amber" className="p-6 sm:p-7 lg:col-span-5">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+                  <span className="text-amber-300">{t.cards.lock.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/25 bg-amber-500/10 px-2.5 py-0.5 text-amber-300">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.lock.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[20px] font-semibold tracking-tight text-white">
+                  {t.cards.lock.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
+                  {t.cards.lock.body}
+                </p>
+              </div>
+              <div className="mt-6 flex items-baseline justify-between rounded-xl border border-amber-400/20 bg-[#050608] px-5 py-4">
+                <span className="font-mono text-[32px] font-semibold tracking-tight text-amber-300">
+                  {t.cards.lock.metric}
+                </span>
+                <span className="text-[12.5px] font-medium text-zinc-400">
+                  {t.cards.lock.metricLabel}
                 </span>
               </div>
-              <h3 className="mt-4 text-[19px] font-semibold tracking-tight text-white">
-                {t.cards.lock.title}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
-                {t.cards.lock.body}
-              </p>
             </div>
-            <div className="mt-6 flex items-baseline justify-between rounded-lg border border-white/[0.08] bg-black px-5 py-4">
-              <span className="font-mono text-[32px] font-semibold tracking-tight text-white">
-                {t.cards.lock.metric}
-              </span>
-              <span className="text-[12.5px] font-medium text-zinc-500">
-                {t.cards.lock.metricLabel}
-              </span>
-            </div>
-          </article>
+          </TiltSpotlightCard>
 
           {/* Card 4 */}
-          <article className="flex flex-col justify-between bg-[#09090B] p-6 sm:p-8 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-                <span>{t.cards.privacy.index}</span>
-                <span className="inline-flex items-center gap-1">
-                  <Terminal className="h-3 w-3" aria-hidden="true" />
-                  {t.cards.privacy.badge}
-                </span>
-              </div>
-              <h3 className="mt-4 text-[19px] font-semibold tracking-tight text-white">
-                {t.cards.privacy.title}
-              </h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
-                {t.cards.privacy.body}
-              </p>
-            </div>
-            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {t.cards.privacy.points.map((point) => (
-                <div
-                  key={point}
-                  className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-black px-3.5 py-3 text-[13px] font-medium text-zinc-200"
-                >
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
-                  <span>{point}</span>
+          <TiltSpotlightCard tone="cyan" className="p-6 sm:p-7 lg:col-span-7">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
+                  <span className="text-cyan-300">{t.cards.privacy.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 text-cyan-300">
+                    <Terminal className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.privacy.badge}
+                  </span>
                 </div>
-              ))}
+                <h3 className="mt-4 text-[20px] font-semibold tracking-tight text-white">
+                  {t.cards.privacy.title}
+                </h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-zinc-400">
+                  {t.cards.privacy.body}
+                </p>
+              </div>
+              <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {t.cards.privacy.points.map((point) => (
+                  <div
+                    key={point}
+                    className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#050608] px-3.5 py-3 text-[13px] font-medium text-zinc-200"
+                  >
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-400" aria-hidden="true" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </article>
+          </TiltSpotlightCard>
         </div>
       </div>
     </section>

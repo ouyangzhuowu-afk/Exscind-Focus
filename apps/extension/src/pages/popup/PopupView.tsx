@@ -226,6 +226,7 @@ export function PopupView({
                     role="switch"
                     aria-checked={enabled}
                     aria-label={SITE_LABEL[site]}
+                    data-site={site}
                     data-current={classified?.site === site ? "true" : undefined}
                     className="site-pill"
                     onClick={() =>

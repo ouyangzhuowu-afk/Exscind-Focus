@@ -6,8 +6,8 @@
 
 @layer base {
   html {
-    background-color: #000000;
-    color: #ededed;
+    background-color: #050608;
+    color: #f4f4f5;
     font-family: var(--aegis-font-sans);
     scroll-behavior: smooth;
     overflow-x: hidden;
@@ -17,8 +17,8 @@
 
   body {
     margin: 0;
-    background-color: #000000;
-    color: #ededed;
+    background-color: #050608;
+    color: #f4f4f5;
     overflow-x: hidden;
   }
 
@@ -33,11 +33,22 @@
   }
 }
 
+.font-art {
+  font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+}
+
 .hero-title {
-  font-size: clamp(30px, 4.3vw, 54px);
-  line-height: 1.15;
+  font-size: clamp(32px, 4.5vw, 58px);
+  line-height: 1.14;
   letter-spacing: -0.03em;
   font-weight: 600;
+}
+
+.art-gradient {
+  background: linear-gradient(120deg, #ffffff 15%, #a5f3fc 52%, #c4b5fd 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .calm-line {
@@ -67,51 +78,41 @@
   pointer-events: none;
 }
 
-/* ── Vercel / Linear Monochrome Architectural Surfaces ────────────────── */
+/* ── Vercel Prismatic Refraction & Obsidian Surfaces ──────────────────── */
 
 .arch-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-.arch-top-light {
-  background: radial-gradient(
-    55% 42% at 50% 0%,
-    rgba(255, 255, 255, 0.065),
-    transparent 74%
-  );
+.vercel-prism {
+  background:
+    radial-gradient(48% 36% at 50% 0%, rgba(56, 189, 248, 0.14), transparent 72%),
+    radial-gradient(36% 28% at 24% 8%, rgba(99, 102, 241, 0.14), transparent 72%),
+    radial-gradient(34% 26% at 76% 10%, rgba(244, 63, 94, 0.10), transparent 72%);
 }
 
 .arch-nav {
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: rgba(5, 6, 8, 0.76);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .arch-surface {
-  background: #09090b;
+  background: linear-gradient(180deg, rgba(16, 18, 24, 0.94), rgba(10, 11, 15, 0.98));
   border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 24px 60px -24px rgba(0, 0, 0, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 24px 64px -24px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.arch-surface-hover {
-  transition:
-    border-color 180ms var(--aegis-ease-detent),
-    background-color 180ms var(--aegis-ease-detent),
-    box-shadow 200ms var(--aegis-ease-detent);
-}
-
-.arch-surface-hover:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: #0d0d10;
+.blade-glow {
   box-shadow:
-    0 24px 64px -20px rgba(0, 0, 0, 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    0 0 16px 1px rgba(103, 232, 249, 0.65),
+    0 0 36px 2px rgba(99, 102, 241, 0.35);
 }
 
 @keyframes border-beam-spin {
@@ -124,7 +125,7 @@
 }
 
 .border-beam-line {
-  animation: border-beam-spin 5s linear infinite;
+  animation: border-beam-spin 4.2s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

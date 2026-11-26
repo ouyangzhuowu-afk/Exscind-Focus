@@ -74,10 +74,15 @@ export function PricingSection({
 
           <article
             data-testid="tier-pro"
-            className="relative overflow-hidden bg-[#0E0E12] p-6 sm:p-7"
+            className="relative overflow-hidden bg-[#101219] p-6 sm:p-7"
           >
             <BorderBeam />
-            <h3 className="text-[16px] font-semibold text-white">{copy.pricing.proName}</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[16px] font-semibold text-white">{copy.pricing.proName}</h3>
+              <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-cyan-300">
+                PRO
+              </span>
+            </div>
             <p className="mt-1 font-mono text-[12px] text-zinc-400">{copy.pricing.devices}</p>
             <dl className="mt-4 space-y-2 rounded-lg border border-white/[0.08] bg-black p-3.5">
               <PriceRow testId="price-early" label={copy.pricing.early} value={prices.early} />

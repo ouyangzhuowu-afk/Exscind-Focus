@@ -906,3 +906,33 @@ a:focus-visible {
     width: auto;
   }
 }
+
+/* ── V2 Per-Platform Brand Accent Hierarchy ───────────────────────────── */
+
+.site-pill[data-site="bilibili"][aria-checked="true"],
+.site-tab[data-site="bilibili"][aria-selected="true"] {
+  border-color: rgba(251, 114, 153, 0.45);
+  background: rgba(251, 114, 153, 0.14);
+  color: #fb7299;
+}
+
+.site-pill[data-site="youtube"][aria-checked="true"],
+.site-tab[data-site="youtube"][aria-selected="true"] {
+  border-color: rgba(255, 59, 48, 0.45);
+  background: rgba(255, 59, 48, 0.14);
+  color: #ff5e57;
+}
+
+.site-pill[data-site="zhihu"][aria-checked="true"],
+.site-tab[data-site="zhihu"][aria-selected="true"] {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: rgba(59, 130, 246, 0.14);
+  color: #60a5fa;
+}
+
+.site-pill[data-site="xiaohongshu"][aria-checked="true"],
+.site-tab[data-site="xiaohongshu"][aria-selected="true"] {
+  border-color: rgba(255, 36, 66, 0.45);
+  background: rgba(255, 36, 66, 0.14);
+  color: #ff4d67;
+}

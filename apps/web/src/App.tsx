@@ -34,7 +34,7 @@ export function App() {
   return (
     <div
       data-theme="dark"
-      className="min-h-screen overflow-x-hidden bg-black text-[#EDEDED] selection:bg-white selection:text-black"
+      className="min-h-screen overflow-x-hidden bg-[#050608] text-[#F4F4F5] selection:bg-cyan-400/25 selection:text-cyan-100"
     >
       <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} onOpenInstall={openInstall} />
       <main>

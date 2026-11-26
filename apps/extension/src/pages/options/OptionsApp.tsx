@@ -250,6 +250,7 @@ function SitesPanel({
               type="button"
               role="tab"
               aria-selected={activeSite === site}
+              data-site={site}
               className="site-tab"
               onClick={() => setActiveSite(site)}
             >
