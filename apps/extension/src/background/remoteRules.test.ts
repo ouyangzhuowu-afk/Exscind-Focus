@@ -107,4 +107,15 @@ describe("remote rule compilation", () => {
     });
     expect(thrown).toBeNull();
   });
+
+  it("aborts and returns null when the remote manifest fetch times out", async () => {
+    const timedOut = await fetchRemoteRules(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")));
+        }),
+      20,
+    );
+    expect(timedOut).toBeNull();
+  });
 });

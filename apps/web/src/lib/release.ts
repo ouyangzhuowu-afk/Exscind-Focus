@@ -3,31 +3,39 @@ import type { LicenseRegion } from "@aegis/core";
 export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.0.0-beta.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
 
-export type CheckoutPlan = "annual" | "lifetime";
+export type CheckoutPlan = "quarterly" | "annual" | "lifetime";
 
 export function checkoutUrl(
   region: LicenseRegion,
   plan: CheckoutPlan,
   env: {
+    readonly cnQuarterly?: string | undefined;
     readonly cnAnnual?: string | undefined;
     readonly cnLifetime?: string | undefined;
+    readonly globalQuarterly?: string | undefined;
     readonly globalAnnual?: string | undefined;
     readonly globalLifetime?: string | undefined;
   } = {
+    cnQuarterly: import.meta.env.VITE_CHECKOUT_CN_QUARTERLY_URL,
     cnAnnual: import.meta.env.VITE_CHECKOUT_CN_ANNUAL_URL,
     cnLifetime: import.meta.env.VITE_CHECKOUT_CN_LIFETIME_URL,
+    globalQuarterly: import.meta.env.VITE_CHECKOUT_GLOBAL_QUARTERLY_URL,
     globalAnnual: import.meta.env.VITE_CHECKOUT_GLOBAL_ANNUAL_URL,
     globalLifetime: import.meta.env.VITE_CHECKOUT_GLOBAL_LIFETIME_URL,
   },
 ): string | null {
   const raw =
     region === "cn"
-      ? plan === "annual"
-        ? env.cnAnnual
-        : env.cnLifetime
-      : plan === "annual"
-        ? env.globalAnnual
-        : env.globalLifetime;
+      ? plan === "quarterly"
+        ? env.cnQuarterly
+        : plan === "annual"
+          ? env.cnAnnual
+          : env.cnLifetime
+      : plan === "quarterly"
+        ? env.globalQuarterly
+        : plan === "annual"
+          ? env.globalAnnual
+          : env.globalLifetime;
   if (raw === undefined) return null;
   const trimmed = raw.trim();
   if (trimmed.length === 0) return null;

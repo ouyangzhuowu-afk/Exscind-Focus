@@ -96,9 +96,14 @@ export interface LandingCopy {
     readonly freeName: string;
     readonly freeCta: string;
     readonly freeFeatures: readonly string[];
+    readonly subName: string;
+    readonly billingAnnual: string;
+    readonly billingQuarterly: string;
     readonly annualName: string;
     readonly annualNote: string;
+    readonly quarterlyNote: string;
     readonly annualCta: string;
+    readonly quarterlyCta: string;
     readonly proName: string;
     readonly proBadge: string;
     readonly early: string;
@@ -301,9 +306,14 @@ const zhCN = {
       "每日 1 次 L1 意图防火墙体验",
       "近 7 天本地注意力账本",
     ],
+    subName: "Pro 订阅",
+    billingAnnual: "年付",
+    billingQuarterly: "季卡",
     annualName: "Pro 年付",
-    annualNote: "灵活按年订阅 · 3 台设备 · 随时取消",
+    annualNote: "约 ¥4.9/月 · 3 台设备 · 较季卡省 26%",
+    quarterlyNote: "90 天轻量体验 · 3 台设备 · 不自动续费",
     annualCta: "订阅 Pro 年付",
+    quarterlyCta: "开通 Pro 季卡",
     proName: "Pro 买断",
     proBadge: "限时早鸟",
     early: "早鸟买断",
@@ -529,9 +539,14 @@ const enUS = {
       "1 daily L1 intent firewall session",
       "7-day local attention ledger",
     ],
+    subName: "Pro Pass",
+    billingAnnual: "Annual",
+    billingQuarterly: "Quarterly",
     annualName: "Pro Annual",
-    annualNote: "Flexible annual plan · 3 devices · cancel anytime",
+    annualNote: "Flexible annual pass · 3 devices · save 31%",
+    quarterlyNote: "90-day pass · 3 devices · no auto-renewal",
     annualCta: "Start Pro Annual",
+    quarterlyCta: "Start Pro Quarterly",
     proName: "Pro buyout",
     proBadge: "EARLY BIRD",
     early: "Early bird",
@@ -634,22 +649,25 @@ export function landingFor(locale: CopyLocale): LandingCopy {
 export const priceTable = {
   cn: {
     free: "¥0",
-    annual: "¥29/年",
-    early: "¥59",
-    regular: "¥99",
-    perDay: "¥0.16",
+    quarterly: "¥19.9/季",
+    annual: "¥59/年",
+    early: "¥99",
+    regular: "¥149",
+    perDay: "¥0.27",
   },
   global: {
     free: "$0",
-    annual: "$15/yr",
-    early: "$19",
-    regular: "$39",
-    perDay: "$0.05",
+    quarterly: "$6.9/qtr",
+    annual: "$19/yr",
+    early: "$29",
+    regular: "$49",
+    perDay: "$0.08",
   },
 } as const satisfies Record<
   LicenseRegion,
   {
     readonly free: string;
+    readonly quarterly: string;
     readonly annual: string;
     readonly early: string;
     readonly regular: string;
@@ -659,6 +677,7 @@ export const priceTable = {
 
 export interface PriceColumn {
   readonly free: string;
+  readonly quarterly: string;
   readonly annual: string;
   readonly early: string;
   readonly regular: string;

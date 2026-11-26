@@ -1,28 +1,47 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../ui/extension.css";
 import { isNightProtection, zonedParts } from "@aegis/core";
-import type { ExtRequest } from "../../shared/messages";
-import type { CommandReply } from "../../shared/messages";
+import type { CommandReply, ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
+import { Wordmark } from "../../ui/BladeMark";
 import { resolveTheme } from "../../ui/theme";
 import { PopupView } from "./PopupView";
 
 async function send(command: ExtRequest): Promise<CommandReply | null> {
   if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return null;
-  return chrome.runtime.sendMessage(command) as Promise<CommandReply>;
+  try {
+    return (await chrome.runtime.sendMessage(command)) as CommandReply;
+  } catch {
+    return null;
+  }
 }
 
 export function PopupRoot() {
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [tab, setTab] = useState<{ id: number; url: string }>({ id: -1, url: "" });
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [error, setError] = useState("");
 
+  const loadSnapshot = useCallback(async () => {
+    setLoadFailed(false);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const reply = await send({ type: "get-snapshot" });
+      if (reply?.snapshot) {
+        setSnapshot(reply.snapshot);
+        setLoadFailed(false);
+        return;
+      }
+      if (attempt < 2) {
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+      }
+    }
+    setLoadFailed(true);
+  }, []);
+
   useEffect(() => {
-    void send({ type: "get-snapshot" }).then((reply) => {
-      if (reply?.snapshot) setSnapshot(reply.snapshot);
-    });
+    void loadSnapshot();
     if (typeof chrome !== "undefined" && chrome.tabs?.query) {
       chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         const current = tabs[0];
@@ -32,7 +51,7 @@ export function PopupRoot() {
     }
     const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [loadSnapshot]);
 
   useEffect(() => {
     if (!snapshot) return;
@@ -43,7 +62,28 @@ export function PopupRoot() {
     localStorage.setItem("aegis.theme", snapshot.settings.themeMode);
   }, [nowMs, snapshot]);
 
-  if (!snapshot) return <div className="popup" />;
+  if (!snapshot) {
+    return (
+      <div className="popup">
+        <header className="topbar">
+          <Wordmark />
+        </header>
+        <section className="card">
+          <h2>{loadFailed ? "扩展后台暂时未响应" : "正在唤醒剔刃…"}</h2>
+          <p className="muted">
+            {loadFailed
+              ? "后台服务刚刚休眠或尚未就绪，点击下方按钮即可重新连接。"
+              : "正在读取本地净化规则与专注状态，不经过任何远程服务器。"}
+          </p>
+          {loadFailed ? (
+            <button type="button" className="btn-primary" onClick={() => void loadSnapshot()}>
+              重试
+            </button>
+          ) : null}
+        </section>
+      </div>
+    );
+  }
 
   function dispatch(command: ExtRequest) {
     void send(command).then((reply) => {
