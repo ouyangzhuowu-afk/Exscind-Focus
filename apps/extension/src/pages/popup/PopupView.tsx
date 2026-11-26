@@ -23,7 +23,6 @@ import { formatHms } from "../../shared/format";
 import { SiteIcon } from "../../ui/SiteIcons";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
-import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 
 const SITE_LABEL: Record<SiteId, string> = {
   bilibili: "B站",
@@ -175,12 +174,6 @@ export function PopupView({
         <p className="error-bar alert" role="alert">
           <AlertCircle className="icon-sm" />
           <span>{error}</span>
-        </p>
-      ) : null}
-      {isPublicBeta() ? (
-        <p className="beta-tag">
-          {PUBLIC_BETA_LABEL_ZH}
-          <span className="subline"> {PUBLIC_BETA_LABEL_EN}</span>
         </p>
       ) : null}
       <div className="stack">

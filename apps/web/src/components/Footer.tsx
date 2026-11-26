@@ -13,9 +13,7 @@ export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterP
     <footer className="bg-[#050506]">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-x border-white/[0.08] px-5 py-10 sm:px-8">
         <p className="flex items-center gap-2.5 text-white">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-white text-black">
-            <BladeMark />
-          </span>
+          <BladeMark size={18} className="text-white" />
           <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND</span>
           <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
         </p>

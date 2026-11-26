@@ -120,7 +120,7 @@ describe("Exscind landing", () => {
       />,
     );
     expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
-      "公开测试期间全部本地能力免费体验。下面是正式版定价预告，暂不开放支付。",
+      "当前全部本地能力均可免费使用。以下是完整版本定价方案，暂未开启在线支付。",
     );
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
     expect(screen.getByTestId("price-regular")).toHaveTextContent("¥79");
@@ -171,7 +171,7 @@ describe("public beta install guide", () => {
 
     expect(screen.queryByRole("link", { name: "一键免费安装（Chrome / Edge）" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
-    const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.0 公测版）" });
+    const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.0）" });
     expect(dialog).toHaveClass("overflow-y-auto", "sm:max-w-[520px]");
     expect(dialog.parentElement).toHaveClass("items-end", "sm:items-center");
     const guide = within(dialog);
@@ -221,8 +221,8 @@ describe("public beta install guide", () => {
     expect(writeText).toHaveBeenCalledWith(SHA);
     expect(screen.getByText(SHA)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "下载公测安装包（v1.0.0 .zip）" }));
-    expect(screen.getByRole("link", { name: "下载公测安装包（v1.0.0 .zip）" })).toHaveAttribute(
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.0.0 .zip）" }));
+    expect(screen.getByRole("link", { name: "下载安装包（v1.0.0 .zip）" })).toHaveAttribute(
       "href",
       "/downloads/exscind-v1.0.0-beta.zip",
     );
@@ -233,8 +233,8 @@ describe("public beta install guide", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "EN" }));
-    expect(screen.getByRole("dialog", { name: "Install Exscind (V1.0 public beta)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Download the beta package (v1.0.0 .zip)" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Install Exscind (V1.0)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download extension package (v1.0.0 .zip)" })).toBeInTheDocument();
   });
 
   it("puts the copy label back after 2 seconds", async () => {
@@ -265,7 +265,7 @@ describe("public beta install guide", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
-    expect(screen.getByRole("button", { name: "下载公测安装包（v1.0.0 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.0.0 .zip）" })).toBeDisabled();
     expect(screen.getByText(/下载遇到问题/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });

@@ -36,7 +36,7 @@ export function App() {
       data-theme="dark"
       className="min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
     >
-      <Navbar copy={copy} locale={locale} onLocale={setLocale} beta={beta} onOpenInstall={openInstall} />
+      <Navbar copy={copy} locale={locale} onLocale={setLocale} onOpenInstall={openInstall} />
       <main>
         <Hero copy={copy} onOpenInstall={openInstall} />
         <FeatureBento locale={locale} />

@@ -8,11 +8,10 @@ interface NavbarProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
   readonly onLocale: (locale: CopyLocale) => void;
-  readonly beta: boolean;
   readonly onOpenInstall: () => void;
 }
 
-export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarProps) {
+export function Navbar({ copy, locale, onLocale, onOpenInstall }: NavbarProps) {
   const links = [
     { href: "#sandbox", label: copy.nav.sandbox },
     { href: "#features", label: locale === "zh-CN" ? "核心架构" : "Architecture" },
@@ -23,19 +22,9 @@ export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarPr
 
   return (
     <header className="geist-nav sticky top-0 z-40">
-      {beta ? (
-        <p
-          data-testid="public-beta"
-          className="border-b border-white/[0.06] bg-[#09090B] px-5 py-1.5 text-center font-mono text-[11px] leading-4 text-zinc-500"
-        >
-          {copy.beta.label}
-        </p>
-      ) : null}
       <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-5 sm:gap-4 sm:px-7">
         <a href="#sandbox" className="flex shrink-0 items-center gap-2.5 text-white">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-white text-black">
-            <BladeMark />
-          </span>
+          <BladeMark size={20} className="text-white" />
           <span className="font-mono text-[11.5px] font-semibold tracking-[0.18em] text-white">
             EXSCIND
           </span>

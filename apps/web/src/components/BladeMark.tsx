@@ -1,18 +1,24 @@
-export function BladeMark() {
+export function BladeMark({
+  size = 22,
+  className,
+}: {
+  readonly size?: number;
+  readonly className?: string;
+}) {
   return (
     <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
       fill="none"
+      className={className}
       aria-hidden="true"
     >
+      <path d="M3 3H19.6L15.1 7.5H7.5V15.1L3 19.6V3Z" fill="currentColor" />
       <path
-        d="M4 12.75 10.9 4.15h2.05L14.7 6.1 8.05 14.5H5.7L7.85 9.35 4 12.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M21 5.4V21H5.4L9.9 16.5H16.5V9.9L21 5.4Z"
+        fill="currentColor"
+        fillOpacity="0.38"
       />
     </svg>
   );

@@ -20,25 +20,54 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, crc]);
 }
 
-/** Flat sage blade on a transparent field. No gradients. */
+/** Monochrome split-monolith incision emblem on dark obsidian field. */
 export function bladePng(size: number): Buffer {
   const raw = Buffer.alloc((size * 4 + 1) * size);
-  const sage = [0x3b, 0x6e, 0x5c, 0xff];
   for (let y = 0; y < size; y += 1) {
     const row = y * (size * 4 + 1);
     raw[row] = 0;
     for (let x = 0; x < size; x += 1) {
-      const nx = x / size;
-      const ny = y / size;
-      const onSpine = Math.abs(ny - (1.15 - nx * 0.95)) < 0.06 && nx > 0.22 && nx < 0.78;
-      const onEdge = Math.abs(ny - (0.35 + nx * 0.55)) < 0.045 && nx > 0.28 && nx < 0.72;
+      const u = (x + 0.5) / size;
+      const v = (y + 0.5) / size;
       const offset = row + 1 + x * 4;
-      if (onSpine || onEdge) {
-        raw[offset] = sage[0] ?? 0;
-        raw[offset + 1] = sage[1] ?? 0;
-        raw[offset + 2] = sage[2] ?? 0;
-        raw[offset + 3] = sage[3] ?? 255;
+
+      // Rounded square mask (radius = 0.22)
+      const dx = Math.max(0, Math.abs(u - 0.5) - 0.28);
+      const dy = Math.max(0, Math.abs(v - 0.5) - 0.28);
+      if (dx * dx + dy * dy > 0.22 * 0.22) {
+        continue;
       }
+
+      // Base obsidian field #09090B
+      let r = 0x09;
+      let g = 0x09;
+      let b = 0x0b;
+
+      // Scale emblem into [0.18, 0.82] box
+      const gx = (u - 0.18) / 0.64;
+      const gy = (v - 0.18) / 0.64;
+
+      if (gx >= 0 && gx <= 1 && gy >= 0 && gy <= 1) {
+        // Upper-left retained core: (gx < 0.27 || gy < 0.27) && (gx + gy < 0.94)
+        const inCore = (gx < 0.27 || gy < 0.27) && gx + gy < 0.94;
+        // Lower-right excised shard: (gx > 0.73 || gy > 0.73) && (gx + gy > 1.06)
+        const inShard = (gx > 0.73 || gy > 0.73) && gx + gy > 1.06;
+
+        if (inCore) {
+          r = 0xf4;
+          g = 0xf4;
+          b = 0xf5;
+        } else if (inShard) {
+          r = 0x6b;
+          g = 0x6b;
+          b = 0x73;
+        }
+      }
+
+      raw[offset] = r;
+      raw[offset + 1] = g;
+      raw[offset + 2] = b;
+      raw[offset + 3] = 0xff;
     }
   }
   const ihdr = Buffer.alloc(13);

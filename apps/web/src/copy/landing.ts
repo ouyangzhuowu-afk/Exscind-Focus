@@ -157,7 +157,7 @@ const halfPriceZh =
 
 const zhCN = {
   beta: {
-    label: "V1.0 公开测试版 · 全部本地能力免费体验",
+    label: "V1.0 · 全部本地能力免费使用",
   },
   nav: {
     sandbox: "交互沙盒",
@@ -284,7 +284,7 @@ const zhCN = {
   pricing: {
     eyebrow: "PPP",
     title: "价格写在明处。",
-    betaLead: "公开测试期间全部本地能力免费体验。下面是正式版定价预告，暂不开放支付。",
+    betaLead: "当前全部本地能力均可免费使用。以下是完整版本定价方案，暂未开启在线支付。",
     regionLabel: "计价地区",
     cn: "中国大陆（¥ 微信/支付宝发卡）",
     global: "Global（$ Lemon Squeezy）",
@@ -327,15 +327,15 @@ const zhCN = {
     contact: "联系反馈",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃（V1.0 公测版）",
-    lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费体验。",
+    title: "安装 Exscind 剔刃（V1.0）",
+    lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费使用。",
     close: "关闭",
     backdrop: "关闭安装指引",
     steps: [
       {
         index: "01",
         title: "下载并解压",
-        body: "点下方按钮下载公测安装包，解压到一个你找得到的文件夹。",
+        body: "点下方按钮下载安装包，解压到一个你找得到的文件夹。",
       },
       {
         index: "02",
@@ -352,7 +352,7 @@ const zhCN = {
     copyEdge: "复制 Edge 的扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
-    download: "下载公测安装包（v1.0.0 .zip）",
+    download: "下载安装包（v1.0.0 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "校验码",
@@ -386,7 +386,7 @@ const zhCN = {
 
 const enUS = {
   beta: {
-    label: "V1.0 public beta · All local capabilities are free to try",
+    label: "V1.0 · All local capabilities are free to use",
   },
   nav: {
     sandbox: "Sandbox",
@@ -513,7 +513,7 @@ const enUS = {
   pricing: {
     eyebrow: "PPP",
     title: "The price is on the page.",
-    betaLead: "During the public beta, every local capability is free to try. Prices below preview the paid release. Payment is not open.",
+    betaLead: "All local capabilities are free to use right now. Full release pricing is listed below; online checkout is not open yet.",
     regionLabel: "Currency region",
     cn: "Mainland China (¥ WeChat / Alipay)",
     global: "Global ($ Lemon Squeezy)",
@@ -556,15 +556,15 @@ const enUS = {
     contact: "Feedback",
   },
   installGuide: {
-    title: "Install Exscind (V1.0 public beta)",
-    lead: "Before the Chrome and Edge stores finish review, you can install it in about a minute. Every local feature is free to try.",
+    title: "Install Exscind (V1.0)",
+    lead: "Before Chrome and Edge store review completes, install in about a minute. Every local feature is free to use.",
     close: "Close",
     backdrop: "Close the install guide",
     steps: [
       {
         index: "01",
         title: "Download and unzip",
-        body: "Use the button below to download the beta package, then unzip it into a folder you can find again.",
+        body: "Use the button below to download the extension package, then unzip it into a folder you can find again.",
       },
       {
         index: "02",
@@ -581,7 +581,7 @@ const enUS = {
     copyEdge: "Copy the Edge extensions page",
     copied: "Copied",
     copyFailed: "Copy did not work. Select the address above and copy it yourself.",
-    download: "Download the beta package (v1.0.0 .zip)",
+    download: "Download extension package (v1.0.0 .zip)",
     downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "Checksum",
