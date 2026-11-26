@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
-import { Check, EyeOff } from "lucide-react";
-import { FadeUp, SectionIndex, SiteLogo } from "./MotionPrimitives";
+import { Check, EyeOff, Lock, ShieldCheck, Terminal, Zap } from "lucide-react";
+import { CrosshairCorners, FadeUp, SiteLogo, SpecularCell } from "./MotionPrimitives";
 
 interface FeatureBentoProps {
   locale: CopyLocale;
@@ -99,54 +99,119 @@ const BENTO_COPY = {
 export function FeatureBento({ locale }: FeatureBentoProps) {
   const t = locale === "zh-CN" ? BENTO_COPY.zh : BENTO_COPY.en;
   const [activeScenes, setActiveScenes] = useState<string[]>([...t.cards.matrix.scenes]);
+  const [s0, s1, s2, s3, s4] = t.cards.matrix.scenes;
+  const isShielded = (scene: string) => activeScenes.includes(scene);
 
   return (
     <section
       id="features"
       aria-label={t.eyebrow}
-      className="border-b border-[#141413]/10 bg-[#F6F4EE]"
+      className="border-b border-white/[0.08] bg-[#050506]"
     >
-      <div className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8 sm:py-28">
+      <div className="relative mx-auto max-w-[1120px] border-x border-white/[0.08] px-5 py-24 sm:px-8">
+        <CrosshairCorners />
+
         <FadeUp className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <SectionIndex index="02" label={t.eyebrow} />
-            <h2 className="font-editorial mt-4 text-[32px] font-normal leading-[1.18] tracking-[-0.02em] text-[#141413] sm:text-[44px]">
+            <p className="font-mono text-[11px] font-medium tracking-[0.16em] text-zinc-500">
+              {t.eyebrow}
+            </p>
+            <h2 className="font-editorial silver-ink mt-3 text-[32px] font-normal leading-[1.18] tracking-[-0.02em] sm:text-[42px]">
               {t.title}
             </h2>
           </div>
-          <p className="text-[15px] leading-[1.8] text-[#5C5A54] lg:col-span-5">{t.subtitle}</p>
+          <p className="text-[14.5px] leading-[1.8] text-zinc-400 lg:col-span-5">{t.subtitle}</p>
         </FadeUp>
 
-        <div className="mt-14 grid grid-cols-1 border-l border-t border-[#141413]/12 lg:grid-cols-12">
-          {/* Cell 01 */}
-          <article className="border-b border-r border-[#141413]/12 bg-[#F6F4EE] p-7 transition-colors duration-200 hover:bg-[#FCFBF8] sm:p-9 lg:col-span-7">
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#8A877F]">
+        <div className="mt-12 grid grid-cols-1 border-l border-t border-white/[0.08] lg:grid-cols-12">
+          {/* Cell 01: Interactive Live Wireframe Route Matrix */}
+          <SpecularCell className="p-6 sm:p-8 lg:col-span-7">
+            <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
               <span>{t.cards.matrix.index}</span>
-              <span className="rounded-[4px] border border-[#141413]/12 px-2 py-0.5 text-[#5C5A54]">
+              <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-400">
                 {t.cards.matrix.badge}
               </span>
             </div>
-            <h3 className="mt-5 text-[20px] font-medium tracking-[-0.015em] text-[#141413]">
+            <h3 className="mt-4 text-[19px] font-medium tracking-[-0.015em] text-white">
               {t.cards.matrix.title}
             </h3>
-            <p className="mt-2.5 text-[14px] leading-[1.7] text-[#5C5A54]">
+            <p className="mt-2 text-[13.5px] leading-[1.7] text-zinc-400">
               {t.cards.matrix.body}
             </p>
-            <div className="mt-7 border-t border-[#141413]/10 pt-5">
-              <div className="flex flex-wrap gap-2">
-                {t.cards.matrix.sites.map((site) => (
-                  <span
-                    key={site.id}
-                    className="inline-flex items-center gap-1.5 rounded-[5px] border border-[#141413]/12 bg-[#FCFBF8] px-2.5 py-1 text-[12px] text-[#3E3D39]"
-                  >
-                    <SiteLogo site={site.id} className="h-3.5 w-3.5 text-[#5C5A54]" />
-                    {site.label}
-                  </span>
-                ))}
+
+            {/* Live Interactive Browser Wireframe Schematic */}
+            <div className="mt-6 rounded-lg border border-white/[0.08] bg-[#050506] p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                  {t.cards.matrix.sites.map((site) => (
+                    <span
+                      key={site.id}
+                      className="inline-flex items-center gap-1.5 rounded border border-white/[0.08] bg-[#0B0B0E] px-2 py-0.5 text-[11px] text-zinc-300"
+                    >
+                      <SiteLogo site={site.id} className="h-3 w-3 text-zinc-400" />
+                      {site.label}
+                    </span>
+                  ))}
+                </div>
+                <span className="font-mono text-[10px] text-zinc-500">
+                  {activeScenes.length} / 5 SHIELDED
+                </span>
               </div>
-              <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+
+              {/* Miniature Wireframe */}
+              <div className="rounded-md border border-white/[0.08] bg-[#08080A] p-2.5">
+                {/* Top Nav + Search */}
+                <div className="flex items-center gap-2 border-b border-white/[0.06] pb-2">
+                  <div className="h-5 flex-1 rounded border border-white/25 bg-white/[0.08] px-2 flex items-center">
+                    <span className="font-mono text-[9.5px] text-zinc-200">
+                      SEARCH · {isShielded(s3) ? "CLEAN" : "SUGGESTIONS"}
+                    </span>
+                  </div>
+                  <div
+                    className={`h-5 w-20 rounded border px-1.5 flex items-center justify-center font-mono text-[9px] transition-all duration-200 ${
+                      isShielded(s4)
+                        ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 line-through opacity-45"
+                        : "border-white/15 bg-white/[0.05] text-zinc-300"
+                    }`}
+                  >
+                    NAV BAIT
+                  </div>
+                </div>
+                {/* Body: Sidebar + Feed + Sections */}
+                <div className="mt-2 grid grid-cols-12 gap-2">
+                  <div
+                    className={`col-span-3 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
+                      isShielded(s2)
+                        ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
+                        : "border-white/15 bg-white/[0.04] text-zinc-300"
+                    }`}
+                  >
+                    SIDEBAR
+                  </div>
+                  <div
+                    className={`col-span-5 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
+                      isShielded(s0)
+                        ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
+                        : "border-white/15 bg-white/[0.04] text-zinc-300"
+                    }`}
+                  >
+                    HOME FEED
+                  </div>
+                  <div
+                    className={`col-span-4 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
+                      isShielded(s1)
+                        ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
+                        : "border-white/15 bg-white/[0.04] text-zinc-300"
+                    }`}
+                  >
+                    SECTIONS
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
                 {t.cards.matrix.scenes.map((scene) => {
-                  const enabled = activeScenes.includes(scene);
+                  const enabled = isShielded(scene);
                   return (
                     <button
                       key={scene}
@@ -156,10 +221,10 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                           prev.includes(scene) ? prev.filter((x) => x !== scene) : [...prev, scene],
                         )
                       }
-                      className={`btn-tactile flex items-center justify-between rounded-[5px] border px-2.5 py-2 text-[11.5px] font-medium ${
+                      className={`btn-tactile flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-medium ${
                         enabled
-                          ? "border-[#141413] bg-[#141413] text-[#F6F4EE]"
-                          : "border-[#141413]/15 bg-transparent text-[#5C5A54] hover:border-[#141413]/35 hover:text-[#141413]"
+                          ? "border-white bg-white text-black"
+                          : "border-white/[0.09] bg-[#0B0B0E] text-zinc-500 hover:border-white/25 hover:text-zinc-200"
                       }`}
                     >
                       <span>{scene}</span>
@@ -169,96 +234,173 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                 })}
               </div>
             </div>
-          </article>
+          </SpecularCell>
 
-          {/* Cell 02 */}
-          <article className="flex flex-col justify-between border-b border-r border-[#141413]/12 bg-[#F6F4EE] p-7 transition-colors duration-200 hover:bg-[#FCFBF8] sm:p-9 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#8A877F]">
-                <span>{t.cards.speed.index}</span>
-                <span className="rounded-[4px] border border-[#141413]/12 px-2 py-0.5 text-[#5C5A54]">
-                  {t.cards.speed.badge}
-                </span>
-              </div>
-              <h3 className="mt-5 text-[20px] font-medium tracking-[-0.015em] text-[#141413]">
-                {t.cards.speed.title}
-              </h3>
-              <p className="mt-2.5 text-[14px] leading-[1.7] text-[#5C5A54]">
-                {t.cards.speed.body}
-              </p>
-            </div>
-            <div className="mt-7 space-y-3 border-t border-[#141413]/10 pt-5">
-              <div className="flex items-center justify-between font-mono text-[11.5px]">
-                <span className="text-[#141413]">Exscind (document_start)</span>
-                <span className="font-medium text-[#141413]">0 ms</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6E2D8]">
-                <div className="h-full w-1.5 rounded-full bg-[#141413]" />
-              </div>
-              <div className="flex items-center justify-between pt-1 font-mono text-[11.5px]">
-                <span className="text-[#7A7770]">Legacy JS-hide extensions</span>
-                <span className="text-[#A45B2A]">~380 ms flicker</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6E2D8]">
-                <div className="h-full w-3/4 rounded-full bg-[#A45B2A]/75" />
-              </div>
-            </div>
-          </article>
-
-          {/* Cell 03 */}
-          <article className="flex flex-col justify-between border-b border-r border-[#141413]/12 bg-[#F6F4EE] p-7 transition-colors duration-200 hover:bg-[#FCFBF8] sm:p-9 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#8A877F]">
-                <span>{t.cards.lock.index}</span>
-                <span className="rounded-[4px] border border-[#141413]/12 px-2 py-0.5 text-[#5C5A54]">
-                  {t.cards.lock.badge}
-                </span>
-              </div>
-              <h3 className="mt-5 text-[20px] font-medium tracking-[-0.015em] text-[#141413]">
-                {t.cards.lock.title}
-              </h3>
-              <p className="mt-2.5 text-[14px] leading-[1.7] text-[#5C5A54]">
-                {t.cards.lock.body}
-              </p>
-            </div>
-            <div className="mt-7 flex items-baseline justify-between border-t border-[#141413]/10 pt-5">
-              <span className="font-editorial text-[52px] leading-none tracking-[-0.02em] text-[#141413]">
-                {t.cards.lock.metric}
-              </span>
-              <span className="font-mono text-[11.5px] text-[#7A7770]">
-                {t.cards.lock.metricLabel}
-              </span>
-            </div>
-          </article>
-
-          {/* Cell 04 */}
-          <article className="flex flex-col justify-between border-b border-r border-[#141413]/12 bg-[#F6F4EE] p-7 transition-colors duration-200 hover:bg-[#FCFBF8] sm:p-9 lg:col-span-7">
-            <div>
-              <div className="flex items-center justify-between font-mono text-[11px] text-[#8A877F]">
-                <span>{t.cards.privacy.index}</span>
-                <span className="rounded-[4px] border border-[#141413]/12 px-2 py-0.5 text-[#5C5A54]">
-                  {t.cards.privacy.badge}
-                </span>
-              </div>
-              <h3 className="mt-5 text-[20px] font-medium tracking-[-0.015em] text-[#141413]">
-                {t.cards.privacy.title}
-              </h3>
-              <p className="mt-2.5 text-[14px] leading-[1.7] text-[#5C5A54]">
-                {t.cards.privacy.body}
-              </p>
-            </div>
-            <div className="mt-7 grid grid-cols-1 gap-2.5 border-t border-[#141413]/10 pt-5 sm:grid-cols-3">
-              {t.cards.privacy.points.map((point) => (
-                <div
-                  key={point}
-                  className="flex items-center gap-2 rounded-[5px] border border-[#141413]/10 bg-[#FCFBF8] px-3.5 py-2.5 text-[12.5px] font-medium text-[#272725]"
-                >
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2F5D4E]" aria-hidden="true" />
-                  <span>{point}</span>
+          {/* Cell 02: Animated 0ms Paint Frame Ruler */}
+          <SpecularCell className="p-6 sm:p-8 lg:col-span-5">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
+                  <span>{t.cards.speed.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-400">
+                    <Zap className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.speed.badge}
+                  </span>
                 </div>
-              ))}
+                <h3 className="mt-4 text-[19px] font-medium tracking-[-0.015em] text-white">
+                  {t.cards.speed.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-[1.7] text-zinc-400">
+                  {t.cards.speed.body}
+                </p>
+              </div>
+
+              <div className="relative mt-6 overflow-hidden rounded-lg border border-white/[0.08] bg-[#050506] p-4">
+                <div className="mb-3 flex justify-between font-mono text-[9.5px] text-zinc-600">
+                  <span>0ms</span>
+                  <span>16ms</span>
+                  <span>120ms</span>
+                  <span>380ms</span>
+                </div>
+                <div className="relative space-y-3">
+                  <div
+                    aria-hidden="true"
+                    className="playhead-sweep pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-white/70 via-white/30 to-transparent"
+                  />
+                  <div>
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-white">Exscind (document_start)</span>
+                      <span className="font-medium text-emerald-400">0 ms</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div className="h-full w-1.5 rounded-full bg-white" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-zinc-500">Legacy JS-hide extensions</span>
+                      <span className="text-zinc-400">~380 ms flicker</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div className="h-full w-3/4 rounded-full bg-zinc-600" />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </article>
+          </SpecularCell>
+
+          {/* Cell 03: Tactile Mechanical Focus Aperture */}
+          <SpecularCell className="p-6 sm:p-8 lg:col-span-5">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
+                  <span>{t.cards.lock.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-400">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.lock.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[19px] font-medium tracking-[-0.015em] text-white">
+                  {t.cards.lock.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-[1.7] text-zinc-400">
+                  {t.cards.lock.body}
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-between rounded-lg border border-white/[0.08] bg-[#050506] px-5 py-4">
+                <div>
+                  <p className="font-editorial text-[42px] leading-none tracking-[-0.02em] text-white">
+                    {t.cards.lock.metric}
+                  </p>
+                  <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
+                    {t.cards.lock.metricLabel}
+                  </p>
+                </div>
+                <svg viewBox="0 0 84 84" className="h-16 w-16 shrink-0" aria-hidden="true">
+                  <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r="27"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.22)"
+                    strokeWidth="1"
+                    strokeDasharray="2 5"
+                  />
+                  <circle
+                    cx="42"
+                    cy="42"
+                    r="34"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeDasharray="145 214"
+                    transform="rotate(-90 42 42)"
+                  />
+                  <circle cx="42" cy="42" r="2.5" fill="#FFFFFF" />
+                </svg>
+              </div>
+            </div>
+          </SpecularCell>
+
+          {/* Cell 04: Local-First Zero-Egress Boundary Diagram */}
+          <SpecularCell className="p-6 sm:p-8 lg:col-span-7">
+            <div className="flex h-full flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
+                  <span>{t.cards.privacy.index}</span>
+                  <span className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 text-zinc-400">
+                    <Terminal className="h-3 w-3" aria-hidden="true" />
+                    {t.cards.privacy.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[19px] font-medium tracking-[-0.015em] text-white">
+                  {t.cards.privacy.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-[1.7] text-zinc-400">
+                  {t.cards.privacy.body}
+                </p>
+              </div>
+
+              <div className="mt-6 space-y-3">
+                {/* Zero-Egress Flow Diagram */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#050506] px-4 py-3 font-mono text-[10.5px]">
+                  <span className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 text-zinc-200">
+                    Browser DOM
+                  </span>
+                  <div className="relative h-px min-w-[48px] flex-1 bg-white/15">
+                    <span
+                      aria-hidden="true"
+                      className="pulse-orbit absolute -top-[2.5px] left-0 h-1.5 w-1.5 rounded-full bg-white"
+                    />
+                  </div>
+                  <span className="rounded border border-white/20 bg-white/[0.06] px-2 py-1 text-white">
+                    Local IndexedDB
+                  </span>
+                  <span className="px-1.5 text-zinc-600">||</span>
+                  <span className="inline-flex items-center gap-1 text-zinc-500 line-through">
+                    <ShieldCheck className="h-3 w-3 text-emerald-400 no-underline" aria-hidden="true" />
+                    Cloud (0 B/s)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {t.cards.privacy.points.map((point) => (
+                    <div
+                      key={point}
+                      className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-[#050506] px-3 py-2.5 text-[12.5px] font-medium text-zinc-200"
+                    >
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                      <span>{point}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </SpecularCell>
         </div>
       </div>
     </section>

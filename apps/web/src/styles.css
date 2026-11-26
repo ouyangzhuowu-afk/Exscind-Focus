@@ -6,8 +6,8 @@
 
 @layer base {
   html {
-    background-color: #f6f4ee;
-    color: #141413;
+    background-color: #050506;
+    color: #f4f4f5;
     font-family: var(--aegis-font-sans);
     scroll-behavior: smooth;
     overflow-x: hidden;
@@ -17,8 +17,8 @@
 
   body {
     margin: 0;
-    background-color: #f6f4ee;
-    color: #141413;
+    background-color: #050506;
+    color: #f4f4f5;
     overflow-x: hidden;
   }
 
@@ -39,25 +39,39 @@
 }
 
 .hero-title {
-  font-size: clamp(32px, 4.3vw, 58px);
-  line-height: 1.16;
-  letter-spacing: -0.025em;
-  font-weight: 400;
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 500;
 }
 
-.editorial-nav {
-  background: rgba(246, 244, 238, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+.silver-ink {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 58%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-.paper-plate {
-  background: #fcfbf8;
-  border: 1px solid rgba(20, 20, 19, 0.11);
+.geist-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.geist-nav {
+  background: rgba(5, 5, 6, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.geist-surface {
+  background: linear-gradient(180deg, rgba(16, 16, 19, 0.92), rgba(10, 10, 12, 0.98));
   box-shadow:
-    0 24px 60px -32px rgba(20, 20, 19, 0.16),
-    0 1px 2px rgba(20, 20, 19, 0.04);
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 28px 70px -28px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .btn-tactile {
@@ -70,6 +84,16 @@
 
 .btn-tactile:active {
   transform: scale(0.97);
+}
+
+.blade-line {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.2)
+  );
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.22);
 }
 
 .calm-line {
@@ -99,7 +123,53 @@
   pointer-events: none;
 }
 
+@keyframes playhead-sweep {
+  0% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.playhead-sweep {
+  animation: playhead-sweep 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pulse-orbit {
+  0% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.pulse-orbit {
+  animation: pulse-orbit 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .playhead-sweep,
+  .pulse-orbit {
+    animation: none;
+  }
   .btn-tactile:active,
   .calm-line,
   .noise-layer,

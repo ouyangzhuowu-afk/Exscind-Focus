@@ -1,7 +1,141 @@
-import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useState, type ReactNode } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import type { SiteId } from "@aegis/core";
 import { cx } from "../lib/cx";
+
+export function BlueprintHeroCanvas({
+  children,
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}) {
+  const reduceMotion = useReducedMotion();
+  const mouseX = useMotionValue(-600);
+  const mouseY = useMotionValue(-600);
+  const normX = useMotionValue(0);
+  const [coords, setCoords] = useState({ x: 0, y: 0 });
+
+  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 30 });
+  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 30 });
+  const shiftX = useSpring(useTransform(normX, [-1, 1], [-8, 8]), { stiffness: 160, damping: 24 });
+
+  const spotlight = useMotionTemplate`radial-gradient(480px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.055), transparent 68%)`;
+
+  return (
+    <section
+      onMouseMove={(e) => {
+        if (reduceMotion) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = Math.round(e.clientX - rect.left);
+        const y = Math.round(e.clientY - rect.top);
+        mouseX.set(x);
+        mouseY.set(y);
+        normX.set(((x / Math.max(1, rect.width)) - 0.5) * 2);
+        setCoords({ x, y });
+      }}
+      className={cx("relative overflow-hidden border-b border-white/[0.08] bg-[#050506]", className)}
+    >
+      <div className="geist-grid pointer-events-none absolute inset-0" />
+      <motion.svg
+        aria-hidden="true"
+        style={reduceMotion ? {} : { x: shiftX }}
+        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[1120px] -translate-x-1/2 opacity-40"
+        viewBox="0 0 1120 420"
+        fill="none"
+      >
+        <circle cx="560" cy="40" r="320" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+        <circle cx="560" cy="40" r="210" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 6" strokeWidth="1" />
+        <line x1="180" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+        <line x1="940" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+      </motion.svg>
+      {reduceMotion ? null : (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: spotlight }}
+        />
+      )}
+      <div className="pointer-events-none absolute right-6 top-4 hidden font-mono text-[10px] tracking-[0.14em] text-zinc-600 lg:block">
+        X {String(coords.x).padStart(4, "0")} · Y {String(coords.y).padStart(4, "0")} · 0.0MS
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function SpecularCell({
+  children,
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+}) {
+  const [pos, setPos] = useState({ x: 0, y: 0, active: false });
+
+  return (
+    <div
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        setPos({
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          active: true,
+        });
+      }}
+      onMouseLeave={() => setPos((s) => ({ ...s, active: false }))}
+      className={cx(
+        "relative overflow-hidden border-b border-r border-white/[0.08] bg-[#09090B] transition-colors duration-200 hover:bg-[#0C0C0F]",
+        className,
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-px transition-opacity duration-300"
+        style={{
+          opacity: pos.active ? 1 : 0,
+          background: `radial-gradient(320px circle at ${pos.x}px ${pos.y}px, rgba(255, 255, 255, 0.065), transparent 65%)`,
+        }}
+      />
+      <div className="relative z-[1] h-full">{children}</div>
+    </div>
+  );
+}
+
+export function KineticMaskLine({
+  children,
+  delay = 0,
+  className,
+}: {
+  readonly children: ReactNode;
+  readonly delay?: number;
+  readonly className?: string;
+}) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) {
+    return <span className={cx("inline-block", className)}>{children}</span>;
+  }
+
+  return (
+    <span className={cx("inline-block overflow-hidden align-bottom", className)}>
+      <motion.span
+        className="inline-block"
+        initial={{ y: "100%", opacity: 0 }}
+        animate={{ y: "0%", opacity: 1 }}
+        transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
 
 export function FadeUp({
   children,
@@ -20,10 +154,10 @@ export function FadeUp({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.55, delay, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
     >
       {children}
@@ -31,38 +165,22 @@ export function FadeUp({
   );
 }
 
-export function HairlineRule({ className }: { readonly className?: string }) {
-  const reduceMotion = useReducedMotion();
-
-  if (reduceMotion) {
-    return <div aria-hidden="true" className={cx("h-px w-full bg-[#141413]/12", className)} />;
-  }
-
+export function CrosshairCorners() {
   return (
-    <motion.div
-      aria-hidden="true"
-      initial={{ scaleX: 0.94, opacity: 0.6 }}
-      whileInView={{ scaleX: 1, opacity: 1 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-      className={cx("h-px w-full origin-left bg-[#141413]/12", className)}
-    />
-  );
-}
-
-export function SectionIndex({
-  index,
-  label,
-  className,
-}: {
-  readonly index: string;
-  readonly label: string;
-  readonly className?: string;
-}) {
-  return (
-    <p className={cx("font-mono text-[11px] uppercase tracking-[0.16em] text-[#8A877F]", className)}>
-      {index} / {label}
-    </p>
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[5px] -left-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-600"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[5px] -right-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-600"
+      >
+        +
+      </span>
+    </>
   );
 }
 

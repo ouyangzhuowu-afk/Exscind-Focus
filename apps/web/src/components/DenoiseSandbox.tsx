@@ -22,12 +22,20 @@ const SITE_HOST: Record<SandboxSiteId, string> = {
   xiaohongshu: "www.xiaohongshu.com/explore",
 };
 
+const SITE_RULE_SNIPPET: Record<SandboxSiteId, string> = {
+  bilibili: 'html[data-aegis-site="bilibili"] .bili-feed4 .feed-card { display: none !important }',
+  youtube: 'html[data-aegis-site="youtube"] ytd-rich-grid-renderer { display: none !important }',
+  zhihu: 'html[data-aegis-site="zhihu"] .Topstory-recommend { display: none !important }',
+  x: 'html[data-aegis-site="x"] [data-testid="primaryColumn"] section { display: none !important }',
+  xiaohongshu: 'html[data-aegis-site="xiaohongshu"] #exploreFeeds { display: none !important }',
+};
+
 const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
   bilibili: "text-[#FB7299]",
-  youtube: "text-[#DC2626]",
-  zhihu: "text-[#0066FF]",
-  x: "text-[#0F1419]",
-  xiaohongshu: "text-[#FF2442]",
+  youtube: "text-[#EF4444]",
+  zhihu: "text-[#3B82F6]",
+  x: "text-white",
+  xiaohongshu: "text-[#F43F5E]",
 };
 
 const EXTRA_SITES_ZH: Record<"zhihu" | "xiaohongshu", SiteCopy> = {
@@ -149,14 +157,14 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
       data-testid="denoise-sandbox"
       data-site={site}
       data-denoised={on ? "true" : "false"}
-      className="paper-plate relative mx-auto w-full overflow-hidden rounded-[12px]"
+      className="geist-surface relative mx-auto w-full overflow-hidden rounded-[14px]"
     >
-      {/* Editorial Browser Chrome */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#141413]/10 bg-[#F1EFE8] px-4 py-2.5">
+      {/* Top Browser Chrome */}
+      <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] bg-[#0A0A0C] px-4 py-2.5">
         <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#141413]/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#141413]/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-[#141413]/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         </div>
 
         <div
@@ -177,15 +185,15 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
                 aria-controls="sandbox-stage"
                 onClick={() => setSite(id)}
                 className={cx(
-                  "relative inline-flex shrink-0 items-center gap-1.5 rounded-[5px] px-3 py-1.5 text-[12px] font-medium transition-colors",
-                  selected ? "text-[#141413]" : "text-[#6E6C65] hover:text-[#141413]",
+                  "relative inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors",
+                  selected ? "text-white" : "text-zinc-400 hover:text-zinc-100",
                 )}
               >
                 {selected ? (
                   <motion.span
-                    layoutId="sandbox-tab-underline"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-x-2 bottom-0 h-[1.5px] bg-[#141413]"
+                    layoutId="sandbox-tab-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg border border-white/12 bg-white/[0.08]"
                   />
                 ) : null}
                 <SiteLogo
@@ -198,9 +206,9 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
           })}
         </div>
 
-        <div className="hidden items-center gap-2 rounded-[5px] border border-[#141413]/10 bg-[#FCFBF8] px-2.5 py-1 font-mono text-[11px] text-[#5C5A54] lg:flex">
+        <div className="hidden items-center gap-2 rounded-md border border-white/[0.08] bg-[#050506] px-2.5 py-1 font-mono text-[11px] text-zinc-400 lg:flex">
           <span
-            className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-[#2F5D4E]" : "bg-[#A45B2A]")}
+            className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-amber-400/90")}
             aria-hidden="true"
           />
           <span>{SITE_HOST[site]}</span>
@@ -208,10 +216,10 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
 
         <p className="hidden shrink-0 items-center gap-2 font-mono text-[11px] sm:flex">
           <span
-            className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-[#2F5D4E]" : "bg-[#A45B2A]")}
+            className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-amber-400/90")}
             aria-hidden="true"
           />
-          <span className={on ? "font-medium text-[#2F5D4E]" : "font-medium text-[#A45B2A]"}>
+          <span className={on ? "font-medium text-emerald-300" : "font-medium text-amber-300/90"}>
             {on ? copy.sandbox.active : copy.sandbox.exposed}
           </span>
         </p>
@@ -220,15 +228,15 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
       {/* Browser Stage */}
       <div id="sandbox-stage" role="tabpanel" aria-labelledby={`site-tab-${site}`} className="relative">
         {/* Preserved Search Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#141413]/[0.08] bg-[#FCFBF8] px-4 py-3">
-          <label className="mx-auto flex h-9 w-full max-w-xl items-center gap-2.5 rounded-[6px] border border-[#141413]/12 bg-white px-3 transition-colors focus-within:border-[#141413]/40">
-            <Search className="h-3.5 w-3.5 text-[#7A7770]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] bg-[#0B0B0E] px-4 py-3">
+          <label className="mx-auto flex h-9 w-full max-w-xl items-center gap-2.5 rounded-lg border border-white/10 bg-[#050506] px-3 transition-colors focus-within:border-white/35">
+            <Search className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
             <input
-              className="w-full bg-transparent text-[13px] text-[#141413] outline-none placeholder:text-[#8A877F]"
+              className="w-full bg-transparent text-[13px] text-zinc-100 outline-none placeholder:text-zinc-500"
               placeholder={current.search}
               aria-label={current.search}
             />
-            <span className="hidden rounded border border-[#141413]/10 bg-[#F6F4EE] px-1.5 py-0.5 font-mono text-[10px] text-[#7A7770] sm:inline">
+            <span className="hidden rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 sm:inline">
               ⌘K
             </span>
           </label>
@@ -236,30 +244,30 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
 
         <div className="grid min-h-[360px] md:grid-cols-[206px_minmax(0,1fr)]">
           {/* Preserved Left Subscriptions Sidebar */}
-          <aside className="border-b border-[#141413]/[0.08] bg-[#F6F4EE] p-4 text-left md:border-b-0 md:border-r">
-            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#8A877F]">
+          <aside className="border-b border-white/[0.06] bg-[#08080A] p-4 text-left md:border-b-0 md:border-r">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-zinc-500">
               {current.subsTitle}
             </p>
             <ul className="mt-3 space-y-1">
               {current.subs.map((item) => (
                 <li
                   key={item}
-                  className="flex items-center gap-2 rounded-[5px] px-2 py-1.5 text-[12.5px] font-medium text-[#272725] transition-colors hover:bg-[#141413]/[0.04]"
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12.5px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.05]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2F5D4E]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-5 flex items-center gap-2 rounded-[5px] border border-[#141413]/10 bg-[#FCFBF8] px-2.5 py-2 text-[12px] font-medium text-[#141413]">
-              <Bookmark className="h-3.5 w-3.5 text-[#2F5D4E]" aria-hidden="true" />
+            <p className="mt-5 flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[12px] font-medium text-zinc-100">
+              <Bookmark className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
               <span>{current.bookmarks}</span>
             </p>
           </aside>
 
-          {/* Interactive Draggable Razor-Blade Comparison Arena */}
-          <div className="relative min-h-[320px] overflow-hidden bg-white p-4 text-left">
-            {/* Layer A: Authentic Daylight Platform Noisy Feed */}
+          {/* Interactive Optical Blade Arena */}
+          <div className="relative min-h-[320px] overflow-hidden bg-[#050506] p-4 text-left">
+            {/* Layer A: Platform Noisy Feed */}
             <div
               className="noise-layer relative z-[1]"
               data-testid="noise-layer"
@@ -274,10 +282,10 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
               <PlatformNoiseView site={site} current={current} />
             </div>
 
-            {/* Layer B: Purified Calm Paper Portal Overlay */}
+            {/* Layer B: Purified Monochrome Calm Sanctuary */}
             <div
               className={cx(
-                "pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-[#F6F4EE] p-6",
+                "pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-[#070709] p-6",
                 split === 0 ? "opacity-0" : "opacity-100",
               )}
               style={
@@ -286,15 +294,15 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
                   : undefined
               }
             >
-              <div className="max-w-lg rounded-[8px] border border-[#141413]/12 bg-[#FCFBF8] p-6 text-center shadow-[0_12px_36px_-20px_rgba(20,20,19,0.12)]">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#141413]/12 bg-[#F6F4EE] px-3 py-1 font-mono text-[11px] font-medium text-[#2F5D4E]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2F5D4E]" aria-hidden="true" />
+              <div className="max-w-lg rounded-xl border border-white/12 bg-[#0D0D10] p-6 text-center shadow-[0_24px_64px_-24px_rgba(0,0,0,0.9)]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-medium text-zinc-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                   EXSCIND 静默入口
                 </span>
                 <p
                   data-state={on ? "on" : "off"}
                   aria-hidden={!on}
-                  className="calm-line mt-3 font-editorial text-[19px] leading-[1.6] text-[#141413]"
+                  className="calm-line mt-3 font-editorial text-[19px] leading-[1.6] text-zinc-100"
                 >
                   {copy.sandbox.calm}
                 </p>
@@ -302,7 +310,7 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
                   {current.subs.slice(0, 3).map((s) => (
                     <span
                       key={s}
-                      className="rounded-[5px] border border-[#141413]/12 bg-[#F6F4EE] px-2.5 py-1 text-[11.5px] text-[#3E3D39]"
+                      className="rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-zinc-300"
                     >
                       {s} →
                     </span>
@@ -311,20 +319,20 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
               </div>
             </div>
 
-            {/* Crisp 1px Surgical Ink Blade Divider */}
+            {/* Pure White 1px Optical Blade */}
             {split > 0 && split < 100 ? (
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 z-[3] w-px bg-[#141413]"
+                className="blade-line pointer-events-none absolute inset-y-0 z-[3] w-px"
                 style={{ left: `${split}%` }}
               >
-                <span className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#141413]/30 bg-[#FCFBF8] text-[#141413] shadow-sm">
+                <span className="absolute left-1/2 top-1/2 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-[#0A0A0C] text-white shadow-lg">
                   <MoveHorizontal className="h-3.5 w-3.5" />
                 </span>
               </div>
             ) : null}
 
-            {/* Invisible Range Slider for Smooth Drag + Keyboard Accessibility */}
+            {/* Smooth Drag + Keyboard Accessible Range Input */}
             <input
               type="range"
               min={0}
@@ -338,23 +346,31 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
         </div>
       </div>
 
+      {/* Live Rule Injection Telemetry Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#070709] px-5 py-2 font-mono text-[10.5px] text-zinc-500">
+        <code className="truncate text-zinc-400">{SITE_RULE_SNIPPET[site]}</code>
+        <span className={on ? "shrink-0 text-emerald-400" : "shrink-0 text-zinc-500"}>
+          {on ? "ACTIVE · 0.00ms" : "STANDBY"}
+        </span>
+      </div>
+
       {/* Surgical Control Dock */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#141413]/10 bg-[#F1EFE8] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] bg-[#0A0A0C] px-5 py-3.5">
         <div className="flex items-center gap-2.5 text-[12.5px]">
           <EyeOff
-            className={cx("h-4 w-4", on ? "text-[#2F5D4E]" : "text-[#A45B2A]")}
+            className={cx("h-4 w-4", on ? "text-emerald-400" : "text-amber-400/90")}
             aria-hidden="true"
           />
-          <span className={on ? "font-medium text-[#2F5D4E]" : "font-medium text-[#A45B2A]"}>
+          <span className={on ? "font-medium text-zinc-200" : "font-medium text-amber-300/90"}>
             {on ? copy.sandbox.trapsOn : copy.sandbox.trapsOff}
           </span>
-          <span className="hidden rounded-[4px] border border-[#141413]/12 bg-[#FCFBF8] px-2 py-0.5 font-mono text-[10.5px] text-[#5C5A54] md:inline">
+          <span className="hidden rounded border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10.5px] text-zinc-500 md:inline">
             ↔ 支持左右拖拽刀锋对比
           </span>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-[13px] font-medium text-[#141413]">{copy.sandbox.toggle}</span>
+          <span className="text-[13px] font-medium text-zinc-100">{copy.sandbox.toggle}</span>
           <button
             type="button"
             role="switch"
@@ -363,13 +379,13 @@ export function DenoiseSandbox({ copy }: DenoiseSandboxProps) {
             onClick={() => setSplit(on ? 0 : 100)}
             className={cx(
               "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors",
-              on ? "border-[#141413] bg-[#141413]" : "border-[#141413]/18 bg-[#D8D4C9]",
+              on ? "border-white bg-white" : "border-white/15 bg-zinc-800",
             )}
           >
             <span
               className={cx(
-                "block h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-                on ? "translate-x-5" : "translate-x-0",
+                "block h-4 w-4 rounded-full shadow-sm transition-transform",
+                on ? "translate-x-5 bg-black" : "translate-x-0 bg-white",
               )}
             />
           </button>

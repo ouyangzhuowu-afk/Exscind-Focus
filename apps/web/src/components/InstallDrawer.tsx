@@ -95,14 +95,14 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
       <button
         type="button"
         aria-label={guide.backdrop}
-        className="absolute inset-0 bg-[#141413]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-title"
-        className="relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[10px] border border-[#141413]/15 bg-[#FCFBF8] p-6 text-ink shadow-xl sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[10px]"
+        className="geist-surface relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[12px] border border-white/15 bg-[#0B0B0E] p-6 text-ink sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[12px]"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="install-title" className="text-[18px] text-ink" style={{ letterSpacing: "-0.025em" }}>
@@ -146,7 +146,7 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
             <a
               href={zipUrl}
               download="exscind-v1.0.0-beta.zip"
-              className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-sage px-4 text-center text-[14px] text-white"
+              className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-sage px-4 text-center text-[14px] text-white"
               onClick={() => setStarted(true)}
             >
               {guide.download}
@@ -155,7 +155,7 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
             <button
               type="button"
               disabled
-              className="inline-flex h-11 w-full items-center justify-center rounded-[8px] bg-sage px-4 text-center text-[14px] text-white disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-sage px-4 text-center text-[14px] text-white disabled:opacity-60"
             >
               {guide.download}
             </button>

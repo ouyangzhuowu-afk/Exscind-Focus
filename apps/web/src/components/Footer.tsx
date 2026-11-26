@@ -10,34 +10,34 @@ interface FooterProps {
 
 export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterProps) {
   return (
-    <footer className="bg-[#F6F4EE]">
-      <div className="mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-4 px-5 py-12 sm:px-8">
-        <p className="flex items-center gap-2.5 text-[#141413]">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#141413] text-[#F6F4EE]">
+    <footer className="bg-[#050506]">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-x border-white/[0.08] px-5 py-10 sm:px-8">
+        <p className="flex items-center gap-2.5 text-white">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] bg-white text-black">
             <BladeMark />
           </span>
-          <span className="font-mono text-[12px] font-medium tracking-[0.16em]">EXSCIND</span>
-          <span className="font-editorial text-[14px] text-[#5C5A54]">剔刃</span>
+          <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND</span>
+          <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
         </p>
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-          <a href="#privacy" className="text-[13px] text-[#5C5A54] transition-colors hover:text-[#141413]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a href="#privacy" className="text-[13px] text-zinc-500 transition-colors hover:text-white">
             {copy.footer.privacy}
           </a>
           {showUnbind ? (
             <button
               type="button"
               onClick={onUnbind}
-              className="text-[13px] text-[#5C5A54] transition-colors hover:text-[#141413]"
+              className="text-[13px] text-zinc-500 transition-colors hover:text-white"
             >
               {copy.footer.unbind}
             </button>
           ) : null}
-          <a href={REPO_URL} className="text-[13px] text-[#5C5A54] transition-colors hover:text-[#141413]">
+          <a href={REPO_URL} className="text-[13px] text-zinc-500 transition-colors hover:text-white">
             {copy.footer.github}
           </a>
           <a
             href={`${REPO_URL}/issues`}
-            className="text-[13px] text-[#5C5A54] transition-colors hover:text-[#141413]"
+            className="text-[13px] text-zinc-500 transition-colors hover:text-white"
           >
             {copy.footer.contact}
           </a>
