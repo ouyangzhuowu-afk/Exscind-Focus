@@ -328,6 +328,22 @@ describe("classifyUrl", () => {
       site: "douyin",
       route: "douyin.home",
     });
+    expect(classifyUrl("https://www.douyin.com/recommend")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/ai")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/playlet")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/minigame")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
     expect(classifyUrl("https://www.douyin.com/video/7300001234")).toEqual({
       site: "douyin",
       route: "douyin.video",

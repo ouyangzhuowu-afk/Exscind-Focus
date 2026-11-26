@@ -143,7 +143,7 @@ describe("options app", () => {
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
     fireEvent.click(screen.getByRole("button", { name: "新手指南" }));
     expect(screen.getByRole("heading", { name: "新人使用指南" })).toBeTruthy();
-    expect(screen.getByText(/抖音防滑切 & 直播间锁定/)).toBeTruthy();
+    expect(screen.getByText(/抖音整屏静默 & 防滑切/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /前往站点与场景细调/ }));
     expect(screen.getByRole("heading", { name: "站点与场景净化" })).toBeTruthy();
   });

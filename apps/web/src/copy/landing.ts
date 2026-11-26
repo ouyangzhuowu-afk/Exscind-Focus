@@ -115,6 +115,7 @@ export interface LandingCopy {
     readonly proFeatures: readonly string[];
   };
   readonly footer: {
+    readonly guide: string;
     readonly privacy: string;
     readonly unbind: string;
     readonly github: string;
@@ -331,13 +332,14 @@ const zhCN = {
     ],
   },
   footer: {
+    guide: "使用指南",
     privacy: "隐私白皮书",
     unbind: "自助解绑旧设备",
     github: "GitHub / 更新日志",
     contact: "联系反馈",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃（V1.0）",
+    title: "安装 Exscind 剔刃（V1.4 六站版）",
     lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费使用。",
     close: "关闭",
     backdrop: "关闭安装指引",
@@ -362,7 +364,7 @@ const zhCN = {
     copyEdge: "复制 Edge 的扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
-    download: "下载安装包（v1.0.0 .zip）",
+    download: "下载安装包（v1.4.0 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "校验码",
@@ -564,13 +566,14 @@ const enUS = {
     ],
   },
   footer: {
+    guide: "User Guide",
     privacy: "Privacy notes",
     unbind: "Unbind an old device",
     github: "GitHub / changelog",
     contact: "Feedback",
   },
   installGuide: {
-    title: "Install Exscind (V1.0)",
+    title: "Install Exscind (V1.4 Six-Site)",
     lead: "Before Chrome and Edge store review completes, install in about a minute. Every local feature is free to use.",
     close: "Close",
     backdrop: "Close the install guide",
@@ -595,7 +598,7 @@ const enUS = {
     copyEdge: "Copy the Edge extensions page",
     copied: "Copied",
     copyFailed: "Copy did not work. Select the address above and copy it yourself.",
-    download: "Download extension package (v1.0.0 .zip)",
+    download: "Download extension package (v1.4.0 .zip)",
     downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "Checksum",

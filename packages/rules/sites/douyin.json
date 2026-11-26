@@ -15,7 +15,7 @@
       "status": "active",
       "scope": "similar_path",
       "category": "home",
-      "routePattern": "^/(?:(?:jingxuan|discover|hot)(?:/.*)?)?$",
+      "routePattern": "^/(?:(?:jingxuan|recommend|discover|hot|ai(?:search)?|playlet|series|drama|(?:mini)?game)(?:/.*)?)?$",
       "hides": [
         "#slidelist",
         "[data-e2e='feed-active-video']",
@@ -189,8 +189,14 @@
       "hides": [
         "[data-e2e='douyin-navigation'] a[href='/']",
         "[data-e2e='douyin-navigation'] a[href*='/jingxuan']",
+        "[data-e2e='douyin-navigation'] a[href*='/recommend']",
         "[data-e2e='douyin-navigation'] a[href*='/discover']",
         "[data-e2e='douyin-navigation'] a[href*='/hot']",
+        "[data-e2e='douyin-navigation'] a[href*='/ai']",
+        "[data-e2e='douyin-navigation'] a[href*='/playlet']",
+        "[data-e2e='douyin-navigation'] a[href*='/series']",
+        "[data-e2e='douyin-navigation'] a[href*='/game']",
+        "[data-e2e='douyin-navigation'] a[href*='/minigame']",
         "[data-e2e='douyin-navigation'] a[href*='/vs']",
         "[data-e2e='douyin-navigation'] a[href*='live.douyin.com']",
         "[data-e2e='nav-red-dot']"
@@ -198,8 +204,14 @@
       "hideSelectors": [
         "[data-e2e='douyin-navigation'] a[href='/']",
         "[data-e2e='douyin-navigation'] a[href*='/jingxuan']",
+        "[data-e2e='douyin-navigation'] a[href*='/recommend']",
         "[data-e2e='douyin-navigation'] a[href*='/discover']",
         "[data-e2e='douyin-navigation'] a[href*='/hot']",
+        "[data-e2e='douyin-navigation'] a[href*='/ai']",
+        "[data-e2e='douyin-navigation'] a[href*='/playlet']",
+        "[data-e2e='douyin-navigation'] a[href*='/series']",
+        "[data-e2e='douyin-navigation'] a[href*='/game']",
+        "[data-e2e='douyin-navigation'] a[href*='/minigame']",
         "[data-e2e='douyin-navigation'] a[href*='/vs']",
         "[data-e2e='douyin-navigation'] a[href*='live.douyin.com']",
         "[data-e2e='nav-red-dot']"
@@ -216,7 +228,7 @@
         "[data-e2e='douyin-navigation'] a[href*='/friend']",
         "[data-e2e='douyin-navigation'] a[href*='/user/self']"
       ],
-      "selector": "[data-e2e='douyin-navigation'] a[href='/'], [data-e2e='douyin-navigation'] a[href*='/jingxuan'], [data-e2e='douyin-navigation'] a[href*='/discover'], [data-e2e='douyin-navigation'] a[href*='/hot'], [data-e2e='douyin-navigation'] a[href*='/vs'], [data-e2e='douyin-navigation'] a[href*='live.douyin.com'], [data-e2e='nav-red-dot']"
+      "selector": "[data-e2e='douyin-navigation'] a[href='/'], [data-e2e='douyin-navigation'] a[href*='/jingxuan'], [data-e2e='douyin-navigation'] a[href*='/recommend'], [data-e2e='douyin-navigation'] a[href*='/discover'], [data-e2e='douyin-navigation'] a[href*='/hot'], [data-e2e='douyin-navigation'] a[href*='/ai'], [data-e2e='douyin-navigation'] a[href*='/playlet'], [data-e2e='douyin-navigation'] a[href*='/series'], [data-e2e='douyin-navigation'] a[href*='/game'], [data-e2e='douyin-navigation'] a[href*='/minigame'], [data-e2e='douyin-navigation'] a[href*='/vs'], [data-e2e='douyin-navigation'] a[href*='live.douyin.com'], [data-e2e='nav-red-dot']"
     },
     {
       "id": "douyin.site.search",

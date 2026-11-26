@@ -62,14 +62,28 @@ function isDouyinLiveRoom(href: string): boolean {
   return parsed.hostname.toLowerCase() === "live.douyin.com" && normalizedPath(parsed) !== "/";
 }
 
-function isDouyinHall(href: string): boolean {
+function isDouyinWhitelistedPage(href: string): boolean {
   const parsed = parseUrl(href);
   if (!parsed) return false;
   const host = parsed.hostname.toLowerCase();
-  if (host === "creator.douyin.com") return false;
+  if (host === "creator.douyin.com") return true;
   const path = normalizedPath(parsed);
-  if (host === "live.douyin.com") return path === "/";
-  return path === "/channel" || path.startsWith("/channel/") || path === "/vs";
+  if (host === "live.douyin.com") return path !== "/";
+  if (hasDouyinModal(href)) return true;
+  return (
+    path === "/search" ||
+    path.startsWith("/search/") ||
+    path === "/video" ||
+    path.startsWith("/video/") ||
+    path === "/note" ||
+    path.startsWith("/note/") ||
+    path === "/follow" ||
+    path.startsWith("/follow/") ||
+    path === "/friend" ||
+    path.startsWith("/friend/") ||
+    path === "/user" ||
+    path.startsWith("/user/")
+  );
 }
 
 function isDouyinFollowOrFriend(href: string): boolean {
@@ -148,15 +162,55 @@ const SITE_PORTAL: Record<
   },
   douyin: {
     name: "抖音推荐流已静默",
-    subtitle: "已隐藏推荐瀑布流、热点榜与切集导流，顶部搜索、关注与个人主页完整保留。",
+    subtitle: "已屏蔽精选、推荐、AI抖音、短剧、小游戏与信息流广告；保留顶部搜索、关注、朋友与我的。",
     searchSelectors: "input[data-e2e='searchbar-input'], input[placeholder*='搜索']",
     links: [
-      { label: "我的关注", href: "/follow" },
-      { label: "我的主页", href: "/user/self" },
-      { label: "朋友动态", href: "/friend" },
+      { label: "关注", href: "/follow" },
+      { label: "朋友", href: "/friend" },
+      { label: "我的", href: "/user/self" },
     ],
   },
 };
+
+function douyinOverlayTitle(href: string): { name: string; subtitle: string } {
+  const parsed = parseUrl(href);
+  const host = parsed?.hostname.toLowerCase() ?? "";
+  const path = normalizedPath(parsed);
+  if (host === "live.douyin.com") {
+    return {
+      name: "抖音直播广场已静默",
+      subtitle: "已隐藏直播广场瀑布流并静音后台媒体，顶部搜索与直播间直达完整保留。",
+    };
+  }
+  if (path === "/playlet" || path.startsWith("/playlet/") || path === "/series" || path.startsWith("/series/") || path === "/drama" || path.startsWith("/drama/")) {
+    return {
+      name: "抖音短剧板块已静默",
+      subtitle: "已拦截短剧娱乐流并静音后台媒体，保留顶部搜索、关注、朋友与我的。",
+    };
+  }
+  if (path === "/game" || path.startsWith("/game/") || path === "/minigame" || path.startsWith("/minigame/")) {
+    return {
+      name: "抖音小游戏板块已静默",
+      subtitle: "已拦截小游戏娱乐入口与内容，保留顶部搜索、关注、朋友与我的。",
+    };
+  }
+  if (path === "/ai" || path.startsWith("/ai/") || path === "/aisearch" || path.startsWith("/aisearch/")) {
+    return {
+      name: "AI 抖音娱乐流已静默",
+      subtitle: "已屏蔽 AI 抖音娱乐入口，如需检索请使用顶部站内搜索框。",
+    };
+  }
+  if (path === "/channel" || path.startsWith("/channel/") || path === "/vs") {
+    return {
+      name: "抖音频道广场已静默",
+      subtitle: "已屏蔽频道与放映厅瀑布流，保留顶部搜索、关注、朋友与我的。",
+    };
+  }
+  return {
+    name: SITE_PORTAL.douyin.name,
+    subtitle: SITE_PORTAL.douyin.subtitle,
+  };
+}
 
 function portalCopy(doc: Document, site: SiteId, route: string): PortalCopy | null {
   const href = doc.defaultView?.location.href ?? "";
@@ -174,29 +228,24 @@ function portalCopy(doc: Document, site: SiteId, route: string): PortalCopy | nu
       pauseLabel: "临时查看这一页 15 分钟",
     };
   }
-  if (site === "douyin" && route === "douyin.section" && isDouyinHall(href)) {
-    const parsed = parseUrl(href);
-    const liveHall = parsed?.hostname.toLowerCase() === "live.douyin.com";
+  if (site === "douyin") {
+    if (isDouyinWhitelistedPage(href)) return null;
     const base = SITE_PORTAL.douyin;
+    const title = douyinOverlayTitle(href);
     return {
-      name: liveHall ? "抖音直播广场已静默" : "抖音频道广场已静默",
-      subtitle: liveHall
-        ? "已隐藏直播广场信息流，搜索与直播间直达完整保留。"
-        : "已隐藏频道与放映厅瀑布流，搜索、关注与个人主页完整保留。",
+      name: title.name,
+      subtitle: title.subtitle,
       searchSelectors: base.searchSelectors,
       links: base.links,
       pauseLabel: "临时查看这一页 15 分钟",
     };
-  }
-  if (site === "douyin" && route === "douyin.home" && hasDouyinModal(href)) {
-    return null;
   }
   if (!HOME_ROUTES.has(route) || !(site in SITE_PORTAL)) return null;
   const meta = SITE_PORTAL[site];
   return { ...meta, pauseLabel: "临时查看原首页 15 分钟" };
 }
 
-function portalCss(dark: boolean): string {
+function portalCss(dark: boolean, fullOverlay = false): string {
   const bg = dark ? "#09090B" : "#FFFFFF";
   const sub = dark ? "#121215" : "#F4F4F5";
   const border = dark ? "rgba(255,255,255,0.10)" : "#E4E4E7";
@@ -216,7 +265,7 @@ function portalCss(dark: boolean): string {
     }
     .wrap {
       max-width: 560px;
-      margin: 76px auto 48px;
+      ${fullOverlay ? "width: 100%; margin: 0 auto;" : "margin: 76px auto 48px;"}
       padding: 0 16px;
       box-sizing: border-box;
     }
@@ -361,6 +410,7 @@ function sendExtensionMessage<T>(message: unknown): Promise<T | null> {
 interface MediaSilenceState {
   active: boolean;
   observer: MutationObserver;
+  sweepTimer: number | null;
   onPlay: (event: Event) => void;
   originalMuted: WeakMap<HTMLMediaElement, boolean>;
 }
@@ -388,7 +438,12 @@ export function syncMediaSilence(doc: Document, shouldSilence: boolean): void {
     if (!state || !state.active) return;
     state.active = false;
     state.observer.disconnect();
+    if (state.sweepTimer !== null) {
+      (doc.defaultView ?? globalThis).clearInterval(state.sweepTimer);
+      state.sweepTimer = null;
+    }
     doc.removeEventListener("play", state.onPlay, true);
+    doc.removeEventListener("playing", state.onPlay, true);
     for (const el of doc.querySelectorAll<HTMLMediaElement>("[data-exscind-silenced='1']")) {
       const prevMuted = state.originalMuted.get(el);
       if (prevMuted !== undefined) {
@@ -405,7 +460,11 @@ export function syncMediaSilence(doc: Document, shouldSilence: boolean): void {
     const onPlay = (event: Event) => {
       if (!state?.active) return;
       const target = event.target;
-      if (target instanceof HTMLMediaElement || (typeof HTMLVideoElement !== "undefined" && target instanceof HTMLVideoElement) || (typeof HTMLAudioElement !== "undefined" && target instanceof HTMLAudioElement)) {
+      if (
+        target instanceof HTMLMediaElement ||
+        (typeof HTMLVideoElement !== "undefined" && target instanceof HTMLVideoElement) ||
+        (typeof HTMLAudioElement !== "undefined" && target instanceof HTMLAudioElement)
+      ) {
         silenceMediaElement(target, state);
       }
     };
@@ -415,16 +474,23 @@ export function syncMediaSilence(doc: Document, shouldSilence: boolean): void {
         silenceMediaElement(el, state);
       }
     });
-    state = { active: false, observer, onPlay, originalMuted };
+    state = { active: false, observer, sweepTimer: null, onPlay, originalMuted };
     mediaSilenceStates.set(doc, state);
   }
 
   if (!state.active) {
     state.active = true;
     doc.addEventListener("play", state.onPlay, true);
+    doc.addEventListener("playing", state.onPlay, true);
     if (doc.documentElement) {
       state.observer.observe(doc.documentElement, { childList: true, subtree: true });
     }
+    state.sweepTimer = (doc.defaultView ?? globalThis).setInterval(() => {
+      if (!state?.active) return;
+      for (const el of doc.querySelectorAll<HTMLMediaElement>("video, audio")) {
+        silenceMediaElement(el, state);
+      }
+    }, 500) as unknown as number;
   }
   for (const el of doc.querySelectorAll<HTMLMediaElement>("video, audio")) {
     silenceMediaElement(el, state);
@@ -524,6 +590,7 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
     state.mode = "off";
     if (state.attached) {
       win.removeEventListener("wheel", state.onWheel, true);
+      win.removeEventListener("mousewheel", state.onWheel as EventListener, true);
       win.removeEventListener("keydown", state.onKeyDown, true);
       state.attached = false;
     }
@@ -540,12 +607,20 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
       onWheel: (event: WheelEvent) => {
         if (!state || state.mode === "off") return;
         if (event.ctrlKey || event.metaKey) return;
-        if (Math.abs(event.deltaY) === 0) return;
-        if (hasScrollableSubContainerHeadroom(win, win.document, event.target, event.deltaY)) {
+        const rawDelta =
+          event.deltaY !== 0
+            ? event.deltaY
+            : ((event as unknown as { wheelDeltaY?: number; wheelDelta?: number }).wheelDeltaY ??
+              (event as unknown as { wheelDelta?: number }).wheelDelta ??
+              0);
+        if (Math.abs(rawDelta) === 0) return;
+        const deltaY = event.deltaY !== 0 ? event.deltaY : -rawDelta;
+        if (hasScrollableSubContainerHeadroom(win, win.document, event.target, deltaY)) {
           return;
         }
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
         showScrollLockToast(win, state);
       },
       onKeyDown: (event: KeyboardEvent) => {
@@ -561,6 +636,7 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
         }
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
         showScrollLockToast(win, state);
       },
     };
@@ -570,9 +646,182 @@ export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
   state.mode = mode;
   if (!state.attached) {
     win.addEventListener("wheel", state.onWheel, { capture: true, passive: false });
+    win.addEventListener("mousewheel", state.onWheel as EventListener, { capture: true, passive: false });
     win.addEventListener("keydown", state.onKeyDown, { capture: true });
     state.attached = true;
   }
+}
+
+const DOUYIN_SIDEBAR_PRUNE_LABEL = /^(?:精选|抖音精选|推荐|AI\s*抖音|短剧|小游戏|直播|放映厅|发现|热点|小剧场)$/;
+const DOUYIN_HEADER_PRUNE_LABEL = /^(?:充钻石|客户端|壁纸|下载客户端)$/;
+const DOUYIN_WHITELIST_LABEL = /^(?:关注|朋友|我的|通知|消息|投稿|私信|个人中心)$/;
+
+const prunedStyles = new WeakMap<HTMLElement, { display: string; priority: string }>();
+
+function firstLineLabel(el: Element): string {
+  const raw = (el.textContent ?? "").trim();
+  if (!raw) return "";
+  const first = raw.split(/\r?\n/)[0]?.trim() ?? "";
+  return first.replace(/\s+/g, " ").replace(/[0-9]+[+]?$/, "").trim();
+}
+
+function isProtectedDouyinNode(el: Element): boolean {
+  if (el.id === HOST_ID || el.id === TOAST_HOST_ID || el.closest(`#${HOST_ID}`)) return true;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "HTML" || tag === "BODY") return true;
+  if (el.querySelector("input[data-e2e='searchbar-input'], a[href*='/follow'], a[href*='/friend'], a[href*='/user/self']")) {
+    return true;
+  }
+  if (el instanceof HTMLAnchorElement) {
+    const href = el.getAttribute("href") ?? "";
+    if (href.includes("/follow") || href.includes("/friend") || href.includes("/user/self") || href.includes("/search")) {
+      return true;
+    }
+  }
+  const label = firstLineLabel(el);
+  return DOUYIN_WHITELIST_LABEL.test(label);
+}
+
+function containsProtectedLabel(el: Element): boolean {
+  if (isProtectedDouyinNode(el)) return true;
+  for (const child of el.querySelectorAll("a, button, span, div, p")) {
+    if (isProtectedDouyinNode(child)) return true;
+  }
+  return false;
+}
+
+function markPruned(el: HTMLElement): void {
+  if (el.getAttribute("data-exscind-pruned") === "1") return;
+  prunedStyles.set(el, {
+    display: el.style.getPropertyValue("display"),
+    priority: el.style.getPropertyPriority("display"),
+  });
+  el.setAttribute("data-exscind-pruned", "1");
+  el.style.setProperty("display", "none", "important");
+}
+
+function liftSinglePillContainer(el: HTMLElement, maxHeight: number, maxWidth: number): HTMLElement {
+  let current: HTMLElement = el;
+  const baseTextLen = (el.textContent ?? "").trim().length;
+  for (let depth = 0; depth < 3; depth += 1) {
+    const parent = current.parentElement;
+    if (!parent) break;
+    const pTag = parent.tagName;
+    if (pTag === "BODY" || pTag === "HTML" || pTag === "NAV" || pTag === "ASIDE" || pTag === "HEADER" || pTag === "MAIN") {
+      break;
+    }
+    if (parent.getAttribute("data-e2e") === "douyin-navigation") break;
+    if (containsProtectedLabel(parent)) break;
+    const rect = parent.getBoundingClientRect();
+    if (rect.height > 0 && (rect.height > maxHeight || rect.width > maxWidth)) break;
+    const pText = (parent.textContent ?? "").trim();
+    if (pText.length > baseTextLen + 20) break;
+    current = parent;
+  }
+  return current;
+}
+
+export function syncDouyinChromePrune(doc: Document, shouldPrune: boolean): void {
+  if (!shouldPrune) {
+    for (const el of doc.querySelectorAll<HTMLElement>("[data-exscind-pruned='1']")) {
+      const prev = prunedStyles.get(el);
+      if (prev && prev.display) {
+        el.style.setProperty("display", prev.display, prev.priority);
+      } else {
+        el.style.removeProperty("display");
+      }
+      el.removeAttribute("data-exscind-pruned");
+    }
+    return;
+  }
+
+  for (const selector of [
+    "[data-e2e='video-switch-next-area']",
+    "[data-e2e='video-switch-prev-area']",
+    "[data-e2e='live-switch-prev']",
+    "[data-e2e='live-switch-next']",
+    "[data-e2e='live-slide-guide']",
+    ".xgplayer-playswitch-prev",
+    ".xgplayer-playswitch-next",
+    "[aria-label='上一个']",
+    "[aria-label='下一个']",
+  ]) {
+    for (const el of doc.querySelectorAll<HTMLElement>(selector)) {
+      if (!isProtectedDouyinNode(el)) markPruned(el);
+    }
+  }
+
+  const navRoot = doc.querySelector("[data-e2e='douyin-navigation']");
+  for (const el of doc.querySelectorAll<HTMLElement>("a, button, [role='link'], [role='menuitem'], [role='tab'], li, div, span")) {
+    if (el.getAttribute("data-exscind-pruned") === "1") continue;
+    if (isProtectedDouyinNode(el)) continue;
+
+    const rawText = (el.textContent ?? "").trim();
+    if (!rawText || rawText.length > 48) continue;
+
+    const rect = el.getBoundingClientRect();
+    const hasLayout = rect.width > 0 && rect.height > 0;
+
+    // 1) Bottom-left download APP promo box
+    if (rawText.includes("下载 APP") || rawText.includes("下载App") || rawText.includes("手机随时看更方便")) {
+      if (el.children.length <= 4 && !containsProtectedLabel(el)) {
+        if (!hasLayout || (rect.left < 280 && rect.width <= 260 && rect.height <= 220)) {
+          markPruned(liftSinglePillContainer(el, 220, 260));
+          continue;
+        }
+      }
+    }
+
+    const label = firstLineLabel(el);
+    if (!label) continue;
+
+    // 2) Top-right header noise (充钻石, 客户端, 壁纸)
+    if (DOUYIN_HEADER_PRUNE_LABEL.test(label) && !containsProtectedLabel(el)) {
+      const inHeader = Boolean(el.closest("header")) || (hasLayout ? rect.top < 100 && rect.width < 160 : el.children.length <= 2);
+      if (inHeader) {
+        markPruned(liftSinglePillContainer(el, 68, 160));
+        continue;
+      }
+    }
+
+    // 3) Left sidebar entertainment entries (精选, 推荐, AI抖音, 短剧, 小游戏, 直播, 放映厅)
+    if (DOUYIN_SIDEBAR_PRUNE_LABEL.test(label) && !containsProtectedLabel(el)) {
+      const inNav =
+        Boolean(navRoot?.contains(el)) ||
+        Boolean(el.closest("nav, aside")) ||
+        (hasLayout ? rect.left < 260 && rect.width <= 250 && rect.height <= 72 : el.children.length <= 3);
+      if (inNav) {
+        markPruned(liftSinglePillContainer(el, 68, 250));
+      }
+    }
+  }
+}
+
+function applyDouyinOverlayStyle(doc: Document, host: HTMLElement, dark: boolean, href: string): void {
+  const parsed = parseUrl(href);
+  const liveHost = parsed?.hostname.toLowerCase() === "live.douyin.com";
+  const win = doc.defaultView;
+  const searchEl = doc.querySelector("input[data-e2e='searchbar-input'], input[placeholder*='搜索']");
+  const searchRect = searchEl?.getBoundingClientRect();
+  const top =
+    searchRect && searchRect.height > 0 && searchRect.bottom > 0 && searchRect.bottom < 120
+      ? Math.max(56, Math.min(110, Math.round(searchRect.bottom + 14)))
+      : 72;
+
+  let left = 0;
+  if (!liveHost && (win?.innerWidth ?? 1280) >= 640) {
+    const navEl =
+      doc.querySelector("[data-e2e='douyin-navigation']") ??
+      doc.querySelector("a[href*='/follow']")?.closest("nav, aside") ??
+      null;
+    const navRect = navEl?.getBoundingClientRect();
+    left =
+      navRect && navRect.width > 40 && navRect.width <= 240 && navRect.left <= 40
+        ? Math.max(0, Math.min(220, Math.round(navRect.right)))
+        : 172;
+  }
+
+  host.style.cssText = `position:fixed;top:${top}px;left:${left}px;right:0;bottom:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-y:auto;box-sizing:border-box;background:${dark ? "#09090B" : "#FAFAFA"};`;
 }
 
 function douyinLockMode(
@@ -602,13 +851,14 @@ export function syncPortal(doc: Document): void {
   const catHome = root.getAttribute("data-aegis-cat-home") === "1";
   const catSidebar = root.getAttribute("data-aegis-cat-sidebar") === "1";
   const catSection = root.getAttribute("data-aegis-cat-section") === "1";
+  const catNav = root.getAttribute("data-aegis-cat-nav") === "1";
   const route = root.getAttribute("data-aegis-route") ?? "";
   const site = (root.getAttribute("data-aegis-site") ?? "") as SiteId;
   const href = doc.defaultView?.location.href ?? "";
   const path = pagePath(href);
   const hall =
     (site === "xiaohongshu" && XHS_HALLS.has(path)) ||
-    (site === "douyin" && route === "douyin.section" && isDouyinHall(href));
+    (site === "douyin" && route === "douyin.section" && !isDouyinWhitelistedPage(href));
 
   const existing = doc.getElementById(HOST_ID);
   const xFollowingActive =
@@ -623,6 +873,7 @@ export function syncPortal(doc: Document): void {
   const meta = portalCopy(doc, site, route);
   const showPortal = active && categoryOn && meta !== null && !xFollowingActive;
 
+  syncDouyinChromePrune(doc, site === "douyin" && active && catNav);
   syncMediaSilence(doc, site === "douyin" && showPortal);
   if (doc.defaultView) {
     syncScrollSwitchLock(
@@ -646,12 +897,24 @@ export function syncPortal(doc: Document): void {
     body.appendChild(host);
   }
 
-  const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
   const dark = isDarkPage(doc);
+  if (site === "douyin") {
+    applyDouyinOverlayStyle(doc, host, dark, href);
+  } else {
+    host.style.cssText = "";
+  }
+
+  const renderKey = `${site}:${route}:${meta.name}:${dark ? 1 : 0}`;
+  if (existing && existing.getAttribute("data-exscind-key") === renderKey) {
+    return;
+  }
+  host.setAttribute("data-exscind-key", renderKey);
+
+  const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
 
   shadow.innerHTML = "";
   const style = doc.createElement("style");
-  style.textContent = portalCss(dark);
+  style.textContent = portalCss(dark, site === "douyin");
 
   const wrap = doc.createElement("div");
   wrap.className = "wrap";
@@ -745,7 +1008,42 @@ export function startPortal(win: Window): void {
   }
   flagged.__exscindPortal = true;
 
-  const run = () => syncPortal(win.document);
+  let bodyObserver: MutationObserver | null = null;
+  let scheduled = false;
+
+  const ensureBodyObserver = () => {
+    const root = win.document.documentElement;
+    const want =
+      root.getAttribute("data-aegis-site") === "douyin" &&
+      root.getAttribute("data-aegis-active") === "1";
+    if (!want) {
+      if (bodyObserver) {
+        bodyObserver.disconnect();
+        bodyObserver = null;
+      }
+      return;
+    }
+    if (bodyObserver || !win.document.body) return;
+    bodyObserver = new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      const tick = () => {
+        scheduled = false;
+        syncPortal(win.document);
+      };
+      if (typeof win.requestAnimationFrame === "function") {
+        win.requestAnimationFrame(tick);
+      } else {
+        win.setTimeout(tick, 16);
+      }
+    });
+    bodyObserver.observe(win.document.body, { childList: true, subtree: true });
+  };
+
+  const run = () => {
+    syncPortal(win.document);
+    ensureBodyObserver();
+  };
   if (win.document.body) {
     run();
   } else {
@@ -760,15 +1058,21 @@ export function startPortal(win: Window): void {
       "data-aegis-cat-home",
       "data-aegis-cat-sidebar",
       "data-aegis-cat-section",
+      "data-aegis-cat-nav",
       "data-aegis-route",
       "data-aegis-site",
     ],
+  });
+  win.addEventListener("resize", () => {
+    if (win.document.documentElement.getAttribute("data-aegis-site") === "douyin") {
+      syncPortal(win.document);
+    }
   });
   let href = win.location.href;
   win.setInterval(() => {
     if (win.location.href === href) return;
     href = win.location.href;
-    syncPortal(win.document);
+    run();
   }, 500);
 }
 

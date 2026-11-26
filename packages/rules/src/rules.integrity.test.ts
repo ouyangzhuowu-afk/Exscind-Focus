@@ -56,7 +56,7 @@ const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   ],
   "xiaohongshu.site.nav": ["/", "/explore"],
   "xiaohongshu.site.search": ["/", "/explore/64f0aabbccdd"],
-  "douyin.home": ["/", "/jingxuan", "/discover", "/hot"],
+  "douyin.home": ["/", "/jingxuan", "/recommend", "/discover", "/hot", "/ai", "/playlet", "/series", "/minigame"],
   "douyin.video": ["/video/7300001", "/note/7300002"],
   "douyin.search": ["/search/aegis"],
   "douyin.section": ["/channel/300201", "/vs", "/follow", "/friend", "/user/abc", "/", "/123456"],

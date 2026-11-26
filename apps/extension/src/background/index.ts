@@ -5,7 +5,7 @@ import {
   type FocusLockState,
   type PageRouteId,
 } from "@aegis/core";
-import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
+import { BUNDLED_RULES_MANIFEST, classifyUrl } from "@aegis/rules";
 import { scheduleAlarms } from "./alarms";
 import { handleCommand } from "./commands";
 import type { CommandContext, CommandOutcome, GuardAttention } from "./commands";
@@ -308,7 +308,20 @@ const PORTAL_HOME_ROUTES = new Set([
   "douyin.section",
 ]);
 
+function ensurePortalInjected(tabId: number | undefined, route: string | null | undefined): Promise<void> {
+  if (tabId === undefined || !route || !PORTAL_HOME_ROUTES.has(route)) return Promise.resolve();
+  return chrome.scripting
+    .executeScript({ target: { tabId }, files: ["portal.js"] })
+    .then(() => undefined)
+    .catch(() => undefined);
+}
+
 function install(): void {
+  chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo.status !== "complete" || !tab.url) return;
+    const classified = classifyUrl(tab.url);
+    if (classified) void ensurePortalInjected(tabId, classified.route);
+  });
   chrome.runtime.onInstalled.addListener((details) => {
     void enqueueStateOp(async () => {
       const nowMs = Date.now();
@@ -351,14 +364,14 @@ function install(): void {
         if (message.type === "set-all-sites") {
           await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
         }
-        if (
-          message.type === "purified-view" &&
-          PORTAL_HOME_ROUTES.has(message.route) &&
-          sender.tab?.id !== undefined
-        ) {
-          await chrome.scripting
-            .executeScript({ target: { tabId: sender.tab.id }, files: ["portal.js"] })
-            .catch(() => undefined);
+        const portalRoute =
+          message.type === "purified-view"
+            ? message.route
+            : message.type === "intent-check"
+              ? classifyUrl(message.url)?.route
+              : null;
+        if (portalRoute) {
+          await ensurePortalInjected(sender.tab?.id, portalRoute);
         }
         if (outcome.closeTab && sender.tab?.id !== undefined) {
           await chrome.tabs.remove(sender.tab.id);

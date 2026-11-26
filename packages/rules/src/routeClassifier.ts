@@ -113,7 +113,12 @@ function classifyDouyin(hostname: string, pathname: string): string {
   if (segment(pathname, "/search") !== undefined) return "search";
   const vid = segment(pathname, "/video") ?? segment(pathname, "/note");
   if (vid && /^[0-9]+$/.test(vid)) return "video";
-  if (/^(?:www\.)?douyin\.com$/.test(hostname) && /^\/(?:(?:jingxuan|discover|hot)(?:\/.*)?)?$/.test(pathname)) {
+  if (
+    /^(?:www\.)?douyin\.com$/.test(hostname) &&
+    /^\/(?:(?:jingxuan|recommend|discover|hot|ai(?:search)?|playlet|series|drama|(?:mini)?game)(?:\/.*)?)?$/.test(
+      pathname,
+    )
+  ) {
     return "home";
   }
   return "section";

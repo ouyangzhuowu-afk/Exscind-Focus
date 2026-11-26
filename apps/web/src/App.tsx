@@ -4,6 +4,7 @@ import { landingFor } from "./copy/landing";
 import { FeatureBento } from "./components/FeatureBento";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
+import { GuideSection } from "./components/GuideSection";
 import { Hero } from "./components/Hero";
 import { InstallDrawer } from "./components/InstallDrawer";
 import { Navbar } from "./components/Navbar";
@@ -41,6 +42,7 @@ export function App() {
         <Hero copy={copy} onOpenInstall={openInstall} />
         <FeatureBento locale={locale} />
         <FocusShowcase copy={copy} locale={locale} />
+        <GuideSection locale={locale} onOpenInstall={openInstall} />
         <PrivacySection copy={copy} />
         <PricingSection copy={copy} region={region} onRegion={setRegion} showBeta={beta} onOpenInstall={openInstall} />
       </main>

@@ -547,8 +547,14 @@ const FIXTURES: Record<string, string> = {
     <nav data-e2e="douyin-navigation">
       <a href="/" data-fixture="hide">Home</a>
       <a href="/jingxuan" data-fixture="hide">Jingxuan</a>
+      <a href="/recommend" data-fixture="hide">Recommend</a>
       <a href="/discover" data-fixture="hide">Discover</a>
       <a href="/hot" data-fixture="hide">Hot</a>
+      <a href="/ai" data-fixture="hide">AI</a>
+      <a href="/playlet" data-fixture="hide">Playlet</a>
+      <a href="/series" data-fixture="hide">Series</a>
+      <a href="/game" data-fixture="hide">Game</a>
+      <a href="/minigame" data-fixture="hide">MiniGame</a>
       <a href="/vs" data-fixture="hide">VS</a>
       <a href="https://live.douyin.com/" data-fixture="hide">Live</a>
       <span data-e2e="nav-red-dot" data-fixture="hide"></span>

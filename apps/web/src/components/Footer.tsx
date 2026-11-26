@@ -18,6 +18,9 @@ export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterP
           <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
         </a>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a href="#guide" className="text-[13px] text-zinc-500 transition-colors hover:text-white">
+            {copy.footer.guide}
+          </a>
           <a href="#privacy" className="text-[13px] text-zinc-500 transition-colors hover:text-white">
             {copy.footer.privacy}
           </a>

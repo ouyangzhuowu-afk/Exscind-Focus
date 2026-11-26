@@ -89,10 +89,28 @@ html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [d
 html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/jingxuan'] {
   display: none !important;
 }
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/recommend'] {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/discover'] {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/hot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/ai'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/playlet'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/series'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/game'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/minigame'] {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/vs'] {

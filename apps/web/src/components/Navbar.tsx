@@ -16,6 +16,7 @@ export function Navbar({ copy, locale, onLocale, onOpenInstall }: NavbarProps) {
     { href: "#sandbox", label: copy.nav.sandbox },
     { href: "#features", label: locale === "zh-CN" ? "核心架构" : "Architecture" },
     { href: "#method", label: copy.nav.method },
+    { href: "#guide", label: copy.footer.guide },
     { href: "#privacy", label: copy.nav.privacy },
     { href: "#pricing", label: copy.nav.pricing },
   ] as const;

@@ -145,7 +145,7 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
           {zipReady ? (
             <a
               href={zipUrl}
-              download="exscind-v1.0.0.zip"
+              download="exscind-v1.4.0.zip"
               className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-4 text-center text-[14px] font-medium text-black hover:bg-zinc-200"
               onClick={() => setStarted(true)}
             >

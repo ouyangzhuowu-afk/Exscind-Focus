@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { syncPortal } from "./portal";
+import { syncDouyinChromePrune, syncPortal } from "./portal";
 
 function setTestUrl(url: string): void {
   const happy = (window as unknown as { happyDOM?: { setURL: (next: string) => void } }).happyDOM;
@@ -18,8 +18,10 @@ describe("calm home portal", () => {
     root.removeAttribute("data-aegis-cat-home");
     root.removeAttribute("data-aegis-cat-sidebar");
     root.removeAttribute("data-aegis-cat-section");
+    root.removeAttribute("data-aegis-cat-nav");
     root.removeAttribute("data-aegis-route");
     root.removeAttribute("data-aegis-site");
+    syncDouyinChromePrune(document, false);
     setTestUrl("https://www.bilibili.com/");
     syncPortal(document);
   });
@@ -258,5 +260,71 @@ describe("calm home portal", () => {
     const userWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
     document.body.dispatchEvent(userWheel);
     expect(userWheel.defaultPrevented).toBe(false);
+  });
+
+  it("mounts fixed calm overlay on /jingxuan, /playlet, /minigame, /ai and prunes sidebar distraction pills without hiding 关注/朋友/我的", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-aegis-active", "1");
+    root.setAttribute("data-aegis-cat-home", "1");
+    root.setAttribute("data-aegis-cat-nav", "1");
+    root.setAttribute("data-aegis-site", "douyin");
+    root.setAttribute("data-aegis-route", "douyin.home");
+
+    document.body.innerHTML = `
+      <header>
+        <input data-e2e="searchbar-input" />
+        <div><a href="/diamond">充钻石</a></div>
+        <div><button type="button">壁纸</button></div>
+      </header>
+      <aside>
+        <nav data-e2e="douyin-navigation">
+          <div id="pill-jingxuan"><a href="/jingxuan"><span>精选</span></a></div>
+          <div id="pill-recommend"><div role="link">推荐</div></div>
+          <div id="pill-ai"><div role="link">AI抖音</div></div>
+          <div id="pill-follow"><a href="/follow">关注 99+</a></div>
+          <div id="pill-friend"><a href="/friend">朋友 18</a></div>
+          <div id="pill-mine"><a href="/user/self">我的</a></div>
+          <div id="pill-playlet"><div role="link">短剧</div></div>
+          <div id="pill-minigame"><div role="link">小游戏</div></div>
+        </nav>
+        <div id="promo-download">
+          <span>抖音精选</span>
+          <span>手机随时看更方便</span>
+          <button type="button">下载 APP</button>
+        </div>
+      </aside>
+    `;
+
+    for (const [url, expectText] of [
+      ["https://www.douyin.com/jingxuan", "抖音推荐流已静默"],
+      ["https://www.douyin.com/playlet", "抖音短剧板块已静默"],
+      ["https://www.douyin.com/minigame", "抖音小游戏板块已静默"],
+      ["https://www.douyin.com/ai", "AI 抖音娱乐流已静默"],
+    ] as const) {
+      setTestUrl(url);
+      syncPortal(document);
+      const host = document.getElementById("exscind-calm-portal") as HTMLElement | null;
+      expect(host, url).not.toBeNull();
+      expect(host?.style.position).toBe("fixed");
+      expect(host?.shadowRoot?.textContent).toContain(expectText);
+    }
+
+    for (const id of ["pill-jingxuan", "pill-recommend", "pill-ai", "pill-playlet", "pill-minigame", "promo-download"]) {
+      const node = document.getElementById(id) as HTMLElement;
+      expect(node.getAttribute("data-exscind-pruned"), id).toBe("1");
+      expect(node.style.display, id).toBe("none");
+    }
+    for (const id of ["pill-follow", "pill-friend", "pill-mine"]) {
+      const node = document.getElementById(id) as HTMLElement;
+      expect(node.hasAttribute("data-exscind-pruned"), id).toBe(false);
+      expect(node.style.display, id).not.toBe("none");
+    }
+
+    // Restores pruned items cleanly when toggled off
+    root.setAttribute("data-aegis-active", "0");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")).toBeNull();
+    expect((document.getElementById("pill-playlet") as HTMLElement).hasAttribute("data-exscind-pruned")).toBe(false);
+    expect((document.getElementById("pill-playlet") as HTMLElement).style.display).toBe("");
   });
 });
