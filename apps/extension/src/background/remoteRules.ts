@@ -32,9 +32,12 @@ export function compileRemoteManifest(input: unknown): RemoteRulePack {
   };
 }
 
-export async function fetchRemoteRules(fetchImpl: typeof fetch): Promise<RemoteRulePack | null> {
+export async function fetchRemoteRules(
+  fetchImpl: typeof fetch,
+  timeoutMs = 4000,
+): Promise<RemoteRulePack | null> {
   try {
-    const response = await fetchImpl(RULES_URL);
+    const response = await fetchImpl(RULES_URL, { signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) return null;
     const json: unknown = await response.json();
     return compileRemoteManifest(json);

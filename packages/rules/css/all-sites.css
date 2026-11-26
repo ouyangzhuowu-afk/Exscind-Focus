@@ -438,6 +438,12 @@ html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-sectio
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .feeds-page .feeds-container {
   display: none !important;
 }
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] #redFeeds {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-section="1"][data-aegis-route="xiaohongshu.section"] .xhs-live-list-container {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-nav="1"] .bottom-channel {
   display: none !important;
 }

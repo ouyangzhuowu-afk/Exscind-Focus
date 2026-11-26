@@ -287,6 +287,7 @@ const PORTAL_HOME_ROUTES = new Set([
   "zhihu.home",
   "x.home",
   "xiaohongshu.explore",
+  "xiaohongshu.section",
 ]);
 
 function install(): void {

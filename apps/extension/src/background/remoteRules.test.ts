@@ -106,5 +106,21 @@ describe("remote rule compilation", () => {
       throw new Error("offline");
     });
     expect(thrown).toBeNull();
+
+    const hung = await fetchRemoteRules(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          const signal = init?.signal;
+          if (!signal) {
+            reject(new Error("missing signal"));
+            return;
+          }
+          signal.addEventListener("abort", () => {
+            reject(new DOMException("The operation was aborted", "AbortError"));
+          });
+        }),
+      20,
+    );
+    expect(hung).toBeNull();
   });
 });

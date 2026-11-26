@@ -45,7 +45,14 @@ const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   "x.site.sidebar": ["/", "/home", "/alice"],
   "x.site.nav": ["/", "/explore"],
   "x.site.search": ["/", "/home"],
-  "xiaohongshu.section": ["/discovery/foo", "/board/1", "/user/profile/abc", "/notification"],
+  "xiaohongshu.section": [
+    "/discovery/foo",
+    "/board/1",
+    "/user/profile/abc",
+    "/notification",
+    "/red_video",
+    "/livelist",
+  ],
   "xiaohongshu.site.nav": ["/", "/explore"],
   "xiaohongshu.site.search": ["/", "/explore/64f0aabbccdd"],
 };
@@ -111,6 +118,8 @@ const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
     ".bottom-channel",
     ".side-nav",
     ".user-page",
+    "#redFeeds",
+    ".xhs-live-list-container",
   ],
 };
 
