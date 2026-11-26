@@ -117,7 +117,7 @@ const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
 describe("bundled declarative rules", () => {
   it("ships schema v1 for the five preset sites", () => {
     expect(BUNDLED_RULES_MANIFEST.schemaVersion).toBe(1);
-    expect(BUNDLED_RULES_MANIFEST.version).toBe("1.0.0");
+    expect(BUNDLED_RULES_MANIFEST.version).toBe("1.2.0");
     expect(BUNDLED_RULES_MANIFEST.sites.map((site) => site.siteId)).toEqual([
       ...SITE_FILES,
     ]);
@@ -145,7 +145,7 @@ describe("bundled declarative rules", () => {
       for (const rule of rules) {
         expect(rule.hides.length, rule.id).toBeGreaterThan(0);
         expect(rule.preserves.length, rule.id).toBeGreaterThan(0);
-        expect(rule.version).toBe("1.0.0");
+        expect(rule.version).toBe("1.2.0");
         expect(rule.status).toBe("active");
         expect(rule.id.length).toBeGreaterThan(0);
       }

@@ -122,8 +122,8 @@ test("purifies, records the ledger, and blocks telemetry while offline", async (
 test("records no unapproved upload across purified pages and extension pages", async () => {
   const popup = await context.newPage();
   await popup.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
-  await expect(popup.getByText("V1.0 公开测试版 · 全部本地能力免费体验")).toBeVisible();
-  await expect(popup.getByText("V1.0 public beta · All local capabilities are free to try")).toBeVisible();
+  await expect(popup.getByText("V1.2 公开测试版 · 全部本地能力免费体验")).toBeVisible();
+  await expect(popup.getByText("V1.2 public beta · All local capabilities are free to try")).toBeVisible();
   await expect(popup.getByRole("button", { name: "开启专注锁" }).or(popup.getByRole("button", { name: "临时解锁" }))).toBeVisible();
   const checkbox = popup.getByRole("checkbox");
   if (await checkbox.count()) {

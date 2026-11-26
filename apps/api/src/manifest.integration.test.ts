@@ -122,7 +122,7 @@ describe("GET /v1/rules/manifest.json", () => {
     for (let index = 1; index <= 10; index += 1) {
       const accepted = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
         ruleId: "x.home",
-        ruleVersion: "1.0.0",
+        ruleVersion: YOUTUBE_HOME_RULE_V1,
         dayBucket: dayBucket(index),
       }), feedbackIp(index));
       expect(accepted.status).toBe(200);
@@ -133,7 +133,7 @@ describe("GET /v1/rules/manifest.json", () => {
     expect(xHome).toHaveLength(1);
     expect(xHome[0]?.status).toBe("degraded");
     expect(xHome[0]?.page).toBe("x.home");
-    expect(xHome[0]?.version).toBe("1.0.0");
+    expect(xHome[0]?.version).toBe(YOUTUBE_HOME_RULE_V1);
   });
 
   it("drops rules that carry executable CSS or markup", async () => {

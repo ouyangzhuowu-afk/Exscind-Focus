@@ -4,7 +4,7 @@ import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
 /** Route id the extension sends on pause (classifyUrl → page route). */
 export const YOUTUBE_HOME_RULE_ID = "youtube.home";
 /** Per-rule version in the bundled / empty-KV seed (matches extension ruleVersion). */
-export const YOUTUBE_HOME_RULE_V1 = "1.0.0";
+export const YOUTUBE_HOME_RULE_V1 = "1.2.0";
 /** Stand-in for a published successor version in clean-window tests. */
 export const YOUTUBE_HOME_RULE_V2 = "2.0.0";
 
