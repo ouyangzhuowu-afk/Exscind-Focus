@@ -7,6 +7,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/dist/**",
       "**/coverage/**",
+      "release/**",
       "pnpm-lock.yaml",
       "apps/extension/public/**",
       "scripts/**",

@@ -231,4 +231,32 @@ describe("calm home portal", () => {
     document.body.dispatchEvent(freeWheel);
     expect(freeWheel.defaultPrevented).toBe(false);
   });
+
+  it("locks wheel and arrow keys on Douyin /follow and /friend while keeping /user/* scrollable", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-aegis-active", "1");
+    root.setAttribute("data-aegis-cat-section", "1");
+    root.setAttribute("data-aegis-site", "douyin");
+    root.setAttribute("data-aegis-route", "douyin.section");
+
+    for (const url of ["https://www.douyin.com/follow", "https://www.douyin.com/friend"]) {
+      setTestUrl(url);
+      syncPortal(document);
+      expect(document.getElementById("exscind-calm-portal"), url).toBeNull();
+
+      const wheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(wheel);
+      expect(wheel.defaultPrevented, url).toBe(true);
+
+      const arrow = new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true });
+      document.body.dispatchEvent(arrow);
+      expect(arrow.defaultPrevented, url).toBe(true);
+    }
+
+    setTestUrl("https://www.douyin.com/user/MS4w");
+    syncPortal(document);
+    const userWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(userWheel);
+    expect(userWheel.defaultPrevented).toBe(false);
+  });
 });

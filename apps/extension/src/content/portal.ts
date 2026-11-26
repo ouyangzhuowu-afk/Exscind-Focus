@@ -72,6 +72,20 @@ function isDouyinHall(href: string): boolean {
   return path === "/channel" || path.startsWith("/channel/") || path === "/vs";
 }
 
+function isDouyinFollowOrFriend(href: string): boolean {
+  const parsed = parseUrl(href);
+  if (!parsed) return false;
+  const host = parsed.hostname.toLowerCase();
+  if (host === "live.douyin.com" || host === "creator.douyin.com") return false;
+  const path = normalizedPath(parsed);
+  return (
+    path === "/follow" ||
+    path.startsWith("/follow/") ||
+    path === "/friend" ||
+    path.startsWith("/friend/")
+  );
+}
+
 const SITE_PORTAL: Record<
   SiteId,
   {
@@ -575,6 +589,7 @@ function douyinLockMode(
   if (isDouyinLiveRoom(href) && catSection) return "live";
   if (route === "douyin.video" && catSidebar) return "video";
   if (route === "douyin.home" && hasDouyinModal(href) && catHome) return "video";
+  if (route === "douyin.section" && catSection && isDouyinFollowOrFriend(href)) return "video";
   if ((route === "douyin.search" || route === "douyin.section") && hasDouyinModal(href) && catSection) {
     return "video";
   }

@@ -11,6 +11,7 @@ import { RULE_CATEGORIES, isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
 import { presetSiteOrder } from "@aegis/rules";
 import {
   BarChart3,
+  BookOpen,
   CalendarClock,
   Globe,
   KeyRound,
@@ -20,7 +21,7 @@ import {
   Sun,
 } from "lucide-react";
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
-import { webBaseUrl } from "../../shared/endpoints";
+import { officialSiteUrl, webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
@@ -36,6 +37,7 @@ const NAV = [
   ["intent", "意图防火墙"],
   ["license", "授权与设备"],
   ["privacy", "隐私边界"],
+  ["guide", "新手指南"],
 ] as const;
 
 type SectionId = (typeof NAV)[number][0];
@@ -47,6 +49,7 @@ const NAV_ICON: Record<SectionId, typeof Globe> = {
   intent: Sparkles,
   license: KeyRound,
   privacy: ShieldCheck,
+  guide: BookOpen,
 };
 
 const SITE_LABELS: Record<SiteId, { name: string; domain: string }> = {
@@ -197,6 +200,7 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
         {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "license" ? <LicensePanel snapshot={snapshot} dispatch={dispatch} /> : null}
         {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} /> : null}
+        {section === "guide" ? <GuidePanel onOpen={open} /> : null}
       </main>
     </div>
   );
@@ -980,6 +984,94 @@ function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
           />
         </div>
       ) : null}
+    </section>
+  );
+}
+
+const GUIDE_CARDS = [
+  {
+    id: "purify",
+    title: "1. 六站首帧净化与 15 分钟安全阀",
+    desc: "已预设覆盖 B 站、YouTube、知乎、X、小红书与抖音：隐藏瀑布流与热榜，保留搜索框与关注入口。需要临时看原页面时，点弹窗底部的「暂停 15 分钟」或静默卡片按钮即可自动恢复。",
+    target: "sites" as const,
+    cta: "前往站点与场景细调",
+  },
+  {
+    id: "douyin",
+    title: "2. 抖音防滑切 & 直播间锁定",
+    desc: "在抖音视频页、关注/朋友页与直播间开启净化时，自动拦截鼠标滚轮和 ↑/↓/PageUp/PageDown 切集，评论区和直播弹幕依然可独立滚轮滑动。想看某博主更多作品，点头像进个人主页主动挑选即可。",
+    target: "sites" as const,
+    cta: "查看抖音场景开关",
+  },
+  {
+    id: "lock",
+    title: "3. 专注锁、排期与冷静期",
+    desc: "在工具栏弹窗一键开启 25/45/60 分钟专注锁，或在排期面板设置工作日/深夜自动锁定。提前解锁需亲手写完 50/150 字反思并经历 60 秒前台冷静期（切走窗口会暂停计时）。",
+    target: "schedule" as const,
+    cta: "配置专注排期",
+  },
+  {
+    id: "intent",
+    title: "4. 意图防火墙与本地注意力账本",
+    desc: "上网前在弹窗写明任务目标，偏离到娱乐内容时会收到温和提醒；所有专注时长、拦截次数与反思仅存于本地，可在账本导出 JSON/CSV 或复制本周战报。",
+    target: "intent" as const,
+    cta: "设置意图边界",
+  },
+] as const;
+
+function GuidePanel({ onOpen }: { onOpen: (section: SectionId) => void }) {
+  const onboardingUrl =
+    typeof chrome !== "undefined" && chrome.runtime?.getURL
+      ? chrome.runtime.getURL("onboarding.html")
+      : "onboarding.html";
+
+  return (
+    <section aria-label="新手指南">
+      <div className="panel-header">
+        <h1 className="panel-title">新人使用指南</h1>
+        <p className="panel-desc">
+          3 分钟摸清 Exscind 剔刃的核心用法：不封死网站，只把算法噪音移出视野，同时用温和摩擦护住你的注意力。
+        </p>
+      </div>
+
+      <div className="scene-grid" style={{ marginTop: 16 }}>
+        {GUIDE_CARDS.map((card) => (
+          <div key={card.id} className="scene-card" style={{ alignItems: "flex-start", flexDirection: "column", gap: 12 }}>
+            <div className="scene-meta">
+              <span className="scene-name">{card.title}</span>
+              <span className="scene-desc" style={{ lineHeight: 1.65 }}>
+                {card.desc}
+              </span>
+            </div>
+            <button type="button" className="btn-line" onClick={() => onOpen(card.target)}>
+              {card.cta} →
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="card" style={{ marginTop: 16 }}>
+        <div className="card-head">
+          <div className="card-title-group">
+            <span className="card-kicker">ONBOARDING & DOCS</span>
+            <h2 className="card-title">推荐起步清单 & 快速入口</h2>
+            <p className="muted">
+              首次建议在浏览器扩展「详情」打开「允许在无痕模式下运行」并固定工具栏图标；也可以随时重看引导或前往官网沙盒与文档。
+            </p>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+          <button type="button" className="btn-line" onClick={() => onOpen("ledger")}>
+            查看注意力账本
+          </button>
+          <a className="btn-line" href={onboardingUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
+            重新查看 3 步安装引导
+          </a>
+          <a className="btn-line" href={officialSiteUrl()} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
+            访问 Exscind 官网
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
