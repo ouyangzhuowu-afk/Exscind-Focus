@@ -273,7 +273,9 @@ describe("public beta install guide", () => {
     expect(screen.getByText("不只是隐藏首页，而是全站级的注意力边界。")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "知乎" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "zhihu");
+    expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
     await user.click(screen.getByRole("tab", { name: "小红书" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "xiaohongshu");
+    expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
   });
 });

@@ -12,6 +12,16 @@ const FILM_FRAMES = [
   "from-[#282527] via-[#1D1B1D] to-[#141214]",
 ] as const;
 
+const BILI_VIEWS = ["128.4万", "46.2万", "89.7万", "31.5万", "64.1万", "19.8万"] as const;
+const BILI_DURATIONS = ["08:24", "14:06", "05:42", "11:18", "06:55", "19:30"] as const;
+const YT_DURATIONS = ["12:41", "08:19", "24:05", "15:32", "09:47", "18:14"] as const;
+const ZHIHU_UPVOTES = ["1.4 万", "8,620", "3,412", "1,890", "612", "428"] as const;
+const ZHIHU_COMMENTS = [428, 319, 186, 94, 73, 41] as const;
+const X_REPLIES = [42, 19, 86, 31, 14, 27] as const;
+const X_REPOSTS = [128, 64, 310, 92, 48, 75] as const;
+const X_LIKES = ["1.2k", "486", "2.8k", "730", "395", "610"] as const;
+const XHS_LIKES = ["2.4万", "8,910", "1.3万", "5,640", "3,280", "1,920"] as const;
+
 export function PlatformNoiseView({
   site,
   current,
@@ -52,10 +62,10 @@ export function PlatformNoiseView({
                     <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                   </span>
                   <span className="absolute bottom-1 left-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9.5px] text-zinc-200">
-                    ▶ {(idx + 1) * 24}.8万
+                    ▶ {BILI_VIEWS[idx % BILI_VIEWS.length]}
                   </span>
                   <span className="absolute bottom-1 right-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9.5px] text-zinc-200">
-                    {`${idx + 4}:1${idx}`}
+                    {BILI_DURATIONS[idx % BILI_DURATIONS.length]}
                   </span>
                 </div>
                 <p className="mt-2 line-clamp-2 text-[11.5px] font-medium leading-[1.35] text-zinc-100">
@@ -110,7 +120,7 @@ export function PlatformNoiseView({
                     <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                   </span>
                   <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9.5px] text-white">
-                    {`${idx + 11}:2${idx}`}
+                    {YT_DURATIONS[idx % YT_DURATIONS.length]}
                   </span>
                   <span
                     className="absolute inset-x-0 bottom-0 h-0.5 bg-[#EF4444]"
@@ -167,9 +177,11 @@ export function PlatformNoiseView({
                 </div>
                 <div className="mt-2.5 flex items-center gap-2">
                   <span className="rounded bg-[#3B82F6]/15 px-2 py-0.5 text-[10px] font-medium text-[#60A5FA]">
-                    ▲ 赞同 {(idx + 1) * 2.1}k
+                    ▲ 赞同 {ZHIHU_UPVOTES[idx % ZHIHU_UPVOTES.length]}
                   </span>
-                  <span className="text-[10px] text-zinc-500">💬 {(idx + 2) * 84} 评论</span>
+                  <span className="text-[10px] text-zinc-500">
+                    💬 {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} 评论
+                  </span>
                 </div>
               </article>
             ))}
@@ -212,13 +224,13 @@ export function PlatformNoiseView({
                 </p>
                 <div className="mt-2.5 flex items-center gap-4 text-[10px] text-zinc-500">
                   <span className="inline-flex items-center gap-1">
-                    <MessageCircle className="h-3 w-3" /> {18 + idx * 7}
+                    <MessageCircle className="h-3 w-3" /> {X_REPLIES[idx % X_REPLIES.length]}
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Repeat2 className="h-3 w-3" /> {42 + idx * 13}
+                    <Repeat2 className="h-3 w-3" /> {X_REPOSTS[idx % X_REPOSTS.length]}
                   </span>
                   <span className="inline-flex items-center gap-1 text-zinc-400">
-                    <Heart className="h-3 w-3" /> {310 + idx * 95}
+                    <Heart className="h-3 w-3" /> {X_LIKES[idx % X_LIKES.length]}
                   </span>
                 </div>
               </article>
@@ -269,7 +281,8 @@ export function PlatformNoiseView({
                 <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-500">
                   <span className="truncate">{card.meta}</span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F43F5E]">
-                    <Heart className="h-2.5 w-2.5 fill-current" /> {(idx + 1) * 1.2}w
+                    <Heart className="h-2.5 w-2.5 fill-current" />{" "}
+                    {XHS_LIKES[idx % XHS_LIKES.length]}
                   </span>
                 </div>
               </div>
