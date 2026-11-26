@@ -1,8 +1,7 @@
 # Exscind（剔刃）
 
-**Exscind**（中文名：**剔刃**，曾用名 Aegis）是一款面向 B 站、YouTube、知乎、X 与小红书的 **浏览器净化扩展**。它的目标不是“屏蔽一切”，而是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
+**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X 与小红书的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
 
-> 产品正式名称为 **Exscind / 剔刃**，内部 workspace scope 仍沿用 `@aegis/*`。
 
 ## 功能特性
 
@@ -40,15 +39,15 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 
 ### Monorepo 结构
 
-仓库用 **pnpm workspace** 管理。`pnpm-workspace.yaml` 收录 `packages/*`、`apps/*`、`tests/*`。
+仓库用 **pnpm workspace** 管理。`pnpm-workspace.yaml` 收录 `包/*`、`应用/*`、`tests/*`。
 
-```text
+```文本
 .
-├── apps
+├── 应用
 │   ├── api                 @aegis/api，Cloudflare Workers
 │   ├── extension           @aegis/extension，Manifest V3 扩展
 │   └── web                 @aegis/web，官网
-├── packages
+├── 包
 │   ├── core                @aegis/core
 │   ├── rules               @aegis/rules
 │   │   ├── sites           五站 JSON 规则
@@ -56,7 +55,7 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 │   └── tokens              @aegis/tokens
 ├── tests
 │   └── e2e                 @aegis/e2e，Playwright
-├── docs
+├── 文档
 │   └── implementation-spec.md
 ├── eslint.config.js
 ├── package.json
@@ -113,7 +112,7 @@ pnpm test:e2e
 pnpm -r --if-present test
 ```
 
-`@aegis/e2e` 只有 `build` 和 `typecheck`，没有 `test`。端到端测试用根目录的 `pnpm test:e2e`。`playwright.config.ts` 的 `testDir` 是 `./tests/e2e`。
+`@aegis/e2e` 只有 `构建` 和 `typecheck`，没有 `test`。端到端测试用根目录的 `pnpm test:e2e`。`playwright.config.ts` 的 `testDir` 是 `./tests/e2e`。
 
 官网本地开发没有根目录 `dev` 脚本。使用 `@aegis/web` 的 `dev`（`vite`）：
 
@@ -137,4 +136,4 @@ pnpm --filter @aegis/rules emit-css
 
 V1.0。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
 
-`@aegis/extension` 的包版本，以及构建写出的扩展清单版本，都是 `1.0.0`。根目录包名是私有包 `aegis`，`version` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `version` 也是 `0.0.0`。
+`@aegis/extension` 的包版本，以及构建写出的扩展清单版本，都是 `1.0.0`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。
