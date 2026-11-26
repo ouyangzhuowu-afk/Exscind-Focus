@@ -80,10 +80,10 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("price-annual")).toHaveTextContent("¥29/年");
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥59");
     expect(screen.getByTestId("price-regular")).toHaveTextContent("¥99");
-    expect(screen.getByTestId("roi-result")).toHaveTextContent("365 小时");
-
-    await user.click(screen.getByRole("button", { name: "120m" }));
     expect(screen.getByTestId("roi-result")).toHaveTextContent("730 小时");
+
+    await user.click(screen.getByRole("button", { name: "8h" }));
+    expect(screen.getByTestId("roi-result")).toHaveTextContent("2920 小时");
 
     await user.click(screen.getByRole("tab", { name: /Global/ }));
     expect(screen.getByTestId("price-free")).toHaveTextContent("$0");

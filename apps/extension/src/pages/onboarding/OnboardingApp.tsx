@@ -21,10 +21,10 @@ interface OnboardingProps {
 export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: OnboardingProps) {
   const [step, setStep] = useState(1);
   const [sites, setSites] = useState<SiteId[]>(SITES.map((site) => site.id));
-  const [dailyMinutes, setDailyMinutes] = useState(60);
+  const [dailyHours, setDailyHours] = useState(2);
   const [previewOn, setPreviewOn] = useState(false);
   const [tonight, setTonight] = useState(false);
-  const annualHours = Math.round((dailyMinutes * 365) / 60);
+  const annualHours = dailyHours * 365;
   const annualDays = (annualHours / 24).toFixed(1);
 
   return (
@@ -66,19 +66,19 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
               })}
             </div>
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--aegis-border)" }}>
-              <p className="subline" style={{ margin: "0 0 8px" }}>
-                每天大约刷多久推荐流？
+              <p className="subline" style={{ margin: "0 0 10px" }}>
+                每天大约被推荐流偷走多少小时？
               </p>
-              <div className="durations" style={{ margin: 0 }}>
-                {([30, 60, 90, 120] as const).map((mins) => (
+              <div className="chip-row">
+                {([1, 2, 4, 6, 8] as const).map((hrs) => (
                   <button
-                    key={mins}
+                    key={hrs}
                     type="button"
                     className="chip"
-                    aria-pressed={dailyMinutes === mins}
-                    onClick={() => setDailyMinutes(mins)}
+                    aria-pressed={dailyHours === hrs}
+                    onClick={() => setDailyHours(hrs)}
                   >
-                    {mins} 分钟
+                    {hrs}h
                   </button>
                 ))}
               </div>

@@ -752,14 +752,144 @@ a:focus-visible {
   color: var(--aegis-sage);
 }
 
-/* ── Ledger, Guard & Onboarding ───────────────────────────────────────── */
+/* ── Ledger, Schedule, Guard & Onboarding ───────────────────────────────── */
+
+.lede {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--aegis-text-secondary);
+}
+
+.subline {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--aegis-text-secondary);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  color: var(--aegis-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 120ms ease;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--aegis-surface-hover);
+  color: var(--aegis-text);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--aegis-sage-soft);
+  border-color: var(--aegis-sage-ring);
+  color: var(--aegis-sage);
+  font-weight: 600;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 13px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-card);
+  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
+}
+
+.metric-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--aegis-text-secondary);
+}
+
+.metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-value {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--aegis-text);
+}
+
+.metric-unit {
+  margin-left: 4px;
+  font-family: var(--aegis-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aegis-text-secondary);
+}
+
+.week-card {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 13px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-card);
+  box-shadow: var(--aegis-shadow-sm), var(--aegis-inset-highlight);
+}
+
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.week-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aegis-text);
+}
+
+.week-meta {
+  font-size: 11.5px;
+  color: var(--aegis-text-secondary);
+}
 
 .wire {
+  margin-top: 14px;
   background: var(--aegis-card);
   border: 1px solid var(--aegis-border);
   border-radius: 13px;
-  padding: 16px 18px;
-  box-shadow: var(--aegis-shadow-sm), var(--aegis-inset-highlight);
+  padding: 6px 18px;
+  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
 }
 
 .row-line {
@@ -767,7 +897,12 @@ a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 0;
+  padding: 12px 0;
+  font-size: 13px;
+}
+
+.wire .row-line + .row-line {
+  border-top: 1px solid var(--aegis-border);
 }
 
 .bars {
@@ -775,16 +910,22 @@ a:focus-visible {
   grid-template-columns: repeat(7, 1fr);
   gap: 10px;
   align-items: end;
-  height: 120px;
-  padding-top: 12px;
+  height: 138px;
+  padding-top: 8px;
 }
 
 .bar-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   height: 100%;
+}
+
+.bar-val {
+  min-height: 14px;
+  font-size: 10px;
+  color: var(--aegis-text-secondary);
 }
 
 .bar-plot {
@@ -794,15 +935,27 @@ a:focus-visible {
   align-items: flex-end;
   justify-content: center;
   background: var(--aegis-surface-subtle);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 4px;
 }
 
 .bar {
   width: 100%;
-  min-height: 3px;
-  border-radius: 4px;
+  min-height: 4px;
+  border-radius: 5px;
   background: var(--aegis-sage);
+  opacity: 0.72;
+  transition: height 220ms var(--aegis-ease-detent), opacity 160ms ease;
+}
+
+.bar-col[data-today="true"] .bar {
+  opacity: 1;
+  box-shadow: 0 0 12px -2px var(--aegis-sage-ring);
+}
+
+.bar-col[data-today="true"] .bar-label {
+  color: var(--aegis-text);
+  font-weight: 600;
 }
 
 .bar-label {
@@ -816,10 +969,190 @@ a:focus-visible {
   padding: 2px 8px;
   border-radius: 999px;
   font-style: normal;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   background: var(--aegis-sage-soft);
   color: var(--aegis-sage);
+}
+
+/* ── Schedule Composer & Cards ────────────────────────────────────────── */
+
+.schedule-empty {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 13px;
+  border: 1px dashed var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+}
+
+.schedule-composer {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 13px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-card);
+  box-shadow: var(--aegis-shadow-sm), var(--aegis-inset-highlight);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.composer-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--aegis-text-secondary);
+}
+
+.weekday-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday-strip .chip {
+  width: 100%;
+  padding: 0 6px;
+}
+
+.time-range-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--aegis-border);
+}
+
+.time-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  min-width: 118px;
+}
+
+.time-box-label {
+  font-size: 10.5px;
+  color: var(--aegis-text-secondary);
+}
+
+.time-field {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--aegis-text);
+  outline: none;
+}
+
+.time-arrow {
+  font-size: 13px;
+  color: var(--aegis-text-secondary);
+}
+
+.duration-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  font-size: 11.5px;
+  color: var(--aegis-text-secondary);
+}
+
+.schedule-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 13px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-card);
+  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
+}
+
+.schedule-row.is-active {
+  border-color: var(--aegis-sage-ring);
+}
+
+.schedule-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.schedule-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-days {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aegis-text);
+}
+
+.schedule-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  background: var(--aegis-surface-subtle);
+  color: var(--aegis-text-secondary);
+}
+
+.schedule-badge.is-active {
+  background: var(--aegis-sage-soft);
+  color: var(--aegis-sage);
+}
+
+.schedule-time {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--aegis-text);
+}
+
+.schedule-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  color: var(--aegis-text-secondary);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: var(--aegis-surface-hover);
+  color: var(--aegis-text);
+}
+
+.action-btn.is-danger:hover:not(:disabled) {
+  border-color: var(--aegis-ochre-ring);
+  background: var(--aegis-ochre-soft);
+  color: var(--aegis-ochre);
 }
 
 .onboard,
@@ -904,6 +1237,12 @@ a:focus-visible {
   }
   .nav-item {
     width: auto;
+  }
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+  .weekday-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

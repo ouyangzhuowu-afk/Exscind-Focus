@@ -336,6 +336,8 @@ function LedgerPanel({
     });
   }, [snapshot]);
   const max = Math.max(1, ...days.map((day) => day.focusMinutes));
+  const avgMinutes = Math.round(snapshot.totals.focusMinutes / 7);
+  const totalHidden = days.reduce((sum, day) => sum + day.elementsHidden, 0);
   const pro = localPro(snapshot.license.tier);
   const [reportCopied, setReportCopied] = useState(false);
   const base = webBaseUrl() || "https://exscind.pages.dev";
@@ -348,45 +350,68 @@ function LedgerPanel({
     });
   };
   return (
-    <section>
-      <h1>{zhCN.ledger.title}</h1>
+    <section aria-label={zhCN.ledger.title}>
+      <div className="panel-header">
+        <h1 className="panel-title">{zhCN.ledger.title}</h1>
+        <p className="panel-desc">100% 本地 IndexedDB 记录，专注数据不离开当前设备。</p>
+      </div>
+
       <div className="metrics">
         <div className="metric">
-          <span>近 7 天专注时长</span>
-          <strong className="mono">
-            {snapshot.totals.focusMinutes}<span className="metric-unit">分钟</span>
+          <span className="metric-label">近 7 天专注时长</span>
+          <strong className="metric-value mono">
+            {snapshot.totals.focusMinutes}
+            <span className="metric-unit">分钟</span>
           </strong>
         </div>
         <div className="metric">
-          <span>成功抵御冲动</span>
-          <strong className="mono">
-            {snapshot.totals.impulseResistedCount}<span className="metric-unit">次</span>
+          <span className="metric-label">成功抵御冲动</span>
+          <strong className="metric-value mono">
+            {snapshot.totals.impulseResistedCount}
+            <span className="metric-unit">次</span>
           </strong>
         </div>
         <div className="metric">
-          <span>连续专注 Streak</span>
-          <strong className="mono">
-            {snapshot.ledger.streakDays}<span className="metric-unit">天</span>
-          </strong>
-          <em className="tag">本月断签豁免 {snapshot.ledger.monthlyStreakExemptUsed}/1</em>
+          <span className="metric-label">连续专注 Streak</span>
+          <div className="metric-row">
+            <strong className="metric-value mono">
+              {snapshot.ledger.streakDays}
+              <span className="metric-unit">天</span>
+            </strong>
+            <em className="tag">断签豁免 {snapshot.ledger.monthlyStreakExemptUsed}/1</em>
+          </div>
         </div>
       </div>
+
       <div className="week-card">
+        <div className="week-head">
+          <span className="week-title">近 7 天专注分布</span>
+          <span className="week-meta mono">
+            日均 {avgMinutes} 分钟 · 累计屏蔽 {totalHidden} 处诱饵
+          </span>
+        </div>
         <div className="bars" aria-label="近 7 天专注分钟">
-          {days.map((day) => (
-            <div key={day.date} className="bar-col">
-              <div className="bar-plot">
-                <div
-                  className="bar"
-                  title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
-                  style={{ height: `${Math.max(2, Math.round((day.focusMinutes / max) * 88))}px` }}
-                />
+          {days.map((day) => {
+            const isToday = day.date === snapshot.today;
+            return (
+              <div key={day.date} className="bar-col" data-today={isToday ? "true" : undefined}>
+                <span className="bar-val mono">
+                  {day.focusMinutes > 0 ? `${day.focusMinutes}m` : ""}
+                </span>
+                <div className="bar-plot">
+                  <div
+                    className="bar"
+                    title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
+                    style={{ height: `${Math.max(4, Math.round((day.focusMinutes / max) * 86))}px` }}
+                  />
+                </div>
+                <span className="bar-label">{barDateLabel(day.date, snapshot.today)}</span>
               </div>
-              <span className="bar-label">{barDateLabel(day.date, snapshot.today)}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
+
       <div className="wire">
         <div className="row-line">
           <span>本周专注战报</span>
@@ -433,6 +458,31 @@ function LedgerPanel({
   );
 }
 
+function formatScheduleDuration(start: string, end: string): string {
+  const [sh, sm] = start.split(":").map(Number);
+  const [eh, em] = end.split(":").map(Number);
+  if (
+    sh === undefined ||
+    sm === undefined ||
+    eh === undefined ||
+    em === undefined ||
+    !Number.isFinite(sh) ||
+    !Number.isFinite(sm) ||
+    !Number.isFinite(eh) ||
+    !Number.isFinite(em)
+  ) {
+    return "";
+  }
+  const startMin = sh * 60 + sm;
+  const endMin = eh * 60 + em;
+  const overnight = endMin <= startMin;
+  const diff = overnight ? 24 * 60 - startMin + endMin : endMin - startMin;
+  const hours = Math.floor(diff / 60);
+  const mins = diff % 60;
+  const span = mins === 0 ? `${hours} 小时` : `${hours}h ${mins}m`;
+  return overnight ? `跨夜 ${span}` : span;
+}
+
 function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
   const pro = localPro(snapshot.license.tier);
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
@@ -466,14 +516,20 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
   }
 
   const schedules = snapshot.focus.lock.schedules;
+  const durationText = formatScheduleDuration(start, end);
+
   return (
-    <section>
-      <h1>专注排期</h1>
+    <section aria-label="专注排期">
+      <div className="panel-header">
+        <h1 className="panel-title">专注排期</h1>
+        <p className="panel-desc">设置每日固定专注时间段，到点自动锁止干扰站点；排期生效期间禁止临时修改。</p>
+      </div>
       {!pro ? <p className="lede">免费版不支持周期排期，单次专注锁最长 60 分钟。</p> : null}
+
       {pro && schedules.length === 0 ? (
-        <div className="schedule-empty" style={{ marginTop: 16 }}>
-          <p className="subline">还没有排期。选一个快捷预设，或自行选择星期与时间段。</p>
-          <div className="durations" style={{ marginTop: 12 }}>
+        <div className="schedule-empty">
+          <p className="subline">还没有排期。选一个快捷预设，或下方自定义星期与时间段。</p>
+          <div className="chip-row" style={{ marginTop: 10 }}>
             <button type="button" className="chip" onClick={() => applyPreset([1, 2, 3, 4, 5], "09:30", "12:00")}>
               工作日 09:30–12:00
             </button>
@@ -483,64 +539,108 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
           </div>
         </div>
       ) : null}
-      <div className="durations" style={{ marginTop: 16 }}>
-        {WEEKDAYS.map((day) => (
-          <button
-            key={day.id}
-            type="button"
-            className="chip"
-            aria-pressed={weekdays.includes(day.id)}
-            disabled={!pro}
-            onClick={() => {
-              setWeekdays((current) =>
-                current.includes(day.id) ? current.filter((item) => item !== day.id) : [...current, day.id],
-              );
-            }}
-          >
-            {day.label}
+
+      <div className="schedule-composer">
+        <span className="composer-label">重复星期</span>
+        <div className="weekday-strip">
+          {WEEKDAYS.map((day) => (
+            <button
+              key={day.id}
+              type="button"
+              className="chip"
+              aria-pressed={weekdays.includes(day.id)}
+              disabled={!pro}
+              onClick={() => {
+                setWeekdays((current) =>
+                  current.includes(day.id) ? current.filter((item) => item !== day.id) : [...current, day.id],
+                );
+              }}
+            >
+              {day.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="time-range-grid">
+          <label className="time-box">
+            <span className="time-box-label">开始时间</span>
+            <input
+              className="time-field mono"
+              type="time"
+              value={start}
+              disabled={!pro}
+              onChange={(event) => setStart(event.target.value)}
+            />
+          </label>
+          <span className="time-arrow" aria-hidden="true">
+            →
+          </span>
+          <label className="time-box">
+            <span className="time-box-label">结束时间</span>
+            <input
+              className="time-field mono"
+              type="time"
+              value={end}
+              disabled={!pro}
+              onChange={(event) => setEnd(event.target.value)}
+            />
+          </label>
+          {durationText ? <span className="duration-pill mono">{durationText}</span> : null}
+          <button type="button" className="btn-primary" disabled={!pro} onClick={() => void submitSchedule()}>
+            {editingId ? "保存修改" : "添加排期"}
           </button>
-        ))}
+          {editingId ? (
+            <button type="button" className="ghost" onClick={() => setEditingId(null)}>
+              取消编辑
+            </button>
+          ) : null}
+        </div>
       </div>
-      <div className="intent-row">
-        <input className="field" type="time" value={start} disabled={!pro} onChange={(event) => setStart(event.target.value)} />
-        <input className="field" type="time" value={end} disabled={!pro} onChange={(event) => setEnd(event.target.value)} />
-        <button type="button" className="btn-line" disabled={!pro} onClick={() => void submitSchedule()}>
-          {editingId ? "保存修改" : "添加排期"}
-        </button>
-        {editingId ? (
-          <button type="button" className="linkish" onClick={() => setEditingId(null)}>
-            取消编辑
-          </button>
-        ) : null}
-      </div>
-      <div style={{ marginTop: 16 }}>
-        {schedules.map((schedule) => {
-          const active = snapshot.focus.lock.activeScheduleIds.includes(schedule.id);
-          return (
-            <div key={schedule.id} className="row-line schedule-row">
-              <div>
-                <strong>{scheduleWeekdayLabel(schedule.weekdays)}</strong>
-                <p className="subline mono">
-                  {schedule.start}–{schedule.end}
-                  {active ? " · 当前生效，暂时不能改" : schedule.enabled ? "" : " · 已停用"}
-                </p>
+
+      {schedules.length > 0 ? (
+        <div className="schedule-list">
+          {schedules.map((schedule) => {
+            const active = snapshot.focus.lock.activeScheduleIds.includes(schedule.id);
+            return (
+              <div key={schedule.id} className={active ? "schedule-row is-active" : "schedule-row"}>
+                <div className="schedule-main">
+                  <div className="schedule-meta-row">
+                    <span
+                      className="status-dot"
+                      style={{
+                        background: active
+                          ? "var(--aegis-sage)"
+                          : schedule.enabled
+                            ? "var(--aegis-text)"
+                            : "var(--aegis-text-secondary)",
+                      }}
+                    />
+                    <strong className="schedule-days">{scheduleWeekdayLabel(schedule.weekdays)}</strong>
+                    <span className={active ? "schedule-badge is-active" : "schedule-badge"}>
+                      {active ? "生效中" : schedule.enabled ? "已启用" : "已停用"}
+                    </span>
+                  </div>
+                  <p className="schedule-time mono">
+                    {schedule.start} – {schedule.end}
+                  </p>
+                </div>
+                <ScheduleRowActions
+                  schedule={schedule}
+                  active={active}
+                  pro={pro}
+                  dispatch={dispatch}
+                  onEdit={() => {
+                    setEditingId(schedule.id);
+                    setWeekdays([...schedule.weekdays]);
+                    setStart(schedule.start);
+                    setEnd(schedule.end);
+                  }}
+                />
               </div>
-              <ScheduleRowActions
-                schedule={schedule}
-                active={active}
-                pro={pro}
-                dispatch={dispatch}
-                onEdit={() => {
-                  setEditingId(schedule.id);
-                  setWeekdays([...schedule.weekdays]);
-                  setStart(schedule.start);
-                  setEnd(schedule.end);
-                }}
-              />
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -572,12 +672,12 @@ function ScheduleRowActions({
           });
         }}
       />
-      <button type="button" className="linkish" disabled={locked} onClick={onEdit}>
+      <button type="button" className="action-btn" disabled={locked} onClick={onEdit}>
         编辑
       </button>
       <button
         type="button"
-        className="linkish"
+        className="action-btn is-danger"
         disabled={locked}
         onClick={() => void dispatch({ type: "delete-schedule", scheduleId: schedule.id })}
       >

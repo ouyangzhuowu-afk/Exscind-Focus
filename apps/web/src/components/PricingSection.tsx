@@ -15,7 +15,7 @@ interface PricingSectionProps {
   readonly onOpenInstall?: () => void;
 }
 
-const MINUTES_OPTIONS = [30, 60, 90, 120] as const;
+const HOURS_OPTIONS = [1, 2, 4, 6, 8] as const;
 
 export function PricingSection({
   copy,
@@ -25,8 +25,8 @@ export function PricingSection({
   onOpenInstall = () => undefined,
 }: PricingSectionProps) {
   const prices = pricesFor(region);
-  const [dailyMinutes, setDailyMinutes] = useState<number>(60);
-  const annualHours = Math.round((dailyMinutes * 365) / 60);
+  const [dailyHours, setDailyHours] = useState<number>(2);
+  const annualHours = dailyHours * 365;
   const fullDays = (annualHours / 24).toFixed(1);
   const annualCheckout = checkoutUrl(region, "annual");
   const lifetimeCheckout = checkoutUrl(region, "lifetime");
@@ -58,20 +58,20 @@ export function PricingSection({
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-[13px] text-zinc-300">{copy.pricing.calcLabel}</span>
             <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-[#050506] p-1">
-              {MINUTES_OPTIONS.map((mins) => (
+              {HOURS_OPTIONS.map((hrs) => (
                 <button
-                  key={mins}
+                  key={hrs}
                   type="button"
-                  aria-pressed={dailyMinutes === mins}
-                  onClick={() => setDailyMinutes(mins)}
+                  aria-pressed={dailyHours === hrs}
+                  onClick={() => setDailyHours(hrs)}
                   className={cx(
                     "btn-tactile rounded-full px-2.5 py-0.5 font-mono text-[11.5px] transition-colors",
-                    dailyMinutes === mins
+                    dailyHours === hrs
                       ? "bg-white font-semibold text-black"
                       : "text-zinc-400 hover:text-white",
                   )}
                 >
-                  {mins}m
+                  {hrs}h
                 </button>
               ))}
             </div>
