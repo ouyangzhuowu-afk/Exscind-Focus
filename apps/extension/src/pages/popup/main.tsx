@@ -4,6 +4,7 @@ import "../../ui/extension.css";
 import { isNightProtection, zonedParts } from "@aegis/core";
 import type { CommandReply, ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
+import { PERSIST_KEY, snapshotFromStored } from "../../shared/model";
 import { Wordmark } from "../../ui/BladeMark";
 import { resolveTheme } from "../../ui/theme";
 import { PopupView } from "./PopupView";
@@ -17,6 +18,16 @@ async function send(command: ExtRequest): Promise<CommandReply | null> {
   }
 }
 
+function readStoredSnapshot(nowMs: number): Promise<PublicSnapshot | null> {
+  const storage = globalThis.chrome?.storage?.local;
+  if (!storage?.get) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    storage.get(PERSIST_KEY, (stored) => {
+      resolve(snapshotFromStored(stored[PERSIST_KEY], nowMs));
+    });
+  });
+}
+
 export function PopupRoot() {
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -26,6 +37,8 @@ export function PopupRoot() {
 
   const loadSnapshot = useCallback(async () => {
     setLoadFailed(false);
+    const stored = await readStoredSnapshot(Date.now());
+    if (stored) setSnapshot((current) => current ?? stored);
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const reply = await send({ type: "get-snapshot" });
       if (reply?.snapshot) {

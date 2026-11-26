@@ -30,6 +30,30 @@ describe("calm home portal", () => {
     expect(document.getElementById("exscind-calm-portal")).toBeNull();
   });
 
+  it("mounts on Xiaohongshu RED and live halls and stays off profile pages", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-aegis-active", "1");
+    root.setAttribute("data-aegis-cat-section", "1");
+    root.setAttribute("data-aegis-site", "xiaohongshu");
+    root.setAttribute("data-aegis-route", "xiaohongshu.section");
+    window.history.pushState({}, "", "/red_video");
+
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
+      "小红书 RED 推荐已静默",
+    );
+
+    window.history.pushState({}, "", "/livelist");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
+      "小红书直播广场已静默",
+    );
+
+    window.history.pushState({}, "", "/user/profile/abc");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")).toBeNull();
+  });
+
   it("stays unmounted on non-home video routes", () => {
     const root = document.documentElement;
     root.setAttribute("data-aegis-active", "1");

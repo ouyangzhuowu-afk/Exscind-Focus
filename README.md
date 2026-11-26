@@ -28,6 +28,7 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 | 小红书发现 `/explore` | 推荐瀑布流、分类推荐、搜索热点占位词及下拉热搜 | 搜索、个人主页、收藏及赞过、消息通知、发布与创作服务平台 |
 | 小红书笔记 `/explore/*` | 详情下方相关推荐、视频笔记播完自动切下一条 | 主图文或视频、正文、标签、评论、收藏、点赞、作者主页 |
 | 小红书搜索 `/search_result` | 猜你想搜及热点、商业推广、无关话题卡片 | 搜索、图文和视频筛选、最新和最热排序、匹配笔记 |
+| 小红书 RED `/red_video` 与直播广场 `/livelist` | RED 推荐视频流、直播广场。单场直播间不在此列 | 顶部搜索、个人主页、收藏及赞过、消息通知、发布与创作服务平台 |
 
 站点规则包在 `packages/rules/sites`：`bilibili.json`、`youtube.json`、`zhihu.json`、`x.json`、`xiaohongshu.json`。
 

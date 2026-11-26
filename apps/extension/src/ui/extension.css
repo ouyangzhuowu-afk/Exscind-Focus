@@ -137,9 +137,7 @@ a:focus-visible {
   flex-direction: column;
   gap: 10px;
   padding: 12px;
-  background:
-    radial-gradient(85% 40% at 50% 0%, var(--aegis-sage-soft), transparent 70%),
-    var(--aegis-canvas);
+  background-color: var(--aegis-canvas);
 }
 
 .topbar {

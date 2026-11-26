@@ -11,9 +11,28 @@ const HOME_ROUTES = new Set([
   "xiaohongshu.explore",
 ]);
 
+const XHS_HALLS = new Set(["/red_video", "/livelist"]);
+
 interface QuickLink {
   label: string;
   href: string;
+}
+
+interface PortalCopy {
+  name: string;
+  subtitle: string;
+  searchSelectors: string;
+  links: readonly QuickLink[];
+  pauseLabel: string;
+}
+
+function pagePath(href: string): string {
+  try {
+    const path = new URL(href).pathname;
+    return path.length > 1 && path.endsWith("/") ? path.replace(/\/+$/, "") : path;
+  } catch {
+    return "/";
+  }
 }
 
 const SITE_PORTAL: Record<
@@ -69,7 +88,7 @@ const SITE_PORTAL: Record<
   xiaohongshu: {
     name: "小红书发现流已静默",
     subtitle: "已隐藏首页瀑布流与商业推广，保留顶部搜索与个人收藏入口。",
-    searchSelectors: "input.search-input",
+    searchSelectors: "input.search-input, #search-input",
     links: [
       { label: "我的收藏", href: "/user/profile" },
       { label: "消息通知", href: "/notification" },
@@ -77,6 +96,26 @@ const SITE_PORTAL: Record<
     ],
   },
 };
+
+function portalCopy(doc: Document, site: SiteId, route: string): PortalCopy | null {
+  const path = pagePath(doc.defaultView?.location.href ?? "");
+  if (site === "xiaohongshu" && XHS_HALLS.has(path)) {
+    const red = path === "/red_video";
+    const base = SITE_PORTAL.xiaohongshu;
+    return {
+      name: red ? "小红书 RED 推荐已静默" : "小红书直播广场已静默",
+      subtitle: red
+        ? "已隐藏 RED 推荐视频。顶部搜索、个人主页、消息和发布都还在。"
+        : "已隐藏直播广场。顶部搜索、个人主页、消息和发布都还在。",
+      searchSelectors: base.searchSelectors,
+      links: base.links,
+      pauseLabel: "临时查看这一页 15 分钟",
+    };
+  }
+  if (!HOME_ROUTES.has(route) || !(site in SITE_PORTAL)) return null;
+  const meta = SITE_PORTAL[site];
+  return { ...meta, pauseLabel: "临时查看原首页 15 分钟" };
+}
 
 function portalCss(dark: boolean): string {
   const bg = dark ? "#09090B" : "#FFFFFF";
@@ -237,8 +276,11 @@ export function syncPortal(doc: Document): void {
   const root = doc.documentElement;
   const active = root.getAttribute("data-aegis-active") === "1";
   const catHome = root.getAttribute("data-aegis-cat-home") === "1";
+  const catSection = root.getAttribute("data-aegis-cat-section") === "1";
   const route = root.getAttribute("data-aegis-route") ?? "";
   const site = (root.getAttribute("data-aegis-site") ?? "") as SiteId;
+  const path = pagePath(doc.defaultView?.location.href ?? "");
+  const hall = site === "xiaohongshu" && XHS_HALLS.has(path);
 
   const existing = doc.getElementById(HOST_ID);
   const xFollowingActive =
@@ -249,7 +291,9 @@ export function syncPortal(doc: Document): void {
         "[data-testid='primaryColumn'] [role='tablist'] > div:nth-child(2) [role='tab'][aria-selected='true'], [data-testid='primaryColumn'] [role='tablist'] [role='presentation']:nth-child(2) [role='tab'][aria-selected='true']",
       ),
     );
-  if (!active || !catHome || !HOME_ROUTES.has(route) || !(site in SITE_PORTAL) || xFollowingActive) {
+  const categoryOn = hall ? catSection : catHome;
+  const meta = portalCopy(doc, site, route);
+  if (!active || !categoryOn || !meta || xFollowingActive) {
     existing?.remove();
     return;
   }
@@ -257,7 +301,6 @@ export function syncPortal(doc: Document): void {
   const body = doc.body;
   if (!body) return;
 
-  const meta = SITE_PORTAL[site];
   const host = existing ?? doc.createElement("div");
   host.id = HOST_ID;
   host.setAttribute("data-exscind-site", site);
@@ -329,7 +372,7 @@ export function syncPortal(doc: Document): void {
   const pauseBtn = doc.createElement("button");
   pauseBtn.type = "button";
   pauseBtn.className = "btn-ghost";
-  pauseBtn.textContent = "临时查看原首页 15 分钟";
+  pauseBtn.textContent = meta.pauseLabel;
   pauseBtn.addEventListener("click", () => {
     void sendExtensionMessage({
       type: "pause-page",
@@ -370,8 +413,20 @@ export function startPortal(win: Window): void {
   const observer = new MutationObserver(run);
   observer.observe(win.document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-aegis-active", "data-aegis-cat-home", "data-aegis-route", "data-aegis-site"],
+    attributeFilter: [
+      "data-aegis-active",
+      "data-aegis-cat-home",
+      "data-aegis-cat-section",
+      "data-aegis-route",
+      "data-aegis-site",
+    ],
   });
+  let href = win.location.href;
+  win.setInterval(() => {
+    if (win.location.href === href) return;
+    href = win.location.href;
+    syncPortal(win.document);
+  }, 500);
 }
 
 if (typeof window !== "undefined" && import.meta.env.MODE !== "test") {

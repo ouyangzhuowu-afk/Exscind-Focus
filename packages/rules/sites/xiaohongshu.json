@@ -140,16 +140,20 @@
       "status": "active",
       "scope": "similar_path",
       "category": "section",
-      "routePattern": "^/(?:discovery|board|user|notification)(?:/.*)?$",
+      "routePattern": "^/(?:discovery|board|user|notification|red_video|livelist)(?:/.*)?$",
       "hides": [
         ".feeds-page .channel-scroll-container",
         ".feeds-page #exploreFeeds",
-        ".feeds-page .feeds-container"
+        ".feeds-page .feeds-container",
+        "#redFeeds",
+        ".xhs-live-list-container"
       ],
       "hideSelectors": [
         ".feeds-page .channel-scroll-container",
         ".feeds-page #exploreFeeds",
-        ".feeds-page .feeds-container"
+        ".feeds-page .feeds-container",
+        "#redFeeds",
+        ".xhs-live-list-container"
       ],
       "preserves": [
         "input.search-input",
@@ -165,7 +169,7 @@
         "a.side-bar-link[href*='/user/profile']",
         ".side-bar .channel-list"
       ],
-      "selector": ".feeds-page .channel-scroll-container, .feeds-page #exploreFeeds, .feeds-page .feeds-container"
+      "selector": ".feeds-page .channel-scroll-container, .feeds-page #exploreFeeds, .feeds-page .feeds-container, #redFeeds, .xhs-live-list-container"
     },
     {
       "id": "xiaohongshu.site.nav",

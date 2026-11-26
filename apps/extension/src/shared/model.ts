@@ -263,6 +263,25 @@ export function withLocalCapabilities(
   };
 }
 
+/** Paint the popup from local storage before the service worker answers. */
+export function snapshotFromStored(raw: unknown, nowMs: number): PublicSnapshot | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const state = raw as Persisted;
+  if (state.version !== 1) return null;
+  if (!state.settings || !state.focus || !state.ledger || !state.license || !state.intentQuota) {
+    return null;
+  }
+  if (!Array.isArray(state.pauses)) return null;
+  return toSnapshot(
+    withLocalCapabilities({
+      ...state,
+      settings: normalizeSettings(state.settings),
+      degradedRoutes: Array.isArray(state.degradedRoutes) ? state.degradedRoutes : [],
+    }),
+    nowMs,
+  );
+}
+
 export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
   const today = formatLocalDate(zonedParts(nowMs, state.focus.timeZone));
   const retention = retentionForTier(capabilityTier(state.license.tier));

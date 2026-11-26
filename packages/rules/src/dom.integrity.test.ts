@@ -462,6 +462,8 @@ const FIXTURES: Record<string, string> = {
       <div id="exploreFeeds" data-fixture="hide"></div>
       <div class="feeds-container" data-fixture="hide"></div>
     </div>
+    <div id="redFeeds" data-fixture="hide"></div>
+    <div class="xhs-live-list-container" data-fixture="hide"></div>
   `,
   "xiaohongshu.site.nav": `
     <input class="search-input" />

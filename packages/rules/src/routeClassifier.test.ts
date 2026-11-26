@@ -316,6 +316,9 @@ describe("classifyUrl", () => {
       ["https://x.com/notifications", "x", "x.section"],
       ["https://www.xiaohongshu.com/discovery/food", "xiaohongshu", "xiaohongshu.section"],
       ["https://www.xiaohongshu.com/board/1", "xiaohongshu", "xiaohongshu.section"],
+      ["https://www.xiaohongshu.com/red_video", "xiaohongshu", "xiaohongshu.section"],
+      ["https://www.xiaohongshu.com/livelist", "xiaohongshu", "xiaohongshu.section"],
+      ["https://www.xiaohongshu.com/livestream/123", "xiaohongshu", "xiaohongshu.section"],
     ] as const;
     for (const [url, site, route] of cases) {
       expect(classifyUrl(url), url).toEqual({ site, route });
