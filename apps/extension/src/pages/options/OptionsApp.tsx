@@ -55,6 +55,7 @@ const SITE_LABELS: Record<SiteId, { name: string; domain: string }> = {
   zhihu: { name: "知乎", domain: "zhihu.com" },
   x: { name: "X", domain: "x.com" },
   xiaohongshu: { name: "小红书", domain: "xiaohongshu.com" },
+  douyin: { name: "抖音", domain: "douyin.com" },
 };
 
 const SCENE_META: Record<RuleCategory, { title: string; desc: string; hides: string; keeps: string }> = {
@@ -237,7 +238,7 @@ function SitesPanel({
       <div className="panel-header">
         <h1 className="panel-title">站点与场景净化</h1>
         <p className="panel-desc">
-          为 5 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。
+          为 6 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。
         </p>
       </div>
 

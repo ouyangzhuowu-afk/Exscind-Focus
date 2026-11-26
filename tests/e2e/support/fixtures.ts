@@ -358,6 +358,64 @@ const XHS_SEARCH = `
   <div class="unrelated-topic-card" data-fixture="hide"></div>
 `;
 
+const DOUYIN_HOME = `
+  <nav data-e2e="douyin-navigation">
+    <a href="/follow">我的关注</a>
+    <a href="/user/self">我的主页</a>
+    <a href="/friend">朋友动态</a>
+    <a href="/" data-fixture="hide">推荐</a>
+    <a href="/jingxuan" data-fixture="hide">精选</a>
+    <a href="https://live.douyin.com/" data-fixture="hide">直播</a>
+  </nav>
+  <input data-e2e="searchbar-input" placeholder="热搜词" />
+  <div id="slidelist" data-fixture="hide"><video></video></div>
+  <div data-e2e="feed-active-video" data-fixture="hide"></div>
+  <div data-e2e="recommend-video" data-fixture="hide"></div>
+  <div data-e2e="hot-board" data-fixture="hide"></div>
+`;
+
+const DOUYIN_VIDEO = `
+  <nav data-e2e="douyin-navigation">
+    <a href="/follow">我的关注</a>
+    <a href="/user/self">我的主页</a>
+  </nav>
+  <div data-e2e="video-player-container">
+    <video></video>
+    <xg-controls>播放控制</xg-controls>
+  </div>
+  <h1 data-e2e="video-desc">视频正文标题</h1>
+  <div data-e2e="video-info">作者信息</div>
+  <div data-e2e="comment-list" style="height: 80px; overflow-y: auto;">
+    <div style="height: 320px;">评论列表内容</div>
+  </div>
+  <div data-e2e="related-video-list" data-fixture="hide"></div>
+  <div data-e2e="video-recommend-list" data-fixture="hide"></div>
+  <div data-e2e="player-next-tip" data-fixture="hide"></div>
+  <div data-e2e="video-switch-next-area" data-fixture="hide"></div>
+`;
+
+const DOUYIN_SEARCH = `
+  <input data-e2e="searchbar-input" />
+  <div data-e2e="search-filter-bar">综合 视频</div>
+  <div data-e2e="scroll-list"><a href="/video/7300001">匹配结果</a></div>
+  <div data-e2e="search-hot-list" data-fixture="hide"></div>
+  <div data-e2e="search-guess-list" data-fixture="hide"></div>
+  <div data-e2e="search-ad-card" data-fixture="hide"></div>
+  <div data-e2e="search-side-recommend" data-fixture="hide"></div>
+`;
+
+const DOUYIN_SECTION = `
+  <input data-e2e="searchbar-input" />
+  <div data-e2e="user-post-list"><a href="/video/7300001">作品列表</a></div>
+  <div data-e2e="live-player-container">直播画面</div>
+  <div data-e2e="live-chat-list" style="height: 80px; overflow-y: auto;">
+    <div style="height: 300px;">弹幕聊天</div>
+  </div>
+  <div data-e2e="channel-feed" data-fixture="hide">频道瀑布流</div>
+  <div data-e2e="live-square-list" data-fixture="hide"></div>
+  <div data-e2e="live-switch-next" data-fixture="hide"></div>
+`;
+
 export const ACCEPTANCE_PAGES: readonly AcceptancePage[] = [
   { id: "bilibili.home", site: "bilibili", route: "bilibili.home", urls: ["https://www.bilibili.com/"], keep: "input.nav-search-input", primary: "收藏夹", html: BILIBILI_HOME },
   { id: "bilibili.video", site: "bilibili", route: "bilibili.video", urls: ["https://www.bilibili.com/video/BV1xx411c7mD"], keep: "#bilibili-player", primary: "标题简介保留", html: BILIBILI_VIDEO },
@@ -390,6 +448,10 @@ export const ACCEPTANCE_PAGES: readonly AcceptancePage[] = [
   { id: "xiaohongshu.section", site: "xiaohongshu", route: "xiaohongshu.section", urls: ["https://www.xiaohongshu.com/discovery/food"], keep: "input.search-input", primary: "个人主页", html: XHS_SECTION },
   { id: "xiaohongshu.note", site: "xiaohongshu", route: "xiaohongshu.note", urls: ["https://www.xiaohongshu.com/explore/abc123note"], keep: ".note-content .desc", primary: "笔记正文", html: XHS_NOTE },
   { id: "xiaohongshu.search", site: "xiaohongshu", route: "xiaohongshu.search", urls: ["https://www.xiaohongshu.com/search_result?keyword=react"], keep: ".search-feeds a", primary: "匹配笔记", html: XHS_SEARCH },
+  { id: "douyin.home", site: "douyin", route: "douyin.home", urls: ["https://www.douyin.com/"], keep: "input[data-e2e='searchbar-input']", primary: "我的关注", html: DOUYIN_HOME },
+  { id: "douyin.video", site: "douyin", route: "douyin.video", urls: ["https://www.douyin.com/video/7300001"], keep: "[data-e2e='video-player-container']", primary: "视频正文标题", html: DOUYIN_VIDEO },
+  { id: "douyin.search", site: "douyin", route: "douyin.search", urls: ["https://www.douyin.com/search/react"], keep: "[data-e2e='scroll-list'] a", primary: "匹配结果", html: DOUYIN_SEARCH },
+  { id: "douyin.section", site: "douyin", route: "douyin.section", urls: ["https://www.douyin.com/channel/300201", "https://live.douyin.com/998877"], keep: "input[data-e2e='searchbar-input']", primary: "直播画面", html: DOUYIN_SECTION, extra: "pair" },
 ];
 
 export function htmlForUrl(target: URL): string | null {

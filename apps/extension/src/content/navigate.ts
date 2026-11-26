@@ -70,21 +70,16 @@ export function commitNavigation(win: Window, plan: NavigationPlan): void {
 
 export function watchHistory(win: Window, onChange: () => void): void {
   const { history } = win;
-  const push = history.pushState.bind(history);
-  const replace = history.replaceState.bind(history);
-  history.pushState = ((...args: Parameters<History["pushState"]>) => {
-    const result = push(...args);
-    onChange();
-    return result;
-  }) as History["pushState"];
-  history.replaceState = ((...args: Parameters<History["replaceState"]>) => {
-    const result = replace(...args);
-    onChange();
-    return result;
-  }) as History["replaceState"];
-  win.addEventListener("popstate", onChange);
-  win.addEventListener("yt-navigate-finish", onChange);
-  win.addEventListener("hashchange", onChange);
-  const navigation = (win as Window & { navigation?: EventTarget }).navigation;
-  navigation?.addEventListener("navigatesuccess", onChange);
+  for (const key of ["pushState", "replaceState"] as const) {
+    const orig = history[key].bind(history);
+    history[key] = ((...args: Parameters<History["pushState"]>) => {
+      const result = orig(...args);
+      onChange();
+      return result;
+    }) as History["pushState"];
+  }
+  for (const ev of ["popstate", "yt-navigate-finish", "hashchange"]) {
+    win.addEventListener(ev, onChange);
+  }
+  (win as Window & { navigation?: EventTarget }).navigation?.addEventListener("navigatesuccess", onChange);
 }

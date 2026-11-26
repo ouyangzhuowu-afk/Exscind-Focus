@@ -10,6 +10,7 @@ function slimRules(): Plugin {
     ["zhihu", "packages/rules/sites/zhihu.json"],
     ["x", "packages/rules/sites/x.json"],
     ["xiaohongshu", "packages/rules/sites/xiaohongshu.json"],
+    ["douyin", "packages/rules/sites/douyin.json"],
   ] as const;
     const manifest = {
     sites: sites.map(([siteId, file]) => {
@@ -22,7 +23,7 @@ function slimRules(): Plugin {
       return { siteId, hostPatterns };
     }),
   };
-  const code = `export const BUNDLED_RULES_MANIFEST = ${JSON.stringify(manifest)};\nexport const ACCEPTANCE_ROUTES = [];\n`;
+  const code = `export const BUNDLED_RULES_MANIFEST = ${JSON.stringify(manifest)};\n`;
   const classifier = resolve(root, "packages/rules/src/routeClassifier.ts");
   return {
     name: "slim-rules-for-bootstrap",
@@ -47,6 +48,7 @@ export default defineConfig({
   publicDir: false,
   plugins: [slimRules()],
   build: {
+    target: "es2022",
     outDir: "dist",
     emptyOutDir: false,
     sourcemap: false,

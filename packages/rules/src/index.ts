@@ -8,6 +8,7 @@ export const presetSiteOrder = [
   "zhihu",
   "x",
   "xiaohongshu",
+  "douyin",
 ] as const satisfies readonly SiteId[];
 
 export { BUNDLED_RULES_MANIFEST };
@@ -18,6 +19,7 @@ export const SITE_CSS: Record<SiteId, string> = {
   zhihu: generateSiteCss(BUNDLED_RULES_MANIFEST, "zhihu"),
   x: generateSiteCss(BUNDLED_RULES_MANIFEST, "x"),
   xiaohongshu: generateSiteCss(BUNDLED_RULES_MANIFEST, "xiaohongshu"),
+  douyin: generateSiteCss(BUNDLED_RULES_MANIFEST, "douyin"),
 };
 
 export const ALL_SITES_CSS = generateAllSitesCss(BUNDLED_RULES_MANIFEST);

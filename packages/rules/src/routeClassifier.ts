@@ -51,14 +51,14 @@ function segment(pathname: string, prefix: string): string | undefined {
   return cut === -1 ? rest : rest.slice(0, cut);
 }
 
-function classifyBilibili(hostname: string, pathname: string): RouteClassification {
-  if (hostname === "t.bilibili.com") return leaf("bilibili", "dynamic");
+function classifyBilibili(hostname: string, pathname: string): string {
+  if (hostname === "t.bilibili.com") return "dynamic";
   if (hostname === "search.bilibili.com" || segment(pathname, "/search") !== undefined) {
-    return leaf("bilibili", "search");
+    return "search";
   }
-  if (segment(pathname, "/video") || segment(pathname, "/list")) return leaf("bilibili", "video");
-  if (pathname === "/" && /^(?:www\.|m\.)?bilibili\.com$/.test(hostname)) return leaf("bilibili", "home");
-  return leaf("bilibili", "section");
+  if (segment(pathname, "/video") || segment(pathname, "/list")) return "video";
+  if (pathname === "/" && /^(?:www\.|m\.)?bilibili\.com$/.test(hostname)) return "home";
+  return "section";
 }
 
 function shortsRedirect(pathname: string): RouteClassification | null {
@@ -81,45 +81,58 @@ function classifyYoutube(pathname: string): RouteClassification {
   return shortsRedirect(pathname) ?? leaf("youtube", "section");
 }
 
-function classifyZhihu(hostname: string, pathname: string): RouteClassification {
-  if (hostname === "zhuanlan.zhihu.com") return leaf("zhihu", "question");
+function classifyZhihu(hostname: string, pathname: string): string {
+  if (hostname === "zhuanlan.zhihu.com") return "question";
   const question = segment(pathname, "/question");
-  if (question === "waiting") return leaf("zhihu", "section");
-  if (question !== undefined && /^[0-9]+$/.test(question)) return leaf("zhihu", "question");
-  if (segment(pathname, "/search") !== undefined) return leaf("zhihu", "search");
-  if (pathname === "/" || segment(pathname, "/hot") !== undefined) return leaf("zhihu", "home");
-  return leaf("zhihu", "section");
+  if (question === "waiting") return "section";
+  if (question !== undefined && /^[0-9]+$/.test(question)) return "question";
+  if (segment(pathname, "/search") !== undefined) return "search";
+  if (pathname === "/" || segment(pathname, "/hot") !== undefined) return "home";
+  return "section";
 }
 
-function classifyX(pathname: string): RouteClassification {
-  if (/^\/[^/]+\/status\/[^/]+(?:\/.*)?$/.test(pathname)) return leaf("x", "status");
-  if (pathname === "/" || segment(pathname, "/home") !== undefined) return leaf("x", "home");
+function classifyX(pathname: string): string {
+  if (/^\/[^/]+\/status\/[^/]+(?:\/.*)?$/.test(pathname)) return "status";
+  if (pathname === "/" || segment(pathname, "/home") !== undefined) return "home";
   if (segment(pathname, "/explore") !== undefined || segment(pathname, "/search") !== undefined) {
-    return leaf("x", "explore");
+    return "explore";
   }
-  return leaf("x", "section");
+  return "section";
 }
 
-function classifyXiaohongshu(pathname: string): RouteClassification {
-  if (segment(pathname, "/search_result") !== undefined) return leaf("xiaohongshu", "search");
-  if (pathname === "/" || pathname === "/explore") return leaf("xiaohongshu", "explore");
+function classifyXiaohongshu(pathname: string): string {
+  if (segment(pathname, "/search_result") !== undefined) return "search";
+  if (pathname === "/" || pathname === "/explore") return "explore";
   const note = segment(pathname, "/explore");
-  if (note && /^[A-Za-z0-9_-]+$/.test(note)) return leaf("xiaohongshu", "note");
-  return leaf("xiaohongshu", "section");
+  if (note && /^[A-Za-z0-9_-]+$/.test(note)) return "note";
+  return "section";
+}
+
+function classifyDouyin(hostname: string, pathname: string): string {
+  if (hostname === "live.douyin.com" || hostname === "creator.douyin.com") return "section";
+  if (segment(pathname, "/search") !== undefined) return "search";
+  const vid = segment(pathname, "/video") ?? segment(pathname, "/note");
+  if (vid && /^[0-9]+$/.test(vid)) return "video";
+  if (/^(?:www\.)?douyin\.com$/.test(hostname) && /^\/(?:(?:jingxuan|discover|hot)(?:\/.*)?)?$/.test(pathname)) {
+    return "home";
+  }
+  return "section";
 }
 
 function classifySite(site: SiteId, hostname: string, pathname: string): RouteClassification {
   switch (site) {
     case "bilibili":
-      return classifyBilibili(hostname, pathname);
+      return leaf("bilibili", classifyBilibili(hostname, pathname));
     case "youtube":
       return classifyYoutube(pathname);
     case "zhihu":
-      return classifyZhihu(hostname, pathname);
+      return leaf("zhihu", classifyZhihu(hostname, pathname));
     case "x":
-      return classifyX(pathname);
+      return leaf("x", classifyX(pathname));
     case "xiaohongshu":
-      return classifyXiaohongshu(pathname);
+      return leaf("xiaohongshu", classifyXiaohongshu(pathname));
+    case "douyin":
+      return leaf("douyin", classifyDouyin(hostname, pathname));
     default: {
       const exhaustive: never = site;
       return exhaustive;
@@ -129,7 +142,7 @@ function classifySite(site: SiteId, hostname: string, pathname: string): RouteCl
 
 /**
  * Pure URL classifier. No DOM access.
- * A five-site host always returns a route. Other hosts stay null.
+ * A six-site host always returns a route. Other hosts stay null.
  * YouTube `/shorts/{id}` returns a clean watch redirect.
  */
 export function classifyUrl(urlString: string): RouteClassification | null {

@@ -272,6 +272,7 @@ describe("POST /v1/feedback/temp-pause", () => {
       { ruleId: "bilibili.home", ruleVersion: "1.0.0" },
       { ruleId: "zhihu.home", ruleVersion: "1.0.0" },
       { ruleId: "xiaohongshu.explore", ruleVersion: "1.0.0" },
+      { ruleId: "douyin.home", ruleVersion: "1.0.0" },
     ] as const;
     for (const [index, pair] of extensionShaped.entries()) {
       const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({
@@ -292,6 +293,7 @@ describe("POST /v1/feedback/temp-pause", () => {
       "x.section",
       "x.explore",
       "xiaohongshu.section",
+      "douyin.section",
     ] as const;
     for (const [index, ruleId] of sectionRoutes.entries()) {
       const response = await postJson(app, "/v1/feedback/temp-pause", pauseBody({

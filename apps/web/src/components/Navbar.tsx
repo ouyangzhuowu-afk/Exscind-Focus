@@ -23,7 +23,7 @@ export function Navbar({ copy, locale, onLocale, onOpenInstall }: NavbarProps) {
   return (
     <header className="geist-nav sticky top-0 z-40">
       <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-5 sm:gap-4 sm:px-7">
-        <a href="#sandbox" className="flex shrink-0 items-center gap-2.5 text-white">
+        <a href="/" className="flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-85">
           <BladeMark size={20} className="text-white" />
           <span className="font-mono text-[11.5px] font-semibold tracking-[0.18em] text-white">
             EXSCIND

@@ -3,7 +3,7 @@ import { gzipSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ALL_SITES_CSS, SITE_CSS } from "@aegis/rules";
-import { FIVE_SITE_HOSTS } from "../src/shared/hosts";
+import { PRESET_SITE_HOSTS } from "../src/shared/hosts";
 import { bladePng } from "./png";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -45,7 +45,7 @@ for (const size of [16, 32, 48, 128]) {
   writeFileSync(resolve(icons, `icon${size}.png`), bladePng(size));
 }
 
-const hosts = [...FIVE_SITE_HOSTS];
+const hosts = [...PRESET_SITE_HOSTS];
 
 const manifest = {
   manifest_version: 3,

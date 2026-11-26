@@ -1,3 +1,5 @@
+import { officialSiteUrl } from "../shared/endpoints";
+
 export function BladeMark({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -21,10 +23,16 @@ export function BladeMark({ size = 18 }: { size?: number }) {
 
 export function Wordmark() {
   return (
-    <span className="lockup">
+    <a
+      className="lockup lockup-link"
+      href={officialSiteUrl()}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="访问 Exscind 剔刃官网"
+    >
       <BladeMark />
       <span className="lockup-name">EXSCIND</span>
       <span className="lockup-cn">剔刃</span>
-    </span>
+    </a>
   );
 }

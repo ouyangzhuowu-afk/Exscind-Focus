@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const FIVE_SITE_HOSTS = [
+const PRESET_SITE_HOSTS = [
   "*://*.bilibili.com/*",
   "*://bilibili.com/*",
   "*://*.youtube.com/*",
@@ -18,6 +18,8 @@ const FIVE_SITE_HOSTS = [
   "*://twitter.com/*",
   "*://*.xiaohongshu.com/*",
   "*://xiaohongshu.com/*",
+  "*://*.douyin.com/*",
+  "*://douyin.com/*",
 ];
 
 const TEXT_EXT = new Set([".js", ".mjs", ".html", ".css", ".svg", ".json", ".txt"]);
@@ -99,7 +101,7 @@ function scanArtifacts(dir) {
 function scanRuleJson() {
   const dir = path.join(root, "packages/rules/sites");
   const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
-  if (files.length !== 5) fail(`expected 5 site rule files, found ${files.length}`);
+  if (files.length !== 6) fail(`expected 6 site rule files, found ${files.length}`);
   for (const name of files) {
     const source = readFileSync(path.join(dir, name), "utf8");
     if (/@import/i.test(source) || /url\s*\(/i.test(source)) {
@@ -112,10 +114,10 @@ function assertManifest() {
   const manifestPath = path.join(root, "apps/extension/dist/manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const hosts = manifest.host_permissions;
-  if (!Array.isArray(hosts) || hosts.length !== FIVE_SITE_HOSTS.length) {
-    fail(`host_permissions must be the five-site list, got ${JSON.stringify(hosts)}`);
+  if (!Array.isArray(hosts) || hosts.length !== PRESET_SITE_HOSTS.length) {
+    fail(`host_permissions must be the six-site list, got ${JSON.stringify(hosts)}`);
   }
-  for (const host of FIVE_SITE_HOSTS) {
+  for (const host of PRESET_SITE_HOSTS) {
     if (!hosts.includes(host)) fail(`host_permissions missing ${host}`);
   }
   const banned = ["workers.dev", "pages.dev", "<all_urls>", "https://*/*", "http://*/*"];
@@ -143,7 +145,7 @@ function assertManifest() {
     fail("static content script must stay bootstrap.js");
   }
   if (!Array.isArray(script.matches) || script.matches.length !== hosts.length) {
-    fail("static content script matches must stay on the five sites");
+    fail("static content script matches must stay on the six sites");
   }
   for (const host of hosts) {
     if (!script.matches.includes(host)) fail(`content script matches missing ${host}`);

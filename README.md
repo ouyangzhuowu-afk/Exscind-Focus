@@ -1,13 +1,13 @@
 # Exscind（剔刃）
 
-**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X 与小红书的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
+**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X、小红书与抖音的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
 
 
 ## 功能特性
 
-### 五站净化，保留核心操作
+### 六站净化，保留核心操作
 
-Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、小红书** 五站的首页、侧栏和连播净化。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作。按下表计数，共 **17** 条页面验收项，部分条目覆盖多条路由。
+Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音** 六站的首页、侧栏和连播净化。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作。按下表计数，共 **20** 条页面验收项，部分条目覆盖多条路由。
 
 | 站点与页面 | 净化范围 | 保留能力 |
 | --- | --- | --- |
@@ -29,8 +29,12 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 | 小红书笔记 `/explore/*` | 详情下方相关推荐、视频笔记播完自动切下一条 | 主图文或视频、正文、标签、评论、收藏、点赞、作者主页 |
 | 小红书搜索 `/search_result` | 猜你想搜及热点、商业推广、无关话题卡片 | 搜索、图文和视频筛选、最新和最热排序、匹配笔记 |
 | 小红书 RED `/red_video` 与直播广场 `/livelist` | RED 推荐视频流、直播广场。单场直播间不在此列 | 顶部搜索、个人主页、收藏及赞过、消息通知、发布与创作服务平台 |
+| 抖音首页 `/`、`/jingxuan`、`/discover`、`/hot` | 推荐视频流、热榜、切集导流并静默媒体（带 `?modal_id=` 时除外） | 顶部搜索、我的关注、我的主页、朋友动态 |
+| 抖音视频 `/video/*`、`/note/*` | 相关推荐、自动连播、广告卡，并锁定滚轮与方向键切集（保留评论区独立滚动） | 播放器与控制条、视频信息、评论区 |
+| 抖音搜索 `/search/*` | 搜索热榜、猜你想搜、商业广告及侧边推荐 | 顶部搜索框、筛选条件与匹配结果 |
+| 抖音频道与直播 `live.douyin.com`、`/channel/*`、`/vs` | 频道/放映厅/直播广场瀑布流并挂载静默入口；直播间开启防滚轮滑切其他直播间 | 搜索、关注/朋友/个人主页、直播播放与聊天区 |
 
-站点规则包在 `packages/rules/sites`：`bilibili.json`、`youtube.json`、`zhihu.json`、`x.json`、`xiaohongshu.json`。
+站点规则包在 `packages/rules/sites`：`bilibili.json`、`youtube.json`、`zhihu.json`、`x.json`、`xiaohongshu.json`、`douyin.json`。
 
 ### 声明式规则体系
 
@@ -51,7 +55,7 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 ├── 包
 │   ├── core                @aegis/core
 │   ├── rules               @aegis/rules
-│   │   ├── sites           五站 JSON 规则
+│   │   ├── sites           六站 JSON 规则
 │   │   └── src             样式生成与路由分类
 │   └── tokens              @aegis/tokens
 ├── tests
@@ -131,7 +135,7 @@ pnpm --filter @aegis/rules emit-css
 
 ## 开发说明
 
-`docs/implementation-spec.md` 是实现规格的唯一真源。五站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权都以这份规格为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。
+`docs/implementation-spec.md` 是实现规格的唯一真源。六站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权都以这份规格为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。
 
 ## 项目状态
 

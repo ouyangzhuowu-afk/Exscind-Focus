@@ -463,3 +463,120 @@ html[data-aegis-active="1"][data-aegis-site="xiaohongshu"][data-aegis-cat-search
   color: transparent !important;
   opacity: 0 !important;
 }
+
+/* Aegis declarative rules for douyin 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] #slidelist {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='feed-active-video'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='recommend-video'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='jingxuan-feed'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='discover-feed'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='hot-board'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='video-switch-next-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-home="1"][data-aegis-route="douyin.home"] [data-e2e='video-switch-prev-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='related-video-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='video-recommend-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='player-next-tip'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='video-switch-next-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='video-switch-prev-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-sidebar="1"][data-aegis-route="douyin.video"] [data-e2e='ad-card'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='search-hot-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='search-guess-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='search-ad-card'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='search-side-recommend'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='video-switch-next-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"][data-aegis-route="douyin.search"] [data-e2e='video-switch-prev-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='channel-feed'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='vs-feed'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='live-square-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='video-switch-next-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='video-switch-prev-area'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='live-switch-prev'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='live-switch-next'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-section="1"][data-aegis-route="douyin.section"] [data-e2e='live-slide-guide'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href='/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/jingxuan'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/discover'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/hot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='/vs'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='douyin-navigation'] a[href*='live.douyin.com'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-nav="1"] [data-e2e='nav-red-dot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"] [data-e2e='search-dropdown-hot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"] [data-e2e='search-hot-board'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="douyin"][data-aegis-cat-search="1"] input[data-e2e='searchbar-input']::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}

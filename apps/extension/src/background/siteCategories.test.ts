@@ -107,4 +107,25 @@ describe("site scene switches", () => {
     expect(rejected.error).toBe("无法保存这个站点的净化项。");
     expect(rejected.state.settings.siteCategories.bilibili).toEqual([...RULE_CATEGORIES]);
   });
+
+  it("auto-enables newly introduced preset sites once on legacy upgrade and respects later opt-out", () => {
+    const state = createPersisted(NOW, "UTC");
+    const legacyFiveSite = {
+      ...state.settings,
+      enabledSites: ["bilibili", "youtube", "zhihu", "x"],
+      knownSites: undefined,
+    } as unknown as Settings;
+
+    const upgraded = normalizeSettings(legacyFiveSite);
+    expect(upgraded.enabledSites).toContain("douyin");
+    expect(upgraded.enabledSites).not.toContain("xiaohongshu");
+    expect(upgraded.knownSites).toContain("douyin");
+
+    const turnedOffDouyin = {
+      ...upgraded,
+      enabledSites: upgraded.enabledSites.filter((site) => site !== "douyin"),
+    };
+    const nextReload = normalizeSettings(turnedOffDouyin);
+    expect(nextReload.enabledSites).not.toContain("douyin");
+  });
 });

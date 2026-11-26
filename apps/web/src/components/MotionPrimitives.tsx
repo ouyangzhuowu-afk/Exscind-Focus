@@ -247,5 +247,23 @@ export function SiteLogo({
           />
         </svg>
       );
+    case "douyin":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M14 5v10.2a3.8 3.8 0 1 1-3.2-3.75"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14 5c.6 2.3 2.3 3.9 4.8 4.2"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
   }
 }

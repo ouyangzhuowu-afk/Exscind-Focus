@@ -25,7 +25,7 @@ import {
 } from "../shared/model";
 import { capabilityTier } from "../shared/release";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
-import { FIVE_SITE_HOSTS } from "../shared/hosts";
+import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { randomHex, sha256Hex } from "../shared/hash";
 import { localTimeZone } from "../shared/scheduleTime";
 
@@ -101,7 +101,7 @@ export async function paintRemote(
   prevCss: string,
   nextCss: string,
 ): Promise<void> {
-  const tabs = await queryTabs({ url: [...FIVE_SITE_HOSTS] });
+  const tabs = await queryTabs({ url: [...PRESET_SITE_HOSTS] });
   await Promise.all(
     tabs.map(async (tab) => {
       if (tab.id === undefined) return;
@@ -302,6 +302,10 @@ const PORTAL_HOME_ROUTES = new Set([
   "x.home",
   "xiaohongshu.explore",
   "xiaohongshu.section",
+  "douyin.home",
+  "douyin.video",
+  "douyin.search",
+  "douyin.section",
 ]);
 
 function install(): void {

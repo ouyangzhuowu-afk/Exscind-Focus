@@ -9,13 +9,14 @@ import type {
   SiteRuleSet,
 } from "@aegis/core";
 import bilibiliJson from "../sites/bilibili.json" with { type: "json" };
+import douyinJson from "../sites/douyin.json" with { type: "json" };
 import xJson from "../sites/x.json" with { type: "json" };
 import xiaohongshuJson from "../sites/xiaohongshu.json" with { type: "json" };
 import youtubeJson from "../sites/youtube.json" with { type: "json" };
 import zhihuJson from "../sites/zhihu.json" with { type: "json" };
 import { assertSafeRoutePattern, assertSafeSelector } from "./selectorSafety";
 
-/** Acceptance routes. Order matches docs/implementation-spec.md. */
+/** Acceptance routes. Order matches docs/implementation-spec.md + v1.4 douyin extension. */
 export const ACCEPTANCE_ROUTES = [
   "bilibili.home",
   "bilibili.video",
@@ -34,6 +35,9 @@ export const ACCEPTANCE_ROUTES = [
   "xiaohongshu.explore",
   "xiaohongshu.note",
   "xiaohongshu.search",
+  "douyin.home",
+  "douyin.video",
+  "douyin.search",
 ] as const satisfies readonly PageRouteId[];
 
 const PAGE_ROUTES = {
@@ -59,6 +63,10 @@ const PAGE_ROUTES = {
   "xiaohongshu.note": true,
   "xiaohongshu.search": true,
   "xiaohongshu.section": true,
+  "douyin.home": true,
+  "douyin.video": true,
+  "douyin.search": true,
+  "douyin.section": true,
 } as const satisfies Record<PageRouteId, true>;
 
 const CATEGORIES = {
@@ -75,6 +83,7 @@ const SITE_IDS = [
   "zhihu",
   "x",
   "xiaohongshu",
+  "douyin",
 ] as const satisfies readonly SiteId[];
 
 const SCOPES = ["similar_path", "current_page", "site"] as const satisfies readonly RuleScope[];
@@ -208,6 +217,7 @@ function buildManifest(): RulesManifest {
     parseSite(zhihuJson, "zhihu"),
     parseSite(xJson, "x"),
     parseSite(xiaohongshuJson, "xiaohongshu"),
+    parseSite(douyinJson, "douyin"),
   ];
   const seenIds = new Set<string>();
   const seenPages = new Set<PageRouteId>();

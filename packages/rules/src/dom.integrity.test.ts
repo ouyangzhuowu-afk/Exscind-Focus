@@ -486,6 +486,86 @@ const FIXTURES: Record<string, string> = {
     <div class="hot-list" data-fixture="hide"></div>
     <div class="trending-wrapper" data-fixture="hide"></div>
   `,
+  "douyin.home": `
+    <div data-e2e="douyin-navigation" data-fixture="keep">
+      <a href="/follow" data-fixture="keep">Follow</a>
+      <a href="/user/self" data-fixture="keep">Me</a>
+    </div>
+    <input data-e2e="searchbar-input" data-fixture="keep" />
+    <div id="slidelist" data-fixture="hide"></div>
+    <div data-e2e="feed-active-video" data-fixture="hide"></div>
+    <div data-e2e="recommend-video" data-fixture="hide"></div>
+    <div data-e2e="jingxuan-feed" data-fixture="hide"></div>
+    <div data-e2e="discover-feed" data-fixture="hide"></div>
+    <div data-e2e="hot-board" data-fixture="hide"></div>
+    <div data-e2e="video-switch-next-area" data-fixture="hide"></div>
+    <div data-e2e="video-switch-prev-area" data-fixture="hide"></div>
+  `,
+  "douyin.video": `
+    <div data-e2e="video-player-container" data-fixture="keep">
+      <video></video>
+      <xg-controls data-fixture="keep"></xg-controls>
+    </div>
+    <div data-e2e="video-desc" data-fixture="keep">Video title</div>
+    <div data-e2e="video-info" data-fixture="keep">Author</div>
+    <div data-e2e="comment-list" data-fixture="keep">Comments</div>
+    <div data-e2e="related-video-list" data-fixture="hide"></div>
+    <div data-e2e="video-recommend-list" data-fixture="hide"></div>
+    <div data-e2e="player-next-tip" data-fixture="hide"></div>
+    <div data-e2e="video-switch-next-area" data-fixture="hide"></div>
+    <div data-e2e="video-switch-prev-area" data-fixture="hide"></div>
+    <div data-e2e="ad-card" data-fixture="hide"></div>
+  `,
+  "douyin.search": `
+    <input data-e2e="searchbar-input" data-fixture="keep" />
+    <div data-e2e="search-filter-bar" data-fixture="keep">Filter</div>
+    <div data-e2e="scroll-list"><a href="/video/7300001" data-fixture="keep">Result</a></div>
+    <div data-e2e="search-hot-list" data-fixture="hide"></div>
+    <div data-e2e="search-guess-list" data-fixture="hide"></div>
+    <div data-e2e="search-ad-card" data-fixture="hide"></div>
+    <div data-e2e="search-side-recommend" data-fixture="hide"></div>
+    <div data-e2e="video-switch-next-area" data-fixture="hide"></div>
+    <div data-e2e="video-switch-prev-area" data-fixture="hide"></div>
+  `,
+  "douyin.section": `
+    <input data-e2e="searchbar-input" data-fixture="keep" />
+    <div data-e2e="user-post-list"><a href="/video/7300001" data-fixture="keep">Post</a></div>
+    <div data-e2e="follow-feed-container" data-fixture="keep">Follow feed</div>
+    <div data-e2e="live-player-container" data-fixture="keep">Live player</div>
+    <div data-e2e="live-chat-list" data-fixture="keep">Live chat</div>
+    <div data-e2e="channel-feed" data-fixture="hide"></div>
+    <div data-e2e="vs-feed" data-fixture="hide"></div>
+    <div data-e2e="live-square-list" data-fixture="hide"></div>
+    <div data-e2e="video-switch-next-area" data-fixture="hide"></div>
+    <div data-e2e="video-switch-prev-area" data-fixture="hide"></div>
+    <div data-e2e="live-switch-prev" data-fixture="hide"></div>
+    <div data-e2e="live-switch-next" data-fixture="hide"></div>
+    <div data-e2e="live-slide-guide" data-fixture="hide"></div>
+  `,
+  "douyin.site.nav": `
+    <input data-e2e="searchbar-input" data-fixture="keep" />
+    <nav data-e2e="douyin-navigation">
+      <a href="/" data-fixture="hide">Home</a>
+      <a href="/jingxuan" data-fixture="hide">Jingxuan</a>
+      <a href="/discover" data-fixture="hide">Discover</a>
+      <a href="/hot" data-fixture="hide">Hot</a>
+      <a href="/vs" data-fixture="hide">VS</a>
+      <a href="https://live.douyin.com/" data-fixture="hide">Live</a>
+      <span data-e2e="nav-red-dot" data-fixture="hide"></span>
+      <a href="/follow" data-fixture="keep">Follow</a>
+      <a href="/friend" data-fixture="keep">Friend</a>
+      <a href="/user/self" data-fixture="keep">Profile</a>
+    </nav>
+  `,
+  "douyin.site.search": `
+    <input data-e2e="searchbar-input" data-fixture="keep" placeholder="Hot topic" />
+    <div data-e2e="douyin-navigation">
+      <a href="/follow" data-fixture="keep">Follow</a>
+      <a href="/user/self" data-fixture="keep">Profile</a>
+    </div>
+    <div data-e2e="search-dropdown-hot" data-fixture="hide"></div>
+    <div data-e2e="search-hot-board" data-fixture="hide"></div>
+  `,
 };
 
 const CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;

@@ -34,6 +34,8 @@ export type ByokProvider = "off" | "openai" | "deepseek" | "ollama";
 export interface Settings {
   purificationEnabled: boolean;
   enabledSites: SiteId[];
+  /** Known preset sites at last migration; newly shipped preset sites auto-enable once. */
+  knownSites?: SiteId[];
   /** Per-site scene switches. Missing on older installs; readers fill every scene on. */
   siteCategories: Record<SiteId, readonly RuleCategory[]>;
   themeMode: ThemeMode;
@@ -118,6 +120,7 @@ export function defaultSettings(): Settings {
   return {
     purificationEnabled: true,
     enabledSites: [...ALL_SITES],
+    knownSites: [...ALL_SITES],
     siteCategories: normalizeSiteCategories(undefined),
     themeMode: "dark",
     byokEnabled: false,
@@ -236,10 +239,21 @@ export function normalizePersistedLicense(state: Persisted): Persisted {
   };
 }
 
-/** Older installs have no scene map. Fill every scene on and leave the rest of settings alone. */
+/** Older installs have no scene map or newer preset sites. Fill missing scenes and auto-enable newly added sites once. */
 export function normalizeSettings(settings: Settings): Settings {
+  const knownSet = new Set<SiteId>(
+    Array.isArray(settings.knownSites)
+      ? settings.knownSites
+      : ALL_SITES.filter((site) => site !== "douyin"),
+  );
+  const enabledSet = new Set<SiteId>(settings.enabledSites);
+  for (const site of ALL_SITES) {
+    if (!knownSet.has(site)) enabledSet.add(site);
+  }
   return {
     ...settings,
+    enabledSites: ALL_SITES.filter((site) => enabledSet.has(site)),
+    knownSites: [...ALL_SITES],
     siteCategories: normalizeSiteCategories(settings.siteCategories),
   };
 }

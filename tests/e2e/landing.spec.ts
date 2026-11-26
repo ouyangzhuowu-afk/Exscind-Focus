@@ -97,7 +97,7 @@ test.describe("official landing page", () => {
     await expect(page.getByRole("heading", { name: "100% 本地优先零上传" })).toBeVisible();
   });
 
-  test("switches all five sandbox platforms and renders the feature bento", async ({ page }) => {
+  test("switches all six sandbox platforms and renders the feature bento", async ({ page }) => {
     const sandbox = page.getByTestId("denoise-sandbox");
     const platforms = [
       { tab: "B 站首页", site: "bilibili", search: "搜索视频、番剧或 UP 主" },
@@ -105,6 +105,7 @@ test.describe("official landing page", () => {
       { tab: "知乎", site: "zhihu", search: "搜索问题、专栏或话题" },
       { tab: "X 时间线", site: "x", search: "搜索帖子" },
       { tab: "小红书", site: "xiaohongshu", search: "搜索笔记、教程或作者" },
+      { tab: "抖音", site: "douyin", search: "搜索视频、直播或作者" },
     ] as const;
     for (const item of platforms) {
       await page.getByRole("tab", { name: item.tab, exact: true }).click();
@@ -119,7 +120,7 @@ test.describe("official landing page", () => {
 
     const bento = page.getByRole("region", { name: "核心架构" });
     await expect(bento.getByRole("heading", { name: "不只是隐藏首页，而是全站级的注意力边界。" })).toBeVisible();
-    for (const label of ["B站", "YouTube", "知乎", "X", "小红书"]) {
+    for (const label of ["B站", "YouTube", "知乎", "X", "小红书", "抖音"]) {
       await expect(bento.getByText(label, { exact: true })).toBeVisible();
     }
     for (const scene of ["首页流", "专题/频道", "侧边栏", "搜索净化", "导航诱饵"]) {
@@ -132,7 +133,7 @@ test.describe("official landing page", () => {
     await page.getByRole("button", { name: "EN" }).click();
     const english = page.getByRole("region", { name: "Architecture" });
     await expect(english.getByRole("heading", { name: "Beyond the homepage: full-route attention boundaries." })).toBeVisible();
-    for (const label of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu"]) {
+    for (const label of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
       await expect(english.getByText(label, { exact: true })).toBeVisible();
     }
     await page.getByRole("tab", { name: "Zhihu", exact: true }).click();

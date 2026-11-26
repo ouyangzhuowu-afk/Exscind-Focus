@@ -30,6 +30,7 @@ const SITE_LABEL: Record<SiteId, string> = {
   zhihu: "知乎",
   x: "X",
   xiaohongshu: "小红书",
+  douyin: "抖音",
 };
 
 export function PauseValve({
@@ -198,7 +199,7 @@ export function PopupView({
           <div className="site-matrix">
             <div className="site-matrix-head">
               <span className="site-matrix-label">
-                5 平台快捷切换（{snapshot.settings.enabledSites.length}/{presetSiteOrder.length}）
+                {presetSiteOrder.length} 平台快捷切换（{snapshot.settings.enabledSites.length}/{presetSiteOrder.length}）
               </span>
               <button
                 type="button"

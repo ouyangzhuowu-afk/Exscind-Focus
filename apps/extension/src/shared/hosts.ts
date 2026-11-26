@@ -1,8 +1,8 @@
 /**
- * Declarative host permissions for the five V1 sites.
+ * Declarative host permissions for the six preset sites.
  * X is matched on both x.com and twitter.com. API and pages hosts stay out.
  */
-export const FIVE_SITE_HOSTS = [
+export const PRESET_SITE_HOSTS = [
   "*://*.bilibili.com/*",
   "*://bilibili.com/*",
   "*://*.youtube.com/*",
@@ -15,4 +15,9 @@ export const FIVE_SITE_HOSTS = [
   "*://twitter.com/*",
   "*://*.xiaohongshu.com/*",
   "*://xiaohongshu.com/*",
+  "*://*.douyin.com/*",
+  "*://douyin.com/*",
 ] as const;
+
+/** @deprecated Use PRESET_SITE_HOSTS. */
+export const FIVE_SITE_HOSTS = PRESET_SITE_HOSTS;

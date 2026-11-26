@@ -13,7 +13,7 @@ describe("classifyUrl", () => {
     expect(classifyUrl("https://example.com/")).toBeNull();
   });
 
-  it("classifies all 17 acceptance routes", () => {
+  it("classifies all 20 acceptance routes", () => {
     expect(classifyUrl("https://www.bilibili.com/")).toEqual({
       site: "bilibili",
       route: "bilibili.home",
@@ -100,6 +100,19 @@ describe("classifyUrl", () => {
     ).toEqual({
       site: "xiaohongshu",
       route: "xiaohongshu.search",
+    });
+
+    expect(classifyUrl("https://www.douyin.com/")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/video/7300001")).toEqual({
+      site: "douyin",
+      route: "douyin.video",
+    });
+    expect(classifyUrl("https://www.douyin.com/search/test")).toEqual({
+      site: "douyin",
+      route: "douyin.search",
     });
   });
 
@@ -298,7 +311,70 @@ describe("classifyUrl", () => {
     );
   });
 
-  it("keeps every five-site host on a route, including section pages", () => {
+  it("keeps Douyin home, video, search, live, and section pages apart", () => {
+    expect(classifyUrl("https://www.douyin.com/")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/jingxuan")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/discover/")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/hot")).toEqual({
+      site: "douyin",
+      route: "douyin.home",
+    });
+    expect(classifyUrl("https://www.douyin.com/video/7300001234")).toEqual({
+      site: "douyin",
+      route: "douyin.video",
+    });
+    expect(classifyUrl("https://www.douyin.com/note/7300005678")).toEqual({
+      site: "douyin",
+      route: "douyin.video",
+    });
+    expect(classifyUrl("https://www.douyin.com/search/aegis?type=video")).toEqual({
+      site: "douyin",
+      route: "douyin.search",
+    });
+    expect(classifyUrl("https://www.douyin.com/channel/300201")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://www.douyin.com/vs")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://www.douyin.com/follow")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://www.douyin.com/friend")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://www.douyin.com/user/MS4wLjABAAAA")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://live.douyin.com/")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://live.douyin.com/123456789")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+    expect(classifyUrl("https://creator.douyin.com/")).toEqual({
+      site: "douyin",
+      route: "douyin.section",
+    });
+  });
+
+  it("keeps every six-site host on a route, including section pages", () => {
     const cases = [
       ["https://bangumi.bilibili.com/anime", "bilibili", "bilibili.section"],
       ["https://www.bilibili.com/v/tech", "bilibili", "bilibili.section"],

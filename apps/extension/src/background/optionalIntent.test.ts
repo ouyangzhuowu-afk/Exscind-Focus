@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIVE_SITE_HOSTS } from "../shared/hosts";
+import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { syncOptionalIntent, type OptionalIntentScript } from "./optionalIntent";
 
 function api(input: {
@@ -25,7 +25,7 @@ function api(input: {
 }
 
 describe("optional intent host script", () => {
-  it("registers outside the five sites only after the existing optional permission is already granted", async () => {
+  it("registers outside the six sites only after the existing optional permission is already granted", async () => {
     const granted = api({ granted: true, unregisterError: true });
     await syncOptionalIntent(granted, true);
     expect(granted.unregistered).toEqual([["exscind-optional-intent"]]);
@@ -33,7 +33,7 @@ describe("optional intent host script", () => {
     const script = granted.registered[0];
     if (!script) throw new Error("missing script");
     expect(script.matches).toEqual(["http://*/*", "https://*/*"]);
-    expect(script.excludeMatches).toEqual([...FIVE_SITE_HOSTS]);
+    expect(script.excludeMatches).toEqual([...PRESET_SITE_HOSTS]);
     expect(script.js).toEqual(["intent-host.js"]);
     expect(script.runAt).toBe("document_start");
     expect(script.allFrames).toBe(false);

@@ -9,8 +9,14 @@ export function apiBaseUrl(configured: string | undefined = import.meta.env.VITE
   return "https://api.exscind.app";
 }
 
+export const DEFAULT_WEB_URL = "https://exscind.pages.dev";
+
 export function webBaseUrl(configured: string | undefined = import.meta.env.VITE_WEB_BASE_URL): string {
   return trimBase(configured);
+}
+
+export function officialSiteUrl(configured: string | undefined = import.meta.env.VITE_WEB_BASE_URL): string {
+  return webBaseUrl(configured) || DEFAULT_WEB_URL;
 }
 
 const api = apiBaseUrl();

@@ -12,6 +12,7 @@ const SITE_ORDER = [
   "zhihu",
   "x",
   "xiaohongshu",
+  "douyin",
 ] as const satisfies readonly SandboxSiteId[];
 
 const SITE_HOST: Record<SandboxSiteId, string> = {
@@ -20,6 +21,7 @@ const SITE_HOST: Record<SandboxSiteId, string> = {
   zhihu: "www.zhihu.com",
   x: "x.com/home",
   xiaohongshu: "www.xiaohongshu.com/explore",
+  douyin: "www.douyin.com",
 };
 
 const SITE_RULE_SNIPPET: Record<SandboxSiteId, string> = {
@@ -28,6 +30,7 @@ const SITE_RULE_SNIPPET: Record<SandboxSiteId, string> = {
   zhihu: 'html[data-aegis-site="zhihu"] .Topstory-recommend { display: none !important }',
   x: 'html[data-aegis-site="x"] [data-testid="primaryColumn"] section { display: none !important }',
   xiaohongshu: 'html[data-aegis-site="xiaohongshu"] #exploreFeeds { display: none !important }',
+  douyin: 'html[data-aegis-site="douyin"] #slidelist { display: none !important }',
 };
 
 const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
@@ -36,9 +39,10 @@ const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
   zhihu: "text-[#3B82F6]",
   x: "text-white",
   xiaohongshu: "text-[#F43F5E]",
+  douyin: "text-[#2EECE6]",
 };
 
-const EXTRA_SITES_ZH: Record<"zhihu" | "xiaohongshu", SiteCopy> = {
+const EXTRA_SITES_ZH: Record<"zhihu" | "xiaohongshu" | "douyin", SiteCopy> = {
   zhihu: {
     tab: "知乎",
     search: "搜索问题、专栏或话题",
@@ -87,9 +91,33 @@ const EXTRA_SITES_ZH: Record<"zhihu" | "xiaohongshu", SiteCopy> = {
     ],
     notices: "4 处商品卡片与推广笔记已标记",
   },
+  douyin: {
+    tab: "抖音",
+    search: "搜索视频、直播或作者",
+    subsTitle: "我的关注",
+    subs: ["关注更新", "我的主页", "朋友动态", "收藏夹"],
+    bookmarks: "喜欢与收藏",
+    cards: [
+      { title: "上滑立刻看下一条高能反转！", meta: "推荐流 · 自动连播", badge: "猜你喜欢" },
+      { title: "直播间福利秒杀最后 10 秒", meta: "live.douyin.com", badge: "直播导流" },
+      { title: "24 小时全网爆款热点混剪", meta: "抖音热点榜", badge: "热榜 #1" },
+      { title: "往下滑还有更多同类短视频", meta: "滚轮切换", badge: "连播诱饵" },
+      { title: "猜你想看 · 深夜情绪短片", meta: "算法瀑布流", badge: "为你推荐" },
+      { title: "赞助 · 直播间好物限时直降", meta: "商业推广", badge: "广告" },
+    ],
+    trendingTitle: "抖音热榜",
+    trending: [
+      "今日爆款挑战合集",
+      "热搜榜实时第 1 名",
+      "热门直播广场",
+      "你可能认识的人",
+      "无限下拉下一条",
+    ],
+    notices: "推荐瀑布流与滚轮切集连播已锁定",
+  },
 };
 
-const EXTRA_SITES_EN: Record<"zhihu" | "xiaohongshu", SiteCopy> = {
+const EXTRA_SITES_EN: Record<"zhihu" | "xiaohongshu" | "douyin", SiteCopy> = {
   zhihu: {
     tab: "Zhihu",
     search: "Search questions, topics, or columns",
@@ -137,6 +165,30 @@ const EXTRA_SITES_EN: Record<"zhihu" | "xiaohongshu", SiteCopy> = {
       "Today's Viral Notes",
     ],
     notices: "4 shopping tags & ad notes flagged",
+  },
+  douyin: {
+    tab: "Douyin",
+    search: "Search videos, lives, or creators",
+    subsTitle: "Following",
+    subs: ["Following Feed", "My Profile", "Friends", "Saved Videos"],
+    bookmarks: "Liked & Saved",
+    cards: [
+      { title: "Scroll down for the next viral twist!", meta: "For You · Autoplay", badge: "For You" },
+      { title: "Live flash deal ending in 10 seconds", meta: "live.douyin.com", badge: "Live Bait" },
+      { title: "Top trending 24h viral compilation", meta: "Douyin Hot List", badge: "Hot #1" },
+      { title: "Keep scrolling for endless clips", meta: "Wheel switch", badge: "Next Switch" },
+      { title: "Recommended based on late-night watch", meta: "Algorithmic Feed", badge: "Recommended" },
+      { title: "Ad · Live stream bundle offer", meta: "Sponsored", badge: "Ad" },
+    ],
+    trendingTitle: "Douyin Hot",
+    trending: [
+      "Trending challenge mix",
+      "Live Hot Rank #1",
+      "Live Square Hall",
+      "Suggested creators",
+      "Infinite scroll next clip",
+    ],
+    notices: "Feed silenced & wheel/key switching locked",
   },
 };
 
@@ -408,5 +460,7 @@ function siteCopy(copy: LandingCopy, site: SandboxSiteId): SiteCopy {
       return isZh ? EXTRA_SITES_ZH.zhihu : EXTRA_SITES_EN.zhihu;
     case "xiaohongshu":
       return isZh ? EXTRA_SITES_ZH.xiaohongshu : EXTRA_SITES_EN.xiaohongshu;
+    case "douyin":
+      return isZh ? EXTRA_SITES_ZH.douyin : EXTRA_SITES_EN.douyin;
   }
 }

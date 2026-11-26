@@ -11,6 +11,7 @@ const SITE_FILES = [
   "zhihu",
   "x",
   "xiaohongshu",
+  "douyin",
 ] as const;
 
 const ROUTE_SAMPLES: Record<string, readonly string[]> = {
@@ -55,6 +56,12 @@ const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   ],
   "xiaohongshu.site.nav": ["/", "/explore"],
   "xiaohongshu.site.search": ["/", "/explore/64f0aabbccdd"],
+  "douyin.home": ["/", "/jingxuan", "/discover", "/hot"],
+  "douyin.video": ["/video/7300001", "/note/7300002"],
+  "douyin.search": ["/search/aegis"],
+  "douyin.section": ["/channel/300201", "/vs", "/follow", "/friend", "/user/abc", "/", "/123456"],
+  "douyin.site.nav": ["/", "/video/7300001"],
+  "douyin.site.search": ["/", "/search/aegis"],
 };
 
 const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
@@ -121,10 +128,18 @@ const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
     "#redFeeds",
     ".xhs-live-list-container",
   ],
+  douyin: [
+    "#slidelist",
+    "[data-e2e='feed-active-video']",
+    "[data-e2e='related-video-list']",
+    "[data-e2e='video-switch-next-area']",
+    "[data-e2e='live-switch-next']",
+    "input[data-e2e='searchbar-input']",
+  ],
 };
 
 describe("bundled declarative rules", () => {
-  it("ships schema v1 for the five preset sites", () => {
+  it("ships schema v1 for the six preset sites", () => {
     expect(BUNDLED_RULES_MANIFEST.schemaVersion).toBe(1);
     expect(BUNDLED_RULES_MANIFEST.version).toBe("1.0.0");
     expect(BUNDLED_RULES_MANIFEST.sites.map((site) => site.siteId)).toEqual([
@@ -132,8 +147,8 @@ describe("bundled declarative rules", () => {
     ]);
   });
 
-  it("covers every one of the 17 acceptance routes with hides and preserves", () => {
-    expect(ACCEPTANCE_ROUTES).toHaveLength(17);
+  it("covers every one of the 20 acceptance routes with hides and preserves", () => {
+    expect(ACCEPTANCE_ROUTES).toHaveLength(20);
     const pages = new Set(
       BUNDLED_RULES_MANIFEST.sites.flatMap((site) =>
         site.rules.map((rule) => rule.page),

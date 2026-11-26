@@ -13,6 +13,7 @@ const SITE_IDS = {
   zhihu: true,
   x: true,
   xiaohongshu: true,
+  douyin: true,
 } as const satisfies Record<SiteId, true>;
 
 const PAGE_ROUTES = {
@@ -38,6 +39,10 @@ const PAGE_ROUTES = {
   "xiaohongshu.note": true,
   "xiaohongshu.search": true,
   "xiaohongshu.section": true,
+  "douyin.home": true,
+  "douyin.video": true,
+  "douyin.search": true,
+  "douyin.section": true,
 } as const satisfies Record<PageRouteId, true>;
 
 function enumKeys<T extends string>(record: Record<T, true>): [T, ...T[]] {

@@ -12,11 +12,11 @@ export function Footer({ copy, onUnbind, showUnbind = !isPublicBeta() }: FooterP
   return (
     <footer className="bg-[#050506]">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-x border-white/[0.08] px-5 py-10 sm:px-8">
-        <p className="flex items-center gap-2.5 text-white">
+        <a href="/" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-85">
           <BladeMark size={18} className="text-white" />
           <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND</span>
           <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
-        </p>
+        </a>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href="#privacy" className="text-[13px] text-zinc-500 transition-colors hover:text-white">
             {copy.footer.privacy}

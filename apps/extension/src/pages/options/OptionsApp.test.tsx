@@ -115,9 +115,12 @@ describe("options app", () => {
     });
   });
 
-  it("switches platforms and toggles per-site scene categories", () => {
+  it("switches platforms including douyin, toggles per-site scene categories, and links logo to official site", () => {
     const dispatch = mockDispatch();
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={dispatch} />);
+    const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
+    expect(brandLink.getAttribute("href")).toBe("https://exscind.pages.dev");
+
     fireEvent.click(screen.getByRole("button", { name: "站点净化" }));
     fireEvent.click(screen.getByRole("tab", { name: "知乎" }));
     fireEvent.click(screen.getByRole("switch", { name: "知乎专题与频道页" }));
@@ -125,6 +128,14 @@ describe("options app", () => {
       type: "save-site-categories",
       site: "zhihu",
       categories: ["home", "sidebar", "search", "nav"],
+    });
+
+    fireEvent.click(screen.getByRole("tab", { name: "抖音" }));
+    fireEvent.click(screen.getByRole("switch", { name: "抖音侧边栏推荐" }));
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "save-site-categories",
+      site: "douyin",
+      categories: ["home", "section", "search", "nav"],
     });
   });
 });

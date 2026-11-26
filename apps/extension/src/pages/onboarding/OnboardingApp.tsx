@@ -10,6 +10,7 @@ const SITES: readonly { id: SiteId; name: string; keeps: string }[] = [
   { id: "zhihu", name: "知乎", keeps: "保留搜索与关注" },
   { id: "x", name: "X", keeps: "保留搜索与正在关注" },
   { id: "xiaohongshu", name: "小红书", keeps: "保留搜索与收藏" },
+  { id: "douyin", name: "抖音", keeps: "保留搜索与关注" },
 ];
 
 interface OnboardingProps {

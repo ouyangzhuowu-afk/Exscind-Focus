@@ -55,6 +55,7 @@ describe("generateCss", () => {
     expect(SITE_CSS.bilibili).toContain("opacity: 0 !important;");
     expect(SITE_CSS.zhihu).toContain(".SearchBar-input::placeholder");
     expect(SITE_CSS.xiaohongshu).toContain("input.search-input::placeholder");
+    expect(SITE_CSS.douyin).toContain("input[data-e2e='searchbar-input']::placeholder");
     for (const siteId of presetSiteOrder) {
       expect(SITE_CSS[siteId]).not.toMatch(/@import|url\s*\(/i);
     }

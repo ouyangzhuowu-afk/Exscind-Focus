@@ -1,13 +1,13 @@
 import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
 import { describe, expect, it } from "vitest";
 import { paintRemote, planRemoteUpdate } from "./index";
-import { FIVE_SITE_HOSTS } from "../shared/hosts";
+import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { createPersisted, mirrorFromState } from "../shared/model";
 
 const NOW = Date.parse("2026-11-25T03:00:00.000Z");
 
 describe("remote css injection", () => {
-  it("queries only the five sites and removes the previous sheet before inserting", async () => {
+  it("queries only the six sites and removes the previous sheet before inserting", async () => {
     const queries: string[][] = [];
     const order: string[] = [];
     await paintRemote(
@@ -26,9 +26,9 @@ describe("remote css injection", () => {
       "previous",
       "next",
     );
-    expect(queries).toEqual([[...FIVE_SITE_HOSTS]]);
-    expect(FIVE_SITE_HOSTS).not.toContain("http://*/*");
-    expect(FIVE_SITE_HOSTS).not.toContain("https://*/*");
+    expect(queries).toEqual([[...PRESET_SITE_HOSTS]]);
+    expect(PRESET_SITE_HOSTS).not.toContain("http://*/*");
+    expect(PRESET_SITE_HOSTS).not.toContain("https://*/*");
     expect(order.indexOf("remove:4")).toBeLessThan(order.indexOf("insert:4"));
     expect(order.indexOf("remove:9")).toBeLessThan(order.indexOf("insert:9"));
     expect(order).toHaveLength(4);

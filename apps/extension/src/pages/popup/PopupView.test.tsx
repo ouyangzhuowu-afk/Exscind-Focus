@@ -63,7 +63,7 @@ describe("popup view", () => {
     });
   });
 
-  it("toggles a site directly from the always-visible five-site pills", () => {
+  it("toggles a site directly from the always-visible six-site pills and links wordmark to official site", () => {
     const dispatch = vi.fn<(command: ExtRequest) => void>();
     const onSites = vi.fn();
     render(
@@ -80,8 +80,12 @@ describe("popup view", () => {
         onUnlock={() => undefined}
       />,
     );
+    const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
+    expect(brandLink.getAttribute("href")).toBe("https://exscind.pages.dev");
+    expect(brandLink.getAttribute("target")).toBe("_blank");
+
     expect(screen.getByText(/bilibili\.section/)).toBeTruthy();
-    for (const label of ["B站", "YouTube", "知乎", "X", "小红书"]) {
+    for (const label of ["B站", "YouTube", "知乎", "X", "小红书", "抖音"]) {
       expect(screen.getByRole("switch", { name: label })).toBeTruthy();
     }
     fireEvent.click(screen.getByRole("switch", { name: "B站" }));

@@ -16,15 +16,16 @@ const BENTO_COPY = {
     cards: {
       matrix: {
         index: "01",
-        badge: "5 平台 × 5 场景",
+        badge: "6 平台 × 5 场景",
         title: "进入专题与频道页，依然保持克制",
-        body: "支持 B 站、YouTube、知乎、X、小红书五大平台。点选下方场景即可预览各模块独立控制能力。",
+        body: "支持 B 站、YouTube、知乎、X、小红书、抖音六大平台。点选下方场景即可预览各模块独立控制能力。",
         sites: [
           { id: "bilibili" as SiteId, label: "B站" },
           { id: "youtube" as SiteId, label: "YouTube" },
           { id: "zhihu" as SiteId, label: "知乎" },
           { id: "x" as SiteId, label: "X" },
           { id: "xiaohongshu" as SiteId, label: "小红书" },
+          { id: "douyin" as SiteId, label: "抖音" },
         ],
         scenes: ["首页流", "专题/频道", "侧边栏", "搜索净化", "导航诱饵"],
       },
@@ -59,15 +60,16 @@ const BENTO_COPY = {
     cards: {
       matrix: {
         index: "01",
-        badge: "5 Sites × 5 Scenes",
+        badge: "6 Sites × 5 Scenes",
         title: "Quiet even inside topic sections & channels",
-        body: "Covers Bilibili, YouTube, Zhihu, X, and Xiaohongshu with independent switches per route scene.",
+        body: "Covers Bilibili, YouTube, Zhihu, X, Xiaohongshu, and Douyin with independent switches per route scene.",
         sites: [
           { id: "bilibili" as SiteId, label: "Bilibili" },
           { id: "youtube" as SiteId, label: "YouTube" },
           { id: "zhihu" as SiteId, label: "Zhihu" },
           { id: "x" as SiteId, label: "X" },
           { id: "xiaohongshu" as SiteId, label: "Xiaohongshu" },
+          { id: "douyin" as SiteId, label: "Douyin" },
         ],
         scenes: ["Home Feed", "Sections", "Sidebar", "Search", "Nav Bait"],
       },

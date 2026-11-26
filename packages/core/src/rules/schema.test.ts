@@ -53,6 +53,27 @@ describe("declarative rule schema", () => {
         rule({ selector: "div.sidebar > a:not(.keep)" }),
       ]),
     ).toBe("div.sidebar > a:not(.keep){display:none!important}");
+
+    const douyin = parseRulesManifest({
+      schemaVersion: 1,
+      version: "1.0.0",
+      sites: [
+        {
+          siteId: "douyin",
+          hostPatterns: ["douyin.com", "www.douyin.com", "live.douyin.com"],
+          rules: [
+            rule({
+              id: "douyin.home",
+              selector: "#slidelist",
+              routePattern: "^/$",
+              page: "douyin.home",
+            }),
+          ],
+        },
+      ],
+    });
+    expect(douyin.sites[0]?.siteId).toBe("douyin");
+    expect(douyin.sites[0]?.rules[0]?.page).toBe("douyin.home");
   });
 
   it("rejects executable or breakout selectors", () => {

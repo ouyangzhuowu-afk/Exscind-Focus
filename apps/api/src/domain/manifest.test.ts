@@ -36,6 +36,10 @@ describe("empty-KV seedManifest", () => {
       "x.section",
       "x.explore",
       "xiaohongshu.section",
+      "douyin.home",
+      "douyin.video",
+      "douyin.search",
+      "douyin.section",
     ];
     for (const route of pauseRoutes) {
       expect(seedIds).toContain(route);

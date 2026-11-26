@@ -1,4 +1,4 @@
-import { FIVE_SITE_HOSTS } from "../shared/hosts";
+import { PRESET_SITE_HOSTS } from "../shared/hosts";
 
 export const OPTIONAL_INTENT_SCRIPT_ID = "exscind-optional-intent";
 
@@ -32,7 +32,7 @@ export async function syncOptionalIntent(api: OptionalIntentApi, enabled: boolea
   await api.register({
     id: OPTIONAL_INTENT_SCRIPT_ID,
     matches: OPTIONAL_ORIGINS,
-    excludeMatches: FIVE_SITE_HOSTS,
+    excludeMatches: PRESET_SITE_HOSTS,
     js: ["intent-host.js"],
     runAt: "document_start",
     allFrames: false,

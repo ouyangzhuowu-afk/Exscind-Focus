@@ -9,15 +9,17 @@ export type SiteId =
   | "youtube"
   | "zhihu"
   | "x"
-  | "xiaohongshu";
+  | "xiaohongshu"
+  | "douyin";
 
 /**
  * Acceptance routes plus one section fallback per site.
- * A matched five-site host never stays unclassified: unknown paths use `*.section`.
+ * A matched six-site host never stays unclassified: unknown paths use `*.section`.
  * `zhihu.home` covers `/` and `/hot`.
  * `zhihu.question` covers numeric `/question/*` and `zhuanlan`.
  * `x.explore` covers `/explore` and `/search`.
  * `xiaohongshu.explore` covers `/` and `/explore`.
+ * `douyin.home` covers `/`, `/jingxuan`, `/discover`, and `/hot` on main hosts.
  */
 export type PageRouteId =
   | "bilibili.home"
@@ -41,7 +43,11 @@ export type PageRouteId =
   | "xiaohongshu.explore"
   | "xiaohongshu.note"
   | "xiaohongshu.search"
-  | "xiaohongshu.section";
+  | "xiaohongshu.section"
+  | "douyin.home"
+  | "douyin.video"
+  | "douyin.search"
+  | "douyin.section";
 
 /** Scene switch. Each declarative rule belongs to exactly one. */
 export const RULE_CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;

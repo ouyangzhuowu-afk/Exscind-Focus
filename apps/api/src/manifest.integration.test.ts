@@ -47,6 +47,7 @@ describe("GET /v1/rules/manifest.json", () => {
       "zhihu",
       "x",
       "xiaohongshu",
+      "douyin",
     ]);
     expect(response.text).not.toContain("<script");
     expect(response.text).not.toContain("javascript:");

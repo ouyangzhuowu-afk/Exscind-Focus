@@ -217,6 +217,16 @@ const SECTION_RESTORE = [
     keep: "input.search-input",
     protectedText: "个人主页",
   },
+  {
+    url: "https://www.douyin.com/channel/300201",
+    site: "douyin",
+    route: "douyin.section",
+    siteLabel: "抖音",
+    sceneLabel: "专题与频道页",
+    feed: "[data-e2e='channel-feed']",
+    keep: "input[data-e2e='searchbar-input']",
+    protectedText: "作品列表",
+  },
 ] as const;
 
 for (const item of SECTION_RESTORE) {
@@ -281,7 +291,7 @@ async function resetPurification(): Promise<void> {
   try {
     await scratch.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
     await scratch.evaluate(async () => {
-      const sites = ["bilibili", "youtube", "zhihu", "x", "xiaohongshu"];
+      const sites = ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"];
       const categories = ["home", "section", "sidebar", "search", "nav"];
       await chrome.runtime.sendMessage({ type: "save-sites", sites });
       for (const site of sites) {
@@ -292,6 +302,61 @@ async function resetPurification(): Promise<void> {
     await scratch.close();
   }
 }
+
+test("douyin blocks wheel/key switching on video and live rooms, preserves comment scroll, and links popup logo to official site", async () => {
+  const page = await context.newPage();
+  const popup = await context.newPage();
+  try {
+    await page.goto("https://www.douyin.com/video/7300001", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-aegis-active", "1");
+    await expect(page.locator("html")).toHaveAttribute("data-aegis-site", "douyin");
+    await expect(page.locator("html")).toHaveAttribute("data-aegis-route", "douyin.video");
+
+    const canvasBlocked = await page.evaluate(() => {
+      const ev = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(canvasBlocked).toBe(true);
+    await expect(page.locator("#exscind-scroll-lock-toast")).toBeAttached();
+
+    const commentAllowed = await page.evaluate(() => {
+      const list = document.querySelector("[data-e2e='comment-list']");
+      if (!list) return false;
+      const ev = new WheelEvent("wheel", { deltaY: 80, bubbles: true, cancelable: true });
+      list.dispatchEvent(ev);
+      return !ev.defaultPrevented;
+    });
+    expect(commentAllowed).toBe(true);
+
+    await page.goto("https://live.douyin.com/998877", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-aegis-route", "douyin.section");
+    const liveBlocked = await page.evaluate(() => {
+      const ev = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(liveBlocked).toBe(true);
+
+    await popup.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
+    const brandLink = popup.getByRole("link", { name: "访问 Exscind 剔刃官网" });
+    await expect(brandLink).toHaveAttribute("href", "https://exscind.pages.dev");
+    const douyinPill = popup.getByRole("switch", { name: "抖音", exact: true });
+    await expect(douyinPill).toHaveAttribute("aria-checked", "true");
+    await douyinPill.click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-aegis-active", /.+/);
+    const liveReleased = await page.evaluate(() => {
+      const ev = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+      document.body.dispatchEvent(ev);
+      return !ev.defaultPrevented;
+    });
+    expect(liveReleased).toBe(true);
+  } finally {
+    await resetPurification().catch(() => undefined);
+    await popup.close().catch(() => undefined);
+    await page.close().catch(() => undefined);
+  }
+});
 
 async function assertShorts(page: Page, pageCase: AcceptancePage): Promise<void> {
   await page.goto("https://www.youtube.com/shorts/dQw4w9WgXcQ", { waitUntil: "domcontentloaded" });
@@ -394,7 +459,9 @@ function isFixtureHost(host: string): boolean {
     host.endsWith(".x.com") ||
     host === "xiaohongshu.com" ||
     host.endsWith(".xiaohongshu.com") ||
-    host === "creator.xiaohongshu.com"
+    host === "creator.xiaohongshu.com" ||
+    host === "douyin.com" ||
+    host.endsWith(".douyin.com")
   );
 }
 

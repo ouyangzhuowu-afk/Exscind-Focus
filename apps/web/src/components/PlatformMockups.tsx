@@ -1,7 +1,7 @@
 import { Flame, Heart, MessageCircle, Play, Repeat2, Tv } from "lucide-react";
 import type { SiteCopy } from "../copy/landing";
 
-export type SandboxSiteId = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu";
+export type SandboxSiteId = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin";
 
 const FILM_FRAMES = [
   "from-[#27272A] via-[#1C1C20] to-[#141417]",
@@ -21,6 +21,7 @@ const X_REPLIES = [42, 19, 86, 31, 14, 27] as const;
 const X_REPOSTS = [128, 64, 310, 92, 48, 75] as const;
 const X_LIKES = ["1.2k", "486", "2.8k", "730", "395", "610"] as const;
 const XHS_LIKES = ["2.4万", "8,910", "1.3万", "5,640", "3,280", "1,920"] as const;
+const DOUYIN_LIKES = ["4.2万", "1.9万", "8,740", "3.1万", "1.4万", "6,320"] as const;
 
 export function PlatformNoiseView({
   site,
@@ -242,23 +243,81 @@ export function PlatformNoiseView({
     );
   }
 
-  // xiaohongshu
+  if (site === "xiaohongshu") {
+    return (
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["推荐", "穿搭", "数码", "美食", "职场", "好物"].map((chip, i) => (
+              <span
+                key={chip}
+                className={
+                  i === 0
+                    ? "rounded-full bg-[#F43F5E] px-2.5 py-0.5 text-[10.5px] font-semibold text-white"
+                    : "rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[10.5px] text-zinc-300"
+                }
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {current.cards.map((card, idx) => (
+              <article
+                key={card.title}
+                className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111114]"
+              >
+                <div
+                  className={`relative h-20 border-b border-white/[0.05] bg-gradient-to-br ${FILM_FRAMES[(idx + 4) % FILM_FRAMES.length]} p-2`}
+                >
+                  <FilmComposition index={idx + 2} />
+                  <span className="relative z-[1] inline-block rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-white">
+                    {card.badge}
+                  </span>
+                </div>
+                <div className="p-2">
+                  <p className="line-clamp-2 text-[11px] font-medium leading-[1.35] text-zinc-100">
+                    {card.title}
+                  </p>
+                  <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-500">
+                    <span className="truncate">{card.meta}</span>
+                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F43F5E]">
+                      <Heart className="h-2.5 w-2.5 fill-current" />{" "}
+                      {XHS_LIKES[idx % XHS_LIKES.length]}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <TrendingRail current={current} accentClass="text-[#F43F5E]" />
+      </div>
+    );
+  }
+
+  // douyin
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
       <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {["推荐", "穿搭", "数码", "美食", "职场", "好物"].map((chip, i) => (
-            <span
-              key={chip}
-              className={
-                i === 0
-                  ? "rounded-full bg-[#F43F5E] px-2.5 py-0.5 text-[10.5px] font-semibold text-white"
-                  : "rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[10.5px] text-zinc-300"
-              }
-            >
-              {chip}
-            </span>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#111114] px-3 py-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            {["精选", "推荐", "直播", "热点", "放映厅"].map((chip, i) => (
+              <span
+                key={chip}
+                className={
+                  i <= 1
+                    ? "rounded-full bg-[#2EECE6]/15 px-2 py-0.5 font-medium text-[#2EECE6]"
+                    : "rounded-full bg-white/[0.06] px-2 py-0.5 text-zinc-300"
+                }
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+          <span className="rounded bg-[#2EECE6]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#2EECE6]">
+            ↑↓ 滚轮切集连播
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {current.cards.map((card, idx) => (
@@ -267,30 +326,28 @@ export function PlatformNoiseView({
               className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#111114]"
             >
               <div
-                className={`relative h-20 border-b border-white/[0.05] bg-gradient-to-br ${FILM_FRAMES[(idx + 4) % FILM_FRAMES.length]} p-2`}
+                className={`relative flex h-24 items-end justify-between border-b border-white/[0.05] bg-gradient-to-br ${FILM_FRAMES[(idx + 1) % FILM_FRAMES.length]} p-2`}
               >
-                <FilmComposition index={idx + 2} />
-                <span className="relative z-[1] inline-block rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-medium text-white">
+                <FilmComposition index={idx + 3} />
+                <span className="relative z-[1] rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] text-[#2EECE6]">
                   {card.badge}
+                </span>
+                <span className="relative z-[1] inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] text-zinc-200">
+                  <Heart className="h-2.5 w-2.5 fill-current text-[#2EECE6]" />
+                  {DOUYIN_LIKES[idx % DOUYIN_LIKES.length]}
                 </span>
               </div>
               <div className="p-2">
                 <p className="line-clamp-2 text-[11px] font-medium leading-[1.35] text-zinc-100">
                   {card.title}
                 </p>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] text-zinc-500">
-                  <span className="truncate">{card.meta}</span>
-                  <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F43F5E]">
-                    <Heart className="h-2.5 w-2.5 fill-current" />{" "}
-                    {XHS_LIKES[idx % XHS_LIKES.length]}
-                  </span>
-                </div>
+                <p className="mt-1 truncate text-[10px] text-zinc-500">{card.meta}</p>
               </div>
             </article>
           ))}
         </div>
       </div>
-      <TrendingRail current={current} accentClass="text-[#F43F5E]" />
+      <TrendingRail current={current} accentClass="text-[#2EECE6]" />
     </div>
   );
 }

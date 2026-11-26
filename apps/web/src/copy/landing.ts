@@ -176,7 +176,7 @@ const zhCN = {
   hero: {
     title: "把互联网从多巴胺老虎机，还原成纯粹的检索工具。",
     subtitle:
-      "剔刃（Exscind）不封死网站，只做外科手术式去算法化。五站零闪烁净化、阶梯高摩擦专注锁、100% 本地优先。",
+      "剔刃（Exscind）不封死网站，只做外科手术式去算法化。六站零闪烁净化、阶梯高摩擦专注锁、100% 本地优先。",
     install: "一键免费安装（Chrome / Edge）",
     focus: "体验深夜高摩擦专注锁",
   },
@@ -301,7 +301,7 @@ const zhCN = {
     freeName: "免费",
     freeCta: "免费使用基础版",
     freeFeatures: [
-      "五站首页首帧 0ms 零闪烁净化",
+      "六站首页首帧 0ms 零闪烁净化",
       "基础定时锁：单次最长 60 分钟，15 秒倒计时解锁",
       "每日 1 次 L1 意图防火墙体验",
       "近 7 天本地注意力账本",
@@ -323,7 +323,7 @@ const zhCN = {
     buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新",
     proCta: "锁定早鸟买断",
     proFeatures: [
-      "五站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
+      "六站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
       "完整多时段专注排期（工作日 / 深夜自动锁）",
       "50/150 字阶梯高摩擦解锁 + 60 秒冷静期 + 每月 2 张通行证",
       "无限次 L1 意图防火墙 + BYOK 与自定义规则",
@@ -409,7 +409,7 @@ const enUS = {
   hero: {
     title: "Turn the internet from a dopamine slot machine back into a retrieval tool.",
     subtitle:
-      "Exscind (剔刃) does not block the site. It removes the algorithmic layer: flicker-free cleanup on five sites, a stepped focus lock, and a local-first default.",
+      "Exscind (剔刃) does not block the site. It removes the algorithmic layer: flicker-free cleanup on six sites, a stepped focus lock, and a local-first default.",
     install: "Install free (Chrome / Edge)",
     focus: "Try the late-night high-friction focus lock",
   },
@@ -534,7 +534,7 @@ const enUS = {
     freeName: "Free",
     freeCta: "Start with Free",
     freeFeatures: [
-      "0ms flicker-free home feed cleanup across five sites",
+      "0ms flicker-free home feed cleanup across six sites",
       "Basic focus lock: up to 60 min with a 15-second cooldown",
       "1 daily L1 intent firewall session",
       "7-day local attention ledger",
@@ -556,7 +556,7 @@ const enUS = {
     buyoutNote: "One-time buyout · 3 devices · all V1.x updates",
     proCta: "Lock in Early-Bird Buyout",
     proFeatures: [
-      "Full-route cleanup across 5 sites (home / sections / sidebar / search / nav)",
+      "Full-route cleanup across 6 sites (home / sections / sidebar / search / nav)",
       "Full multi-window focus schedules (workdays / late-night lock)",
       "50/150-word stepped unlock + 60s cooldown + 2 passes/month",
       "Unlimited L1 intent firewall + BYOK & custom rules",

@@ -23,6 +23,7 @@ export const ALL_SITES: readonly SiteId[] = [
   "zhihu",
   "x",
   "xiaohongshu",
+  "douyin",
 ];
 
 /** Keep known scenes, drop anything else. A non-array means every scene stays on. */

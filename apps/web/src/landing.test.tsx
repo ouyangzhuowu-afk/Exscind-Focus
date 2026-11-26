@@ -272,15 +272,23 @@ describe("public beta install guide", () => {
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 
-  it("supports switching all 5 platforms in the sandbox and renders FeatureBento", async () => {
+  it("supports switching all 6 platforms in the sandbox, renders FeatureBento, and links logos to /", async () => {
     const user = userEvent.setup();
     render(<App />);
+    const bannerLogo = within(screen.getByRole("banner")).getByRole("link", { name: /EXSCIND/ });
+    expect(bannerLogo).toHaveAttribute("href", "/");
+    const footerLogo = within(screen.getByRole("contentinfo")).getByRole("link", { name: /EXSCIND/ });
+    expect(footerLogo).toHaveAttribute("href", "/");
+
     expect(screen.getByText("不只是隐藏首页，而是全站级的注意力边界。")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "知乎" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "zhihu");
     expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
     await user.click(screen.getByRole("tab", { name: "小红书" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "xiaohongshu");
+    expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
+    await user.click(screen.getByRole("tab", { name: "抖音" }));
+    expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "douyin");
     expect(screen.getByTestId("denoise-sandbox").textContent).not.toMatch(/0000|9999/);
   });
 });

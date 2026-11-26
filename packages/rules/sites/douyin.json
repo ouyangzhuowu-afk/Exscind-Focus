@@ -1,0 +1,254 @@
+{
+  "siteId": "douyin",
+  "hostPatterns": [
+    "douyin.com",
+    "www.douyin.com",
+    "live.douyin.com"
+  ],
+  "rules": [
+    {
+      "id": "douyin.home",
+      "ruleId": "douyin.home",
+      "page": "douyin.home",
+      "route": "douyin.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "home",
+      "routePattern": "^/(?:(?:jingxuan|discover|hot)(?:/.*)?)?$",
+      "hides": [
+        "#slidelist",
+        "[data-e2e='feed-active-video']",
+        "[data-e2e='recommend-video']",
+        "[data-e2e='jingxuan-feed']",
+        "[data-e2e='discover-feed']",
+        "[data-e2e='hot-board']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']"
+      ],
+      "hideSelectors": [
+        "#slidelist",
+        "[data-e2e='feed-active-video']",
+        "[data-e2e='recommend-video']",
+        "[data-e2e='jingxuan-feed']",
+        "[data-e2e='discover-feed']",
+        "[data-e2e='hot-board']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']"
+      ],
+      "preserves": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation']",
+        "a[href*='/follow']",
+        "a[href*='/user/self']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation']",
+        "a[href*='/follow']",
+        "a[href*='/user/self']"
+      ],
+      "selector": "#slidelist, [data-e2e='feed-active-video'], [data-e2e='recommend-video'], [data-e2e='jingxuan-feed'], [data-e2e='discover-feed'], [data-e2e='hot-board'], [data-e2e='video-switch-next-area'], [data-e2e='video-switch-prev-area']"
+    },
+    {
+      "id": "douyin.video",
+      "ruleId": "douyin.video",
+      "page": "douyin.video",
+      "route": "douyin.video",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "sidebar",
+      "routePattern": "^/(?:video|note)/[0-9]+(?:/.*)?$",
+      "hides": [
+        "[data-e2e='related-video-list']",
+        "[data-e2e='video-recommend-list']",
+        "[data-e2e='player-next-tip']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']",
+        "[data-e2e='ad-card']"
+      ],
+      "hideSelectors": [
+        "[data-e2e='related-video-list']",
+        "[data-e2e='video-recommend-list']",
+        "[data-e2e='player-next-tip']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']",
+        "[data-e2e='ad-card']"
+      ],
+      "preserves": [
+        "[data-e2e='video-player-container']",
+        "xg-controls",
+        "[data-e2e='video-desc']",
+        "[data-e2e='video-info']",
+        "[data-e2e='comment-list']"
+      ],
+      "preservedSelectors": [
+        "[data-e2e='video-player-container']",
+        "xg-controls",
+        "[data-e2e='video-desc']",
+        "[data-e2e='video-info']",
+        "[data-e2e='comment-list']"
+      ],
+      "selector": "[data-e2e='related-video-list'], [data-e2e='video-recommend-list'], [data-e2e='player-next-tip'], [data-e2e='video-switch-next-area'], [data-e2e='video-switch-prev-area'], [data-e2e='ad-card']"
+    },
+    {
+      "id": "douyin.search",
+      "ruleId": "douyin.search",
+      "page": "douyin.search",
+      "route": "douyin.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "search",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        "[data-e2e='search-hot-list']",
+        "[data-e2e='search-guess-list']",
+        "[data-e2e='search-ad-card']",
+        "[data-e2e='search-side-recommend']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']"
+      ],
+      "hideSelectors": [
+        "[data-e2e='search-hot-list']",
+        "[data-e2e='search-guess-list']",
+        "[data-e2e='search-ad-card']",
+        "[data-e2e='search-side-recommend']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']"
+      ],
+      "preserves": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='search-filter-bar']",
+        "[data-e2e='scroll-list'] a"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='search-filter-bar']",
+        "[data-e2e='scroll-list'] a"
+      ],
+      "selector": "[data-e2e='search-hot-list'], [data-e2e='search-guess-list'], [data-e2e='search-ad-card'], [data-e2e='search-side-recommend'], [data-e2e='video-switch-next-area'], [data-e2e='video-switch-prev-area']"
+    },
+    {
+      "id": "douyin.section",
+      "ruleId": "douyin.section",
+      "page": "douyin.section",
+      "route": "douyin.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/(?:channel|vs|follow|friend|user)(?:/.*)?$|^/$|^/[0-9]+$",
+      "hides": [
+        "[data-e2e='channel-feed']",
+        "[data-e2e='vs-feed']",
+        "[data-e2e='live-square-list']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']",
+        "[data-e2e='live-switch-prev']",
+        "[data-e2e='live-switch-next']",
+        "[data-e2e='live-slide-guide']"
+      ],
+      "hideSelectors": [
+        "[data-e2e='channel-feed']",
+        "[data-e2e='vs-feed']",
+        "[data-e2e='live-square-list']",
+        "[data-e2e='video-switch-next-area']",
+        "[data-e2e='video-switch-prev-area']",
+        "[data-e2e='live-switch-prev']",
+        "[data-e2e='live-switch-next']",
+        "[data-e2e='live-slide-guide']"
+      ],
+      "preserves": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='user-post-list'] a",
+        "[data-e2e='follow-feed-container']",
+        "[data-e2e='live-player-container']",
+        "[data-e2e='live-chat-list']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='user-post-list'] a",
+        "[data-e2e='follow-feed-container']",
+        "[data-e2e='live-player-container']",
+        "[data-e2e='live-chat-list']"
+      ],
+      "selector": "[data-e2e='channel-feed'], [data-e2e='vs-feed'], [data-e2e='live-square-list'], [data-e2e='video-switch-next-area'], [data-e2e='video-switch-prev-area'], [data-e2e='live-switch-prev'], [data-e2e='live-switch-next'], [data-e2e='live-slide-guide']"
+    },
+    {
+      "id": "douyin.site.nav",
+      "ruleId": "douyin.site.nav",
+      "page": "douyin.section",
+      "route": "douyin.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/",
+      "hides": [
+        "[data-e2e='douyin-navigation'] a[href='/']",
+        "[data-e2e='douyin-navigation'] a[href*='/jingxuan']",
+        "[data-e2e='douyin-navigation'] a[href*='/discover']",
+        "[data-e2e='douyin-navigation'] a[href*='/hot']",
+        "[data-e2e='douyin-navigation'] a[href*='/vs']",
+        "[data-e2e='douyin-navigation'] a[href*='live.douyin.com']",
+        "[data-e2e='nav-red-dot']"
+      ],
+      "hideSelectors": [
+        "[data-e2e='douyin-navigation'] a[href='/']",
+        "[data-e2e='douyin-navigation'] a[href*='/jingxuan']",
+        "[data-e2e='douyin-navigation'] a[href*='/discover']",
+        "[data-e2e='douyin-navigation'] a[href*='/hot']",
+        "[data-e2e='douyin-navigation'] a[href*='/vs']",
+        "[data-e2e='douyin-navigation'] a[href*='live.douyin.com']",
+        "[data-e2e='nav-red-dot']"
+      ],
+      "preserves": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation'] a[href*='/follow']",
+        "[data-e2e='douyin-navigation'] a[href*='/friend']",
+        "[data-e2e='douyin-navigation'] a[href*='/user/self']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation'] a[href*='/follow']",
+        "[data-e2e='douyin-navigation'] a[href*='/friend']",
+        "[data-e2e='douyin-navigation'] a[href*='/user/self']"
+      ],
+      "selector": "[data-e2e='douyin-navigation'] a[href='/'], [data-e2e='douyin-navigation'] a[href*='/jingxuan'], [data-e2e='douyin-navigation'] a[href*='/discover'], [data-e2e='douyin-navigation'] a[href*='/hot'], [data-e2e='douyin-navigation'] a[href*='/vs'], [data-e2e='douyin-navigation'] a[href*='live.douyin.com'], [data-e2e='nav-red-dot']"
+    },
+    {
+      "id": "douyin.site.search",
+      "ruleId": "douyin.site.search",
+      "page": "douyin.section",
+      "route": "douyin.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/",
+      "hides": [
+        "[data-e2e='search-dropdown-hot']",
+        "[data-e2e='search-hot-board']",
+        "input[data-e2e='searchbar-input']::placeholder"
+      ],
+      "hideSelectors": [
+        "[data-e2e='search-dropdown-hot']",
+        "[data-e2e='search-hot-board']",
+        "input[data-e2e='searchbar-input']::placeholder"
+      ],
+      "preserves": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation'] a[href*='/follow']",
+        "[data-e2e='douyin-navigation'] a[href*='/user/self']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='searchbar-input']",
+        "[data-e2e='douyin-navigation'] a[href*='/follow']",
+        "[data-e2e='douyin-navigation'] a[href*='/user/self']"
+      ],
+      "selector": "[data-e2e='search-dropdown-hot'], [data-e2e='search-hot-board'], input[data-e2e='searchbar-input']::placeholder"
+    }
+  ]
+}
