@@ -1,52 +1,52 @@
 @import "@aegis/tokens/tokens.css";
 
-/* Raycast / Linear Obsidian Flagship Theme (Default Dark + Crisp Light Mode) */
+/* Vercel / Linear Monochrome Architectural Theme (Default Dark + Crisp Light Mode) */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --aegis-canvas: #090b0f;
-  --aegis-card: #11141b;
-  --aegis-surface: #11141b;
-  --aegis-surface-subtle: #171b24;
-  --aegis-surface-hover: #1e2330;
-  --aegis-overlay: #1a1f29;
+  --aegis-canvas: #050506;
+  --aegis-card: #0b0b0d;
+  --aegis-surface: #0b0b0d;
+  --aegis-surface-subtle: #131316;
+  --aegis-surface-hover: #1b1b20;
+  --aegis-overlay: #16161a;
   --aegis-border: rgba(255, 255, 255, 0.09);
-  --aegis-text: #f3f4f6;
-  --aegis-text-secondary: #8e95a5;
-  --aegis-sage: #34d399;
-  --aegis-sage-soft: rgba(52, 211, 153, 0.12);
-  --aegis-sage-ring: rgba(52, 211, 153, 0.34);
+  --aegis-text: #ededed;
+  --aegis-text-secondary: #8c8c96;
+  --aegis-sage: #ffffff;
+  --aegis-sage-soft: rgba(255, 255, 255, 0.09);
+  --aegis-sage-ring: rgba(255, 255, 255, 0.28);
   --aegis-ochre: #f59e0b;
-  --aegis-ochre-soft: rgba(245, 158, 11, 0.13);
-  --aegis-ochre-ring: rgba(245, 158, 11, 0.32);
-  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.38);
-  --aegis-shadow-sm: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
-  --aegis-shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.58);
-  --aegis-shadow-lg: 0 24px 64px -16px rgba(0, 0, 0, 0.72);
-  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --aegis-ochre-soft: rgba(245, 158, 11, 0.12);
+  --aegis-ochre-ring: rgba(245, 158, 11, 0.30);
+  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --aegis-shadow-sm: 0 6px 18px -4px rgba(0, 0, 0, 0.55);
+  --aegis-shadow-md: 0 14px 36px -10px rgba(0, 0, 0, 0.70);
+  --aegis-shadow-lg: 0 28px 72px -18px rgba(0, 0, 0, 0.85);
+  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --aegis-canvas: #f7f6f2;
+  --aegis-canvas: #fafafa;
   --aegis-card: #ffffff;
   --aegis-surface: #ffffff;
-  --aegis-surface-subtle: #f1efe9;
-  --aegis-surface-hover: #e9e6de;
+  --aegis-surface-subtle: #f4f4f5;
+  --aegis-surface-hover: #e4e4e7;
   --aegis-overlay: #ffffff;
-  --aegis-border: #e4e1d8;
-  --aegis-text: #18181b;
-  --aegis-text-secondary: #66655f;
-  --aegis-sage: #3b6e5c;
-  --aegis-sage-soft: rgba(59, 110, 92, 0.1);
-  --aegis-sage-ring: rgba(59, 110, 92, 0.25);
-  --aegis-ochre: #b4692d;
-  --aegis-ochre-soft: rgba(180, 105, 45, 0.1);
-  --aegis-ochre-ring: rgba(180, 105, 45, 0.25);
-  --aegis-shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
-  --aegis-shadow-sm: 0 4px 12px -2px rgba(24, 24, 27, 0.06);
-  --aegis-shadow-md: 0 12px 32px -8px rgba(24, 24, 27, 0.09);
-  --aegis-shadow-lg: 0 24px 56px -12px rgba(24, 24, 27, 0.13);
+  --aegis-border: #e4e4e7;
+  --aegis-text: #09090b;
+  --aegis-text-secondary: #71717a;
+  --aegis-sage: #09090b;
+  --aegis-sage-soft: rgba(9, 9, 11, 0.07);
+  --aegis-sage-ring: rgba(9, 9, 11, 0.22);
+  --aegis-ochre: #b45309;
+  --aegis-ochre-soft: rgba(180, 83, 9, 0.10);
+  --aegis-ochre-ring: rgba(180, 83, 9, 0.24);
+  --aegis-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
+  --aegis-shadow-sm: 0 4px 12px -2px rgba(9, 9, 11, 0.06);
+  --aegis-shadow-md: 0 12px 32px -8px rgba(9, 9, 11, 0.09);
+  --aegis-shadow-lg: 0 24px 56px -12px rgba(9, 9, 11, 0.13);
   --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -298,6 +298,11 @@ a:focus-visible {
 
 .toggle[aria-checked="true"]::after {
   transform: translateX(16px);
+  background: #000000;
+}
+
+[data-theme="light"] .toggle[aria-checked="true"]::after {
+  background: #ffffff;
 }
 
 .site-matrix {

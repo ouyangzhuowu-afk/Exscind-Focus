@@ -6,8 +6,8 @@
 
 @layer base {
   html {
-    background-color: #07080a;
-    color: #ecebe6;
+    background-color: #000000;
+    color: #ededed;
     font-family: var(--aegis-font-sans);
     scroll-behavior: smooth;
     overflow-x: hidden;
@@ -17,16 +17,26 @@
 
   body {
     margin: 0;
-    background-color: #07080a;
-    color: #ecebe6;
+    background-color: #000000;
+    color: #ededed;
     overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
 .hero-title {
-  font-size: clamp(28px, 5.4vw, 62px);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-size: clamp(30px, 4.3vw, 54px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   font-weight: 600;
 }
 
@@ -57,48 +67,51 @@
   pointer-events: none;
 }
 
-/* ── Linear / Raycast Obsidian Atmosphere ─────────────────────────────── */
+/* ── Vercel / Linear Monochrome Architectural Surfaces ────────────────── */
 
-.obsidian-grid {
+.arch-grid {
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-.obsidian-aurora {
-  background:
-    radial-gradient(62% 48% at 50% 0%, rgba(52, 211, 153, 0.16), transparent 72%),
-    radial-gradient(40% 35% at 82% 18%, rgba(95, 163, 135, 0.10), transparent 70%);
+.arch-top-light {
+  background: radial-gradient(
+    55% 42% at 50% 0%,
+    rgba(255, 255, 255, 0.065),
+    transparent 74%
+  );
 }
 
-.obsidian-glass-nav {
-  background: rgba(7, 8, 10, 0.78);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+.arch-nav {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.obsidian-card {
-  background: linear-gradient(180deg, rgba(22, 26, 34, 0.92), rgba(14, 17, 23, 0.96));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.arch-surface {
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    0 20px 50px -20px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 24px 60px -24px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
-.obsidian-card-hover {
+.arch-surface-hover {
   transition:
     border-color 180ms var(--aegis-ease-detent),
-    box-shadow 220ms var(--aegis-ease-detent),
-    transform 180ms var(--aegis-ease-detent);
+    background-color 180ms var(--aegis-ease-detent),
+    box-shadow 200ms var(--aegis-ease-detent);
 }
 
-.obsidian-card-hover:hover {
-  border-color: rgba(52, 211, 153, 0.28);
+.arch-surface-hover:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #0d0d10;
   box-shadow:
-    0 24px 60px -18px rgba(0, 0, 0, 0.85),
-    0 0 32px -12px rgba(52, 211, 153, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    0 24px 64px -20px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 @keyframes border-beam-spin {
@@ -111,7 +124,7 @@
 }
 
 .border-beam-line {
-  animation: border-beam-spin 4.5s linear infinite;
+  animation: border-beam-spin 5s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

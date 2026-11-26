@@ -1,8 +1,9 @@
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import type { LandingCopy } from "../copy/landing";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 import { InstallAction } from "./InstallDrawer";
+import { CrosshairCorners } from "./MotionPrimitives";
 
 interface HeroProps {
   readonly copy: LandingCopy;
@@ -11,46 +12,56 @@ interface HeroProps {
 
 export function Hero({ copy, onOpenInstall }: HeroProps) {
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.06] bg-[#07080A]">
-      <div className="obsidian-grid obsidian-aurora pointer-events-none absolute inset-0 opacity-85" />
-      <div className="relative mx-auto w-full max-w-[1140px] px-5 pb-24 pt-14 sm:pt-20">
-        <div className="mx-auto max-w-[820px] text-center">
-          <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-medium text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-3.5 sm:py-1.5 sm:text-[11.5px]">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+    <section className="relative overflow-hidden border-b border-white/[0.08] bg-black">
+      <div className="arch-grid arch-top-light pointer-events-none absolute inset-0" />
+      <div className="relative mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 pb-20 pt-14 sm:px-8 sm:pt-20">
+        <CrosshairCorners />
+
+        <div className="mx-auto max-w-[760px] text-center">
+          <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-white/10 bg-[#0A0A0B] px-3.5 py-1 font-mono text-[11px] font-medium text-zinc-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
             <span>EXSCIND 剔刃</span>
-            <span className="hidden sm:inline">· LOCAL-FIRST ATTENTION DEFENSE</span>
-            <span>· 0MS FIRST PAINT</span>
+            <span className="hidden sm:inline text-zinc-600">/</span>
+            <span className="hidden sm:inline">LOCAL-FIRST ATTENTION ENGINE</span>
+            <span className="text-zinc-600">/</span>
+            <span className="text-zinc-200">0MS</span>
           </span>
 
-          <h1 className="hero-title mt-6 text-white">
-            {copy.hero.title}
-          </h1>
+          <h1 className="hero-title mt-6 text-white">{copy.hero.title}</h1>
 
-          <p className="mx-auto mt-5 max-w-[660px] text-[15.5px] leading-[1.75] text-zinc-300 sm:text-[17.5px]">
+          <p className="mx-auto mt-5 max-w-[600px] text-[15.5px] leading-[1.75] text-zinc-400 sm:text-[17px]">
             {copy.hero.subtitle}
           </p>
 
-          <div id="install" className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+          <div id="install" className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <InstallAction
               label={copy.hero.install}
               onOpen={onOpenInstall}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-400 px-6 text-[14.5px] font-semibold text-zinc-950 shadow-[0_0_32px_-6px_rgba(52,211,153,0.65)] transition-all hover:bg-emerald-300 active:scale-[0.985]"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-white px-5 text-[14px] font-semibold text-black transition-colors hover:bg-zinc-200 active:scale-[0.985]"
             />
             <a
               href="#method"
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.04] px-5 text-[14.5px] font-medium text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:bg-white/[0.08] hover:text-white"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-md border border-white/15 bg-[#09090B] px-5 text-[14px] font-medium text-zinc-200 transition-colors hover:border-white/25 hover:bg-white/[0.04] hover:text-white"
             >
               <span>{copy.hero.focus}</span>
-              <ArrowRight className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
             </a>
           </div>
+        </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[11.5px] text-zinc-400">
-            <span>5 大主流平台全场景</span>
-            <span aria-hidden="true">·</span>
-            <span>document_start 0ms 零闪烁</span>
-            <span aria-hidden="true">·</span>
-            <span>0 字节行为数据上传</span>
+        {/* Hairline 3-column Proof Strip */}
+        <div className="mx-auto mt-10 grid max-w-[720px] grid-cols-1 gap-px overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
+          <div className="bg-[#09090B] px-4 py-3 text-center">
+            <p className="font-mono text-[12px] font-medium text-white">0ms 首帧静默</p>
+            <p className="mt-0.5 text-[11.5px] text-zinc-500">document_start 零闪烁</p>
+          </div>
+          <div className="bg-[#09090B] px-4 py-3 text-center">
+            <p className="font-mono text-[12px] font-medium text-white">5 平台 × 5 场景</p>
+            <p className="mt-0.5 text-[11.5px] text-zinc-500">首页 / 专题 / 侧栏 / 搜索 / 导航</p>
+          </div>
+          <div className="bg-[#09090B] px-4 py-3 text-center">
+            <p className="font-mono text-[12px] font-medium text-white">0 字节上传</p>
+            <p className="mt-0.5 text-[11.5px] text-zinc-500">100% 本地优先与开源审计</p>
           </div>
         </div>
 

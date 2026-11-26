@@ -79,16 +79,16 @@ const SITE_PORTAL: Record<
 };
 
 function portalCss(dark: boolean): string {
-  const bg = dark ? "#11141B" : "#FFFFFF";
-  const sub = dark ? "#171B24" : "#F5F4F0";
-  const border = dark ? "rgba(255,255,255,0.10)" : "#E6E4DC";
-  const text = dark ? "#ECEBE6" : "#18181B";
-  const muted = dark ? "#8E939D" : "#66655F";
-  const accent = dark ? "#34D399" : "#3B6E5C";
-  const accentSoft = dark ? "rgba(52,211,153,0.14)" : "rgba(59,110,92,0.10)";
+  const bg = dark ? "#09090B" : "#FFFFFF";
+  const sub = dark ? "#121215" : "#F4F4F5";
+  const border = dark ? "rgba(255,255,255,0.10)" : "#E4E4E7";
+  const text = dark ? "#EDEDED" : "#09090B";
+  const muted = dark ? "#8C8C96" : "#71717A";
+  const accent = dark ? "#FFFFFF" : "#09090B";
+  const accentSoft = dark ? "rgba(255,255,255,0.08)" : "rgba(9,9,11,0.06)";
   const shadow = dark
-    ? "0 20px 60px -15px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08)"
-    : "0 16px 40px -12px rgba(24,24,27,0.10), inset 0 1px 0 rgba(255,255,255,0.9)";
+    ? "0 24px 70px -18px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.08)"
+    : "0 16px 40px -12px rgba(9,9,11,0.10), inset 0 1px 0 rgba(255,255,255,0.9)";
 
   return `
     :host {
@@ -189,8 +189,8 @@ function portalCss(dark: boolean): string {
       appearance: none;
       border: 1px solid ${accent};
       background: ${accent};
-      color: ${dark ? "#07130E" : "#FFFFFF"};
-      border-radius: 10px;
+      color: ${dark ? "#000000" : "#FFFFFF"};
+      border-radius: 8px;
       padding: 8px 15px;
       font-size: 13px;
       font-weight: 600;

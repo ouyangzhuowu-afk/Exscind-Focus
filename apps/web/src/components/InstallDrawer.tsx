@@ -95,14 +95,14 @@ export function InstallDrawer({ open, copy, onClose }: InstallDrawerProps) {
       <button
         type="button"
         aria-label={guide.backdrop}
-        className="absolute inset-0 bg-[#0E1012]/40"
+        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-title"
-        className="relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[10px] border border-border bg-surface p-5 sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[10px]"
+        className="arch-surface relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[10px] border border-white/15 bg-[#09090B] p-6 sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[10px]"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="install-title" className="text-[18px] text-ink" style={{ letterSpacing: "-0.025em" }}>

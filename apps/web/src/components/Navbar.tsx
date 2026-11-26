@@ -22,24 +22,24 @@ export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarPr
   ] as const;
 
   return (
-    <header className="obsidian-glass-nav sticky top-0 z-40">
+    <header className="arch-nav sticky top-0 z-40">
       {beta ? (
         <p
           data-testid="public-beta"
-          className="border-b border-white/[0.06] bg-emerald-500/[0.08] px-5 py-1.5 text-center font-mono text-[11.5px] leading-4 text-emerald-300"
+          className="border-b border-white/[0.06] bg-[#09090B] px-5 py-1.5 text-center font-mono text-[11px] leading-4 text-zinc-400"
         >
           {copy.beta.label}
         </p>
       ) : null}
-      <div className="mx-auto flex h-16 w-full max-w-[1140px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5">
-        <a href="#sandbox" className="flex shrink-0 items-center gap-2 text-white">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-500/15 text-emerald-300 shadow-[0_0_20px_-4px_rgba(52,211,153,0.45)]">
+      <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-4 sm:gap-4 sm:px-6">
+        <a href="#sandbox" className="flex shrink-0 items-center gap-2.5 text-white">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-white text-black">
             <BladeMark />
           </span>
-          <span className="font-mono text-[12px] font-semibold tracking-[0.14em] text-white">
+          <span className="font-mono text-[12px] font-semibold tracking-[0.16em] text-white">
             EXSCIND
           </span>
-          <span className="hidden font-mono text-[12px] text-zinc-400 sm:inline">剔刃</span>
+          <span className="hidden font-mono text-[12px] text-zinc-500 sm:inline">剔刃</span>
         </a>
 
         <nav className="hidden min-w-0 items-center gap-7 md:flex" aria-label={copy.nav.sandbox}>
@@ -47,27 +47,27 @@ export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarPr
             <a
               key={link.href}
               href={link.href}
-              className="shrink-0 text-[13.5px] font-medium text-zinc-400 transition-colors hover:text-white"
+              className="shrink-0 text-[13px] font-medium text-zinc-400 transition-colors hover:text-white"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2.5">
           <div
             role="group"
             aria-label={copy.nav.langGroup}
-            className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5 font-mono text-[11.5px]"
+            className="inline-flex items-center rounded-md border border-white/10 bg-[#09090B] p-0.5 font-mono text-[11px]"
           >
             <button
               type="button"
               aria-pressed={locale === "zh-CN"}
               onClick={() => onLocale("zh-CN")}
               className={cx(
-                "rounded-full px-2.5 py-1 transition-all",
+                "rounded px-2 py-1 transition-colors",
                 locale === "zh-CN"
-                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  ? "bg-white font-semibold text-black"
                   : "text-zinc-400 hover:text-white",
               )}
             >
@@ -78,9 +78,9 @@ export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarPr
               aria-pressed={locale === "en-US"}
               onClick={() => onLocale("en-US")}
               className={cx(
-                "rounded-full px-2.5 py-1 transition-all",
+                "rounded px-2 py-1 transition-colors",
                 locale === "en-US"
-                  ? "bg-white text-zinc-950 font-semibold shadow-sm"
+                  ? "bg-white font-semibold text-black"
                   : "text-zinc-400 hover:text-white",
               )}
             >
@@ -90,7 +90,7 @@ export function Navbar({ copy, locale, onLocale, beta, onOpenInstall }: NavbarPr
           <InstallAction
             label={copy.nav.install}
             onOpen={onOpenInstall}
-            className="inline-flex h-9 items-center rounded-lg border border-emerald-400/40 bg-emerald-400 px-3 text-[12.5px] font-semibold text-zinc-950 shadow-[0_0_24px_-6px_rgba(52,211,153,0.65)] transition-all hover:bg-emerald-300 active:scale-[0.985] sm:px-4 sm:text-[13px]"
+            className="inline-flex h-8 items-center rounded-md bg-white px-3 text-[12.5px] font-semibold text-black transition-colors hover:bg-zinc-200 active:scale-[0.985] sm:px-3.5"
           />
         </div>
       </div>

@@ -45,9 +45,9 @@ export function FrictionCard({ copy, locale }: FrictionCardProps) {
   };
 
   return (
-    <div className="rounded-[10px] border border-border bg-surface p-5">
+    <div className="arch-surface rounded-xl p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] text-ink">{copy.focus.sheetTitle}</h3>
+        <h3 className="text-[15px] font-semibold text-white">{copy.focus.sheetTitle}</h3>
         <p
           data-testid="word-count"
           className={
@@ -92,7 +92,7 @@ export function FrictionCard({ copy, locale }: FrictionCardProps) {
         <button
           type="button"
           disabled={!validation.accepted}
-          className="mt-3 h-[38px] rounded-[8px] border border-border px-4 text-[13px] text-ink disabled:text-muted"
+          className="mt-3 h-9 rounded-md bg-white px-4 text-[13px] font-semibold text-black transition-colors hover:bg-zinc-200 disabled:border disabled:border-white/10 disabled:bg-white/[0.04] disabled:text-zinc-500"
         >
           {core.unlock.enterCooldown}
         </button>

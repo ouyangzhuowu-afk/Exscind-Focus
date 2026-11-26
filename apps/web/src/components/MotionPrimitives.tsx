@@ -14,7 +14,7 @@ export function FadeUp({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 1, y: 10 }}
+      initial={{ opacity: 1, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.42, delay, ease: [0.22, 1, 0.36, 1] }}
@@ -46,7 +46,7 @@ export function SpotlightCard({
       }}
       onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
       className={cx(
-        "obsidian-card obsidian-card-hover relative overflow-hidden rounded-2xl",
+        "arch-surface arch-surface-hover relative overflow-hidden",
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300"
         style={{
           opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, rgba(52, 211, 153, 0.13), transparent 65%)`,
+          background: `radial-gradient(340px circle at ${pos.x}px ${pos.y}px, rgba(255, 255, 255, 0.055), transparent 65%)`,
         }}
       />
       <div className="relative z-[1] h-full">{children}</div>
@@ -67,10 +67,29 @@ export function BorderBeam() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-0 h-px overflow-hidden"
     >
-      <div className="border-beam-line h-full w-1/3 bg-gradient-to-r from-transparent via-emerald-400/80 to-transparent" />
+      <div className="border-beam-line h-full w-1/3 bg-gradient-to-r from-transparent via-white/75 to-transparent" />
     </div>
+  );
+}
+
+export function CrosshairCorners() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[5px] -left-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-500"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-[5px] -right-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-500"
+      >
+        +
+      </span>
+    </>
   );
 }
 
