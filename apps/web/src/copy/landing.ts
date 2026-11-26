@@ -93,17 +93,12 @@ export interface LandingCopy {
     readonly freeName: string;
     readonly freeFeatures: readonly string[];
     readonly proName: string;
+    readonly proBadge: string;
     readonly early: string;
     readonly regular: string;
-    readonly proAi: string;
-    readonly upgrade: string;
     readonly devices: string;
+    readonly buyoutNote: string;
     readonly proFeatures: readonly string[];
-    readonly plusName: string;
-    readonly plusPrice: string;
-    readonly coming: string;
-    readonly plusFeatures: readonly string[];
-    readonly halfPrice: string;
   };
   readonly footer: {
     readonly privacy: string;
@@ -151,9 +146,6 @@ export interface LandingCopy {
     readonly rejected: Record<LicenseUnbindErrorCode, string>;
   };
 }
-
-const halfPriceZh =
-  "任意有效买断授权持有者（pro / pro_ai）享终身 5 折（$14.5/年）";
 
 const zhCN = {
   beta: {
@@ -291,34 +283,24 @@ const zhCN = {
     forever: "永久免费",
     freeName: "免费",
     freeFeatures: [
-      "五站 17 项零闪烁净化",
-      "基础定时锁：单次最长 60 分钟，解锁为 15 秒倒计时",
-      "每日 1 次 L1 意图体验，最长 45 分钟",
-      "近 7 天注意力账本",
+      "五站首页首帧 0ms 零闪烁净化",
+      "基础定时锁：单次最长 60 分钟，15 秒倒计时解锁",
+      "每日 1 次 L1 意图防火墙体验",
+      "近 7 天本地注意力账本",
     ],
     proName: "Pro 买断",
-    early: "早鸟",
-    regular: "正式",
-    proAi: "V2.5 pro_ai",
-    upgrade: "补差升至 pro_ai",
+    proBadge: "限时早鸟",
+    early: "早鸟买断",
+    regular: "正式原价",
     devices: "3 台设备",
+    buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新",
     proFeatures: [
-      "全网无限站点净化",
-      "V2.0 元素吸管与社区规则包",
-      "完整多时段排期",
-      "50/150 字 + 60 秒冷静期，每月 2 张通行证",
-      "无限次 L1 + BYOK",
-      "终身账本与瑞士风周报海报",
+      "五站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
+      "完整多时段专注排期（工作日 / 深夜自动锁）",
+      "50/150 字阶梯高摩擦解锁 + 60 秒冷静期 + 每月 2 张通行证",
+      "无限次 L1 意图防火墙 + BYOK 与自定义规则",
+      "终身本地注意力账本与 3 台设备自助迁移",
     ],
-    plusName: "Pro+ 跨端同步",
-    plusPrice: "$29/年",
-    coming: "即将推出",
-    plusFeatures: [
-      "桌面与移动端 10 秒同步锁",
-      "全账户共享通行证",
-      "端到端加密同步",
-    ],
-    halfPrice: halfPriceZh,
   },
   footer: {
     privacy: "隐私白皮书",
@@ -520,34 +502,24 @@ const enUS = {
     forever: "Free forever",
     freeName: "Free",
     freeFeatures: [
-      "17 flicker-free cleanups across five sites",
-      "Basic lock: 60 minutes at a time, then a 15-second countdown",
-      "One L1 intent session a day, 45 minutes",
-      "A 7-day attention ledger",
+      "0ms flicker-free home feed cleanup across five sites",
+      "Basic focus lock: up to 60 min with a 15-second cooldown",
+      "1 daily L1 intent firewall session",
+      "7-day local attention ledger",
     ],
     proName: "Pro buyout",
+    proBadge: "EARLY BIRD",
     early: "Early bird",
     regular: "Regular",
-    proAi: "V2.5 pro_ai",
-    upgrade: "Upgrade to pro_ai",
     devices: "3 devices",
+    buyoutNote: "One-time buyout · 3 devices · all V1.x updates",
     proFeatures: [
-      "Cleanup on unlimited sites",
-      "V2.0 element picker and community rule packs",
-      "Full multi-window schedules",
-      "50/150 words, a 60-second pause, 2 passes a month",
-      "Unlimited L1 + BYOK",
-      "Lifetime ledger and a Swiss weekly poster",
+      "Full-route cleanup across 5 sites (home / sections / sidebar / search / nav)",
+      "Full multi-window focus schedules (workdays / late-night lock)",
+      "50/150-word stepped unlock + 60s cooldown + 2 passes/month",
+      "Unlimited L1 intent firewall + BYOK & custom rules",
+      "Lifetime local attention ledger & 3-device self-unbind",
     ],
-    plusName: "Pro+ cross-device sync",
-    plusPrice: "$29/year",
-    coming: "Coming later",
-    plusFeatures: [
-      "Desktop and mobile lock, synced within 10 seconds",
-      "Passes shared across the account",
-      "End-to-end encrypted sync",
-    ],
-    halfPrice: "Any valid buyout holder (pro / pro_ai) keeps a lifetime 50% rate ($14.5/year).",
   },
   footer: {
     privacy: "Privacy notes",
@@ -637,15 +609,11 @@ export const priceTable = {
     free: "¥0",
     early: "¥49",
     regular: "¥79",
-    upgrade: "+¥40",
-    proAi: "¥119",
   },
   global: {
     free: "$0",
     early: "$12",
     regular: "$19",
-    upgrade: "+$10",
-    proAi: "$29",
   },
 } as const satisfies Record<
   LicenseRegion,
@@ -653,8 +621,6 @@ export const priceTable = {
     readonly free: string;
     readonly early: string;
     readonly regular: string;
-    readonly upgrade: string;
-    readonly proAi: string;
   }
 >;
 
@@ -662,8 +628,6 @@ export interface PriceColumn {
   readonly free: string;
   readonly early: string;
   readonly regular: string;
-  readonly upgrade: string;
-  readonly proAi: string;
 }
 
 export function pricesFor(region: LicenseRegion): PriceColumn {

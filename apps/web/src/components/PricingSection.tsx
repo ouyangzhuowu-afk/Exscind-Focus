@@ -59,48 +59,43 @@ export function PricingSection({
           />
         </div>
 
-        <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-3">
-          <article className="bg-[#09090B] p-6 sm:p-7">
+        <div className="mt-8 grid max-w-[880px] gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-2">
+          <article className="bg-[#09090B] p-7 sm:p-8">
             <h3 className="text-[16px] font-medium text-white">{copy.pricing.freeName}</h3>
-            <p data-testid="price-free" className="mt-4 font-mono text-[32px] font-medium text-white tabular-nums">
+            <p data-testid="price-free" className="mt-4 font-mono text-[36px] font-medium leading-none text-white tabular-nums">
               {prices.free}
             </p>
-            <p className="mt-1 text-[13px] text-zinc-500">{copy.pricing.forever}</p>
+            <p className="mt-2.5 text-[13px] text-zinc-500">{copy.pricing.forever}</p>
             <FeatureList items={copy.pricing.freeFeatures} />
           </article>
 
           <article
             data-testid="tier-pro"
-            className="relative overflow-hidden border-t-[1.5px] border-t-white bg-[#0F0F12] p-6 sm:p-7"
+            className="relative overflow-hidden border-t-[1.5px] border-t-white bg-[#0F0F12] p-7 sm:p-8"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[16px] font-medium text-white">{copy.pricing.proName}</h3>
               <span className="rounded-full border border-white/25 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white">
-                PRO
+                {copy.pricing.proBadge}
               </span>
             </div>
-            <p className="mt-1 font-mono text-[12px] text-zinc-400">{copy.pricing.devices}</p>
-            <dl className="mt-4 space-y-2 rounded-lg border border-white/[0.08] bg-[#050506] p-3.5">
-              <PriceRow testId="price-early" label={copy.pricing.early} value={prices.early} />
-              <PriceRow testId="price-regular" label={copy.pricing.regular} value={prices.regular} />
-            </dl>
-            <FeatureList items={copy.pricing.proFeatures} />
-            <div data-testid="tier-pro-ai" className="mt-5 border-t border-white/[0.08] pt-4">
-              <PriceRow testId="price-pro-ai" label={copy.pricing.proAi} value={prices.proAi} />
-              <PriceRow testId="price-upgrade" label={copy.pricing.upgrade} value={prices.upgrade} />
-              <Discount line={copy.pricing.halfPrice} tier="pro_ai" />
+            <div className="mt-4 flex items-baseline gap-3">
+              <span
+                data-testid="price-early"
+                className="font-mono text-[36px] font-medium leading-none text-white tabular-nums"
+              >
+                {prices.early}
+              </span>
+              <span
+                data-testid="price-regular"
+                aria-label={copy.pricing.regular}
+                className="font-mono text-[16px] text-zinc-500 line-through tabular-nums"
+              >
+                {prices.regular}
+              </span>
             </div>
-            <Discount line={copy.pricing.halfPrice} tier="pro" />
-          </article>
-
-          <article data-testid="tier-pro-plus" className="bg-[#09090B] p-6 sm:p-7">
-            <h3 className="text-[16px] font-medium text-white">{copy.pricing.plusName}</h3>
-            <p className="mt-1 text-[13px] text-zinc-500">{copy.pricing.coming}</p>
-            <p data-testid="price-plus" className="mt-4 font-mono text-[32px] font-medium text-white tabular-nums">
-              {copy.pricing.plusPrice}
-            </p>
-            <FeatureList items={copy.pricing.plusFeatures} />
-            <Discount line={copy.pricing.halfPrice} tier="pro_plus" />
+            <p className="mt-2.5 text-[12.5px] text-zinc-400">{copy.pricing.buyoutNote}</p>
+            <FeatureList items={copy.pricing.proFeatures} />
           </article>
         </div>
       </div>
@@ -135,40 +130,13 @@ function RegionTab({
 
 function FeatureList({ items }: { readonly items: readonly string[] }) {
   return (
-    <ul className="mt-5 space-y-2.5 border-t border-white/[0.08] pt-4">
+    <ul className="mt-6 space-y-2.5 border-t border-white/[0.08] pt-5">
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-2 text-[13px] leading-6 text-zinc-300">
+        <li key={item} className="flex items-start gap-2.5 text-[13px] leading-6 text-zinc-300">
           <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-white" aria-hidden="true" />
           <span>{item}</span>
         </li>
       ))}
     </ul>
-  );
-}
-
-function PriceRow({
-  label,
-  value,
-  testId,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly testId: string;
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-[13px] text-zinc-400">{label}</dt>
-      <dd data-testid={testId} className="font-mono text-[18px] font-medium text-white tabular-nums">
-        {value}
-      </dd>
-    </div>
-  );
-}
-
-function Discount({ line, tier }: { readonly line: string; readonly tier: string }) {
-  return (
-    <p data-buyout-discount={tier} className="mt-4 text-[13px] leading-6 text-zinc-400">
-      {line}
-    </p>
   );
 }

@@ -20,7 +20,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, crc]);
 }
 
-/** Monochrome split-monolith incision emblem on dark obsidian field. */
+/** Excised-E monogram on a dark obsidian rounded-square field. */
 export function bladePng(size: number): Buffer {
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y += 1) {
@@ -43,24 +43,35 @@ export function bladePng(size: number): Buffer {
       let g = 0x09;
       let b = 0x0b;
 
-      // Scale emblem into [0.18, 0.82] box
-      const gx = (u - 0.18) / 0.64;
-      const gy = (v - 0.18) / 0.64;
+      // Map pixel into 24x24 emblem coordinate space
+      const px = u * 24;
+      const py = v * 24;
+      const inBoundsX = px >= 3.5 && px <= 20.5;
+      const inBoundsY = py >= 4 && py <= 20;
 
-      if (gx >= 0 && gx <= 1 && gy >= 0 && gy <= 1) {
-        // Upper-left retained core: (gx < 0.27 || gy < 0.27) && (gx + gy < 0.94)
-        const inCore = (gx < 0.27 || gy < 0.27) && gx + gy < 0.94;
-        // Lower-right excised shard: (gx > 0.73 || gy > 0.73) && (gx + gy > 1.06)
-        const inShard = (gx > 0.73 || gy > 0.73) && gx + gy > 1.06;
+      if (inBoundsX && inBoundsY) {
+        const inSpine = px <= 6.8;
+        const inBar =
+          (py >= 4 && py <= 7.4) ||
+          (py >= 10.3 && py <= 13.7) ||
+          (py >= 16.6 && py <= 20);
 
-        if (inCore) {
+        if (inSpine) {
           r = 0xf4;
           g = 0xf4;
           b = 0xf5;
-        } else if (inShard) {
-          r = 0x6b;
-          g = 0x6b;
-          b = 0x73;
+        } else if (inBar) {
+          const cutLeft = 19.6 - 0.45 * (py - 4);
+          const cutRight = 22.0 - 0.45 * (py - 4);
+          if (px <= cutLeft) {
+            r = 0xf4;
+            g = 0xf4;
+            b = 0xf5;
+          } else if (px >= cutRight) {
+            r = 0x52;
+            g = 0x52;
+            b = 0x5b;
+          }
         }
       }
 

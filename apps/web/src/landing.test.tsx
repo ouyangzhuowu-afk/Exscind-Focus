@@ -7,8 +7,6 @@ import { PricingSection } from "./components/PricingSection";
 import { landingFor } from "./copy/landing";
 import * as release from "./lib/release";
 
-const HALF_PRICE = "任意有效买断授权持有者（pro / pro_ai）享终身 5 折（$14.5/年）";
-
 describe("Exscind landing", () => {
   it("switches three sites and dissolves the noisy feed", async () => {
     const user = userEvent.setup();
@@ -81,16 +79,11 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
     expect(screen.getByTestId("price-regular")).toHaveTextContent("¥79");
-    expect(screen.getByTestId("price-upgrade")).toHaveTextContent("+¥40");
-    expect(screen.getByTestId("price-pro-ai")).toHaveTextContent("¥119");
 
     await user.click(screen.getByRole("tab", { name: /Global/ }));
     expect(screen.getByTestId("price-free")).toHaveTextContent("$0");
     expect(screen.getByTestId("price-early")).toHaveTextContent("$12");
     expect(screen.getByTestId("price-regular")).toHaveTextContent("$19");
-    expect(screen.getByTestId("price-upgrade")).toHaveTextContent("+$10");
-    expect(screen.getByTestId("price-pro-ai")).toHaveTextContent("$29");
-    expect(screen.getByTestId("price-plus")).toHaveTextContent("$29/年");
 
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥49");
@@ -100,8 +93,6 @@ describe("Exscind landing", () => {
     expect(screen.getByRole("link", { name: "Zero-upload privacy" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "YouTube home" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Install free (Chrome / Edge)" })).toBeInTheDocument();
-    expect(screen.getAllByText(/lifetime 50% rate \(\$14\.5\/year\)/)).toHaveLength(3);
-    expect(screen.getByTestId("price-plus")).toHaveTextContent("$29/year");
 
     await user.click(screen.getByRole("button", { name: "中" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
@@ -127,12 +118,11 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("price-free")).toHaveTextContent("¥0");
   });
 
-  it("shows the Pro+ lifetime half-price on every buyout tier", () => {
+  it("renders streamlined two-tier pricing without premature Pro+ or Pro AI tiers", () => {
     render(<App />);
-    expect(screen.getByTestId("tier-pro")).toHaveTextContent(HALF_PRICE);
-    expect(screen.getByTestId("tier-pro-ai")).toHaveTextContent(HALF_PRICE);
-    expect(screen.getByTestId("tier-pro-plus")).toHaveTextContent(HALF_PRICE);
-    expect(screen.getAllByText(HALF_PRICE)).toHaveLength(3);
+    expect(screen.getByTestId("tier-pro")).toBeInTheDocument();
+    expect(screen.queryByTestId("tier-pro-ai")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("tier-pro-plus")).not.toBeInTheDocument();
   });
 
   it("keeps device unbind local when no API URL is configured", async () => {

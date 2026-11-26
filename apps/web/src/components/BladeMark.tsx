@@ -14,11 +14,19 @@ export function BladeMark({
       className={className}
       aria-hidden="true"
     >
-      <path d="M3 3H19.6L15.1 7.5H7.5V15.1L3 19.6V3Z" fill="currentColor" />
       <path
-        d="M21 5.4V21H5.4L9.9 16.5H16.5V9.9L21 5.4Z"
+        d="M3.5 4H19.6L18.07 7.4H6.8V10.3H16.77L15.24 13.7H6.8V16.6H13.93L12.4 20H3.5V4Z"
         fill="currentColor"
-        fillOpacity="0.38"
+      />
+      <path
+        d="M19.17 10.3H20.5V13.7H17.64L19.17 10.3Z"
+        fill="currentColor"
+        fillOpacity="0.3"
+      />
+      <path
+        d="M16.33 16.6H20.5V20H14.8L16.33 16.6Z"
+        fill="currentColor"
+        fillOpacity="0.3"
       />
     </svg>
   );
