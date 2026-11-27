@@ -30,10 +30,10 @@ test.describe("official landing page", () => {
 
     const sandbox = page.getByTestId("denoise-sandbox");
     await expect(sandbox).toHaveAttribute("data-denoised", "false");
-    const tabs = ["B 站首页", "YouTube 首页", "X 时间线"] as const;
+    const tabs = ["B站", "YouTube", "X"] as const;
     for (const name of tabs) {
-      await page.getByRole("tab", { name }).click();
-      await expect(page.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
+      await page.getByRole("tab", { name, exact: true }).click();
+      await expect(page.getByRole("tab", { name, exact: true })).toHaveAttribute("aria-selected", "true");
       await expect(sandbox.locator("input:not([type='range'])")).toBeVisible();
     }
     await page.getByRole("switch", { name: /开启剔刃/ }).click();
@@ -41,7 +41,7 @@ test.describe("official landing page", () => {
     await expect(page.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
     await expect(page.getByText("已剔除 14 处算法诱饵 · 首帧 0ms 零闪烁 · 0 字节数据上传")).toBeVisible();
     await expect(sandbox.locator("input:not([type='range'])")).toBeVisible();
-    await expect(page.getByText("书签")).toBeVisible();
+    await expect(page.getByRole("button", { name: "书签 →" })).toBeVisible();
   });
 
   test("uses the core 50-word validator and blocks paste", async ({ page }) => {
@@ -108,10 +108,10 @@ test.describe("official landing page", () => {
   test("switches all six sandbox platforms and renders the feature bento", async ({ page }) => {
     const sandbox = page.getByTestId("denoise-sandbox");
     const platforms = [
-      { tab: "B 站首页", site: "bilibili", search: "搜索视频、番剧或 UP 主" },
-      { tab: "YouTube 首页", site: "youtube", search: "搜索视频或频道" },
+      { tab: "B站", site: "bilibili", search: "搜索视频、番剧或 UP 主" },
+      { tab: "YouTube", site: "youtube", search: "搜索视频或频道" },
       { tab: "知乎", site: "zhihu", search: "搜索问题、专栏或话题" },
-      { tab: "X 时间线", site: "x", search: "搜索帖子" },
+      { tab: "X", site: "x", search: "搜索帖子" },
       { tab: "小红书", site: "xiaohongshu", search: "搜索笔记、教程或作者" },
       { tab: "抖音", site: "douyin", search: "搜索视频、直播或作者" },
     ] as const;
@@ -139,6 +139,13 @@ test.describe("official landing page", () => {
     await expect(bento.getByText("零行为遥测")).toBeVisible();
 
     await page.getByRole("button", { name: "EN" }).click();
+    await expect(page.locator("html")).toHaveAttribute("translate", "no");
+    const tabOverflow = await sandbox.evaluate(() => {
+      const tablist = document.querySelector('[data-testid="denoise-sandbox"] [role="tablist"]');
+      return tablist ? tablist.scrollWidth > tablist.clientWidth + 1 : true;
+    });
+    expect(tabOverflow).toBe(false);
+
     const english = page.getByRole("region", { name: "ARCHITECTURE" });
     await expect(english.getByRole("heading", { name: "Beyond the homepage: full-route attention boundaries." })).toBeVisible();
     for (const label of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
@@ -149,6 +156,9 @@ test.describe("official landing page", () => {
     await page.getByRole("tab", { name: "Xiaohongshu", exact: true }).click();
     await expect(sandbox).toHaveAttribute("data-site", "xiaohongshu");
     await expect(page.getByRole("textbox", { name: "Search notes, guides, or creators" })).toBeVisible();
+    await page.getByRole("button", { name: /^Saved Notes\s+82$/ }).click();
+    await expect(sandbox.getByText("Chronological only · Zero algorithm")).toBeVisible();
+    await expect(sandbox.getByText(/Nordic minimal desk lighting/)).toBeVisible();
   });
 
   test("opens /privacy directly", async ({ page }) => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { SiteId } from "@aegis/core";
+import type { CopyLocale, SiteId } from "@aegis/core";
 import { cx } from "../lib/cx";
 
 export function BlueprintHeroCanvas({
@@ -174,9 +174,11 @@ export function CrosshairCorners() {
 
 export function SiteLogo({
   site,
+  locale = "zh-CN",
   className = "h-3.5 w-3.5",
 }: {
   readonly site: SiteId;
+  readonly locale?: CopyLocale;
   readonly className?: string;
 }) {
   switch (site) {
@@ -201,7 +203,18 @@ export function SiteLogo({
         </svg>
       );
     case "zhihu":
-      return (
+      return locale === "en-US" ? (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="3.5" y="4" width="17" height="16" rx="4" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M8.5 8.5h7l-6.8 7h7"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : (
         <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
           <path
             d="M5 6h6M4 11h8M8 6v5c0 3.5-1.5 6-4 7.5M8.5 13.5l3 3M14 6.5h6v11h-6v-11Z"

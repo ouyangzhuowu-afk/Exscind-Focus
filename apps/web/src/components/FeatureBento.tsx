@@ -90,7 +90,7 @@ const BENTO_COPY = {
       },
       speed: {
         index: "02",
-        badge: "≤ 8.2 KB Bootstrap",
+        badge: "≤ 8.2 KB Instant Load",
         title: "0ms first-frame silence",
         body: "Declarative CSS injects at document_start with zero heavy runtime overhead, eliminating the flash-of-feed flicker.",
       },
@@ -106,8 +106,8 @@ const BENTO_COPY = {
         index: "04",
         badge: "LOCAL-FIRST",
         title: "0 bytes uploaded, ledger stays on your device",
-        body: "Your browsing history, block counts, and focus sessions never leave local IndexedDB. Auditable on GitHub.",
-        points: ["Zero telemetry", "Local IndexedDB ledger", "Open-source rules"],
+        body: "Your browsing history, block counts, and focus sessions stay strictly on this device. Auditable on GitHub.",
+        points: ["Zero telemetry", "Device-only storage", "Open-source rules"],
       },
     },
   },
@@ -164,7 +164,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                       key={site.id}
                       className="inline-flex items-center gap-1.5 rounded border border-white/[0.08] bg-[#0B0B0E] px-2 py-0.5 text-[11px] text-zinc-300"
                     >
-                      <SiteLogo site={site.id} className="h-3 w-3 text-zinc-400" />
+                      <SiteLogo site={site.id} locale={locale} className="h-3 w-3 text-zinc-400" />
                       {site.label}
                     </span>
                   ))}
@@ -287,7 +287,9 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                   />
                   <div>
                     <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="text-white">Exscind (document_start)</span>
+                      <span className="text-white">
+                        {locale === "zh-CN" ? "Exscind (首帧防护)" : "Exscind (First-frame shield)"}
+                      </span>
                       <span className="font-medium text-emerald-400">0 ms</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -387,7 +389,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                 {/* Zero-Egress Flow Diagram */}
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#050506] px-4 py-3 font-mono text-[10.5px]">
                   <span className="rounded border border-white/15 bg-white/[0.04] px-2 py-1 text-zinc-200">
-                    Browser DOM
+                    {locale === "zh-CN" ? "浏览器页面" : "Browser Page"}
                   </span>
                   <div className="relative h-px min-w-[48px] flex-1 bg-white/15">
                     <span
@@ -396,7 +398,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                     />
                   </div>
                   <span className="rounded border border-white/20 bg-white/[0.06] px-2 py-1 text-white">
-                    Local IndexedDB
+                    {locale === "zh-CN" ? "本地浏览器存储" : "Local Storage"}
                   </span>
                   <span className="px-1.5 text-zinc-600">||</span>
                   <span className="inline-flex items-center gap-1 text-zinc-500 line-through">

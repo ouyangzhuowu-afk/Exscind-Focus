@@ -28,9 +28,9 @@ export function Navbar({
 
   const links = [
     { id: "sandbox", href: "#sandbox", label: copy.nav.sandbox },
-    { id: "features", href: "#features", label: locale === "zh-CN" ? "核心架构" : "Architecture" },
+    { id: "features", href: "#features", label: copy.nav.architecture },
     { id: "method", href: "#method", label: copy.nav.method },
-    { id: "guide", href: "#guide", label: copy.footer.guide },
+    { id: "guide", href: "#guide", label: copy.nav.guide },
     { id: "privacy", href: "#privacy", label: copy.nav.privacy },
     { id: "pricing", href: "#pricing", label: copy.nav.pricing },
   ] as const;
@@ -55,7 +55,7 @@ export function Navbar({
   }, []);
 
   return (
-    <header className="geist-nav sticky top-0 z-40">
+    <header translate="no" className="geist-nav sticky top-0 z-40">
       <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-5 sm:gap-4 sm:px-7">
         <a href="/" className="flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-85">
           <BladeMark size={20} className="text-white" />

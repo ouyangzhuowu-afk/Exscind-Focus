@@ -12,15 +12,15 @@ describe("Exscind landing", () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(screen.getByRole("tab", { name: "B 站首页" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "B站" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-denoised", "false");
 
-    await user.click(screen.getByRole("tab", { name: "YouTube 首页" }));
-    expect(screen.getByRole("tab", { name: "YouTube 首页" })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("tab", { name: "YouTube" }));
+    expect(screen.getByRole("tab", { name: "YouTube" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("搜索视频或频道")).toBeInTheDocument();
     expect(screen.getByText("订阅内容")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: "X 时间线" }));
+    await user.click(screen.getByRole("tab", { name: "X" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "x");
     expect(screen.getByText("正在关注")).toBeInTheDocument();
     expect(screen.getByLabelText("搜索帖子")).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "EN" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/retrieval tool/i);
     expect(screen.getByRole("link", { name: "Zero-upload privacy" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "YouTube home" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "YouTube" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Install free (Chrome / Edge)" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "中" }));
@@ -396,8 +396,8 @@ describe("public beta install guide", () => {
     await user.click(screen.getByRole("button", { name: "EN" }));
     expect(document.title).not.toMatch(/[\u4e00-\u9fff]/);
 
-    for (const tabName of ["Bilibili home", "YouTube home", "Zhihu", "X timeline", "Xiaohongshu", "Douyin"]) {
-      await user.click(screen.getByRole("tab", { name: tabName }));
+    for (const tabName of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
+      await user.click(screen.getByRole("tab", { name: new RegExp(`^${tabName}$`) }));
     }
 
     const assertNoHanOutsideLangSwitch = () => {
@@ -409,6 +409,19 @@ describe("public beta install guide", () => {
       expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
     };
 
+    assertNoHanOutsideLangSwitch();
+
+    await user.click(screen.getByRole("button", { name: /^Following\s+Locked$/ }));
+    expect(screen.getByText(/Wheel & arrow video switching locked/)).toBeInTheDocument();
+    assertNoHanOutsideLangSwitch();
+
+    await user.click(screen.getByRole("tab", { name: /^YouTube$/ }));
+    await user.click(screen.getByRole("button", { name: /^Subscriptions\s+4 new$/ }));
+    expect(
+      screen.getByText(/Building Zero-Latency Browser Extensions in 2026/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Exscind (First-frame shield)")).toBeInTheDocument();
+    expect(screen.getByText("Local Storage")).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
 
     await user.click(screen.getByRole("button", { name: "Install free (Chrome / Edge)" }));

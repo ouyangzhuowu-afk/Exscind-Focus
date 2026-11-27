@@ -6,11 +6,39 @@ export interface FeedCardCopy {
   readonly badge: string;
 }
 
+export interface SandboxItemCopy {
+  readonly title: string;
+  readonly author: string;
+  readonly meta: string;
+  readonly tag: string;
+}
+
+export interface SandboxNavItemCopy {
+  readonly id: string;
+  readonly label: string;
+  readonly count: string;
+  readonly items: readonly [SandboxItemCopy, SandboxItemCopy, SandboxItemCopy];
+}
+
+export interface SandboxCreatorCopy {
+  readonly handle: string;
+  readonly name: string;
+  readonly note: string;
+}
+
 export interface SiteCopy {
   readonly tab: string;
   readonly search: string;
   readonly subsTitle: string;
-  readonly subs: readonly [string, string, string, string];
+  readonly navItems: readonly [
+    SandboxNavItemCopy,
+    SandboxNavItemCopy,
+    SandboxNavItemCopy,
+    SandboxNavItemCopy,
+  ];
+  readonly creatorsTitle: string;
+  readonly creators: readonly [SandboxCreatorCopy, SandboxCreatorCopy, SandboxCreatorCopy];
+  readonly mutedEntries?: readonly string[];
   readonly bookmarks: string;
   readonly cards: readonly [
     FeedCardCopy,
@@ -23,6 +51,7 @@ export interface SiteCopy {
   readonly trendingTitle: string;
   readonly trending: readonly [string, string, string, string, string];
   readonly notices: string;
+  readonly shieldSummary: string;
 }
 
 export interface LandingCopy {
@@ -31,7 +60,9 @@ export interface LandingCopy {
   };
   readonly nav: {
     readonly sandbox: string;
+    readonly architecture: string;
     readonly method: string;
+    readonly guide: string;
     readonly privacy: string;
     readonly pricing: string;
     readonly install: string;
@@ -60,6 +91,14 @@ export interface LandingCopy {
     readonly searchShortcut: string;
     readonly searchFeedback: (query: string) => string;
     readonly quickJumpFeedback: (target: string) => string;
+    readonly homeNav: string;
+    readonly backToHome: string;
+    readonly chronologicalBadge: string;
+    readonly douyinScrollLocked: string;
+    readonly searchResultsTitle: (query: string) => string;
+    readonly standbyLabel: string;
+    readonly activeLabel: string;
+    readonly hiddenEntriesLabel: string;
     readonly trapsOff: string;
     readonly trapsOn: string;
     readonly bilibili: SiteCopy;
@@ -187,7 +226,9 @@ const zhCN = {
   },
   nav: {
     sandbox: "交互沙盒",
+    architecture: "核心架构",
     method: "工作原理",
+    guide: "使用指南",
     privacy: "零上传隐私",
     pricing: "透明定价",
     install: "免费安装",
@@ -217,67 +258,266 @@ const zhCN = {
     searchShortcut: "聚焦搜索框",
     searchFeedback: (query) => `已直达「${query}」搜索结果 · 零推荐流干扰`,
     quickJumpFeedback: (target) => `已直达「${target}」· 跳过首页推荐流`,
+    homeNav: "首页对比",
+    backToHome: "返回静默首页",
+    chronologicalBadge: "纯按时间排序 · 零算法插入",
+    douyinScrollLocked: "关注/朋友页已锁定滚轮与方向键翻页 · 评论区可独立滚动",
+    searchResultsTitle: (query) => `站内搜索「${query}」直达结果`,
+    standbyLabel: "未开启",
+    activeLabel: "净化生效中 · 0.00ms",
+    hiddenEntriesLabel: "已屏蔽娱乐入口",
     trapsOff: "检测到 14 处算法诱饵（推荐流 · 热搜 · 自动连播）",
     trapsOn: "已剔除 14 处算法诱饵 · 首帧 0ms 零闪烁 · 0 字节数据上传",
     bilibili: {
-      tab: "B 站首页",
+      tab: "B站",
       search: "搜索视频、番剧或 UP 主",
-      subsTitle: "已关注",
-      subs: ["已关注动态", "收藏夹", "稍后再看", "历史记录"],
+      subsTitle: "保留的个人入口",
+      navItems: [
+        {
+          id: "feed",
+          label: "已关注动态",
+          count: "6 新更",
+          items: [
+            { title: "Rust 异步运行时源码精读：从 Waker 到调度器", author: "底层研究社", meta: "18 分钟前 · 42:10", tag: "已关注 UP" },
+            { title: "独立开发第 90 天：浏览器插件性能优化实录", author: "林深工程笔记", meta: "1 小时前 · 19:24", tag: "系列更新" },
+            { title: "CSS Containment 与首帧零重排实践指南", author: "前端架构周刊", meta: "3 小时前 · 27:05", tag: "技术长视频" },
+          ],
+        },
+        {
+          id: "fav",
+          label: "收藏夹",
+          count: "148",
+          items: [
+            { title: "系统设计面试高频 12 讲（完整梳理版）", author: "架构图谱", meta: "学习清单 · 01:12:40", tag: "稍后精看" },
+            { title: "SQLite 索引 B+ 树底层存储结构动画解析", author: "数据库实验室", meta: "核心基础 · 24:18", tag: "已收藏" },
+            { title: "Figma 网格与排版比例实战拆解", author: "视觉系统课", meta: "设计系统 · 16:45", tag: "已收藏" },
+          ],
+        },
+        {
+          id: "later",
+          label: "稍后再看",
+          count: "5",
+          items: [
+            { title: "Chrome MV3 Service Worker 生命周期避坑全解", author: "Web 扩展手记", meta: "待看 · 21:08", tag: "开发资料" },
+            { title: "手写线性代数：特征值分解直觉可视化", author: "数理视界", meta: "待看 · 31:50", tag: "公开课" },
+            { title: "安静桌面与高效阅读工作流配置", author: "极简工具志", meta: "待看 · 11:32", tag: "工具" },
+          ],
+        },
+        {
+          id: "history",
+          label: "历史记录",
+          count: "最近",
+          items: [
+            { title: "TypeScript 5.8 类型收窄边界案例梳理", author: "类型体操馆", meta: "看到 78% · 昨天", tag: "续播" },
+            { title: "现代排版中的衬线与等宽字体混排规范", author: "Typography Lab", meta: "已看完 · 2 天前", tag: "历史" },
+            { title: "Cloudflare Workers 边缘缓存实战策略", author: "云原生工坊", meta: "已看完 · 3 天前", tag: "历史" },
+          ],
+        },
+      ],
+      creatorsTitle: "常看关注的 UP 主",
+      creators: [
+        { handle: "底", name: "底层研究社", note: "刚发布新视频" },
+        { handle: "林", name: "林深工程笔记", note: "1 小时前更新" },
+        { handle: "前", name: "前端架构周刊", note: "本周更新 2 条" },
+      ],
       bookmarks: "收藏",
       cards: [
-        { title: "今晚必看混剪", meta: "128.4 万播放", badge: "爆" },
-        { title: "下一条已经排好", meta: "自动连播", badge: "连播" },
-        { title: "全站正在热议", meta: "热榜", badge: "热榜 TOP1" },
-        { title: "根据昨晚的观看", meta: "推荐", badge: "猜你喜欢" },
-        { title: "你可能还想看", meta: "推荐流", badge: "为你推荐" },
-        { title: "播完自动切下一条", meta: "连播", badge: "自动连播" },
+        { title: "熬夜必看高燃混剪！10 分钟根本停不下来", meta: "128.4 万播放", badge: "热门" },
+        { title: "下一条精彩推荐已为你排好，即将自动连播", meta: "自动连播", badge: "连播" },
+        { title: "全站正在热议的 24 小时焦点事件解析", meta: "全站热榜", badge: "热榜 TOP1" },
+        { title: "根据你昨晚看过的同类视频猜你喜欢", meta: "算法推荐", badge: "猜你喜欢" },
+        { title: "点击率暴涨！你可能还想刷这 20 个视频", meta: "信息流瀑布", badge: "为你推荐" },
+        { title: "播完当前视频后自动切到下一集精彩内容", meta: "连播开关", badge: "自动连播" },
       ],
       trendingTitle: "热搜",
-      trending: ["全站热榜", "正在直播", "猜你想搜", "分区推荐", "相关热词"],
+      trending: ["全站热榜第 1", "正在开播分区", "猜你想搜词条", "热门挑战合集", "相关热议话题"],
       notices: "通知 12",
+      shieldSummary: "已屏蔽：首页推荐流 · 轮播广告 · 右侧热搜 · 自动连播 ｜ 保留：搜索与关注",
     },
     youtube: {
-      tab: "YouTube 首页",
+      tab: "YouTube",
       search: "搜索视频或频道",
-      subsTitle: "订阅",
-      subs: ["订阅内容", "观看历史", "稍后观看", "播放列表"],
+      subsTitle: "保留的订阅与库",
+      navItems: [
+        {
+          id: "subs",
+          label: "订阅内容",
+          count: "4 更新",
+          items: [
+            { title: "Building Zero-Latency Browser Extensions in 2026", author: "Systems Craft", meta: "25m ago · 28:14", tag: "订阅更新" },
+            { title: "PostgreSQL MVCC Internals Explained Visually", author: "Database Internals", meta: "2h ago · 36:40", tag: "订阅更新" },
+            { title: "Minimalist Monochrome UI Systems Breakdown", author: "Design Engineering", meta: "5h ago · 19:02", tag: "订阅更新" },
+          ],
+        },
+        {
+          id: "history",
+          label: "观看历史",
+          count: "最近",
+          items: [
+            { title: "Lecture 08: Distributed Consensus & Raft", author: "MIT OpenCourseWare", meta: "Watched 65% · 54:12", tag: "继续观看" },
+            { title: "How V8 Optimizes Hidden Classes", author: "JS Engine Deep Dive", meta: "Completed · Yesterday", tag: "已看完" },
+            { title: "Clean Typography in Dark Interfaces", author: "Type Foundry", meta: "Completed · 2d ago", tag: "已看完" },
+          ],
+        },
+        {
+          id: "later",
+          label: "稍后观看",
+          count: "7",
+          items: [
+            { title: "Profiling React 19 Concurrent Renders", author: "Frontend Masters", meta: "Saved · 32:15", tag: "待看" },
+            { title: "Linux eBPF Packet Tracing Walkthrough", author: "Kernel Notes", meta: "Saved · 41:08", tag: "待看" },
+            { title: "Building Accessible Keyboard Comboboxes", author: "A11y Weekly", meta: "Saved · 16:55", tag: "待看" },
+          ],
+        },
+        {
+          id: "playlists",
+          label: "播放列表",
+          count: "3 个",
+          items: [
+            { title: "系统架构公开课精编（共 12 集）", author: "个人整理列表", meta: "已完成 7 / 12", tag: "学习合集" },
+            { title: "Rust & WebAssembly 实战（共 8 集）", author: "个人整理列表", meta: "已完成 3 / 8", tag: "专题列表" },
+            { title: "英文听力精听材料（共 15 集）", author: "个人整理列表", meta: "已完成 9 / 15", tag: "精听库" },
+          ],
+        },
+      ],
+      creatorsTitle: "已订阅频道",
+      creators: [
+        { handle: "SC", name: "Systems Craft", note: "25 分钟前更新" },
+        { handle: "DI", name: "Database Internals", note: "2 小时前更新" },
+        { handle: "MIT", name: "MIT OpenCourseWare", note: "新课程讲座" },
+      ],
       bookmarks: "稍后观看",
       cards: [
-        { title: "为你推荐的混剪", meta: "210 万次观看", badge: "爆" },
-        { title: "下一条自动播放", meta: "自动连播", badge: "连播" },
-        { title: "今天的趋势第一", meta: "热榜", badge: "热榜 TOP1" },
-        { title: "因为你看过同类", meta: "推荐", badge: "猜你喜欢" },
-        { title: "短视频架", meta: "推荐流", badge: "为你推荐" },
-        { title: "片尾继续播放", meta: "连播", badge: "自动连播" },
+        { title: "为什么所有高效人士都在悄悄换这套工具？（必看合集）", meta: "210 万次观看", badge: "爆" },
+        { title: "下一条推荐视频已预加载完成，将在 3 秒后自动播放", meta: "自动连播", badge: "连播" },
+        { title: "今日全球趋势第 1 名：48 小时极速挑战实录", meta: "趋势榜", badge: "热榜 TOP1" },
+        { title: "因为你昨晚观看过同类评测，再看这几条吧", meta: "推荐算法", badge: "猜你喜欢" },
+        { title: "60 秒刷不停：为你挑选的热门 Shorts 合集", meta: "Shorts 货架", badge: "短视频" },
+        { title: "片尾弹窗即将跳转到相似创作者的下一条视频", meta: "片尾连播", badge: "自动连播" },
       ],
       trendingTitle: "热搜",
-      trending: ["趋势视频", "Shorts 架", "为你推荐", "其他人也在看", "热门话题"],
+      trending: ["趋势视频榜", "Shorts 竖屏货架", "首页个性化推荐", "观众同时也在看", "热门话题标签"],
       notices: "通知 9",
+      shieldSummary: "已屏蔽：首页视频墙 · Shorts · 播放页右侧推荐 · 结尾连播 ｜ 保留：搜索与订阅",
     },
     x: {
-      tab: "X 时间线",
+      tab: "X",
       search: "搜索帖子",
-      subsTitle: "关注",
-      subs: ["正在关注", "Lists", "发帖", "关注时间线"],
+      subsTitle: "保留的关注导航",
+      navItems: [
+        {
+          id: "following",
+          label: "正在关注",
+          count: "实时",
+          items: [
+            { title: "刚发布了 v1.4 DOM 零闪烁规则基准测试：首帧注入耗时低于 0.4ms，彻底消除页面抖动。", author: "@kyle_systems", meta: "12 分钟前", tag: "关注时间线" },
+            { title: "长期阅读技术一手论文与文档后最大的感受：信息密度永远比刷新频率更重要。", author: "@lin_arch", meta: "48 分钟前", tag: "关注作者" },
+            { title: "分享一份个人整理的 Chromium MV3 声明式样式注入清单，欢迎审阅。", author: "@webperf_lab", meta: "2 小时前", tag: "开源分享" },
+          ],
+        },
+        {
+          id: "lists",
+          label: "Lists",
+          count: "4 列表",
+          items: [
+            { title: "Systems & Compilers（18 位工程师）· 纯时间流无算法混入", author: "列表 · 无推荐", meta: "最近 1 小时 3 条新帖", tag: "工程列表" },
+            { title: "Product Craft & Typography（11 位设计师）", author: "列表 · 无推荐", meta: "今天 5 条更新", tag: "设计列表" },
+            { title: "AI Safety & Evals（14 位研究者）", author: "列表 · 无推荐", meta: "今天 4 条更新", tag: "研究列表" },
+          ],
+        },
+        {
+          id: "post",
+          label: "发帖",
+          count: "直达",
+          items: [
+            { title: "专注模式草稿箱已就绪：无需浏览首页“为你推荐”，即可直接发布工作记录或书签总结。", author: "个人工作区", meta: "零干扰发帖", tag: "主动输出" },
+            { title: "提示：已自动屏蔽趋势栏与“你可能喜欢”的弹窗提醒，专注完成表达。", author: "Exscind 保护中", meta: "本地草稿", tag: "草稿" },
+            { title: "支持快捷⌘K 直达站内精确关键词检索，只查你想看的一手讨论。", author: "站内直达", meta: "检索入口", tag: "搜索" },
+          ],
+        },
+        {
+          id: "timeline",
+          label: "关注时间线",
+          count: "纯时间序",
+          items: [
+            { title: "“关闭 ‘For You’ 默认页之后，每天刷 X 的时间从 70 分钟降到了 8 分钟，但重要更新一条没漏。”", author: "@chen_indie", meta: "3 小时前", tag: "关注者" },
+            { title: "周末整理完了过去半年的 Bookmarks，按专题归档比盲目点赞有用太多。", author: "@yuri_notes", meta: "5 小时前", tag: "关注者" },
+            { title: "新版本发布说明已同步至 GitHub Release，含完整性校验摘要。", author: "@exscind_app", meta: "昨天", tag: "更新公告" },
+          ],
+        },
+      ],
+      creatorsTitle: "关注列表成员",
+      creators: [
+        { handle: "KS", name: "@kyle_systems", note: "12 分钟前发帖" },
+        { handle: "LA", name: "@lin_arch", note: "48 分钟前发帖" },
+        { handle: "WP", name: "@webperf_lab", note: "开源列表更新" },
+      ],
       bookmarks: "书签",
       cards: [
-        { title: "为你推荐的帖子", meta: "1.2 万转发", badge: "爆" },
-        { title: "接着看更多", meta: "自动连播", badge: "连播" },
-        { title: "正在发生的第一名", meta: "趋势", badge: "热榜 TOP1" },
-        { title: "你可能喜欢的账号", meta: "推荐关注", badge: "猜你喜欢" },
-        { title: "算法时间线", meta: "为你推荐", badge: "为你推荐" },
-        { title: "更多类似帖子", meta: "连播", badge: "自动连播" },
+        { title: "突发：某行业大瓜刚刚反转！评论区已经吵翻了天（附截图长图）", meta: "1.2 万转发", badge: "爆" },
+        { title: "接着往下刷更多同类情绪讨论，别停下来", meta: "无限信息流", badge: "连播" },
+        { title: "此时此刻全平台热议趋势第一名", meta: "全球趋势", badge: "热榜 TOP1" },
+        { title: "你可能感兴趣的认证大 V 与话题账号", meta: "推荐关注", badge: "猜你喜欢" },
+        { title: "为你推荐（For You）：高互动率情绪帖混排", meta: "默认算法流", badge: "为你推荐" },
+        { title: "阅读更多类似争议话题的精选合集", meta: "自动插播", badge: "广告推荐" },
       ],
       trendingTitle: "热搜",
-      trending: ["趋势", "推荐关注", "热门话题", "为你推荐", "正在发生"],
+      trending: ["右侧热门趋势", "推荐关注账号", "争议热门话题", "为你推荐混排", "正在发生直播"],
       notices: "通知 6",
+      shieldSummary: "已屏蔽：「为你推荐」标签 · 右侧趋势栏 · 推荐关注 ｜ 保留：正在关注与书签",
     },
     zhihu: {
       tab: "知乎",
       search: "搜索问题、专栏或话题",
-      subsTitle: "我的关注",
-      subs: ["关注动态", "收藏夹", "我的回答", "技术专栏"],
+      subsTitle: "保留的学习入口",
+      navItems: [
+        {
+          id: "follow",
+          label: "关注动态",
+          count: "5 更新",
+          items: [
+            { title: "答「如何系统性重构遗留前端状态机」：有限状态机与副作用隔离实战", author: "架构师陈默", meta: "32 分钟前 · 长文回答", tag: "关注答主" },
+            { title: "专栏更新：《浏览器渲染管线与 CSS 优先级工程手册》第 4 节", author: "浏览器底层笔记", meta: "2 小时前 · 技术专栏", tag: "专栏" },
+            { title: "关于本地优先应用（Local-First）数据同步冲突处理的几点思考", author: "分布式小记", meta: "昨天 · 想法", tag: "关注动态" },
+          ],
+        },
+        {
+          id: "collections",
+          label: "收藏夹",
+          count: "64 篇",
+          items: [
+            { title: "计算机网络调优与 TLS 1.3 握手延迟分析", author: "网络协议笔记", meta: "技术收藏夹 · 已读 100%", tag: "精选" },
+            { title: "SQLite WAL 模式与并发写入性能实测对比", author: "存储引擎研习", meta: "数据库专题", tag: "已收藏" },
+            { title: "如何写出克制、精准的技术文档与 API 设计说明", author: "工程写作指南", meta: "文档规范", tag: "已收藏" },
+          ],
+        },
+        {
+          id: "answers",
+          label: "我的回答",
+          count: "19 篇",
+          items: [
+            { title: "为什么说工具软件应当克制而不是制造焦虑？", author: "个人回答", meta: "486 赞同 · 42 评论", tag: "已发布" },
+            { title: "个人独立开发者如何在不收集用户隐私的前提下做产品诊断？", author: "个人回答", meta: "219 赞同 · 18 评论", tag: "已发布" },
+            { title: "草稿：Chrome 扩展跨页面状态同步的最佳实践", author: "本地草稿", meta: "2 天前编辑", tag: "草稿" },
+          ],
+        },
+        {
+          id: "columns",
+          label: "技术专栏",
+          count: "3 订阅",
+          items: [
+            { title: "《前端工程化与零闪烁样式隔离实践》", author: "Web 性能专栏", meta: "本周新增 2 篇", tag: "已订阅" },
+            { title: "《人机交互中的温和摩擦设计》", author: "交互实验室", meta: "共 14 篇文章", tag: "已订阅" },
+            { title: "《独立软件工程实录》", author: "Studio Notes", meta: "共 21 篇文章", tag: "已订阅" },
+          ],
+        },
+      ],
+      creatorsTitle: "常看答主与专栏",
+      creators: [
+        { handle: "陈", name: "架构师陈默", note: "刚发表长文回答" },
+        { handle: "底", name: "浏览器底层笔记", note: "专栏更新第 4 节" },
+        { handle: "交", name: "交互实验室", note: "本周更新" },
+      ],
       bookmarks: "稍后阅读",
       cards: [
         { title: "为什么越来越多人感到信息过载？", meta: "1.4 万赞同", badge: "热榜 #1" },
@@ -289,19 +529,67 @@ const zhCN = {
       ],
       trendingTitle: "知乎热榜",
       trending: [
-        "1. 某事件引发全网热议",
-        "2. 职场内卷的新变化",
-        "3. 深夜 emo 高赞回答合集",
-        "4. 为什么年轻人不再熬夜",
-        "5. 今日热门圆桌讨论",
+        "1. 某热点事件引发全网讨论",
+        "2. 职场晋升与年龄焦虑热议",
+        "3. 深夜 emo 高赞情感合集",
+        "4. 为什么年轻人越来越不想社交",
+        "5. 今日圆桌情绪话题",
       ],
       notices: "4 处盐选弹窗与信息流广告已标记",
+      shieldSummary: "已屏蔽：推荐流 · 知乎热榜 · 盐选推广 · 回答页右侧栏 ｜ 保留：搜索与关注",
     },
     xiaohongshu: {
       tab: "小红书",
       search: "搜索笔记、教程或作者",
-      subsTitle: "个人主页",
-      subs: ["我的收藏", "关注作者", "学习清单", "灵感图库"],
+      subsTitle: "保留的个人资产",
+      navItems: [
+        {
+          id: "saved",
+          label: "我的收藏",
+          count: "82 篇",
+          items: [
+            { title: "北欧极简书房灯光色温与桌面走线实拍指南", author: "Studio Nord", meta: "图文笔记 · 3 分钟读完", tag: "书房灵感" },
+            { title: "东京神保町独立书店漫步路线地图", author: "城市步行志", meta: "出行清单 · 已收藏", tag: "旅行指南" },
+            { title: "家用手冲咖啡研磨度与萃取水温对照卡", author: "日常风味手记", meta: "实用备忘 · 已收藏", tag: "生活技巧" },
+          ],
+        },
+        {
+          id: "creators",
+          label: "关注作者",
+          count: "12 位",
+          items: [
+            { title: "30 天不刷手机信息流后，我的阅读完成率翻了倍", author: "清野笔记", meta: "今天 10:15", tag: "关注更新" },
+            { title: "周末京都手账排版教程与印章收纳方案", author: "纸间记录", meta: "昨天", tag: "关注更新" },
+            { title: "零噪音工作台声学改造与绿植搭配清单", author: "QuietRoom", meta: "2 天前", tag: "关注更新" },
+          ],
+        },
+        {
+          id: "study",
+          label: "学习清单",
+          count: "14 篇",
+          items: [
+            { title: "UI 网格系统 8px 基准间距快速自查表", author: "设计系统合集", meta: "设计规范", tag: "参考" },
+            { title: "摄影后期胶片颗粒与暗调曲线预设参数", author: "暗房札记", meta: "影像笔记", tag: "教程" },
+            { title: "每周一次周复盘模板（可打印 A4 清单）", author: "方法论小站", meta: "效率模板", tag: "清单" },
+          ],
+        },
+        {
+          id: "mood",
+          label: "灵感图库",
+          count: "36 张",
+          items: [
+            { title: "雾面金属与微距磨砂材质参考集", author: "个人灵感夹", meta: "视觉归档", tag: "材质" },
+            { title: "紧凑型命令行工作台界面配色灵感", author: "个人灵感夹", meta: "界面配色", tag: "UI" },
+            { title: "安静阅读角自然采光实景样本", author: "个人灵感夹", meta: "空间参考", tag: "空间" },
+          ],
+        },
+      ],
+      creatorsTitle: "已关注博主",
+      creators: [
+        { handle: "清", name: "清野笔记", note: "今天更新图文" },
+        { handle: "纸", name: "纸间记录", note: "昨天发布攻略" },
+        { handle: "QR", name: "QuietRoom", note: "整理了新清单" },
+      ],
       bookmarks: "灵感夹",
       cards: [
         { title: "绝美氛围感桌面改造攻略！", meta: "桌面美学", badge: "算法推荐" },
@@ -314,12 +602,61 @@ const zhCN = {
       trendingTitle: "猜你想搜",
       trending: ["效率神器推荐", "周末去哪儿玩", "平价好物合集", "极简桌面清单", "今日热门笔记"],
       notices: "4 处商品卡片与推广笔记已标记",
+      shieldSummary: "已屏蔽：发现瀑布流 · RED视频 · 直播广场 · 商业推广 ｜ 保留：搜索与个人收藏",
     },
     douyin: {
       tab: "抖音",
       search: "搜索视频、直播或作者",
-      subsTitle: "我的关注",
-      subs: ["关注更新", "我的主页", "朋友动态", "收藏夹"],
+      subsTitle: "保留入口与防滑切",
+      navItems: [
+        {
+          id: "follow",
+          label: "关注",
+          count: "锁翻页",
+          items: [
+            { title: "手绘动画原理拆解：关键帧与缓入缓出曲线实操（单条锁定 · 禁滑切）", author: "@动画工坊_Leo", meta: "20 分钟前 · 04:18", tag: "关注可见" },
+            { title: "机械键盘消音棉与卫星轴润轴全过程细节演示", author: "@外设实验室", meta: "3 小时前 · 06:05", tag: "关注可见" },
+            { title: "城市夜间风光延时的快门与色温设置经验", author: "@影像手记", meta: "昨天 · 03:42", tag: "关注可见" },
+          ],
+        },
+        {
+          id: "friend",
+          label: "朋友",
+          count: "锁翻页",
+          items: [
+            { title: "周末徒步山脊实拍分享：仅展示好友动态，不会滑进推荐流", author: "@朋友_阿哲", meta: "今天 · 01:12", tag: "朋友动态" },
+            { title: "刚搭好的个人独立书房与木质桌面收纳分享", author: "@朋友_林琳", meta: "昨天 · 00:54", tag: "朋友动态" },
+            { title: "公司楼下新开的精品手冲试喝反馈", author: "@朋友_老周", meta: "2 天前 · 00:46", tag: "朋友动态" },
+          ],
+        },
+        {
+          id: "mine",
+          label: "我的",
+          count: "主页",
+          items: [
+            { title: "已收藏教学视频：Blender 几何节点基础入门（合集）", author: "个人收藏", meta: "12 个视频", tag: "我的收藏" },
+            { title: "个人点赞归档 · 仅主动进入查看，绝不自动连播下一条", author: "个人喜欢", meta: "共 48 条", tag: "我的喜欢" },
+            { title: "待学习硬件维修实录列表", author: "个人收藏夹", meta: "共 6 条", tag: "收藏" },
+          ],
+        },
+        {
+          id: "search",
+          label: "搜索直达",
+          count: "无推荐",
+          items: [
+            { title: "仅根据你输入的关键词返回精确教程视频，不展示热搜榜与猜你想搜", author: "搜索直达", meta: "纯净检索", tag: "搜索保留" },
+            { title: "点开单条视频或直播间后：滚轮和方向键切换已锁定，评论区仍可上下滑动", author: "防沉迷护航", meta: "滚轮锁定", tag: "防滑切" },
+            { title: "左上角精选、推荐、AI抖音、短剧、小游戏与下载 APP 按钮已隐藏并静音", author: "侧栏净化", meta: "整屏静默", tag: "净屏" },
+          ],
+        },
+      ],
+      creatorsTitle: "已保留创作者",
+      creators: [
+        { handle: "动", name: "@动画工坊_Leo", note: "单条可看 · 禁连刷" },
+        { handle: "外", name: "@外设实验室", note: "评论区可自由滚动" },
+        { handle: "影", name: "@影像手记", note: "仅关注更新可见" },
+      ],
+      mutedEntries: ["精选", "推荐", "AI 抖音", "短剧", "小游戏", "充钻石 / 下载 APP"],
       bookmarks: "喜欢与收藏",
       cards: [
         { title: "上滑立刻看下一条高能反转！", meta: "推荐流 · 自动连播", badge: "猜你喜欢" },
@@ -332,6 +669,7 @@ const zhCN = {
       trendingTitle: "抖音热榜",
       trending: ["今日爆款挑战合集", "热搜榜实时第 1 名", "热门直播广场", "你可能认识的人", "无限下拉下一条"],
       notices: "推荐瀑布流与滚轮切集连播已锁定",
+      shieldSummary: "已屏蔽：精选/推荐/AI抖音/短剧/小游戏 ｜ 关注与朋友页锁定滚轮/方向键翻页",
     },
   },
   focus: {
@@ -497,7 +835,9 @@ const enUS = {
   },
   nav: {
     sandbox: "Sandbox",
+    architecture: "Architecture",
     method: "How it works",
+    guide: "User Guide",
     privacy: "Zero-upload privacy",
     pricing: "Transparent pricing",
     install: "Install free",
@@ -527,121 +867,418 @@ const enUS = {
     searchShortcut: "Focus search bar",
     searchFeedback: (query) => `Direct jump to "${query}" — zero feed detours`,
     quickJumpFeedback: (target) => `Opened "${target}" directly — bypassed home feed`,
+    homeNav: "Home view",
+    backToHome: "Back to clean home",
+    chronologicalBadge: "Chronological only · Zero algorithm",
+    douyinScrollLocked: "Wheel & arrow video switching locked on Following/Friends · Comments scroll freely",
+    searchResultsTitle: (query) => `Direct results for "${query}"`,
+    standbyLabel: "STANDBY",
+    activeLabel: "ACTIVE · 0.00ms",
+    hiddenEntriesLabel: "Muted tabs",
     trapsOff: "14 algorithmic traps in view (feed · trends · autoplay)",
     trapsOn: "14 algorithmic traps stripped · 0ms flicker · 0 bytes uploaded",
     bilibili: {
-      tab: "Bilibili home",
+      tab: "Bilibili",
       search: "Search videos, series, or uploaders",
-      subsTitle: "Following",
-      subs: ["Following feed", "Favorites", "Watch later", "History"],
+      subsTitle: "Preserved Library",
+      navItems: [
+        {
+          id: "feed",
+          label: "Following feed",
+          count: "6 new",
+          items: [
+            { title: "Async Rust Runtime Walkthrough: Wakers to Schedulers", author: "@systems_lab", meta: "18m ago · 42:10", tag: "Following" },
+            { title: "Day 90 Solo Dev: Zero-Flicker CSS Extension Tuning", author: "@lin_eng", meta: "1h ago · 19:24", tag: "Series" },
+            { title: "Practical Guide to CSS Containment & Zero Reflow", author: "@frontend_digest", meta: "3h ago · 27:05", tag: "Deep dive" },
+          ],
+        },
+        {
+          id: "fav",
+          label: "Favorites",
+          count: "148",
+          items: [
+            { title: "12 Core System Design Patterns (Annotated)", author: "@arch_map", meta: "Study folder · 1:12:40", tag: "Saved" },
+            { title: "SQLite B+Tree Page Layout Visualized", author: "@db_internals", meta: "Fundamentals · 24:18", tag: "Saved" },
+            { title: "Swiss Grid & Typographic Scale in UI", author: "@type_studio", meta: "Design system · 16:45", tag: "Saved" },
+          ],
+        },
+        {
+          id: "later",
+          label: "Watch later",
+          count: "5",
+          items: [
+            { title: "MV3 Service Worker Lifecycle & Storage Best Practices", author: "@ext_notes", meta: "Queue · 21:08", tag: "Engineering" },
+            { title: "Eigenvalues & Linear Transformations Visualized", author: "@math_frame", meta: "Queue · 31:50", tag: "Lecture" },
+            { title: "Quiet Desk Ergonomics & Dual-Monitor Flow", author: "@minimal_tools", meta: "Queue · 11:32", tag: "Setup" },
+          ],
+        },
+        {
+          id: "history",
+          label: "History",
+          count: "Recent",
+          items: [
+            { title: "TypeScript 5.8 Exhaustiveness & Narrowing Cases", author: "@ts_craft", meta: "78% watched · Yesterday", tag: "Resume" },
+            { title: "Pairing Serif Display with Monospace Readouts", author: "@typography_lab", meta: "Finished · 2d ago", tag: "History" },
+            { title: "Cloudflare Workers Edge Caching Strategies", author: "@edge_notes", meta: "Finished · 3d ago", tag: "History" },
+          ],
+        },
+      ],
+      creatorsTitle: "Followed Uploaders",
+      creators: [
+        { handle: "SL", name: "Systems Lab", note: "Uploaded 18m ago" },
+        { handle: "LE", name: "Lin Engineering", note: "Updated 1h ago" },
+        { handle: "FD", name: "Frontend Digest", note: "2 new this week" },
+      ],
       bookmarks: "Favorites",
       cards: [
-        { title: "A loud mix for tonight", meta: "1.28M views", badge: "Hot" },
-        { title: "The next one is queued", meta: "Autoplay", badge: "Autoplay" },
-        { title: "What the whole site is watching", meta: "Chart", badge: "Top trend" },
-        { title: "Based on last night", meta: "Suggested", badge: "For you" },
-        { title: "You might also want", meta: "Feed", badge: "Recommended" },
-        { title: "It rolls into the next video", meta: "Autoplay", badge: "Up next" },
+        { title: "24 Hours Testing Viral AI Gadgets You Never Knew Existed!", meta: "1.28M views", badge: "Hot" },
+        { title: "Queued next: React Drama & Creator Beef Compilation", meta: "Autoplay", badge: "Autoplay" },
+        { title: "Why Everyone Is Switching Apps Right Now (#1 Sitewide)", meta: "Trending #1", badge: "Top trend" },
+        { title: "Picked for you from last night's 2 AM rabbit hole", meta: "Algorithmic", badge: "For you" },
+        { title: "Don't miss: 20 clips boosting engagement across your feed", meta: "Feed stream", badge: "Recommended" },
+        { title: "Ends in auto-skip countdown to keep you watching", meta: "Auto-next", badge: "Up next" },
       ],
       trendingTitle: "Trends",
-      trending: ["Site chart", "Live now", "Suggested search", "Category picks", "Related terms"],
+      trending: ["Sitewide #1 Viral Clip", "Live Streams Hub", "Suggested searches", "Trending challenge mix", "Hot topic threads"],
       notices: "Alerts 12",
+      shieldSummary: "Hidden: Home feed, banners, right-rail charts & autoplay · Kept: Search & following",
     },
     youtube: {
-      tab: "YouTube home",
+      tab: "YouTube",
       search: "Search videos or channels",
-      subsTitle: "Subscriptions",
-      subs: ["Subscriptions", "History", "Watch later", "Playlists"],
+      subsTitle: "Preserved Library",
+      navItems: [
+        {
+          id: "subs",
+          label: "Subscriptions",
+          count: "4 new",
+          items: [
+            { title: "Building Zero-Latency Browser Extensions in 2026", author: "Systems Craft", meta: "25m ago · 28:14", tag: "New" },
+            { title: "PostgreSQL MVCC Internals Explained Visually", author: "Database Internals", meta: "2h ago · 36:40", tag: "New" },
+            { title: "Minimalist Monochrome UI Systems Breakdown", author: "Design Engineering", meta: "5h ago · 19:02", tag: "New" },
+          ],
+        },
+        {
+          id: "history",
+          label: "History",
+          count: "Recent",
+          items: [
+            { title: "Lecture 08: Distributed Consensus & Raft", author: "MIT OpenCourseWare", meta: "65% watched · 54:12", tag: "Resume" },
+            { title: "How V8 Optimizes Hidden Classes", author: "JS Engine Deep Dive", meta: "Watched · Yesterday", tag: "History" },
+            { title: "Clean Typography in Dark Interfaces", author: "Type Foundry", meta: "Watched · 2d ago", tag: "History" },
+          ],
+        },
+        {
+          id: "later",
+          label: "Watch later",
+          count: "7",
+          items: [
+            { title: "Profiling React 19 Concurrent Renders", author: "Frontend Masters", meta: "Saved · 32:15", tag: "Queue" },
+            { title: "Linux eBPF Packet Tracing Walkthrough", author: "Kernel Notes", meta: "Saved · 41:08", tag: "Queue" },
+            { title: "Building Accessible Keyboard Comboboxes", author: "A11y Weekly", meta: "Saved · 16:55", tag: "Queue" },
+          ],
+        },
+        {
+          id: "playlists",
+          label: "Playlists",
+          count: "3 lists",
+          items: [
+            { title: "Distributed Systems Lectures (12 videos)", author: "Personal syllabus", meta: "7 / 12 completed", tag: "Study" },
+            { title: "Rust & WebAssembly Workshops (8 videos)", author: "Personal syllabus", meta: "3 / 8 completed", tag: "Code" },
+            { title: "Acoustic Study & Focus Mixes (6 mixes)", author: "Personal syllabus", meta: "Saved playlist", tag: "Focus" },
+          ],
+        },
+      ],
+      creatorsTitle: "Subscribed Channels",
+      creators: [
+        { handle: "SC", name: "Systems Craft", note: "New video · 25m ago" },
+        { handle: "DI", name: "Database Internals", note: "Uploaded 2h ago" },
+        { handle: "MIT", name: "MIT OpenCourseWare", note: "Course lecture" },
+      ],
       bookmarks: "Watch later",
       cards: [
-        { title: "A mix picked for you", meta: "2.1M views", badge: "Hot" },
-        { title: "Next video starts itself", meta: "Autoplay", badge: "Autoplay" },
-        { title: "Today's first trend", meta: "Chart", badge: "Top trend" },
-        { title: "Because you watched this kind", meta: "Suggested", badge: "For you" },
-        { title: "Shorts shelf", meta: "Feed", badge: "Recommended" },
-        { title: "End screen keeps playing", meta: "Autoplay", badge: "Up next" },
+        { title: "I Tried Every Productivity Hack for 30 Days — Shocking Ending", meta: "2.1M views", badge: "Hot" },
+        { title: "Next recommended video preloaded (starts in 3s)", meta: "Autoplay on", badge: "Autoplay" },
+        { title: "#1 On Trending Today: 48-Hour Extreme Challenge", meta: "Trending #1", badge: "Top trend" },
+        { title: "Because you watched a gear review last week", meta: "Suggested", badge: "For you" },
+        { title: "Endless 60-Second Shorts Shelf · Swipe for more", meta: "Shorts rack", badge: "Shorts" },
+        { title: "End-screen cards pulling you into another tangent", meta: "Auto-next", badge: "Up next" },
       ],
       trendingTitle: "Trends",
-      trending: ["Trending videos", "Shorts shelf", "Recommended", "Others also watched", "Topics"],
+      trending: ["Trending videos", "Shorts vertical shelf", "Home grid picks", "Viewers also watched", "Breakout topics"],
       notices: "Alerts 9",
+      shieldSummary: "Hidden: Home video wall, Shorts shelf, watch-page sidebar & endscreen autoplay · Kept: Search & subscriptions",
     },
     x: {
-      tab: "X timeline",
+      tab: "X",
       search: "Search posts",
-      subsTitle: "Following",
-      subs: ["Following", "Lists", "Post", "Following timeline"],
+      subsTitle: "Following & Saved",
+      navItems: [
+        {
+          id: "following",
+          label: "Following",
+          count: "Live",
+          items: [
+            { title: "Published v1.4 CSS injection benchmarks: sub-0.4ms first-frame hiding with zero layout shift.", author: "@kyle_systems", meta: "12m ago", tag: "Following" },
+            { title: "Reading primary specs and documentation directly beats refreshing algorithmic feeds every single day.", author: "@lin_arch", meta: "48m ago", tag: "Following" },
+            { title: "Open-sourcing our Chromium MV3 declarative stylesheet checklist — feedback welcome.", author: "@webperf_lab", meta: "2h ago", tag: "Open source" },
+          ],
+        },
+        {
+          id: "lists",
+          label: "Lists",
+          count: "4 lists",
+          items: [
+            { title: "Systems & Compilers (18 engineers) · strict chronological timeline", author: "Private list", meta: "3 new posts this hour", tag: "Engineering" },
+            { title: "Product Craft & Typography (11 designers)", author: "Private list", meta: "5 updates today", tag: "Design" },
+            { title: "AI Safety & Evals (14 researchers)", author: "Private list", meta: "4 updates today", tag: "Research" },
+          ],
+        },
+        {
+          id: "post",
+          label: "Post",
+          count: "Direct",
+          items: [
+            { title: "Focus composer ready: publish updates or save links without scrolling through \"For You\" outrage feeds.", author: "Your composer", meta: "Distraction-free", tag: "Compose" },
+            { title: "Right-rail Trends and \"Who to follow\" prompts remain completely hidden.", author: "Exscind active", meta: "Clean view", tag: "Shielded" },
+            { title: "Use Cmd/Ctrl+K anytime to run an exact search across posts you actually need.", author: "Direct lookup", meta: "Shortcut", tag: "Search" },
+          ],
+        },
+        {
+          id: "timeline",
+          label: "Following timeline",
+          count: "Chrono",
+          items: [
+            { title: "Stopping the 'For You' tab cut my daily X time from 70 minutes to 8 — and I miss nothing important.", author: "@chen_indie", meta: "3h ago", tag: "Following" },
+            { title: "Sorted six months of Bookmarks into topic folders this weekend. Way better than doomscrolling.", author: "@yuri_notes", meta: "5h ago", tag: "Following" },
+            { title: "Exscind v1.4.0 checksums and bilingual MV3 bundles are live on GitHub Releases.", author: "@exscind_app", meta: "Yesterday", tag: "Release" },
+          ],
+        },
+      ],
+      creatorsTitle: "Chronological Accounts",
+      creators: [
+        { handle: "KS", name: "@kyle_systems", note: "Posted 12m ago" },
+        { handle: "LA", name: "@lin_arch", note: "Posted 48m ago" },
+        { handle: "WP", name: "@webperf_lab", note: "Shared MV3 notes" },
+      ],
       bookmarks: "Bookmarks",
       cards: [
-        { title: "A post picked for you", meta: "12k reposts", badge: "Hot" },
-        { title: "Keep going", meta: "Autoplay", badge: "Autoplay" },
-        { title: "What is happening, first", meta: "Trend", badge: "Top trend" },
-        { title: "Accounts you may like", meta: "Follow suggestions", badge: "For you" },
-        { title: "Algorithmic timeline", meta: "For you", badge: "Recommended" },
-        { title: "More posts like this", meta: "Autoplay", badge: "Up next" },
+        { title: "BREAKING: Huge industry plot twist just leaked — thread blowing up", meta: "12.4K reposts", badge: "Hot" },
+        { title: "Keep scrolling for 40 more replies of synthetic outrage", meta: "Infinite feed", badge: "Autoplay" },
+        { title: "#1 Trending right now: heated debate with zero context", meta: "Trending #1", badge: "Top trend" },
+        { title: "Verified accounts suggested just to spark another reply chain", meta: "Who to follow", badge: "For you" },
+        { title: "For You timeline: mixed viral clips & engagement bait", meta: "Algorithmic", badge: "Recommended" },
+        { title: "Promoted post: limited-time drop in your feed", meta: "Sponsored", badge: "Ad" },
       ],
       trendingTitle: "Trends",
-      trending: ["Trends", "Who to follow", "Topics", "For you", "Happening now"],
+      trending: ["Right-rail Trends", "Who to follow", "Outrage topics", "For You mix", "Happening now"],
       notices: "Alerts 6",
+      shieldSummary: "Hidden: For You timeline, Trends sidebar & Who-to-follow · Kept: Following tab & bookmarks",
     },
     zhihu: {
       tab: "Zhihu",
       search: "Search questions, topics, or columns",
-      subsTitle: "Following",
-      subs: ["Following Feed", "Collections", "My Answers", "Tech Columns"],
+      subsTitle: "Preserved Library",
+      navItems: [
+        {
+          id: "follow",
+          label: "Following Feed",
+          count: "5 new",
+          items: [
+            { title: "Refactoring legacy frontend state machines with deterministic transitions", author: "@chen_arch", meta: "32m ago · Long-form answer", tag: "Following" },
+            { title: "Column Pt. 4: Browser Render Pipeline & CSS Cascade Budgets", author: "@browser_internals", meta: "2h ago · Tech column", tag: "Column" },
+            { title: "Notes on conflict resolution in local-first productivity tools", author: "@dist_notes", meta: "Yesterday · Thought", tag: "Following" },
+          ],
+        },
+        {
+          id: "collections",
+          label: "Collections",
+          count: "64",
+          items: [
+            { title: "TLS 1.3 handshake latency profiling over mobile networks", author: "@net_notes", meta: "Saved list · 100% read", tag: "Saved" },
+            { title: "SQLite WAL benchmarks across desktop browser workloads", author: "@storage_study", meta: "Database folder", tag: "Saved" },
+            { title: "Writing calm, zero-jargon product documentation", author: "@eng_writing", meta: "Editorial folder", tag: "Saved" },
+          ],
+        },
+        {
+          id: "answers",
+          label: "My Answers",
+          count: "19",
+          items: [
+            { title: "Why software tools should stay calm instead of hijacking attention", author: "Your answer", meta: "486 upvotes · 42 comments", tag: "Published" },
+            { title: "Diagnostics without telemetry: shipping opt-in anonymized reports", author: "Your answer", meta: "219 upvotes · 18 comments", tag: "Published" },
+            { title: "Draft: Cross-tab mirror state synchronization patterns", author: "Local draft", meta: "Edited 2d ago", tag: "Draft" },
+          ],
+        },
+        {
+          id: "columns",
+          label: "Tech Columns",
+          count: "3 subs",
+          items: [
+            { title: "Zero-Flicker Stylesheet Injection & Extension Engineering", author: "Web Perf Series", meta: "2 new articles", tag: "Subscribed" },
+            { title: "Designing Healthy Cognitive Friction in Daily Tools", author: "HCI Notes", meta: "14 articles total", tag: "Subscribed" },
+            { title: "Solo Engineering Field Log", author: "Studio Notes", meta: "21 articles total", tag: "Subscribed" },
+          ],
+        },
+      ],
+      creatorsTitle: "Followed Writers",
+      creators: [
+        { handle: "CA", name: "@chen_arch", note: "New long-form post" },
+        { handle: "BI", name: "@browser_internals", note: "Column Ch. 4 out" },
+        { handle: "HN", name: "@hci_notes", note: "Updated this week" },
+      ],
       bookmarks: "Reading List",
       cards: [
-        { title: "Why everyone feels burned out by feeds", meta: "14k upvotes", badge: "Hot #1" },
-        { title: "Trending celebrity debate explained", meta: "8.9k views", badge: "Recommended" },
-        { title: "What does $150k/yr actually feel like?", meta: "3.4k answers", badge: "For You" },
-        { title: "Best minimal desk gadgets of 2026", meta: "Sponsored", badge: "Promoted" },
-        { title: "Deep dive: algorithmic attention hooks", meta: "612 upvotes", badge: "Recommended" },
-        { title: "BootCamp limited free study pack", meta: "Sponsored", badge: "Ad" },
+        { title: "Why does everyone feel exhausted by algorithmic feeds right now?", meta: "14K upvotes", badge: "Hot #1" },
+        { title: "Full breakdown of today's celebrity controversy thread", meta: "8.9K views", badge: "Recommended" },
+        { title: "What is life actually like making $150k at 25?", meta: "3.4K answers", badge: "For You" },
+        { title: "10 impulse desk gadgets trending tonight", meta: "Sponsored", badge: "Promoted" },
+        { title: "Emotional late-night stories trending on Hot List", meta: "612 upvotes", badge: "Recommended" },
+        { title: "Flash webinar funnel — sign up before countdown hits zero", meta: "Sponsored", badge: "Ad" },
       ],
       trendingTitle: "Hot List",
       trending: [
-        "1. Viral topic of the hour",
-        "2. Workplace debate",
-        "3. Late-night thread",
+        "1. Viral debate of the hour",
+        "2. Workplace burnout thread",
+        "3. Late-night viral relationship post",
         "4. Why people quit doomscrolling",
-        "5. Today's roundtable",
+        "5. Trending roundtable mix",
       ],
       notices: "4 promoted cards & popups flagged",
+      shieldSummary: "Hidden: Home feed, Hot List, promoted cards & answer sidebars · Kept: Search & following",
     },
     xiaohongshu: {
       tab: "Xiaohongshu",
       search: "Search notes, guides, or creators",
-      subsTitle: "Library",
-      subs: ["Saved Notes", "Following", "Study List", "Moodboard"],
+      subsTitle: "Preserved Library",
+      navItems: [
+        {
+          id: "saved",
+          label: "Saved Notes",
+          count: "82",
+          items: [
+            { title: "Nordic minimal desk lighting & under-desk cable routing guide", author: "@studio_nord", meta: "Photo guide · 3 min read", tag: "Desk" },
+            { title: "Walkable indie bookstore map in Jinbocho, Tokyo", author: "@city_walk", meta: "Travel note · Saved", tag: "Travel" },
+            { title: "Pour-over grind size & water temp quick reference card", author: "@daily_brew", meta: "Reference · Saved", tag: "Routine" },
+          ],
+        },
+        {
+          id: "creators",
+          label: "Following",
+          count: "12",
+          items: [
+            { title: "After 30 days off explore waterfalls, I doubled my book finish rate", author: "@quiet_field", meta: "Today 10:15", tag: "Following" },
+            { title: "Clean weekly notebook spread & fountain ink pairings", author: "@paper_log", meta: "Yesterday", tag: "Following" },
+            { title: "Low-glare monitor arm + acoustic panel desk corner build", author: "@quiet_room", meta: "2d ago", tag: "Following" },
+          ],
+        },
+        {
+          id: "study",
+          label: "Study List",
+          count: "14",
+          items: [
+            { title: "8px UI spacing grid cheat sheet for compact popups", author: "@design_refs", meta: "Checklist", tag: "Reference" },
+            { title: "Neutral monochrome tone curve Lightroom settings", author: "@darkroom_log", meta: "Photo notes", tag: "Guide" },
+            { title: "Sunday weekly review template (printable A4 PDF)", author: "@method_hub", meta: "Template", tag: "Workflow" },
+          ],
+        },
+        {
+          id: "mood",
+          label: "Moodboard",
+          count: "36",
+          items: [
+            { title: "Anodized aluminum & matte dark grain reference board", author: "Personal board", meta: "Saved visuals", tag: "Textures" },
+            { title: "Compact developer cockpit UI typography palette", author: "Personal board", meta: "Saved UI", tag: "Palette" },
+            { title: "Natural morning light study nook references", author: "Personal board", meta: "Spaces", tag: "Desk" },
+          ],
+        },
+      ],
+      creatorsTitle: "Followed Creators",
+      creators: [
+        { handle: "QF", name: "@quiet_field", note: "Posted today" },
+        { handle: "PL", name: "@paper_log", note: "Posted yesterday" },
+        { handle: "QR", name: "@quiet_room", note: "Added setup guide" },
+      ],
       bookmarks: "Bookmarks",
       cards: [
-        { title: "Aesthetic minimal desk setup tour", meta: "Desk Setup", badge: "For You" },
-        { title: "Side-hustle lessons I learned late", meta: "Trending", badge: "Trending" },
-        { title: "Romanticizing my Sunday routine ✨", meta: "Daily Vlog", badge: "For You" },
-        { title: "Stop buying these overrated items!", meta: "24k likes", badge: "Viral" },
-        { title: "3-minute minimalist workflow", meta: "Productivity", badge: "Recommended" },
-        { title: "Ad · Flash deal ends tonight", meta: "Sponsored", badge: "Ad" },
+        { title: "Aesthetic cozy desk makeover you NEED right now!", meta: "Desk Setup", badge: "For You" },
+        { title: "Side-hustle shortcuts everyone is copying this week", meta: "Trending", badge: "Viral" },
+        { title: "Romanticizing my 5 AM billionaire morning routine", meta: "Daily Vlog", badge: "For You" },
+        { title: "Stop buying these 9 overrated gadgets immediately!", meta: "24K likes", badge: "Debate" },
+        { title: "3-minute hack that changed everything (swipe!)", meta: "Lifestyle", badge: "Recommended" },
+        { title: "Ad · Limited-time creator boutique drop tonight", meta: "Sponsored", badge: "Ad" },
       ],
       trendingTitle: "Trending Tags",
-      trending: ["Desk Setup", "Weekend Trip", "Productivity", "Minimalist Gear", "Today's Viral Notes"],
+      trending: ["Viral Desk Setup", "Impulse Travel Deals", "Flash Fashion Haul", "Trending Creator Drops", "Most Shared Tonight"],
       notices: "4 shopping tags & ad notes flagged",
+      shieldSummary: "Hidden: Explore waterfall, RED video stream, Live Hall & promos · Kept: Search & saved notes",
     },
     douyin: {
       tab: "Douyin",
       search: "Search videos, lives, or creators",
-      subsTitle: "Following",
-      subs: ["Following Feed", "My Profile", "Friends", "Saved Videos"],
+      subsTitle: "Kept & Scroll-Locked",
+      navItems: [
+        {
+          id: "follow",
+          label: "Following",
+          count: "Locked",
+          items: [
+            { title: "Frame-by-frame timing curves for hand-drawn UI motion (wheel switch disabled)", author: "@motion_leo", meta: "20m ago · 04:18", tag: "Following" },
+            { title: "Mechanical keyboard stabilizer tuning & acoustics comparison", author: "@hardware_lab", meta: "3h ago · 06:05", tag: "Following" },
+            { title: "Night cityscape timelapse exposure & white balance settings", author: "@visual_field", meta: "Yesterday · 03:42", tag: "Following" },
+          ],
+        },
+        {
+          id: "friend",
+          label: "Friends",
+          count: "Locked",
+          items: [
+            { title: "Morning ridge hike clips · friends only, zero feed injection", author: "@friend_alex", meta: "Today · 01:12", tag: "Friends" },
+            { title: "Finished building our oak writing table over the weekend", author: "@friend_lin", meta: "Yesterday · 00:54", tag: "Friends" },
+            { title: "Quick coffee calibration notes from the neighborhood roaster", author: "@friend_zhou", meta: "2d ago · 00:46", tag: "Friends" },
+          ],
+        },
+        {
+          id: "mine",
+          label: "Profile",
+          count: "Saved",
+          items: [
+            { title: "Saved tutorials: Blender Geometry Nodes Fundamentals (12 clips)", author: "Collections", meta: "12 saved", tag: "Collection" },
+            { title: "Liked archive · stays on single clip with autoplay disabled", author: "Liked clips", meta: "48 items", tag: "Liked" },
+            { title: "Hardware repair teardown reference folder", author: "Collections", meta: "6 saved", tag: "Saved" },
+          ],
+        },
+        {
+          id: "search",
+          label: "Direct Search",
+          count: "Clean",
+          items: [
+            { title: "Search returns direct topic matches without trending sidebars or hot challenges", author: "Search shield", meta: "Clean results", tag: "Search" },
+            { title: "On watch/follow/live pages: vertical wheel & arrow advance is blocked; comments scroll normally", author: "Scroll lock", meta: "Active guard", tag: "Locked" },
+            { title: "Featured, Recommend, AI Douyin, Playlets, Minigames & App promos hidden and muted", author: "Sidebar prune", meta: "Calm mode", tag: "Muted" },
+          ],
+        },
+      ],
+      creatorsTitle: "Kept Creators",
+      creators: [
+        { handle: "ML", name: "@motion_leo", note: "Single clip · swipe locked" },
+        { handle: "HL", name: "@hardware_lab", note: "Comments scroll freely" },
+        { handle: "VF", name: "@visual_field", note: "Following feed only" },
+      ],
+      mutedEntries: ["Featured", "For You", "AI Douyin", "Playlets", "Minigames", "Top-up / Get App"],
       bookmarks: "Liked & Saved",
       cards: [
-        { title: "Scroll down for the next viral twist!", meta: "For You · Autoplay", badge: "For You" },
-        { title: "Live flash deal ending in 10 seconds", meta: "live.douyin.com", badge: "Live Bait" },
-        { title: "Top trending 24h viral compilation", meta: "Douyin Hot List", badge: "Hot #1" },
-        { title: "Keep scrolling for endless clips", meta: "Wheel switch", badge: "Next Switch" },
-        { title: "Recommended based on late-night watch", meta: "Algorithmic Feed", badge: "Recommended" },
-        { title: "Ad · Live stream bundle offer", meta: "Sponsored", badge: "Ad" },
+        { title: "Swipe up NOW for an unbelievable plot twist!", meta: "For You · Autoplay", badge: "For You" },
+        { title: "Live flash sale — only 10 seconds left on bundle!", meta: "live.douyin.com", badge: "Live Bait" },
+        { title: "#1 Viral 24h challenge mix — watch to the end", meta: "Douyin Hot List", badge: "Hot #1" },
+        { title: "Endless vertical clips queued — scroll wheel next", meta: "Wheel switch", badge: "Next Switch" },
+        { title: "Algorithm pick based on late-night binge behavior", meta: "Waterfall feed", badge: "Recommended" },
+        { title: "Sponsored · Live stream shopping drop active", meta: "Sponsored", badge: "Ad" },
       ],
       trendingTitle: "Douyin Hot",
       trending: ["Trending challenge mix", "Live Hot Rank #1", "Live Square Hall", "Suggested creators", "Infinite scroll next clip"],
       notices: "Feed silenced & wheel/key switching locked",
+      shieldSummary: "Muted: Featured / For You / AI Douyin / Playlets / Minigames · Scroll & arrow switch locked",
     },
   },
   focus: {
