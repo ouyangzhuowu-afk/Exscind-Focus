@@ -53,7 +53,7 @@ const GUIDE_CONTENT = {
     eyebrow: "QUICK START GUIDE",
     title: "Up and running in 3 minutes: strip the feed, keep the tool.",
     subtitle:
-      "Follow this quick walkthrough from installation to daily focus habits. The same guide also lives inside Extension Options -> Newcomer Guide.",
+      "Follow this quick walkthrough from installation to daily focus habits. The same guide also lives inside Extension Settings -> Quick Guide.",
     openInstall: "Open 1-min Install Guide",
     openFullDoc: "Read Full Guide (docs/user-guide.md)",
     openFeedback: "5s Badcase Feedback",
@@ -69,7 +69,7 @@ const GUIDE_CONTENT = {
         index: "02",
         tag: "DOUYIN & 6 SITES",
         title: "Six-site boundaries & strict Douyin shield",
-        body: "Covers Bilibili, YouTube (Shorts auto-redirect to watch), Zhihu, X, Xiaohongshu, and Douyin. On Douyin, Search plus Following, Friends, and Profile stay intact while Jingxuan, Recommend, AI Douyin, Short Dramas, and Mini-games are hidden & muted; wheel/arrow video switching is locked on video, follow, friends, and live rooms while comments/live chat still scroll freely.",
+        body: "Covers Bilibili, YouTube (Shorts auto-redirect to watch), Zhihu, X, Xiaohongshu, and Douyin. On Douyin, Search plus Following, Friends, and Profile stay intact while Featured, Recommend, AI Douyin, Playlets, and Minigames are hidden & muted; wheel/arrow video switching is locked on video, follow, friends, and live rooms while comments/live chat still scroll freely.",
         highlights: ["Keep Search & Following", "Lock wheel/arrow switch", "Comments scroll freely"],
       },
       {

@@ -1,3 +1,4 @@
+import { PAGE_PAUSE_MS } from "@aegis/core";
 import { BUNDLED_RULES_MANIFEST } from "@aegis/rules";
 import { describe, expect, it } from "vitest";
 import { handleCommand } from "./commands";
@@ -41,7 +42,8 @@ describe("pause-page rule version", () => {
   });
 
   it("reports the bundled version when no remote manifest has been stored", async () => {
-    const { bodies } = await pause(createPersisted(NOW, "UTC"));
+    const { outcome, bodies } = await pause(createPersisted(NOW, "UTC"));
+    expect(outcome.state.pauses[0]?.untilMs).toBe(NOW + PAGE_PAUSE_MS);
     expect(bodies[0]?.ruleId).toBe("x.home");
     expect(bodies[0]?.ruleVersion).toBe(BUNDLED_RULES_MANIFEST.version);
     expect(

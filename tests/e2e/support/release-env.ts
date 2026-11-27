@@ -15,5 +15,10 @@ export function productionViteValue(file: string, name: string): string {
 }
 
 export function productionApiBase(): string {
-  return productionViteValue("apps/extension/.env.production", "VITE_API_BASE_URL").replace(/\/$/, "");
+  const override = process.env.VITE_API_BASE_URL?.trim();
+  const base =
+    override && override.length > 0
+      ? override
+      : productionViteValue("apps/extension/.env.production", "VITE_API_BASE_URL");
+  return base.replace(/\/$/, "");
 }

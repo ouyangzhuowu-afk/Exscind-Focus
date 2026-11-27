@@ -5,13 +5,15 @@
 ## 打包命令与提审压缩包
 
 ```bash
-pnpm build && pnpm package:store
+VITE_API_BASE_URL=https://aegis-api.<your-subdomain>.workers.dev pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- 商店提审上传包：`release/exscind-store-v1.4.0.zip`（根目录直接包含 `manifest.json` 与 `_locales/` 双语配置）
+- 商店提审上传包：`release/exscind-store-v1.4.0.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
+- 校验摘要：`release/exscind-store-v1.4.0.sha256.txt`
+- 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
-- 官网首页：`https://exscind.pages.dev/`
-- 隐私说明页：`https://exscind.pages.dev/privacy`
+- 官网首页：`https://exscind.pages.dev/`（英文版加 `?lang=en`）
+- 隐私说明页：`https://exscind.pages.dev/privacy`（英文审核表填 `https://exscind.pages.dev/privacy?lang=en`）
 - 技术支持与反馈：`https://github.com/ouyangzhuowu-afk/Exscind/issues`
 
 ---
@@ -60,9 +62,11 @@ pnpm build && pnpm package:store
   - `Host permissions (bilibili.com, youtube.com, zhihu.com, x.com / twitter.com, xiaohongshu.com, douyin.com)`: `Inject hide rules at document_start so recommendation feeds do not flash on initial page load across the six supported platforms.`
   - `Optional host permissions (http://*/*, https://*/*)`: `Not requested on install; only requested when the user explicitly opts in to global site purification in Settings.`
 - **隐私合规声明（Privacy Practices）**：
-  - Does NOT collect browsing history, cookies, form inputs, personal identity, or payment details.
-  - Remote network requests only occur when the user explicitly submits the optional feedback form or configures their own BYOK AI endpoint in Settings.
-  - No remote executable code is loaded or evaluated (`eval` / `new Function` / remote scripts are absent).
+  - **Remote code（远程代码）**：选择 **`No, I am not using Remote code`**（所有 JS/CSS 均随包静态下发，无 `eval` / `new Function` / 远程脚本执行）。
+  - **Data usage checkboxes（数据收集勾选项）**：**全部保持不勾选（Unchecked）** —— Does NOT collect browsing history, cookies, form inputs, personal identity, or payment details.
+  - **补充说明（Privacy rationale / 可附在隐私补充栏）**：
+    - Remote network requests only occur when the user explicitly submits the optional feedback form or configures their own BYOK AI endpoint in Settings.
+    - No remote executable code is loaded or evaluated (`eval` / `new Function` / remote scripts are absent).
 
 ---
 

@@ -50,7 +50,7 @@ export const enUS = {
     tonightLock: "Turn the focus lock on tonight at 23:00 (you can change this)",
   },
   pause: {
-    pausePage: "Pause this page for 10 minutes",
+    pausePage: "Pause this page for 15 minutes",
     anonymousFeedback: "Send an anonymous note so this rule can be fixed",
     confirm: "Confirm pause",
   },

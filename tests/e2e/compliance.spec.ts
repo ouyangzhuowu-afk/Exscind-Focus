@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { verifyExtensionZip } from "../../scripts/lib/zip.mjs";
 
 const DIST = path.resolve("apps/extension/dist");
 const BOOTSTRAP_BUDGET = 8192;
@@ -29,6 +30,8 @@ test.describe("MV3 store compliance", () => {
     };
     expect(enMessages.extName.message).toBe("Exscind");
     expect(enMessages.extShortName.message).toBe("Exscind");
+    expect([...enMessages.extName.message].length).toBeLessThanOrEqual(45);
+    expect([...enMessages.extDescription.message].length).toBeLessThanOrEqual(132);
     expect(JSON.stringify(enMessages)).not.toMatch(/[\u4e00-\u9fff]/);
 
     const zhMessages = JSON.parse(readFileSync(path.join(DIST, "_locales/zh_CN/messages.json"), "utf8")) as {
@@ -38,6 +41,14 @@ test.describe("MV3 store compliance", () => {
     };
     expect(zhMessages.extName.message).toBe("Exscind 剔刃");
     expect(zhMessages.extShortName.message).toBe("Exscind");
+    expect([...zhMessages.extName.message].length).toBeLessThanOrEqual(45);
+    expect([...zhMessages.extDescription.message].length).toBeLessThanOrEqual(132);
+
+    const storeZip = path.resolve("release/exscind-store-v1.4.0.zip");
+    if (existsSync(storeZip)) {
+      const checked = verifyExtensionZip(storeZip, { allowPlaceholder: true });
+      expect(checked.entries.some((entry) => entry.includes("\\"))).toBe(false);
+    }
 
     const files = walk(DIST).filter((file) => /\.(js|html|css|json|svg)$/.test(file));
     expect(files.length).toBeGreaterThan(0);

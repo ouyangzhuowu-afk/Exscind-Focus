@@ -18,6 +18,13 @@ const LOCALE_STORAGE_KEY = "exscind.web.locale";
 
 function readInitialLocale(): CopyLocale {
   try {
+    const lang = new URLSearchParams(window.location.search).get("lang")?.trim().toLowerCase();
+    if (lang === "en" || lang === "en-us") return "en-US";
+    if (lang === "zh" || lang === "zh-cn") return "zh-CN";
+  } catch {
+    // Ignore invalid URLSearchParams in restricted test environments.
+  }
+  try {
     const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
     if (saved === "zh-CN" || saved === "en-US") return saved;
   } catch {

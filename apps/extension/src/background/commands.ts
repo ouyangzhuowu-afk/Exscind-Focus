@@ -30,7 +30,7 @@ import {
   retentionForTier,
   snapshotLedger,
   startIntentSession,
-  TEMP_RELEASE_MS,
+  PAGE_PAUSE_MS,
   toIntentPageInput,
   validateEssay,
   zonedParts,
@@ -525,7 +525,7 @@ export async function handleCommand(
           id: `p-${nowMs}`,
           host: page.host,
           path: page.path,
-          untilMs: nowMs + TEMP_RELEASE_MS,
+          untilMs: nowMs + PAGE_PAUSE_MS,
           tabId: command.tabId,
         },
       ];

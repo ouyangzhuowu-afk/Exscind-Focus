@@ -47,7 +47,7 @@ export const zhCN = {
     tonightLock: "今晚 23:00 自动开启专注锁（可随时调整）",
   },
   pause: {
-    pausePage: "暂停本页 10 分钟",
+    pausePage: "暂停本页 15 分钟",
     anonymousFeedback: "匿名上报页面异常以修复规则",
     confirm: "确认暂停",
   },

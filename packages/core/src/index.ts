@@ -68,6 +68,7 @@ export {
   FREE_COUNTDOWN_MS,
   FREE_MAX_LOCK_MS,
   PRO_MONTHLY_PASSES,
+  PAGE_PAUSE_MS,
   TEMP_RELEASE_MS,
   activeFocusRemainingMs,
   activeWindows,

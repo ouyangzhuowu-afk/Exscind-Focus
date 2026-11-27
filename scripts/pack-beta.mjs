@@ -10,19 +10,17 @@
  *   VITE_API_BASE_URL, VITE_WEB_BASE_URL, VITE_INSTALL_URL, VITE_RELEASE_MODE
  */
 
-import { createHash } from "node:crypto";
 import {
   copyFileSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyExtensionZip, writeDeterministicZip } from "./lib/zip.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BETA_NAME = "exscind-v1.0.0-beta";
@@ -96,62 +94,16 @@ function assertPackagingEnv(env) {
 }
 
 function run(command, commandArgs, options = {}) {
-  const result = spawnSync(command, commandArgs, {
+  const actual = process.platform === "win32" && command === "pnpm" ? "pnpm.cmd" : command;
+  const result = spawnSync(actual, commandArgs, {
     cwd: root,
     stdio: "inherit",
     env: { ...process.env, ...options.env },
-    shell: false,
+    shell: process.platform === "win32" && actual.endsWith(".cmd"),
   });
   if (result.status !== 0) {
     fail(`${command} ${commandArgs.join(" ")} failed with status ${result.status ?? "null"}`);
   }
-}
-
-function walkFiles(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return walkFiles(full);
-    return [full];
-  });
-}
-
-function shouldSkip(relative) {
-  const base = path.basename(relative);
-  if (base === ".DS_Store") return true;
-  if (base.endsWith(".map")) return true;
-  if (base.startsWith(".")) return true;
-  return false;
-}
-
-/**
- * Write a store-only zip (no compression) with entries rooted at the archive
- * root — no outer folder, no nested dist/. Uses the system `zip` CLI.
- */
-function writeZipWithCli(sourceDir, zipPath) {
-  const files = walkFiles(sourceDir)
-    .map((file) => path.relative(sourceDir, file))
-    .filter((relative) => !shouldSkip(relative))
-    .sort();
-  if (files.length === 0) fail(`${sourceDir} has no packable files`);
-  if (!files.includes("manifest.json")) {
-    fail("apps/extension/dist/manifest.json is missing; run the extension build first");
-  }
-
-  rmSync(zipPath, { force: true });
-  // -X strip extra attrs; -q quiet; paths are relative so zip root == dist root
-  const result = spawnSync("zip", ["-X", "-q", zipPath, ...files], {
-    cwd: sourceDir,
-    stdio: "inherit",
-  });
-  if (result.status !== 0) {
-    fail(`zip failed with status ${result.status ?? "null"} (is the zip CLI installed?)`);
-  }
-}
-
-function sha256File(file) {
-  const hash = createHash("sha256");
-  hash.update(readFileSync(file));
-  return hash.digest("hex");
 }
 
 const env = effectiveEnv();
@@ -178,8 +130,9 @@ mkdirSync(RELEASE_DIR, { recursive: true });
 const zipPath = path.join(RELEASE_DIR, ZIP_NAME);
 const shaPath = path.join(RELEASE_DIR, SHA_NAME);
 
-writeZipWithCli(DIST, zipPath);
-const digest = sha256File(zipPath);
+writeDeterministicZip(DIST, zipPath);
+const verified = verifyExtensionZip(zipPath, { allowPlaceholder });
+const digest = verified.sha256;
 writeFileSync(shaPath, `${digest}  ${ZIP_NAME}\n`, "utf8");
 
 if (copyWeb) {

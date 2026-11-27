@@ -99,7 +99,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
 
-    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^EN$/ }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/retrieval tool/i);
     expect(screen.getByRole("link", { name: "Architecture" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "How it works" })).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("Exscind landing", () => {
     ).toBeInTheDocument();
     expect(sandbox.textContent).not.toMatch(/已关注动态|收藏夹|核心架构|工作原理/);
 
-    await user.click(screen.getByRole("button", { name: "中", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^中$/ }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "把互联网从多巴胺老虎机，还原成纯粹的检索工具。",
     );
@@ -245,7 +245,7 @@ describe("public beta install guide", () => {
       "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest",
     );
 
-    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^EN$/ }));
     expect(screen.getByRole("dialog", { name: "Install Exscind (V1.4 Six-Site)" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Download extension package (v1.4.0 .zip)" })).toBeInTheDocument();
   });
@@ -342,7 +342,7 @@ describe("public beta install guide", () => {
     await user.click(homeBtn);
     expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^EN$/ }));
     expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
     expect(within(bento).getByRole("button", { name: "Home Feed" })).toHaveAttribute(
       "aria-pressed",
@@ -353,7 +353,7 @@ describe("public beta install guide", () => {
   it("localizes DenoiseSandbox in EN and handles direct search navigation", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^EN$/ }));
     const sandbox = screen.getByTestId("denoise-sandbox");
     expect(within(sandbox).getByText("EXSCIND SANCTUARY")).toBeInTheDocument();
     const searchInput = within(sandbox).getByRole("textbox", {
@@ -404,7 +404,7 @@ describe("public beta install guide", () => {
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^EN$/ }));
     expect(document.title).not.toMatch(/[\u4e00-\u9fff]/);
 
     for (const tabName of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
@@ -412,7 +412,7 @@ describe("public beta install guide", () => {
     }
 
     const assertNoHanOutsideLangSwitch = () => {
-      const langZhButton = screen.getByRole("button", { name: "中", exact: true });
+      const langZhButton = screen.getByRole("button", { name: /^中$/ });
       const textWithoutSwitch = (document.body.textContent ?? "").replace(
         langZhButton.textContent ?? "中",
         "",
@@ -439,5 +439,22 @@ describe("public beta install guide", () => {
 
     await user.click(screen.getByRole("button", { name: "5s Badcase Feedback" }));
     assertNoHanOutsideLangSwitch();
+  });
+
+  it("initializes directly in EN when ?lang=en is present (for store privacy reviewers)", () => {
+    window.history.pushState({}, "", "/privacy?lang=en");
+    try {
+      render(<App />);
+      expect(document.documentElement.lang).toBe("en-US");
+      const langZhButton = screen.getByRole("button", { name: /^中$/ });
+      const textWithoutSwitch = (document.body.textContent ?? "").replace(
+        langZhButton.textContent ?? "中",
+        "",
+      );
+      expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(screen.getByRole("heading", { name: "The data stays on this device." })).toBeInTheDocument();
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
   });
 });

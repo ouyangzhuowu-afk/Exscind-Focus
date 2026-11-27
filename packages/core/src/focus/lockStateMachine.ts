@@ -11,6 +11,7 @@ export const FREE_MAX_LOCK_MS = 60 * 60 * 1000;
 export const FREE_COUNTDOWN_MS = 15 * 1000;
 export const ACTIVE_FOCUS_COOLDOWN_MS = 60 * 1000;
 export const TEMP_RELEASE_MS = 10 * 60 * 1000;
+export const PAGE_PAUSE_MS = 15 * 60 * 1000;
 export const PRO_MONTHLY_PASSES = 2;
 
 const NIGHT_START_MINUTES = 23 * 60;

@@ -703,7 +703,7 @@ const zhCN = {
       "仅拉取纯规则清单，不携带任何浏览或行为数据。",
       "激活校验仅发送授权码与匿名设备标识。",
       "自备 AI（BYOK）默认关闭；仅在你明确开启并确认后，发送你当前写的任务目标与当前页面公开摘要。",
-      "误拦截或临时暂停匿名反馈默认关闭；你主动勾选提交时，只上传对应站点模块标识，不含个人身份信息。",
+      "问题反馈或临时暂停上报默认关闭；仅在你主动提交时，发送平台与路由标识（及你填写的说明），不含完整网址或个人身份。",
       "加密云同步（规划中）仅在完成登录与端到端密钥设置后，同步设置与统计摘要。",
     ],
     forbiddenRows: [
@@ -1312,7 +1312,7 @@ const enUS = {
       "Read-only rule lists only — zero browsing or behavior data attached.",
       "License activation sends only your key and an anonymous device identifier.",
       "Bring-your-own AI is off by default; when enabled and confirmed, it sends only your focus goal and a brief public page summary.",
-      "Optional pause feedback is unchecked by default and shares only the site section key, never personal identity.",
+      "Optional issue or pause reports are sent only when you submit them, containing just the platform, route key, and your note — never full URLs or personal identity.",
       "Encrypted sync (planned) syncs only your settings and daily totals after explicit sign-in and key setup.",
     ],
     forbiddenRows: [

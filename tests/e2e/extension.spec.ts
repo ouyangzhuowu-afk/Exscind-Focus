@@ -41,14 +41,14 @@ test.describe("MV3 extension load", () => {
     expect(fatal).toEqual([]);
   });
 
-  test("toggles five site pills, then five scene switches on options.html#sites", async () => {
+  test("toggles all six site pills, then five scene switches on options.html#sites", async () => {
     test.setTimeout(180_000);
     const extensionId = new URL(worker.url()).host;
     const popup = await context.newPage();
     try {
       await popup.goto(`chrome-extension://${extensionId}/popup.html`, { waitUntil: "domcontentloaded" });
       await expect(popup.getByRole("heading", { name: "剔刃净化" })).toBeVisible();
-      const sites = ["B站", "YouTube", "知乎", "X", "小红书"] as const;
+      const sites = ["B站", "YouTube", "知乎", "X", "小红书", "抖音"] as const;
       for (const name of sites) {
         const pill = popup.getByRole("switch", { name, exact: true });
         await expect(pill).toHaveAttribute("aria-checked", "true");
