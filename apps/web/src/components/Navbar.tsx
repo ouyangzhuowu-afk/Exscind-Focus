@@ -55,7 +55,7 @@ export function Navbar({
   }, []);
 
   return (
-    <header translate="no" className="geist-nav sticky top-0 z-40">
+    <header translate="no" className="geist-nav notranslate sticky top-0 z-40">
       <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-5 sm:gap-4 sm:px-7">
         <a href="/" className="flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-85">
           <BladeMark size={20} className="text-white" />
@@ -69,17 +69,23 @@ export function Navbar({
           ) : null}
         </a>
 
-        <nav className="hidden min-w-0 items-center gap-5 lg:flex" aria-label={copy.nav.sandbox}>
+        <nav
+          key={locale}
+          translate="no"
+          className="notranslate hidden min-w-0 items-center gap-5 lg:flex"
+          aria-label={copy.nav.sandbox}
+        >
           {links.map((link) => {
             const active = activeId === link.id;
             return (
               <a
-                key={link.href}
+                key={`${locale}:${link.href}`}
                 href={link.href}
+                translate="no"
                 aria-current={active ? "true" : undefined}
                 onClick={() => setActiveId(link.id)}
                 className={cx(
-                  "shrink-0 text-[13px] transition-colors",
+                  "notranslate shrink-0 text-[13px] transition-colors",
                   active ? "font-medium text-white" : "text-zinc-400 hover:text-white",
                 )}
               >
@@ -141,19 +147,22 @@ export function Navbar({
 
       {menuOpen ? (
         <nav
+          key={`mobile-${locale}`}
+          translate="no"
           aria-label={copy.nav.menuOpen}
-          className="border-t border-white/[0.08] bg-[#070709] px-5 py-3 lg:hidden"
+          className="notranslate border-t border-white/[0.08] bg-[#070709] px-5 py-3 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {links.map((link) => (
               <a
-                key={link.href}
+                key={`${locale}:${link.href}`}
                 href={link.href}
+                translate="no"
                 onClick={() => {
                   setActiveId(link.id);
                   setMenuOpen(false);
                 }}
-                className="rounded-md px-2.5 py-2 text-[13px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                className="notranslate rounded-md px-2.5 py-2 text-[13px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
               >
                 {link.label}
               </a>

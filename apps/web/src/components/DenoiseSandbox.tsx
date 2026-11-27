@@ -119,7 +119,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
       data-testid="denoise-sandbox"
       data-site={site}
       data-denoised={on ? "true" : "false"}
-      className="geist-surface relative mx-auto w-full overflow-hidden rounded-[14px]"
+      className="geist-surface notranslate relative mx-auto w-full overflow-hidden rounded-[14px]"
     >
       {/* Top Browser Chrome */}
       <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] bg-[#0A0A0C] px-4 py-2.5">

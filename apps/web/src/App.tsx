@@ -74,8 +74,9 @@ export function App() {
 
   return (
     <div
+      translate="no"
       data-theme="dark"
-      className="min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
+      className="notranslate min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
     >
       <Navbar
         copy={copy}
