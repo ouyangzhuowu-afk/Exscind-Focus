@@ -230,10 +230,10 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
           </div>
         </form>
 
-        <div className="grid min-h-[380px] md:grid-cols-[232px_minmax(0,1fr)]">
+        <div className="relative grid min-h-[380px] md:grid-cols-[268px_minmax(0,1fr)]">
           {/* Preserved Left Subscriptions & Direct Navigation Sidebar */}
-          <aside className="flex flex-col justify-between border-b border-white/[0.06] bg-[#08080A] p-3.5 text-left md:border-b-0 md:border-r">
-            <div>
+          <aside className="flex flex-col justify-between border-b border-white/[0.06] bg-[#08080A] p-3.5 text-left md:absolute md:inset-y-0 md:left-0 md:z-[1] md:w-[268px] md:overflow-hidden md:border-b-0 md:border-r">
+            <div className="library-scroll min-h-0 flex-1 overflow-y-auto pr-1">
               <div className="flex items-center justify-between gap-2 px-1">
                 <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
                   {current.subsTitle}
@@ -252,7 +252,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                 ) : null}
               </div>
 
-              <ul className="mt-2 space-y-1">
+              <ul className="mt-2 space-y-2.5">
                 {current.navItems.map((item, idx) => {
                   const Icon = NAV_ICONS[idx % NAV_ICONS.length] ?? UserCheck;
                   const selected = activeView.kind === "section" && activeView.id === item.id;
@@ -276,6 +276,22 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                           {item.count}
                         </span>
                       </button>
+                      <ul className="mt-0.5 space-y-0.5">
+                        {item.items.map((entry) => (
+                          <li key={entry.title}>
+                            <button
+                              type="button"
+                              title={`${entry.author} · ${entry.meta}`}
+                              onClick={() => openSection(item.id, item.label, item.items)}
+                              className="flex w-full min-w-0 items-baseline gap-1.5 rounded-md px-2.5 py-0.5 text-left transition-colors hover:bg-white/[0.05]"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-[11px] leading-[1.35] text-zinc-200">
+                                {entry.title}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
                     </li>
                   );
                 })}
@@ -306,7 +322,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
             </div>
 
             {/* Creators or Douyin Shield Status Footer */}
-            <div className="mt-4 border-t border-white/[0.06] pt-3">
+            <div className="mt-3 shrink-0 border-t border-white/[0.06] pt-3">
               <p className="px-1 font-mono text-[10px] uppercase tracking-[0.11em] text-zinc-500">
                 {current.creatorsTitle}
               </p>
@@ -374,7 +390,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
             }}
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
-            className="relative min-h-[340px] overflow-hidden bg-[#050506] p-4 text-left"
+            className="relative min-h-[340px] overflow-hidden bg-[#050506] p-4 text-left md:col-start-2"
           >
             {activeView.kind === "home" ? (
               <>

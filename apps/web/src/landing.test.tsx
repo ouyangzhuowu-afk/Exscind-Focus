@@ -99,13 +99,24 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
 
-    await user.click(screen.getByRole("button", { name: "EN" }));
+    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/retrieval tool/i);
+    expect(screen.getByRole("link", { name: "Architecture" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "How it works" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "核心架构" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "工作原理" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Zero-upload privacy" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "YouTube" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Install free (Chrome / Edge)" })).toBeInTheDocument();
+    const sandbox = screen.getByTestId("denoise-sandbox");
+    expect(
+      within(sandbox).getByRole("button", {
+        name: "Async Rust Runtime Walkthrough: Wakers to Schedulers",
+      }),
+    ).toBeInTheDocument();
+    expect(sandbox.textContent).not.toMatch(/已关注动态|收藏夹|核心架构|工作原理/);
 
-    await user.click(screen.getByRole("button", { name: "中" }));
+    await user.click(screen.getByRole("button", { name: "中", exact: true }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "把互联网从多巴胺老虎机，还原成纯粹的检索工具。",
     );
@@ -234,7 +245,7 @@ describe("public beta install guide", () => {
       "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest",
     );
 
-    await user.click(screen.getByRole("button", { name: "EN" }));
+    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
     expect(screen.getByRole("dialog", { name: "Install Exscind (V1.4 Six-Site)" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Download extension package (v1.4.0 .zip)" })).toBeInTheDocument();
   });
@@ -331,7 +342,7 @@ describe("public beta install guide", () => {
     await user.click(homeBtn);
     expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "EN" }));
+    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
     expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
     expect(within(bento).getByRole("button", { name: "Home Feed" })).toHaveAttribute(
       "aria-pressed",
@@ -342,7 +353,7 @@ describe("public beta install guide", () => {
   it("localizes DenoiseSandbox in EN and handles direct search navigation", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "EN" }));
+    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
     const sandbox = screen.getByTestId("denoise-sandbox");
     expect(within(sandbox).getByText("EXSCIND SANCTUARY")).toBeInTheDocument();
     const searchInput = within(sandbox).getByRole("textbox", {
@@ -393,7 +404,7 @@ describe("public beta install guide", () => {
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "EN" }));
+    await user.click(screen.getByRole("button", { name: "EN", exact: true }));
     expect(document.title).not.toMatch(/[\u4e00-\u9fff]/);
 
     for (const tabName of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
@@ -401,7 +412,7 @@ describe("public beta install guide", () => {
     }
 
     const assertNoHanOutsideLangSwitch = () => {
-      const langZhButton = screen.getByRole("button", { name: "中" });
+      const langZhButton = screen.getByRole("button", { name: "中", exact: true });
       const textWithoutSwitch = (document.body.textContent ?? "").replace(
         langZhButton.textContent ?? "中",
         "",
@@ -417,9 +428,7 @@ describe("public beta install guide", () => {
 
     await user.click(screen.getByRole("tab", { name: /^YouTube$/ }));
     await user.click(screen.getByRole("button", { name: /^Subscriptions\s+4 new$/ }));
-    expect(
-      screen.getByText(/Building Zero-Latency Browser Extensions in 2026/),
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Building Zero-Latency Browser Extensions in 2026/)).toHaveLength(2);
     expect(screen.getByText("Exscind (First-frame shield)")).toBeInTheDocument();
     expect(screen.getByText("Local Storage")).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();

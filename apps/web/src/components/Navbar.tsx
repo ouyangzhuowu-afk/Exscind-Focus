@@ -69,7 +69,7 @@ export function Navbar({
           ) : null}
         </a>
 
-        <nav className="hidden min-w-0 items-center gap-6 md:flex" aria-label={copy.nav.sandbox}>
+        <nav className="hidden min-w-0 items-center gap-5 lg:flex" aria-label={copy.nav.sandbox}>
           {links.map((link) => {
             const active = activeId === link.id;
             return (
@@ -132,7 +132,7 @@ export function Navbar({
             aria-label={menuOpen ? copy.nav.menuClose : copy.nav.menuOpen}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0B0B0D] text-zinc-300 hover:border-white/35 hover:text-white md:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0B0B0D] text-zinc-300 hover:border-white/35 hover:text-white lg:hidden"
           >
             {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -142,7 +142,7 @@ export function Navbar({
       {menuOpen ? (
         <nav
           aria-label={copy.nav.menuOpen}
-          className="border-t border-white/[0.08] bg-[#070709] px-5 py-3 md:hidden"
+          className="border-t border-white/[0.08] bg-[#070709] px-5 py-3 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {links.map((link) => (
