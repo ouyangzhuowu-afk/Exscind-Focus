@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { CopyLocale } from "@aegis/core";
 import { REPO_URL } from "../copy/landing";
+import { APP_VERSION } from "../lib/release";
 import { apiBase } from "../lib/unbind";
+import { ModalShell } from "./ModalShell";
 
 type FeedbackKind = "leak" | "false_positive" | "ux_suggestion";
 type FeedbackSite = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin" | "other";
@@ -90,17 +92,6 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     const trimmed = message.trim();
@@ -124,7 +115,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
           site,
           route: route.trim() || `${site}.page`,
           message: trimmed,
-          extensionVersion: "1.4.0",
+          extensionVersion: APP_VERSION,
           clientSurface: "web",
         }),
       });
@@ -147,125 +138,106 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-      <button
-        type="button"
-        aria-label={t.backdrop}
-        className="absolute inset-0 bg-[#050506]/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="feedback-drawer-title"
-        className="relative m-4 w-full max-w-[520px] rounded-xl border border-white/15 bg-[#0A0A0C] p-6 text-zinc-100 shadow-2xl"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="feedback-drawer-title" className="text-[18px] font-medium tracking-[-0.02em] text-white">
-            {t.title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-white/10 px-2.5 py-1 text-[12px] text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
-          >
-            {t.close}
-          </button>
+    <ModalShell
+      open={open}
+      titleId="feedback-drawer-title"
+      title={t.title}
+      closeLabel={t.close}
+      backdropLabel={t.backdrop}
+      onClose={onClose}
+    >
+      <p className="mt-2.5 text-[13px] leading-relaxed text-zinc-400">{t.subtitle}</p>
+
+      <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-[12px] text-zinc-400">{t.kindLabel}</span>
+            <select
+              aria-label={t.kindLabel}
+              value={kind}
+              onChange={(e) => setKind(e.target.value as FeedbackKind)}
+              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
+            >
+              {(Object.keys(t.kinds) as FeedbackKind[]).map((key) => (
+                <option key={key} value={key}>
+                  {t.kinds[key]}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-[12px] text-zinc-400">{t.siteLabel}</span>
+            <select
+              aria-label={t.siteLabel}
+              value={site}
+              onChange={(e) => {
+                const nextSite = e.target.value as FeedbackSite;
+                setSite(nextSite);
+                setRoute(`${nextSite === "other" ? "web" : nextSite}.home`);
+              }}
+              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
+            >
+              {(Object.keys(t.sites) as FeedbackSite[]).map((key) => (
+                <option key={key} value={key}>
+                  {t.sites[key]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        <p className="mt-2.5 text-[13px] leading-relaxed text-zinc-400">{t.subtitle}</p>
+        <label className="block">
+          <span className="text-[12px] text-zinc-400">{t.routeLabel}</span>
+          <input
+            aria-label={t.routeLabel}
+            value={route}
+            maxLength={80}
+            onChange={(e) => setRoute(e.target.value)}
+            className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 font-mono text-[12.5px] text-zinc-200"
+          />
+        </label>
 
-        <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-[12px] text-zinc-400">{t.kindLabel}</span>
-              <select
-                aria-label={t.kindLabel}
-                value={kind}
-                onChange={(e) => setKind(e.target.value as FeedbackKind)}
-                className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
-              >
-                {(Object.keys(t.kinds) as FeedbackKind[]).map((key) => (
-                  <option key={key} value={key}>
-                    {t.kinds[key]}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <label className="block">
+          <span className="text-[12px] text-zinc-400">{t.messageLabel}</span>
+          <textarea
+            aria-label={t.messageLabel}
+            rows={4}
+            maxLength={400}
+            placeholder={t.placeholder}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600"
+          />
+        </label>
 
-            <label className="block">
-              <span className="text-[12px] text-zinc-400">{t.siteLabel}</span>
-              <select
-                aria-label={t.siteLabel}
-                value={site}
-                onChange={(e) => {
-                  const nextSite = e.target.value as FeedbackSite;
-                  setSite(nextSite);
-                  setRoute(`${nextSite === "other" ? "web" : nextSite}.home`);
-                }}
-                className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
-              >
-                {(Object.keys(t.sites) as FeedbackSite[]).map((key) => (
-                  <option key={key} value={key}>
-                    {t.sites[key]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+        {status ? (
+          <p
+            role="status"
+            className={`text-[13px] ${status.type === "ok" ? "text-emerald-400" : "text-amber-300"}`}
+          >
+            {status.text}
+          </p>
+        ) : null}
 
-          <label className="block">
-            <span className="text-[12px] text-zinc-400">{t.routeLabel}</span>
-            <input
-              aria-label={t.routeLabel}
-              value={route}
-              maxLength={80}
-              onChange={(e) => setRoute(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 font-mono text-[12.5px] text-zinc-200"
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-[12px] text-zinc-400">{t.messageLabel}</span>
-            <textarea
-              aria-label={t.messageLabel}
-              rows={4}
-              maxLength={400}
-              placeholder={t.placeholder}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600"
-            />
-          </label>
-
-          {status ? (
-            <p
-              role="status"
-              className={`text-[13px] ${status.type === "ok" ? "text-emerald-400" : "text-amber-300"}`}
-            >
-              {status.text}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="submit"
-              disabled={busy}
-              className="inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-black transition-colors hover:bg-zinc-200 disabled:opacity-50"
-            >
-              {busy ? t.sending : t.submit}
-            </button>
-            <a
-              href={`${REPO_URL}/issues/new/choose`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[12.5px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
-            >
-              {t.github}
-            </a>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={busy}
+            className="btn-tactile inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200 disabled:opacity-50"
+          >
+            {busy ? t.sending : t.submit}
+          </button>
+          <a
+            href={`${REPO_URL}/issues/new/choose`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[12.5px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
+          >
+            {t.github}
+          </a>
+        </div>
+      </form>
+    </ModalShell>
   );
 }

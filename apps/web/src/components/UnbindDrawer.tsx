@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { LicenseRegion, LicenseUnbindErrorCode } from "@aegis/core";
 import type { LandingCopy } from "../copy/landing";
 import { apiBase, submitUnbind } from "../lib/unbind";
+import { ModalShell } from "./ModalShell";
 
 interface UnbindDrawerProps {
   readonly open: boolean;
@@ -34,128 +35,103 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
     };
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const message = statusMessage(status, copy);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-      <button
-        type="button"
-        aria-label={copy.unbind.backdrop}
-        className="absolute inset-0 bg-[#0E1012]/40"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="unbind-title"
-        className="relative m-4 w-full max-w-[480px] rounded-[10px] border border-border bg-surface p-5"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="unbind-title" className="text-[18px] text-ink" style={{ letterSpacing: "-0.025em" }}>
-            {copy.unbind.title}
-          </h2>
-          <button type="button" onClick={onClose} className="text-[13px] text-muted">
-            {copy.unbind.close}
-          </button>
-        </div>
-        <p className="mt-3 text-[13px] leading-6 text-muted">{copy.unbind.policy}</p>
-        {offline ? <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.unbind.offlineNote}</p> : null}
-        <form
-          className="mt-5 space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (licenseKey.trim().length === 0 || deviceId.trim().length === 0) {
-              setStatus({ kind: "incomplete" });
-              return;
-            }
-            const body = {
-              licenseKey: licenseKey.trim(),
-              deviceId: deviceId.trim(),
-              region: formRegion,
-            };
-            setPending(true);
-            void submitUnbind(body, apiBase()).then((outcome) => {
-              if (!live.current) return;
-              setPending(false);
-              switch (outcome.kind) {
-                case "offline":
-                  setStatus({ kind: "offline" });
-                  return;
-                case "ok":
-                  setStatus({ kind: "ok", remaining: outcome.unbindsRemaining });
-                  return;
-                case "unavailable":
-                  setStatus({ kind: "unavailable" });
-                  return;
-                case "rejected":
-                  setStatus({ kind: "rejected", errorCode: outcome.errorCode });
-                  return;
-                default: {
-                  const unexpected: never = outcome;
-                  throw new Error(`Unknown unbind outcome: ${String(unexpected)}`);
-                }
+    <ModalShell
+      open={open}
+      titleId="unbind-title"
+      title={copy.unbind.title}
+      closeLabel={copy.unbind.close}
+      backdropLabel={copy.unbind.backdrop}
+      onClose={onClose}
+    >
+      <p className="mt-3 text-[13px] leading-6 text-zinc-400">{copy.unbind.policy}</p>
+      {offline ? <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.unbind.offlineNote}</p> : null}
+      <form
+        className="mt-5 space-y-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (licenseKey.trim().length === 0 || deviceId.trim().length === 0) {
+            setStatus({ kind: "incomplete" });
+            return;
+          }
+          const body = {
+            licenseKey: licenseKey.trim(),
+            deviceId: deviceId.trim(),
+            region: formRegion,
+          };
+          setPending(true);
+          void submitUnbind(body, apiBase()).then((outcome) => {
+            if (!live.current) return;
+            setPending(false);
+            switch (outcome.kind) {
+              case "offline":
+                setStatus({ kind: "offline" });
+                return;
+              case "ok":
+                setStatus({ kind: "ok", remaining: outcome.unbindsRemaining });
+                return;
+              case "unavailable":
+                setStatus({ kind: "unavailable" });
+                return;
+              case "rejected":
+                setStatus({ kind: "rejected", errorCode: outcome.errorCode });
+                return;
+              default: {
+                const unexpected: never = outcome;
+                throw new Error(`Unknown unbind outcome: ${String(unexpected)}`);
               }
-            });
-          }}
-        >
-          <Field label={copy.unbind.licenseKey}>
-            <input
-              name="licenseKey"
-              value={licenseKey}
-              autoComplete="off"
-              onChange={(event) => setLicenseKey(event.target.value)}
-              className="h-9 w-full rounded-[6px] border border-border bg-canvas px-3 font-mono text-[13px] text-ink outline-none"
-            />
-          </Field>
-          <Field label={copy.unbind.region}>
-            <select
-              name="region"
-              value={formRegion}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "cn" || value === "global") setFormRegion(value);
-              }}
-              className="h-9 w-full rounded-[6px] border border-border bg-canvas px-3 text-[13px] text-ink outline-none"
-            >
-              <option value="cn">{copy.unbind.cn}</option>
-              <option value="global">{copy.unbind.global}</option>
-            </select>
-          </Field>
-          <Field label={copy.unbind.deviceId}>
-            <input
-              name="deviceId"
-              value={deviceId}
-              autoComplete="off"
-              onChange={(event) => setDeviceId(event.target.value)}
-              className="h-9 w-full rounded-[6px] border border-border bg-canvas px-3 font-mono text-[13px] text-ink outline-none"
-            />
-          </Field>
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-11 w-full rounded-[8px] bg-sage text-[14px] text-white disabled:opacity-60"
+            }
+          });
+        }}
+      >
+        <Field label={copy.unbind.licenseKey}>
+          <input
+            name="licenseKey"
+            value={licenseKey}
+            autoComplete="off"
+            onChange={(event) => setLicenseKey(event.target.value)}
+            className="h-9 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+          />
+        </Field>
+        <Field label={copy.unbind.region}>
+          <select
+            name="region"
+            value={formRegion}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === "cn" || value === "global") setFormRegion(value);
+            }}
+            className="h-9 w-full rounded-md border border-white/15 bg-[#050506] px-3 text-[13px] text-zinc-100 outline-none focus:border-white/35"
           >
-            {copy.unbind.submit}
-          </button>
-        </form>
-        {message !== null ? (
-          <p className="mt-3 text-[13px] leading-6 text-muted" role="status">
-            {message}
-          </p>
-        ) : null}
-      </div>
-    </div>
+            <option value="cn">{copy.unbind.cn}</option>
+            <option value="global">{copy.unbind.global}</option>
+          </select>
+        </Field>
+        <Field label={copy.unbind.deviceId}>
+          <input
+            name="deviceId"
+            value={deviceId}
+            autoComplete="off"
+            onChange={(event) => setDeviceId(event.target.value)}
+            className="h-9 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+          />
+        </Field>
+        <button
+          type="submit"
+          disabled={pending}
+          className="btn-tactile h-11 w-full rounded-full bg-white text-[14px] font-medium text-black hover:bg-zinc-200 disabled:opacity-60"
+        >
+          {copy.unbind.submit}
+        </button>
+      </form>
+      {message !== null ? (
+        <p className="mt-3 text-[13px] leading-6 text-zinc-400" role="status">
+          {message}
+        </p>
+      ) : null}
+    </ModalShell>
   );
 }
 
@@ -168,7 +144,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] text-muted">{label}</span>
+      <span className="mb-1 block text-[12px] text-zinc-400">{label}</span>
       {children}
     </label>
   );

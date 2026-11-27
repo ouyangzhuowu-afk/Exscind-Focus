@@ -302,9 +302,90 @@ describe("public beta install guide", () => {
     await user.click(screen.getByRole("button", { name: "5 秒反馈漏网 / 误杀" }));
     const dialog = screen.getByRole("dialog", { name: "5 秒脱敏体验反馈" });
     expect(dialog).toBeInTheDocument();
+    expect(document.body.style.overflow).toBe("hidden");
     await user.click(within(dialog).getByRole("button", { name: "提交脱敏反馈" }));
     expect(within(dialog).getByRole("status")).toHaveTextContent("请至少输入 2 个字的具体描述。");
     await user.click(within(dialog).getByRole("button", { name: "关闭" }));
     expect(screen.queryByRole("dialog", { name: "5 秒脱敏体验反馈" })).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
+
+  it("starts the FocusRing cooldown directly from Enter 60s cooldown after 50 valid chars", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const sheet = screen.getByRole("textbox", { name: "50 字反思" });
+    const essay = Array.from({ length: 50 }, (_, i) => String.fromCharCode(0x4e00 + i)).join(" ");
+    await user.type(sheet, essay);
+    const enterBtn = screen.getByRole("button", { name: "进入 60 秒冷静期" });
+    expect(enterBtn).toBeEnabled();
+    await user.click(enterBtn);
+    expect(screen.getByRole("button", { name: "预览 60 秒冷静期" })).toBeDisabled();
+  });
+
+  it("preserves FeatureBento scene toggles across locale switches", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const bento = screen.getByRole("region", { name: "ARCHITECTURE" });
+    const homeBtn = within(bento).getByRole("button", { name: "首页流" });
+    expect(homeBtn).toHaveAttribute("aria-pressed", "true");
+    await user.click(homeBtn);
+    expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(within(bento).getByText("4 / 5 SHIELDED")).toBeInTheDocument();
+    expect(within(bento).getByRole("button", { name: "Home Feed" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
+  it("localizes DenoiseSandbox in EN and handles direct search navigation", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    const sandbox = screen.getByTestId("denoise-sandbox");
+    expect(within(sandbox).getByText("EXSCIND SANCTUARY")).toBeInTheDocument();
+    const searchInput = within(sandbox).getByRole("textbox", {
+      name: "Search videos, series, or uploaders",
+    });
+    await user.type(searchInput, "TypeScript{Enter}");
+    expect(within(sandbox).getByRole("status")).toHaveTextContent(
+      'Direct jump to "TypeScript" — zero feed detours',
+    );
+  });
+
+  it("shows mobile desktop-handoff helper and pricing beta transition notice in InstallDrawer", async () => {
+    vi.spyOn(release, "isPublicBeta").mockReturnValue(true);
+    vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
+    const originalUa = navigator.userAgent;
+    Object.defineProperty(navigator, "userAgent", {
+      configurable: true,
+      value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148",
+    });
+    try {
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(screen.getByRole("button", { name: "锁定早鸟买断" }));
+      const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.4 六站版）" });
+      expect(
+        within(dialog).getByText("当前公开版已解锁全部本地 Pro 能力，暂不收费，直接安装即可体验。"),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "复制官网链接发给电脑" })).toBeInTheDocument();
+    } finally {
+      vi.restoreAllMocks();
+      Object.defineProperty(navigator, "userAgent", {
+        configurable: true,
+        value: originalUa,
+      });
+    }
+  });
+
+  it("opens mobile navigation menu from Navbar button", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const toggle = screen.getByRole("button", { name: "打开导航菜单" });
+    await user.click(toggle);
+    const mobileNav = screen.getByRole("navigation", { name: "打开导航菜单" });
+    expect(within(mobileNav).getByRole("button", { name: "体验反馈" })).toBeInTheDocument();
   });
 });

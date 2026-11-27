@@ -36,12 +36,16 @@ export interface LandingCopy {
     readonly pricing: string;
     readonly install: string;
     readonly langGroup: string;
+    readonly menuOpen: string;
+    readonly menuClose: string;
+    readonly feedback: string;
   };
   readonly hero: {
     readonly title: string;
     readonly subtitle: string;
     readonly install: string;
     readonly focus: string;
+    readonly statusSites: string;
   };
   readonly sandbox: {
     readonly label: string;
@@ -50,11 +54,20 @@ export interface LandingCopy {
     readonly active: string;
     readonly toggle: string;
     readonly calm: string;
+    readonly sanctuaryBadge: string;
+    readonly dragLabel: string;
+    readonly dragHint: string;
+    readonly searchShortcut: string;
+    readonly searchFeedback: (query: string) => string;
+    readonly quickJumpFeedback: (target: string) => string;
     readonly trapsOff: string;
     readonly trapsOn: string;
     readonly bilibili: SiteCopy;
     readonly youtube: SiteCopy;
+    readonly zhihu: SiteCopy;
     readonly x: SiteCopy;
+    readonly xiaohongshu: SiteCopy;
+    readonly douyin: SiteCopy;
   };
   readonly focus: {
     readonly eyebrow: string;
@@ -141,6 +154,12 @@ export interface LandingCopy {
     readonly shaLabel: string;
     readonly copySha: string;
     readonly unavailable: string;
+    readonly pricingBetaNotice: string;
+    readonly mobileTitle: string;
+    readonly mobileBody: string;
+    readonly copySiteUrl: string;
+    readonly copiedSiteUrl: string;
+    readonly currentBrowser: string;
   };
   readonly unbind: {
     readonly title: string;
@@ -173,6 +192,9 @@ const zhCN = {
     pricing: "透明定价",
     install: "免费安装",
     langGroup: "语言",
+    menuOpen: "打开导航菜单",
+    menuClose: "关闭导航菜单",
+    feedback: "体验反馈",
   },
   hero: {
     title: "把互联网从多巴胺老虎机，还原成纯粹的检索工具。",
@@ -180,6 +202,7 @@ const zhCN = {
       "剔刃（Exscind）不封死网站，只做外科手术式去算法化。六站零闪烁净化、阶梯高摩擦专注锁、100% 本地优先。",
     install: "一键免费安装（Chrome / Edge）",
     focus: "体验深夜高摩擦专注锁",
+    statusSites: "六大平台就绪",
   },
   sandbox: {
     label: "交互沙盒",
@@ -188,6 +211,12 @@ const zhCN = {
     active: "剔刃净化已激活",
     toggle: "[ 开启剔刃 · Exscind ]",
     calm: "搜索框与你的订阅都在，其余噪声已移出视野。",
+    sanctuaryBadge: "EXSCIND 静默入口",
+    dragLabel: "拖拽对比净化前后",
+    dragHint: "↔ 拖拽对比",
+    searchShortcut: "聚焦搜索框",
+    searchFeedback: (query) => `已直达「${query}」搜索结果 · 零推荐流干扰`,
+    quickJumpFeedback: (target) => `已直达「${target}」· 跳过首页推荐流`,
     trapsOff: "检测到 14 处算法诱饵（推荐流 · 热搜 · 自动连播）",
     trapsOn: "已剔除 14 处算法诱饵 · 首帧 0ms 零闪烁 · 0 字节数据上传",
     bilibili: {
@@ -243,6 +272,66 @@ const zhCN = {
       trendingTitle: "热搜",
       trending: ["趋势", "推荐关注", "热门话题", "为你推荐", "正在发生"],
       notices: "通知 6",
+    },
+    zhihu: {
+      tab: "知乎",
+      search: "搜索问题、专栏或话题",
+      subsTitle: "我的关注",
+      subs: ["关注动态", "收藏夹", "我的回答", "技术专栏"],
+      bookmarks: "稍后阅读",
+      cards: [
+        { title: "为什么越来越多人感到信息过载？", meta: "1.4 万赞同", badge: "热榜 #1" },
+        { title: "如何评价某明星最新回应（持续发酵）", meta: "8,920 浏览", badge: "算法推荐" },
+        { title: "月薪三万是一种什么体验？", meta: "3,412 回答", badge: "猜你喜欢" },
+        { title: "2026 年最值得入手的桌面好物清单", meta: "盐选推广", badge: "推广" },
+        { title: "深度长文：算法推荐的成瘾机制", meta: "612 赞同", badge: "算法推荐" },
+        { title: "某训练营限时免费领取资料包", meta: "商业推广", badge: "广告" },
+      ],
+      trendingTitle: "知乎热榜",
+      trending: [
+        "1. 某事件引发全网热议",
+        "2. 职场内卷的新变化",
+        "3. 深夜 emo 高赞回答合集",
+        "4. 为什么年轻人不再熬夜",
+        "5. 今日热门圆桌讨论",
+      ],
+      notices: "4 处盐选弹窗与信息流广告已标记",
+    },
+    xiaohongshu: {
+      tab: "小红书",
+      search: "搜索笔记、教程或作者",
+      subsTitle: "个人主页",
+      subs: ["我的收藏", "关注作者", "学习清单", "灵感图库"],
+      bookmarks: "灵感夹",
+      cards: [
+        { title: "绝美氛围感桌面改造攻略！", meta: "桌面美学", badge: "算法推荐" },
+        { title: "月入过万副业踩坑实录", meta: "热门笔记", badge: "猜你喜欢" },
+        { title: "今天也是精致自律的一天✨", meta: "日常打卡", badge: "算法推荐" },
+        { title: "千万别买！这些东西全是智商税", meta: "避坑合集", badge: "热议" },
+        { title: "3 分钟学会极简工作流", meta: "效率工具", badge: "猜你喜欢" },
+        { title: "赞助 · 爆款好物限时直降", meta: "品牌合作", badge: "广告" },
+      ],
+      trendingTitle: "猜你想搜",
+      trending: ["效率神器推荐", "周末去哪儿玩", "平价好物合集", "极简桌面清单", "今日热门笔记"],
+      notices: "4 处商品卡片与推广笔记已标记",
+    },
+    douyin: {
+      tab: "抖音",
+      search: "搜索视频、直播或作者",
+      subsTitle: "我的关注",
+      subs: ["关注更新", "我的主页", "朋友动态", "收藏夹"],
+      bookmarks: "喜欢与收藏",
+      cards: [
+        { title: "上滑立刻看下一条高能反转！", meta: "推荐流 · 自动连播", badge: "猜你喜欢" },
+        { title: "直播间福利秒杀最后 10 秒", meta: "live.douyin.com", badge: "直播导流" },
+        { title: "24 小时全网爆款热点混剪", meta: "抖音热点榜", badge: "热榜 #1" },
+        { title: "往下滑还有更多同类短视频", meta: "滚轮切换", badge: "连播诱饵" },
+        { title: "猜你想看 · 深夜情绪短片", meta: "算法瀑布流", badge: "为你推荐" },
+        { title: "赞助 · 直播间好物限时直降", meta: "商业推广", badge: "广告" },
+      ],
+      trendingTitle: "抖音热榜",
+      trending: ["今日爆款挑战合集", "热搜榜实时第 1 名", "热门直播广场", "你可能认识的人", "无限下拉下一条"],
+      notices: "推荐瀑布流与滚轮切集连播已锁定",
     },
   },
   focus: {
@@ -370,6 +459,12 @@ const zhCN = {
     shaLabel: "校验码",
     copySha: "复制校验码",
     unavailable: "下载遇到问题？点下方备用链接，或直接解压后打开浏览器的“扩展程序”页面开启右上角开发者模式。",
+    pricingBetaNotice: "当前公开版已解锁全部本地 Pro 能力，暂不收费，直接安装即可体验。",
+    mobileTitle: "当前为手机/平板设备",
+    mobileBody: "浏览器扩展需在电脑版 Chrome 或 Edge 安装。可先复制官网链接发到电脑打开。",
+    copySiteUrl: "复制官网链接发给电脑",
+    copiedSiteUrl: "已复制官网链接，请在电脑浏览器打开",
+    currentBrowser: "当前浏览器",
   },
   unbind: {
     title: "自助解绑旧设备",
@@ -407,6 +502,9 @@ const enUS = {
     pricing: "Transparent pricing",
     install: "Install free",
     langGroup: "Language",
+    menuOpen: "Open navigation menu",
+    menuClose: "Close navigation menu",
+    feedback: "Feedback",
   },
   hero: {
     title: "Turn the internet from a dopamine slot machine back into a retrieval tool.",
@@ -414,6 +512,7 @@ const enUS = {
       "Exscind (剔刃) does not block the site. It removes the algorithmic layer: flicker-free cleanup on six sites, a stepped focus lock, and a local-first default.",
     install: "Install free (Chrome / Edge)",
     focus: "Try the late-night high-friction focus lock",
+    statusSites: "6 Sites Ready",
   },
   sandbox: {
     label: "Sandbox",
@@ -422,6 +521,12 @@ const enUS = {
     active: "Exscind is on",
     toggle: "[ Turn on Exscind ]",
     calm: "Search and your subscriptions stay. The rest of the noise has left the frame.",
+    sanctuaryBadge: "EXSCIND SANCTUARY",
+    dragLabel: "Drag to compare before and after",
+    dragHint: "↔ Drag to compare",
+    searchShortcut: "Focus search bar",
+    searchFeedback: (query) => `Direct jump to "${query}" — zero feed detours`,
+    quickJumpFeedback: (target) => `Opened "${target}" directly — bypassed home feed`,
     trapsOff: "14 algorithmic traps in view (feed · trends · autoplay)",
     trapsOn: "14 algorithmic traps stripped · 0ms flicker · 0 bytes uploaded",
     bilibili: {
@@ -477,6 +582,66 @@ const enUS = {
       trendingTitle: "Trends",
       trending: ["Trends", "Who to follow", "Topics", "For you", "Happening now"],
       notices: "Alerts 6",
+    },
+    zhihu: {
+      tab: "Zhihu",
+      search: "Search questions, topics, or columns",
+      subsTitle: "Following",
+      subs: ["Following Feed", "Collections", "My Answers", "Tech Columns"],
+      bookmarks: "Reading List",
+      cards: [
+        { title: "Why everyone feels burned out by feeds", meta: "14k upvotes", badge: "Hot #1" },
+        { title: "Trending celebrity debate explained", meta: "8.9k views", badge: "Recommended" },
+        { title: "What does $150k/yr actually feel like?", meta: "3.4k answers", badge: "For You" },
+        { title: "Best minimal desk gadgets of 2026", meta: "Sponsored", badge: "Promoted" },
+        { title: "Deep dive: algorithmic attention hooks", meta: "612 upvotes", badge: "Recommended" },
+        { title: "BootCamp limited free study pack", meta: "Sponsored", badge: "Ad" },
+      ],
+      trendingTitle: "Hot List",
+      trending: [
+        "1. Viral topic of the hour",
+        "2. Workplace debate",
+        "3. Late-night thread",
+        "4. Why people quit doomscrolling",
+        "5. Today's roundtable",
+      ],
+      notices: "4 promoted cards & popups flagged",
+    },
+    xiaohongshu: {
+      tab: "Xiaohongshu",
+      search: "Search notes, guides, or creators",
+      subsTitle: "Library",
+      subs: ["Saved Notes", "Following", "Study List", "Moodboard"],
+      bookmarks: "Bookmarks",
+      cards: [
+        { title: "Aesthetic minimal desk setup tour", meta: "Desk Setup", badge: "For You" },
+        { title: "Side-hustle lessons I learned late", meta: "Trending", badge: "Trending" },
+        { title: "Romanticizing my Sunday routine ✨", meta: "Daily Vlog", badge: "For You" },
+        { title: "Stop buying these overrated items!", meta: "24k likes", badge: "Viral" },
+        { title: "3-minute minimalist workflow", meta: "Productivity", badge: "Recommended" },
+        { title: "Ad · Flash deal ends tonight", meta: "Sponsored", badge: "Ad" },
+      ],
+      trendingTitle: "Trending Tags",
+      trending: ["Desk Setup", "Weekend Trip", "Productivity", "Minimalist Gear", "Today's Viral Notes"],
+      notices: "4 shopping tags & ad notes flagged",
+    },
+    douyin: {
+      tab: "Douyin",
+      search: "Search videos, lives, or creators",
+      subsTitle: "Following",
+      subs: ["Following Feed", "My Profile", "Friends", "Saved Videos"],
+      bookmarks: "Liked & Saved",
+      cards: [
+        { title: "Scroll down for the next viral twist!", meta: "For You · Autoplay", badge: "For You" },
+        { title: "Live flash deal ending in 10 seconds", meta: "live.douyin.com", badge: "Live Bait" },
+        { title: "Top trending 24h viral compilation", meta: "Douyin Hot List", badge: "Hot #1" },
+        { title: "Keep scrolling for endless clips", meta: "Wheel switch", badge: "Next Switch" },
+        { title: "Recommended based on late-night watch", meta: "Algorithmic Feed", badge: "Recommended" },
+        { title: "Ad · Live stream bundle offer", meta: "Sponsored", badge: "Ad" },
+      ],
+      trendingTitle: "Douyin Hot",
+      trending: ["Trending challenge mix", "Live Hot Rank #1", "Live Square Hall", "Suggested creators", "Infinite scroll next clip"],
+      notices: "Feed silenced & wheel/key switching locked",
     },
   },
   focus: {
@@ -605,6 +770,14 @@ const enUS = {
     copySha: "Copy checksum",
     unavailable:
       "Trouble downloading? Use the backup link below. Or unzip the package, open the extensions page, and turn on Developer mode in the top-right corner.",
+    pricingBetaNotice:
+      "All local Pro capabilities are unlocked free in this public build — install directly with no payment.",
+    mobileTitle: "You are on a mobile device",
+    mobileBody:
+      "Chrome/Edge extensions install on desktop browsers. Copy this page link to open it on your computer.",
+    copySiteUrl: "Copy website link for desktop",
+    copiedSiteUrl: "Website link copied — open it in your desktop browser",
+    currentBrowser: "Your browser",
   },
   unbind: {
     title: "Unbind an old device",

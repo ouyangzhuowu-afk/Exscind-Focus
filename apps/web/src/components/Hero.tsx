@@ -1,16 +1,19 @@
+import type { CopyLocale } from "@aegis/core";
 import { ArrowRight } from "lucide-react";
-import type { LandingCopy } from "../copy/landing";
+import { REPO_URL, type LandingCopy } from "../copy/landing";
+import { APP_VERSION_TAG } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 import { InstallAction } from "./InstallDrawer";
 import { BlueprintHeroCanvas, CrosshairCorners, KineticMaskLine } from "./MotionPrimitives";
 
 interface HeroProps {
   readonly copy: LandingCopy;
+  readonly locale: CopyLocale;
   readonly onOpenInstall: () => void;
 }
 
-export function Hero({ copy, onOpenInstall }: HeroProps) {
-  const isZh = copy.hero.title.includes("多巴胺");
+export function Hero({ copy, locale, onOpenInstall }: HeroProps) {
+  const isZh = locale === "zh-CN";
 
   return (
     <BlueprintHeroCanvas>
@@ -19,7 +22,17 @@ export function Hero({ copy, onOpenInstall }: HeroProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-4 font-mono text-[11px] tracking-[0.14em] text-zinc-500">
           <span>EXSCIND · 剔刃 / SURGICAL ATTENTION ENGINE</span>
-          <span>DOCUMENT_START · 0.0MS · LOCAL-FIRST</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`${REPO_URL}/releases/latest`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 text-[10.5px] tracking-[0.08em] text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
+            >
+              {APP_VERSION_TAG} · {copy.hero.statusSites}
+            </a>
+            <span>DOCUMENT_START · 0.0MS · LOCAL-FIRST</span>
+          </div>
         </div>
 
         <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-12 lg:items-end">
@@ -83,7 +96,7 @@ export function Hero({ copy, onOpenInstall }: HeroProps) {
         </div>
 
         <div className="mt-14 sm:mt-16">
-          <DenoiseSandbox copy={copy} />
+          <DenoiseSandbox copy={copy} locale={locale} />
         </div>
       </div>
     </BlueprintHeroCanvas>

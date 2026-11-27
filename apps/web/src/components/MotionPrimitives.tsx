@@ -1,12 +1,4 @@
-import { useState, type ReactNode } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { SiteId } from "@aegis/core";
 import { cx } from "../lib/cx";
 
@@ -17,37 +9,38 @@ export function BlueprintHeroCanvas({
   readonly children: ReactNode;
   readonly className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const mouseX = useMotionValue(-600);
-  const mouseY = useMotionValue(-600);
-  const normX = useMotionValue(0);
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const rafRef = useRef<number | null>(null);
 
-  const smoothX = useSpring(mouseX, { stiffness: 220, damping: 30 });
-  const smoothY = useSpring(mouseY, { stiffness: 220, damping: 30 });
-  const shiftX = useSpring(useTransform(normX, [-1, 1], [-8, 8]), { stiffness: 160, damping: 24 });
-
-  const spotlight = useMotionTemplate`radial-gradient(480px circle at ${smoothX}px ${smoothY}px, rgba(255, 255, 255, 0.055), transparent 68%)`;
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   return (
     <section
+      ref={sectionRef}
       onMouseMove={(e) => {
-        if (reduceMotion) return;
-        const rect = e.currentTarget.getBoundingClientRect();
+        const el = sectionRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
         const x = Math.round(e.clientX - rect.left);
         const y = Math.round(e.clientY - rect.top);
-        mouseX.set(x);
-        mouseY.set(y);
-        normX.set(((x / Math.max(1, rect.width)) - 0.5) * 2);
-        setCoords({ x, y });
+        const px = Math.round((((x / Math.max(1, rect.width)) - 0.5) * 16) * 10) / 10;
+        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(() => {
+          el.style.setProperty("--mx", `${x}px`);
+          el.style.setProperty("--my", `${y}px`);
+          el.style.setProperty("--px", `${px}px`);
+        });
       }}
       className={cx("relative overflow-hidden border-b border-white/[0.08] bg-[#050506]", className)}
     >
       <div className="geist-grid pointer-events-none absolute inset-0" />
-      <motion.svg
+      <svg
         aria-hidden="true"
-        style={reduceMotion ? {} : { x: shiftX }}
-        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[1120px] -translate-x-1/2 opacity-40"
+        className="hero-blueprint-svg pointer-events-none absolute left-1/2 top-0 h-[420px] w-[1120px] opacity-40"
         viewBox="0 0 1120 420"
         fill="none"
       >
@@ -55,17 +48,8 @@ export function BlueprintHeroCanvas({
         <circle cx="560" cy="40" r="210" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 6" strokeWidth="1" />
         <line x1="180" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
         <line x1="940" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-      </motion.svg>
-      {reduceMotion ? null : (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{ background: spotlight }}
-        />
-      )}
-      <div className="pointer-events-none absolute right-6 top-4 hidden font-mono text-[10px] tracking-[0.14em] text-zinc-600 lg:block">
-        X {String(coords.x).padStart(4, "0")} · Y {String(coords.y).padStart(4, "0")} · 0.0MS
-      </div>
+      </svg>
+      <div aria-hidden="true" className="hero-spotlight pointer-events-none absolute inset-0" />
       {children}
     </section>
   );
@@ -78,31 +62,22 @@ export function SpecularCell({
   readonly children: ReactNode;
   readonly className?: string;
 }) {
-  const [pos, setPos] = useState({ x: 0, y: 0, active: false });
-
   return (
     <div
       onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        setPos({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-          active: true,
-        });
+        const el = e.currentTarget;
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${Math.round(e.clientX - rect.left)}px`);
+        el.style.setProperty("--my", `${Math.round(e.clientY - rect.top)}px`);
       }}
-      onMouseLeave={() => setPos((s) => ({ ...s, active: false }))}
       className={cx(
-        "relative overflow-hidden border-b border-r border-white/[0.08] bg-[#09090B] transition-colors duration-200 hover:bg-[#0C0C0F]",
+        "group relative overflow-hidden border-b border-r border-white/[0.08] bg-[#09090B] transition-colors duration-200 hover:bg-[#0C0C0F]",
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-px transition-opacity duration-300"
-        style={{
-          opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(320px circle at ${pos.x}px ${pos.y}px, rgba(255, 255, 255, 0.065), transparent 65%)`,
-        }}
+        className="specular-glow pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
       <div className="relative z-[1] h-full">{children}</div>
     </div>
@@ -118,23 +93,21 @@ export function KineticMaskLine({
   readonly delay?: number;
   readonly className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  if (reduceMotion) {
-    return <span className={cx("inline-block", className)}>{children}</span>;
-  }
-
   return (
     <span className={cx("inline-block overflow-hidden align-bottom", className)}>
-      <motion.span
-        className="inline-block"
-        initial={{ y: "100%", opacity: 0 }}
-        animate={{ y: "0%", opacity: 1 }}
-        transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      <span
+        className="kinetic-mask-inner inline-block"
+        style={delay > 0 ? { animationDelay: `${delay}s` } : undefined}
       >
         {children}
-      </motion.span>
+      </span>
     </span>
   );
+}
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export function FadeUp({
@@ -146,22 +119,37 @@ export function FadeUp({
   readonly delay?: number;
   readonly className?: string;
 }) {
-  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(
+    () => typeof IntersectionObserver === "undefined" || prefersReducedMotion(),
+  );
 
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  useEffect(() => {
+    if (visible || typeof IntersectionObserver === "undefined") return;
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
+    <div
+      ref={ref}
+      data-visible={visible ? "true" : "false"}
+      style={delay > 0 ? { transitionDelay: `${delay}s` } : undefined}
+      className={cx("reveal-up", className)}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

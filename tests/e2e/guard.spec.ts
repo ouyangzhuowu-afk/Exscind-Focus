@@ -112,8 +112,23 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
   });
 });
 
+function pickDaytimeTimeZone(): string {
+  for (const timeZone of ["UTC", "Asia/Tokyo", "America/New_York", "Pacific/Auckland"]) {
+    const hour = Number(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date()),
+    );
+    if (hour >= 9 && hour <= 19) return timeZone;
+  }
+  return "UTC";
+}
+
 async function promoteToPro(page: Page): Promise<void> {
-  await expect.poll(async () => page.evaluate(async () => {
+  const daytimeZone = pickDaytimeTimeZone();
+  await expect.poll(async () => page.evaluate(async (tz) => {
     const key = "aegis.persisted";
     const bag = await chrome.storage.local.get(key);
     const state = bag[key] as {
@@ -122,14 +137,14 @@ async function promoteToPro(page: Page): Promise<void> {
     };
     state.license.tier = "pro";
     state.focus.tier = "pro";
-    state.focus.timeZone = "UTC";
+    state.focus.timeZone = tz;
     await chrome.storage.local.set({ [key]: state });
     await chrome.runtime.sendMessage({ type: "get-snapshot" });
     await new Promise((resolve) => setTimeout(resolve, 200));
     const again = await chrome.storage.local.get(key);
     const saved = again[key] as { focus?: { tier?: string } };
     return saved.focus?.tier ?? "";
-  })).toBe("pro");
+  }, daytimeZone)).toBe("pro");
 }
 
 async function installGuardClock(page: Page): Promise<void> {

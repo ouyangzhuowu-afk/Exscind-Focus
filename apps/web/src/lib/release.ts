@@ -1,5 +1,7 @@
 import type { LicenseRegion } from "@aegis/core";
 
+export const APP_VERSION = "1.4.0";
+export const APP_VERSION_TAG = `v${APP_VERSION}`;
 export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.0.0-beta.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
 

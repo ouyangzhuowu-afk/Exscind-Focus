@@ -99,7 +99,7 @@ export function GuideSection({ locale, onOpenInstall, onOpenFeedback }: GuideSec
     <section
       id="guide"
       aria-label={locale === "zh-CN" ? "使用指南" : "User Guide"}
-      className="border-b border-white/[0.08] bg-[#050506]"
+      className="border-b border-white/[0.08] bg-[#08080A]"
     >
       <div className="relative mx-auto max-w-[1120px] border-x border-white/[0.08] px-5 py-24 sm:px-8">
         <CrosshairCorners />

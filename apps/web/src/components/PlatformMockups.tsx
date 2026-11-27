@@ -1,3 +1,4 @@
+import type { CopyLocale } from "@aegis/core";
 import { Flame, Heart, MessageCircle, Play, Repeat2, Tv } from "lucide-react";
 import type { SiteCopy } from "../copy/landing";
 
@@ -12,25 +13,63 @@ const FILM_FRAMES = [
   "from-[#282527] via-[#1D1B1D] to-[#141214]",
 ] as const;
 
-const BILI_VIEWS = ["128.4万", "46.2万", "89.7万", "31.5万", "64.1万", "19.8万"] as const;
+const BILI_VIEWS_ZH = ["128.4万", "46.2万", "89.7万", "31.5万", "64.1万", "19.8万"] as const;
+const BILI_VIEWS_EN = ["1.28M", "462K", "897K", "315K", "641K", "198K"] as const;
 const BILI_DURATIONS = ["08:24", "14:06", "05:42", "11:18", "06:55", "19:30"] as const;
 const YT_DURATIONS = ["12:41", "08:19", "24:05", "15:32", "09:47", "18:14"] as const;
-const ZHIHU_UPVOTES = ["1.4 万", "8,620", "3,412", "1,890", "612", "428"] as const;
+const ZHIHU_UPVOTES = ["1.4万", "8,620", "3,412", "1,890", "612", "428"] as const;
 const ZHIHU_COMMENTS = [428, 319, 186, 94, 73, 41] as const;
 const X_REPLIES = [42, 19, 86, 31, 14, 27] as const;
 const X_REPOSTS = [128, 64, 310, 92, 48, 75] as const;
 const X_LIKES = ["1.2k", "486", "2.8k", "730", "395", "610"] as const;
-const XHS_LIKES = ["2.4万", "8,910", "1.3万", "5,640", "3,280", "1,920"] as const;
-const DOUYIN_LIKES = ["4.2万", "1.9万", "8,740", "3.1万", "1.4万", "6,320"] as const;
+const XHS_LIKES_ZH = ["2.4万", "8,910", "1.3万", "5,640", "3,280", "1,920"] as const;
+const XHS_LIKES_EN = ["24K", "8.9K", "13K", "5.6K", "3.3K", "1.9K"] as const;
+const DOUYIN_LIKES_ZH = ["4.2万", "1.9万", "8,740", "3.1万", "1.4万", "6,320"] as const;
+const DOUYIN_LIKES_EN = ["42K", "19K", "8.7K", "31K", "14K", "6.3K"] as const;
+
+const UI_COPY = {
+  zh: {
+    biliHeader: "推荐流",
+    biliChips: ["番剧", "直播", "热门"],
+    biliTag: "算法瀑布流",
+    ytChips: ["全部", "Shorts", "音乐", "游戏", "播客", "最新推荐"],
+    zhihuTabs: ["关注", "推荐", "热榜", "视频"],
+    zhihuUpvote: "赞同",
+    zhihuComments: "评论",
+    xTabs: ["For you · 为你推荐", "Following · 正在关注"],
+    xhsChips: ["推荐", "穿搭", "数码", "美食", "职场", "好物"],
+    douyinChips: ["精选", "推荐", "直播", "热点", "放映厅"],
+    douyinWheel: "↑↓ 滚轮切集连播",
+  },
+  en: {
+    biliHeader: "For You",
+    biliChips: ["Anime", "Live", "Popular"],
+    biliTag: "Algorithmic Grid",
+    ytChips: ["All", "Shorts", "Music", "Gaming", "Podcasts", "Recently uploaded"],
+    zhihuTabs: ["Following", "Recommend", "Hot", "Video"],
+    zhihuUpvote: "Upvote",
+    zhihuComments: "comments",
+    xTabs: ["For you", "Following"],
+    xhsChips: ["For You", "Style", "Tech", "Food", "Career", "Deals"],
+    douyinChips: ["Featured", "For You", "Live", "Hot", "Cinema"],
+    douyinWheel: "↑↓ Wheel auto-next",
+  },
+} as const;
 
 export function PlatformNoiseView({
   site,
+  locale,
   current,
 }: {
   readonly site: SandboxSiteId;
+  readonly locale: CopyLocale;
   readonly current: SiteCopy;
 }) {
+  const isZh = locale === "zh-CN";
+  const ui = isZh ? UI_COPY.zh : UI_COPY.en;
+
   if (site === "bilibili") {
+    const views = isZh ? BILI_VIEWS_ZH : BILI_VIEWS_EN;
     return (
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
         <div className="space-y-2.5">
@@ -38,14 +77,16 @@ export function PlatformNoiseView({
             <div className="flex items-center gap-2 text-[11px]">
               <span className="inline-flex items-center gap-1 font-medium text-[#FB7299]">
                 <Tv className="h-3.5 w-3.5" aria-hidden="true" />
-                推荐流
+                {ui.biliHeader}
               </span>
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-zinc-300">番剧</span>
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-zinc-300">直播</span>
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-zinc-300">热门</span>
+              {ui.biliChips.map((chip) => (
+                <span key={chip} className="rounded bg-white/[0.06] px-1.5 py-0.5 text-zinc-300">
+                  {chip}
+                </span>
+              ))}
             </div>
             <span className="rounded bg-[#FB7299]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#FB7299]">
-              算法瀑布流
+              {ui.biliTag}
             </span>
           </div>
 
@@ -63,7 +104,7 @@ export function PlatformNoiseView({
                     <Play className="h-3 w-3 fill-current" aria-hidden="true" />
                   </span>
                   <span className="absolute bottom-1 left-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9.5px] text-zinc-200">
-                    ▶ {BILI_VIEWS[idx % BILI_VIEWS.length]}
+                    ▶ {views[idx % views.length]}
                   </span>
                   <span className="absolute bottom-1 right-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9.5px] text-zinc-200">
                     {BILI_DURATIONS[idx % BILI_DURATIONS.length]}
@@ -92,7 +133,7 @@ export function PlatformNoiseView({
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            {["全部", "Shorts", "音乐", "游戏", "播客", "最新推荐"].map((chip, i) => (
+            {ui.ytChips.map((chip, i) => (
               <span
                 key={chip}
                 className={
@@ -152,12 +193,12 @@ export function PlatformNoiseView({
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
         <div className="space-y-2">
           <div className="flex items-center gap-4 border-b border-white/[0.08] pb-2 text-[11.5px]">
-            <span className="text-zinc-500">关注</span>
+            <span className="text-zinc-500">{ui.zhihuTabs[0]}</span>
             <span className="border-b-2 border-[#3B82F6] pb-1 font-semibold text-[#3B82F6]">
-              推荐
+              {ui.zhihuTabs[1]}
             </span>
-            <span className="text-zinc-400">热榜</span>
-            <span className="text-zinc-400">视频</span>
+            <span className="text-zinc-400">{ui.zhihuTabs[2]}</span>
+            <span className="text-zinc-400">{ui.zhihuTabs[3]}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
@@ -178,10 +219,10 @@ export function PlatformNoiseView({
                 </div>
                 <div className="mt-2.5 flex items-center gap-2">
                   <span className="rounded bg-[#3B82F6]/15 px-2 py-0.5 text-[10px] font-medium text-[#60A5FA]">
-                    ▲ 赞同 {ZHIHU_UPVOTES[idx % ZHIHU_UPVOTES.length]}
+                    ▲ {ui.zhihuUpvote} {ZHIHU_UPVOTES[idx % ZHIHU_UPVOTES.length]}
                   </span>
                   <span className="text-[10px] text-zinc-500">
-                    💬 {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} 评论
+                    💬 {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} {ui.zhihuComments}
                   </span>
                 </div>
               </article>
@@ -199,9 +240,9 @@ export function PlatformNoiseView({
         <div className="space-y-2">
           <div className="grid grid-cols-2 border-b border-white/[0.08] text-center text-[11.5px]">
             <span className="border-b-2 border-[#E4E4E7] py-1.5 font-semibold text-white">
-              For you · 为你推荐
+              {ui.xTabs[0]}
             </span>
-            <span className="py-1.5 text-zinc-500">Following · 正在关注</span>
+            <span className="py-1.5 text-zinc-500">{ui.xTabs[1]}</span>
           </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
@@ -244,11 +285,12 @@ export function PlatformNoiseView({
   }
 
   if (site === "xiaohongshu") {
+    const likes = isZh ? XHS_LIKES_ZH : XHS_LIKES_EN;
     return (
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            {["推荐", "穿搭", "数码", "美食", "职场", "好物"].map((chip, i) => (
+            {ui.xhsChips.map((chip, i) => (
               <span
                 key={chip}
                 className={
@@ -283,7 +325,7 @@ export function PlatformNoiseView({
                     <span className="truncate">{card.meta}</span>
                     <span className="inline-flex shrink-0 items-center gap-0.5 text-[#F43F5E]">
                       <Heart className="h-2.5 w-2.5 fill-current" />{" "}
-                      {XHS_LIKES[idx % XHS_LIKES.length]}
+                      {likes[idx % likes.length]}
                     </span>
                   </div>
                 </div>
@@ -296,13 +338,13 @@ export function PlatformNoiseView({
     );
   }
 
-  // douyin
+  const dyLikes = isZh ? DOUYIN_LIKES_ZH : DOUYIN_LIKES_EN;
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#111114] px-3 py-1.5">
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-            {["精选", "推荐", "直播", "热点", "放映厅"].map((chip, i) => (
+            {ui.douyinChips.map((chip, i) => (
               <span
                 key={chip}
                 className={
@@ -316,7 +358,7 @@ export function PlatformNoiseView({
             ))}
           </div>
           <span className="rounded bg-[#2EECE6]/15 px-1.5 py-0.5 font-mono text-[10px] text-[#2EECE6]">
-            ↑↓ 滚轮切集连播
+            {ui.douyinWheel}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -334,7 +376,7 @@ export function PlatformNoiseView({
                 </span>
                 <span className="relative z-[1] inline-flex items-center gap-0.5 rounded bg-black/70 px-1.5 py-0.5 font-mono text-[9px] text-zinc-200">
                   <Heart className="h-2.5 w-2.5 fill-current text-[#2EECE6]" />
-                  {DOUYIN_LIKES[idx % DOUYIN_LIKES.length]}
+                  {dyLikes[idx % dyLikes.length]}
                 </span>
               </div>
               <div className="p-2">
@@ -401,9 +443,7 @@ function TrendingRail({
           ))}
         </ul>
       </div>
-      <p className="mt-3 border-t border-white/[0.06] pt-2 font-mono text-[9.5px] text-zinc-500">
-        {current.notices}
-      </p>
+      <p className="mt-3 border-t border-white/[0.06] pt-2 text-[10px] text-zinc-500">{current.notices}</p>
     </div>
   );
 }

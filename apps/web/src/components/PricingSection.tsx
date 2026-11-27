@@ -13,6 +13,7 @@ interface PricingSectionProps {
   readonly onRegion: (region: LicenseRegion) => void;
   readonly showBeta?: boolean;
   readonly onOpenInstall?: () => void;
+  readonly onOpenInstallFromPricing?: () => void;
 }
 
 const HOURS_OPTIONS = [1, 2, 4, 6, 8] as const;
@@ -23,6 +24,7 @@ export function PricingSection({
   onRegion,
   showBeta = isPublicBeta(),
   onOpenInstall = () => undefined,
+  onOpenInstallFromPricing,
 }: PricingSectionProps) {
   const prices = pricesFor(region);
   const [dailyHours, setDailyHours] = useState<number>(2);
@@ -31,9 +33,10 @@ export function PricingSection({
   const fullDays = (annualHours / 24).toFixed(1);
   const subCheckout = checkoutUrl(region, billingCycle);
   const lifetimeCheckout = checkoutUrl(region, "lifetime");
+  const pricingFallback = onOpenInstallFromPricing ?? onOpenInstall;
 
   return (
-    <section id="pricing" className="border-b border-white/[0.08] bg-[#050506]">
+    <section id="pricing" className="border-b border-white/[0.08] bg-[#08080A]">
       <div className="relative mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 py-24 sm:px-8">
         <CrosshairCorners />
 
@@ -45,12 +48,15 @@ export function PricingSection({
             {copy.pricing.title}
           </h2>
           {showBeta ? (
-            <p
+            <div
               data-testid="public-beta-pricing"
               className="mt-4 max-w-[680px] rounded-lg border border-white/12 bg-[#09090B] px-4 py-3 text-[14px] leading-7 text-zinc-300"
             >
-              {copy.pricing.betaLead}
-            </p>
+              <span className="mb-1 inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
+                {copy.beta.label}
+              </span>
+              <p className="mt-1">{copy.pricing.betaLead}</p>
+            </div>
           ) : null}
         </FadeUp>
 
@@ -176,7 +182,7 @@ export function PricingSection({
               <PlanAction
                 href={subCheckout}
                 label={billingCycle === "annual" ? copy.pricing.annualCta : copy.pricing.quarterlyCta}
-                onFallback={onOpenInstall}
+                onFallback={pricingFallback}
                 className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full border border-white/20 bg-white/[0.05] px-4 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.1]"
               />
             </div>
@@ -216,7 +222,7 @@ export function PricingSection({
               <PlanAction
                 href={lifetimeCheckout}
                 label={copy.pricing.proCta}
-                onFallback={onOpenInstall}
+                onFallback={pricingFallback}
                 className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200"
               />
             </div>

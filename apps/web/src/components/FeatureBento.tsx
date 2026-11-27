@@ -7,6 +7,9 @@ interface FeatureBentoProps {
   locale: CopyLocale;
 }
 
+const SCENE_IDS = ["home", "section", "sidebar", "search", "nav"] as const;
+type SceneId = (typeof SCENE_IDS)[number];
+
 const BENTO_COPY = {
   zh: {
     eyebrow: "ARCHITECTURE",
@@ -27,7 +30,13 @@ const BENTO_COPY = {
           { id: "xiaohongshu" as SiteId, label: "小红书" },
           { id: "douyin" as SiteId, label: "抖音" },
         ],
-        scenes: ["首页流", "专题/频道", "侧边栏", "搜索净化", "导航诱饵"],
+        scenes: {
+          home: "首页流",
+          section: "专题/频道",
+          sidebar: "侧边栏",
+          search: "搜索净化",
+          nav: "导航诱饵",
+        } satisfies Record<SceneId, string>,
       },
       speed: {
         index: "02",
@@ -71,7 +80,13 @@ const BENTO_COPY = {
           { id: "xiaohongshu" as SiteId, label: "Xiaohongshu" },
           { id: "douyin" as SiteId, label: "Douyin" },
         ],
-        scenes: ["Home Feed", "Sections", "Sidebar", "Search", "Nav Bait"],
+        scenes: {
+          home: "Home Feed",
+          section: "Sections",
+          sidebar: "Sidebar",
+          search: "Search",
+          nav: "Nav Bait",
+        } satisfies Record<SceneId, string>,
       },
       speed: {
         index: "02",
@@ -100,15 +115,14 @@ const BENTO_COPY = {
 
 export function FeatureBento({ locale }: FeatureBentoProps) {
   const t = locale === "zh-CN" ? BENTO_COPY.zh : BENTO_COPY.en;
-  const [activeScenes, setActiveScenes] = useState<string[]>([...t.cards.matrix.scenes]);
-  const [s0, s1, s2, s3, s4] = t.cards.matrix.scenes;
-  const isShielded = (scene: string) => activeScenes.includes(scene);
+  const [activeScenes, setActiveScenes] = useState<SceneId[]>([...SCENE_IDS]);
+  const isShielded = (scene: SceneId) => activeScenes.includes(scene);
 
   return (
     <section
       id="features"
       aria-label={t.eyebrow}
-      className="border-b border-white/[0.08] bg-[#050506]"
+      className="border-b border-white/[0.08] bg-[#08080A]"
     >
       <div className="relative mx-auto max-w-[1120px] border-x border-white/[0.08] px-5 py-24 sm:px-8">
         <CrosshairCorners />
@@ -166,12 +180,12 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                 <div className="flex items-center gap-2 border-b border-white/[0.06] pb-2">
                   <div className="h-5 flex-1 rounded border border-white/25 bg-white/[0.08] px-2 flex items-center">
                     <span className="font-mono text-[9.5px] text-zinc-200">
-                      SEARCH · {isShielded(s3) ? "CLEAN" : "SUGGESTIONS"}
+                      SEARCH · {isShielded("search") ? "CLEAN" : "SUGGESTIONS"}
                     </span>
                   </div>
                   <div
                     className={`h-5 w-20 rounded border px-1.5 flex items-center justify-center font-mono text-[9px] transition-all duration-200 ${
-                      isShielded(s4)
+                      isShielded("nav")
                         ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 line-through opacity-45"
                         : "border-white/15 bg-white/[0.05] text-zinc-300"
                     }`}
@@ -183,7 +197,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                 <div className="mt-2 grid grid-cols-12 gap-2">
                   <div
                     className={`col-span-3 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
-                      isShielded(s2)
+                      isShielded("sidebar")
                         ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
                         : "border-white/15 bg-white/[0.04] text-zinc-300"
                     }`}
@@ -192,7 +206,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                   </div>
                   <div
                     className={`col-span-5 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
-                      isShielded(s0)
+                      isShielded("home")
                         ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
                         : "border-white/15 bg-white/[0.04] text-zinc-300"
                     }`}
@@ -201,7 +215,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                   </div>
                   <div
                     className={`col-span-4 rounded border p-2 font-mono text-[9px] transition-all duration-200 ${
-                      isShielded(s1)
+                      isShielded("section")
                         ? "border-white/[0.05] bg-white/[0.01] text-zinc-600 opacity-45"
                         : "border-white/15 bg-white/[0.04] text-zinc-300"
                     }`}
@@ -212,15 +226,17 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5">
-                {t.cards.matrix.scenes.map((scene) => {
-                  const enabled = isShielded(scene);
+                {SCENE_IDS.map((sceneId) => {
+                  const label = t.cards.matrix.scenes[sceneId];
+                  const enabled = isShielded(sceneId);
                   return (
                     <button
-                      key={scene}
+                      key={sceneId}
                       type="button"
+                      aria-pressed={enabled}
                       onClick={() =>
                         setActiveScenes((prev) =>
-                          prev.includes(scene) ? prev.filter((x) => x !== scene) : [...prev, scene],
+                          prev.includes(sceneId) ? prev.filter((x) => x !== sceneId) : [...prev, sceneId],
                         )
                       }
                       className={`btn-tactile flex items-center justify-between rounded border px-2.5 py-1.5 text-[11px] font-medium ${
@@ -229,7 +245,7 @@ export function FeatureBento({ locale }: FeatureBentoProps) {
                           : "border-white/[0.09] bg-[#0B0B0E] text-zinc-500 hover:border-white/25 hover:text-zinc-200"
                       }`}
                     >
-                      <span>{scene}</span>
+                      <span>{label}</span>
                       <EyeOff className="h-3 w-3 shrink-0" aria-hidden="true" />
                     </button>
                   );

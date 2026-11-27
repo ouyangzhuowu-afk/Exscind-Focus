@@ -20,6 +20,7 @@ export function FrictionCard({ copy, locale }: FrictionCardProps) {
   const core = copyFor(locale);
   const [text, setText] = useState("");
   const [pasteNotice, setPasteNotice] = useState(false);
+  const [cooldownSignal, setCooldownSignal] = useState(0);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -98,13 +99,14 @@ export function FrictionCard({ copy, locale }: FrictionCardProps) {
         <button
           type="button"
           disabled={!validation.accepted}
+          onClick={() => setCooldownSignal((n) => n + 1)}
           className="btn-tactile mt-3 h-9 rounded-full bg-white px-5 text-[13px] font-medium text-black hover:bg-zinc-200 disabled:border disabled:border-white/10 disabled:bg-white/[0.04] disabled:text-zinc-500"
         >
           {core.unlock.enterCooldown}
         </button>
       </div>
       <p className="mt-4 text-center text-[13px] text-muted">{core.unlock.emergencyPass(2)}</p>
-      <FocusRing copy={copy} locale={locale} />
+      <FocusRing copy={copy} locale={locale} externalStartSignal={cooldownSignal} />
     </div>
   );
 }

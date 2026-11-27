@@ -34,7 +34,7 @@
 }
 
 .font-editorial {
-  font-family: "Instrument Serif", "Noto Serif SC", Georgia, serif;
+  font-family: "Instrument Serif", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
   font-feature-settings: "kern" 1, "liga" 1;
 }
 
@@ -50,6 +50,55 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.hero-spotlight {
+  background: radial-gradient(
+    480px circle at var(--mx, -600px) var(--my, -600px),
+    rgba(255, 255, 255, 0.055),
+    transparent 68%
+  );
+}
+
+.hero-blueprint-svg {
+  transform: translate3d(calc(-50% + var(--px, 0px)), 0, 0);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.specular-glow {
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.065),
+    transparent 65%
+  );
+}
+
+@keyframes kinetic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+
+.kinetic-mask-inner {
+  animation: kinetic-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .geist-grid {
@@ -167,14 +216,20 @@
 
 @media (prefers-reduced-motion: reduce) {
   .playhead-sweep,
-  .pulse-orbit {
+  .pulse-orbit,
+  .kinetic-mask-inner {
     animation: none;
   }
+  .hero-blueprint-svg,
+  .reveal-up,
   .btn-tactile:active,
   .calm-line,
   .noise-layer,
   .noise-layer[data-state="dissolved"] {
     transform: none;
     transition: opacity 150ms ease;
+  }
+  .reveal-up {
+    opacity: 1;
   }
 }
