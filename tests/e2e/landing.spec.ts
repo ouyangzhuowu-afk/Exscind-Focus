@@ -93,10 +93,10 @@ test.describe("official landing page", () => {
     await feedbackDialog.getByRole("button", { name: "关闭" }).click();
     await expect(feedbackDialog).toHaveCount(0);
 
-    await page.getByRole("button", { name: "EN" }).click();
+    await page.getByRole("button", { name: "EN", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/retrieval tool/i);
     await expect(page.getByRole("link", { name: "Zero-upload privacy" })).toBeVisible();
-    await page.getByRole("button", { name: "中" }).click();
+    await page.getByRole("button", { name: "中", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("把互联网从多巴胺老虎机");
 
     await page.getByRole("link", { name: "隐私白皮书" }).click();
@@ -138,7 +138,7 @@ test.describe("official landing page", () => {
     await expect(bento.getByText("60 s", { exact: true })).toBeVisible();
     await expect(bento.getByText("零行为遥测")).toBeVisible();
 
-    await page.getByRole("button", { name: "EN" }).click();
+    await page.getByRole("button", { name: "EN", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("translate", "no");
     const tabOverflow = await sandbox.evaluate(() => {
       const tablist = document.querySelector('[data-testid="denoise-sandbox"] [role="tablist"]');
@@ -158,7 +158,7 @@ test.describe("official landing page", () => {
     await expect(page.getByRole("textbox", { name: "Search notes, guides, or creators" })).toBeVisible();
     await page.getByRole("button", { name: /^Saved Notes\s+82$/ }).click();
     await expect(sandbox.getByText("Chronological only · Zero algorithm")).toBeVisible();
-    await expect(sandbox.getByText(/Nordic minimal desk lighting/)).toBeVisible();
+    await expect(sandbox.getByText(/Nordic minimal desk lighting/)).toHaveCount(2);
   });
 
   test("opens /privacy directly", async ({ page }) => {
