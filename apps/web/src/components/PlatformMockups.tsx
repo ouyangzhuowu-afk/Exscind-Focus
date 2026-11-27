@@ -17,7 +17,8 @@ const BILI_VIEWS_ZH = ["128.4万", "46.2万", "89.7万", "31.5万", "64.1万", "
 const BILI_VIEWS_EN = ["1.28M", "462K", "897K", "315K", "641K", "198K"] as const;
 const BILI_DURATIONS = ["08:24", "14:06", "05:42", "11:18", "06:55", "19:30"] as const;
 const YT_DURATIONS = ["12:41", "08:19", "24:05", "15:32", "09:47", "18:14"] as const;
-const ZHIHU_UPVOTES = ["1.4万", "8,620", "3,412", "1,890", "612", "428"] as const;
+const ZHIHU_UPVOTES_ZH = ["1.4万", "8,620", "3,412", "1,890", "612", "428"] as const;
+const ZHIHU_UPVOTES_EN = ["14K", "8,620", "3,412", "1,890", "612", "428"] as const;
 const ZHIHU_COMMENTS = [428, 319, 186, 94, 73, 41] as const;
 const X_REPLIES = [42, 19, 86, 31, 14, 27] as const;
 const X_REPOSTS = [128, 64, 310, 92, 48, 75] as const;
@@ -189,6 +190,7 @@ export function PlatformNoiseView({
   }
 
   if (site === "zhihu") {
+    const upvotes = isZh ? ZHIHU_UPVOTES_ZH : ZHIHU_UPVOTES_EN;
     return (
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
         <div className="space-y-2">
@@ -219,7 +221,7 @@ export function PlatformNoiseView({
                 </div>
                 <div className="mt-2.5 flex items-center gap-2">
                   <span className="rounded bg-[#3B82F6]/15 px-2 py-0.5 text-[10px] font-medium text-[#60A5FA]">
-                    ▲ {ui.zhihuUpvote} {ZHIHU_UPVOTES[idx % ZHIHU_UPVOTES.length]}
+                    ▲ {ui.zhihuUpvote} {upvotes[idx % upvotes.length]}
                   </span>
                   <span className="text-[10px] text-zinc-500">
                     💬 {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} {ui.zhihuComments}

@@ -1,4 +1,4 @@
-import type { PageRouteId, SiteId } from "@aegis/core";
+import type { CopyLocale, PageRouteId, SiteId } from "@aegis/core";
 
 /** Scene ids. Order is the on-disk order and must match `@aegis/core` `RULE_CATEGORIES`. */
 export const SCENE_CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;
@@ -13,6 +13,8 @@ export interface SyncMirror {
   pauses: readonly { host: string; path: string; untilMs: number }[];
   /** Routes whose remote manifest status is `degraded`. Static CSS stops while listed. */
   degradedRoutes: readonly PageRouteId[];
+  /** Resolved UI locale mirrored to content scripts via DOM attribute. */
+  locale?: CopyLocale | undefined;
 }
 
 export const MIRROR_STORAGE_KEY = "aegis.mirror";
@@ -62,6 +64,7 @@ export function readMirror(storage: Pick<Storage, "getItem">): SyncMirror {
       siteCategories: normalizeSiteCategories(parsed.siteCategories),
       pauses: Array.isArray(parsed.pauses) ? parsed.pauses : [],
       degradedRoutes: Array.isArray(parsed.degradedRoutes) ? parsed.degradedRoutes : [],
+      locale: parsed.locale === "zh-CN" || parsed.locale === "en-US" ? parsed.locale : undefined,
     };
   } catch {
     return fallback;

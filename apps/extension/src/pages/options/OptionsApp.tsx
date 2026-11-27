@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import type {
+  CopyLocale,
   FocusSchedule,
   LicenseRegion,
-  LicenseTier,
   RuleCategory,
   SiteId,
   Weekday,
 } from "@aegis/core";
-import { RULE_CATEGORIES, isProTier, shiftLedgerDate, zhCN } from "@aegis/core";
+import { RULE_CATEGORIES, copyFor, isProTier, shiftLedgerDate } from "@aegis/core";
 import { presetSiteOrder } from "@aegis/rules";
 import {
   BarChart3,
@@ -24,6 +24,8 @@ import {
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
 import { officialSiteUrl, REPORT_FEEDBACK_URL, webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
+import { deviceDisplayLabel, extensionCopyFor, type ExtensionCopy } from "../../shared/i18n";
+import { resolveLocale, type LocalePreference } from "../../shared/locale";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
 import { SiteIcon } from "../../ui/SiteIcons";
@@ -31,18 +33,20 @@ import { Wordmark } from "../../ui/BladeMark";
 import { ExscindToggle } from "../../ui/Toggle";
 import { scheduleWeekdayLabel } from "./scheduleLabels";
 
-const NAV = [
-  ["sites", "站点净化"],
-  ["ledger", "注意力账本"],
-  ["schedule", "专注排期"],
-  ["intent", "意图防火墙"],
-  ["license", "授权与设备"],
-  ["privacy", "隐私边界"],
-  ["feedback", "体验反馈"],
-  ["guide", "新手指南"],
+type OptionsCopy = ExtensionCopy["options"];
+
+const NAV_IDS = [
+  "sites",
+  "ledger",
+  "schedule",
+  "intent",
+  "license",
+  "privacy",
+  "feedback",
+  "guide",
 ] as const;
 
-type SectionId = (typeof NAV)[number][0];
+type SectionId = (typeof NAV_IDS)[number];
 
 const NAV_ICON: Record<SectionId, typeof Globe> = {
   sites: Globe,
@@ -55,71 +59,17 @@ const NAV_ICON: Record<SectionId, typeof Globe> = {
   guide: BookOpen,
 };
 
-const SITE_LABELS: Record<SiteId, { name: string; domain: string }> = {
-  bilibili: { name: "B站", domain: "bilibili.com" },
-  youtube: { name: "YouTube", domain: "youtube.com" },
-  zhihu: { name: "知乎", domain: "zhihu.com" },
-  x: { name: "X", domain: "x.com" },
-  xiaohongshu: { name: "小红书", domain: "xiaohongshu.com" },
-  douyin: { name: "抖音", domain: "douyin.com" },
-};
-
-const SCENE_META: Record<RuleCategory, { title: string; desc: string; hides: string; keeps: string }> = {
-  home: {
-    title: "首页信息流",
-    desc: "屏蔽首页推荐瀑布流、轮播与热榜",
-    hides: "隐藏：推荐流/热榜",
-    keeps: "保留：搜索/个人入口",
-  },
-  section: {
-    title: "专题与频道页",
-    desc: "净化分区、话题、频道与探索页的推荐流",
-    hides: "隐藏：分区推荐",
-    keeps: "保留：订阅/正文",
-  },
-  sidebar: {
-    title: "侧边栏推荐",
-    desc: "移除详情页右侧相关视频、热议与广告卡片",
-    hides: "隐藏：侧栏相关/广告",
-    keeps: "保留：播放器/目录",
-  },
-  search: {
-    title: "搜索结果净化",
-    desc: "保留搜索框与精准结果，剔除热搜词与干扰",
-    hides: "隐藏：热搜/推广",
-    keeps: "保留：搜索框/结果",
-  },
-  nav: {
-    title: "导航栏诱饵",
-    desc: "隐藏红点角标、热门入口与多余发现按钮",
-    hides: "隐藏：发现/直播角标",
-    keeps: "保留：核心导航",
-  },
-};
-
-function localPro(tier: LicenseTier): boolean {
+function localPro(tier: PublicSnapshot["license"]["tier"]): boolean {
   return isPublicBeta() || isProTier(tier);
 }
 
-const WEEKDAYS: readonly { id: Weekday; label: string }[] = [
-  { id: 0, label: "日" },
-  { id: 1, label: "一" },
-  { id: 2, label: "二" },
-  { id: 3, label: "三" },
-  { id: 4, label: "四" },
-  { id: 5, label: "五" },
-  { id: 6, label: "六" },
-];
-
-const BAR_WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"] as const;
-
-function barDateLabel(date: string, today: string): string {
-  if (date === today) return "今日";
+function barDateLabel(date: string, today: string, t: OptionsCopy): string {
+  if (date === today) return t.ledgerBarToday;
   const parts = date.split("-");
   const year = Number(parts[0]);
   const month = Number(parts[1]);
   const day = Number(parts[2]);
-  const label = BAR_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  const label = t.ledgerBarWeekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return label ?? date;
 }
 
@@ -146,8 +96,17 @@ interface OptionsProps {
 export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
   const initial = (location.hash.replace("#", "") || "sites") as SectionId;
   const [section, setSection] = useState<SectionId>(
-    NAV.some((item) => item[0] === initial) ? initial : "sites",
+    NAV_IDS.includes(initial) ? initial : "sites",
   );
+  const locale = resolveLocale(snapshot.settings.locale);
+  const ext = extensionCopyFor(locale);
+  const t = ext.options;
+  const core = copyFor(locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.documentTitle;
+  }, [locale, t.documentTitle]);
 
   function open(next: SectionId) {
     setSection(next);
@@ -156,29 +115,46 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
 
   return (
     <div className="options-shell">
-      <nav className="options-nav" aria-label="设置导航">
+      <nav className="options-nav" aria-label={t.navAria}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <Wordmark />
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={snapshot.settings.themeMode === "light" ? "切换深色模式" : "切换浅色模式"}
-            onClick={() =>
-              void dispatch({
-                type: "set-theme",
-                themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
-              })
-            }
-          >
-            {snapshot.settings.themeMode === "light" ? (
-              <Moon className="icon-sm" />
-            ) : (
-              <Sun className="icon-sm" />
-            )}
-          </button>
+          <Wordmark locale={locale} />
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <button
+              type="button"
+              className="icon-btn"
+              data-locale-control="true"
+              style={{ width: "auto", minWidth: 28, padding: "0 7px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
+              aria-label={ext.common.switchToLocaleLabel}
+              onClick={() =>
+                void dispatch({
+                  type: "set-locale",
+                  locale: locale === "zh-CN" ? "en-US" : "zh-CN",
+                })
+              }
+            >
+              {ext.common.switchButtonText}
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={snapshot.settings.themeMode === "light" ? ext.popup.themeToDark : ext.popup.themeToLight}
+              onClick={() =>
+                void dispatch({
+                  type: "set-theme",
+                  themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+                })
+              }
+            >
+              {snapshot.settings.themeMode === "light" ? (
+                <Moon className="icon-sm" />
+              ) : (
+                <Sun className="icon-sm" />
+              )}
+            </button>
+          </div>
         </div>
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 4 }}>
-          {NAV.map(([id, label]) => {
+          {NAV_IDS.map((id) => {
             const Icon = NAV_ICON[id];
             return (
               <button
@@ -189,7 +165,7 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
                 onClick={() => open(id)}
               >
                 <Icon className="icon" />
-                <span>{label}</span>
+                <span>{t.nav[id]}</span>
               </button>
             );
           })}
@@ -197,14 +173,20 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
       </nav>
       <main className="options-main">
         {error ? <p className="alert">{error}</p> : null}
-        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} /> : null}
-        {section === "ledger" ? <LedgerPanel snapshot={snapshot} dispatch={dispatch} onUpgrade={() => open("license")} /> : null}
-        {section === "schedule" ? <SchedulePanel snapshot={snapshot} dispatch={dispatch} /> : null}
-        {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} /> : null}
-        {section === "license" ? <LicensePanel snapshot={snapshot} dispatch={dispatch} /> : null}
-        {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} /> : null}
-        {section === "feedback" ? <FeedbackPanel /> : null}
-        {section === "guide" ? <GuidePanel onOpen={open} /> : null}
+        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} t={t} /> : null}
+        {section === "ledger" ? (
+          <LedgerPanel snapshot={snapshot} dispatch={dispatch} t={t} core={core} onUpgrade={() => open("license")} />
+        ) : null}
+        {section === "schedule" ? (
+          <SchedulePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} />
+        ) : null}
+        {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} t={t} /> : null}
+        {section === "license" ? (
+          <LicensePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} />
+        ) : null}
+        {section === "privacy" ? <PrivacyPanel snapshot={snapshot} dispatch={dispatch} t={t} /> : null}
+        {section === "feedback" ? <FeedbackPanel t={t} /> : null}
+        {section === "guide" ? <GuidePanel onOpen={open} t={t} /> : null}
       </main>
     </div>
   );
@@ -213,14 +195,16 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
 function SitesPanel({
   snapshot,
   dispatch,
+  t,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
+  t: OptionsCopy;
 }) {
   const [activeSite, setActiveSite] = useState<SiteId>("bilibili");
   const siteEnabled = snapshot.settings.enabledSites.includes(activeSite);
   const categories = snapshot.settings.siteCategories?.[activeSite] ?? RULE_CATEGORIES;
-  const meta = SITE_LABELS[activeSite];
+  const meta = t.siteLabels[activeSite];
 
   function toggleSiteMaster(enabled: boolean) {
     const next = enabled
@@ -242,15 +226,13 @@ function SitesPanel({
   }
 
   return (
-    <section aria-label="站点净化">
+    <section aria-label={t.sitesSectionAria}>
       <div className="panel-header">
-        <h1 className="panel-title">站点与场景净化</h1>
-        <p className="panel-desc">
-          为 6 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。
-        </p>
+        <h1 className="panel-title">{t.sitesTitle}</h1>
+        <p className="panel-desc">{t.sitesDesc}</p>
       </div>
 
-      <div className="site-tabs" role="tablist" aria-label="选择平台" style={{ marginTop: 16 }}>
+      <div className="site-tabs" role="tablist" aria-label={t.sitesTabsAria} style={{ marginTop: 16 }}>
         {presetSiteOrder.map((site) => {
           const on = snapshot.settings.enabledSites.includes(site);
           return (
@@ -271,7 +253,7 @@ function SitesPanel({
                 }}
                 aria-hidden="true"
               />
-              <span>{SITE_LABELS[site].name}</span>
+              <span>{t.siteLabels[site].name}</span>
             </button>
           );
         })}
@@ -281,14 +263,12 @@ function SitesPanel({
         <div className="card-head">
           <div className="card-title-group">
             <span className="card-kicker mono">{meta.domain}</span>
-            <h2 className="card-title">{meta.name} 净化总开关</h2>
-            <p className="muted">
-              关闭后，{meta.name} 全站将保持原始页面，不再注入任何净化规则。
-            </p>
+            <h2 className="card-title">{t.siteMasterTitle(meta.name)}</h2>
+            <p className="muted">{t.siteMasterDesc(meta.name)}</p>
           </div>
           <ExscindToggle
             pressed={siteEnabled}
-            label={`${meta.name}净化总开关`}
+            label={t.siteMasterAria(meta.name)}
             onChange={toggleSiteMaster}
           />
         </div>
@@ -296,7 +276,7 @@ function SitesPanel({
         <div className="scene-grid" style={{ marginTop: 8 }}>
           {RULE_CATEGORIES.map((category) => {
             const on = categories.includes(category);
-            const info = SCENE_META[category];
+            const info = t.scenes[category];
             return (
               <div
                 key={category}
@@ -327,10 +307,14 @@ function SitesPanel({
 function LedgerPanel({
   snapshot,
   dispatch,
+  t,
+  core,
   onUpgrade,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
+  t: OptionsCopy;
+  core: ReturnType<typeof copyFor>;
   onUpgrade: () => void;
 }) {
   const days = useMemo(() => {
@@ -352,54 +336,57 @@ function LedgerPanel({
   const base = webBaseUrl() || "https://exscind.pages.dev";
 
   const copyWeeklyReport = () => {
-    const summary = `Exscind 剔刃 · 本周专注战报：专注 ${snapshot.totals.focusMinutes} 分钟 · 抵御冲动 ${snapshot.totals.impulseResistedCount} 次 · 连续专注 ${snapshot.ledger.streakDays} 天 ${base}`;
+    const summary = t.ledgerShareText(
+      snapshot.totals.focusMinutes,
+      snapshot.totals.impulseResistedCount,
+      snapshot.ledger.streakDays,
+      base,
+    );
     void navigator.clipboard?.writeText(summary).then(() => {
       setReportCopied(true);
       window.setTimeout(() => setReportCopied(false), 2000);
     });
   };
   return (
-    <section aria-label={zhCN.ledger.title}>
+    <section aria-label={core.ledger.title}>
       <div className="panel-header">
-        <h1 className="panel-title">{zhCN.ledger.title}</h1>
-        <p className="panel-desc">100% 本地 IndexedDB 记录，专注数据不离开当前设备。</p>
+        <h1 className="panel-title">{core.ledger.title}</h1>
+        <p className="panel-desc">{t.ledgerDesc}</p>
       </div>
 
       <div className="metrics">
         <div className="metric">
-          <span className="metric-label">近 7 天专注时长</span>
+          <span className="metric-label">{t.ledgerFocus7d}</span>
           <strong className="metric-value mono">
             {snapshot.totals.focusMinutes}
-            <span className="metric-unit">分钟</span>
+            <span className="metric-unit">{t.ledgerMinuteUnit}</span>
           </strong>
         </div>
         <div className="metric">
-          <span className="metric-label">成功抵御冲动</span>
+          <span className="metric-label">{t.ledgerResisted}</span>
           <strong className="metric-value mono">
             {snapshot.totals.impulseResistedCount}
-            <span className="metric-unit">次</span>
+            {t.ledgerCountUnit ? <span className="metric-unit">{t.ledgerCountUnit}</span> : null}
           </strong>
         </div>
         <div className="metric">
-          <span className="metric-label">连续专注 Streak</span>
+          <span className="metric-label">{t.ledgerStreak}</span>
           <div className="metric-row">
             <strong className="metric-value mono">
               {snapshot.ledger.streakDays}
-              <span className="metric-unit">天</span>
+              <span className="metric-unit">{t.ledgerDayUnit}</span>
             </strong>
-            <em className="tag">断签豁免 {snapshot.ledger.monthlyStreakExemptUsed}/1</em>
+            <em className="tag">{t.ledgerStreakExempt(snapshot.ledger.monthlyStreakExemptUsed)}</em>
           </div>
         </div>
       </div>
 
       <div className="week-card">
         <div className="week-head">
-          <span className="week-title">近 7 天专注分布</span>
-          <span className="week-meta mono">
-            日均 {avgMinutes} 分钟 · 累计屏蔽 {totalHidden} 处诱饵
-          </span>
+          <span className="week-title">{t.ledgerWeekTitle}</span>
+          <span className="week-meta mono">{t.ledgerWeekMeta(avgMinutes, totalHidden)}</span>
         </div>
-        <div className="bars" aria-label="近 7 天专注分钟">
+        <div className="bars" aria-label={t.ledgerBarsAria}>
           {days.map((day) => {
             const isToday = day.date === snapshot.today;
             return (
@@ -410,11 +397,11 @@ function LedgerPanel({
                 <div className="bar-plot">
                   <div
                     className="bar"
-                    title={`${day.date} 专注 ${day.focusMinutes} 分钟 · 抵御 ${day.impulseResistedCount} 次`}
+                    title={t.ledgerBarTitle(day.date, day.focusMinutes, day.impulseResistedCount)}
                     style={{ height: `${Math.max(4, Math.round((day.focusMinutes / max) * 86))}px` }}
                   />
                 </div>
-                <span className="bar-label">{barDateLabel(day.date, snapshot.today)}</span>
+                <span className="bar-label">{barDateLabel(day.date, snapshot.today, t)}</span>
               </div>
             );
           })}
@@ -423,13 +410,13 @@ function LedgerPanel({
 
       <div className="wire">
         <div className="row-line">
-          <span>本周专注战报</span>
+          <span>{t.ledgerWeeklyShare}</span>
           <button type="button" className="linkish" onClick={copyWeeklyReport}>
-            {reportCopied ? "已复制战报" : "复制分享战报"}
+            {reportCopied ? t.ledgerCopiedShare : t.ledgerCopyShare}
           </button>
         </div>
         <div className="row-line">
-          <span>JSON · CSV 导出</span>
+          <span>{t.ledgerExportRow}</span>
           {pro ? (
             <span>
               <button
@@ -458,7 +445,7 @@ function LedgerPanel({
             </span>
           ) : (
             <button type="button" className="linkish" onClick={onUpgrade}>
-              解锁 Pro 终身账本
+              {t.ledgerUnlockPro}
             </button>
           )}
         </div>
@@ -467,7 +454,7 @@ function LedgerPanel({
   );
 }
 
-function formatScheduleDuration(start: string, end: string): string {
+function formatScheduleDuration(start: string, end: string, t: OptionsCopy): string {
   const [sh, sm] = start.split(":").map(Number);
   const [eh, em] = end.split(":").map(Number);
   if (
@@ -488,11 +475,21 @@ function formatScheduleDuration(start: string, end: string): string {
   const diff = overnight ? 24 * 60 - startMin + endMin : endMin - startMin;
   const hours = Math.floor(diff / 60);
   const mins = diff % 60;
-  const span = mins === 0 ? `${hours} 小时` : `${hours}h ${mins}m`;
-  return overnight ? `跨夜 ${span}` : span;
+  const span = mins === 0 ? t.scheduleDurationHour(hours) : `${hours}h ${mins}m`;
+  return overnight ? t.scheduleDurationOvernight(span) : span;
 }
 
-function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+function SchedulePanel({
+  snapshot,
+  dispatch,
+  locale,
+  t,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  locale: CopyLocale;
+  t: OptionsCopy;
+}) {
   const pro = localPro(snapshot.license.tier);
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
   const [start, setStart] = useState("09:30");
@@ -525,34 +522,34 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
   }
 
   const schedules = snapshot.focus.lock.schedules;
-  const durationText = formatScheduleDuration(start, end);
+  const durationText = formatScheduleDuration(start, end, t);
 
   return (
-    <section aria-label="专注排期">
+    <section aria-label={t.scheduleAria}>
       <div className="panel-header">
-        <h1 className="panel-title">专注排期</h1>
-        <p className="panel-desc">设置每日固定专注时间段，到点自动锁止干扰站点；排期生效期间禁止临时修改。</p>
+        <h1 className="panel-title">{t.scheduleTitle}</h1>
+        <p className="panel-desc">{t.scheduleDesc}</p>
       </div>
-      {!pro ? <p className="lede">免费版不支持周期排期，单次专注锁最长 60 分钟。</p> : null}
+      {!pro ? <p className="lede">{t.scheduleFreeNote}</p> : null}
 
       {pro && schedules.length === 0 ? (
         <div className="schedule-empty">
-          <p className="subline">还没有排期。选一个快捷预设，或下方自定义星期与时间段。</p>
+          <p className="subline">{t.scheduleEmptyHint}</p>
           <div className="chip-row" style={{ marginTop: 10 }}>
             <button type="button" className="chip" onClick={() => applyPreset([1, 2, 3, 4, 5], "09:30", "12:00")}>
-              工作日 09:30–12:00
+              {t.schedulePresetWorkday}
             </button>
             <button type="button" className="chip" onClick={() => applyPreset([0, 1, 2, 3, 4, 5, 6], "23:00", "06:00")}>
-              每晚 23:00–06:00
+              {t.schedulePresetNight}
             </button>
           </div>
         </div>
       ) : null}
 
       <div className="schedule-composer">
-        <span className="composer-label">重复星期</span>
+        <span className="composer-label">{t.scheduleRepeatDays}</span>
         <div className="weekday-strip">
-          {WEEKDAYS.map((day) => (
+          {t.scheduleWeekdays.map((day) => (
             <button
               key={day.id}
               type="button"
@@ -572,7 +569,7 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
 
         <div className="time-range-grid">
           <label className="time-box">
-            <span className="time-box-label">开始时间</span>
+            <span className="time-box-label">{t.scheduleStartLabel}</span>
             <input
               className="time-field mono"
               type="time"
@@ -585,7 +582,7 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
             →
           </span>
           <label className="time-box">
-            <span className="time-box-label">结束时间</span>
+            <span className="time-box-label">{t.scheduleEndLabel}</span>
             <input
               className="time-field mono"
               type="time"
@@ -596,11 +593,11 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
           </label>
           {durationText ? <span className="duration-pill mono">{durationText}</span> : null}
           <button type="button" className="btn-primary" disabled={!pro} onClick={() => void submitSchedule()}>
-            {editingId ? "保存修改" : "添加排期"}
+            {editingId ? t.scheduleSaveEdit : t.scheduleAdd}
           </button>
           {editingId ? (
             <button type="button" className="ghost" onClick={() => setEditingId(null)}>
-              取消编辑
+              {t.scheduleCancelEdit}
             </button>
           ) : null}
         </div>
@@ -624,9 +621,9 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
                             : "var(--aegis-text-secondary)",
                       }}
                     />
-                    <strong className="schedule-days">{scheduleWeekdayLabel(schedule.weekdays)}</strong>
+                    <strong className="schedule-days">{scheduleWeekdayLabel(schedule.weekdays, locale)}</strong>
                     <span className={active ? "schedule-badge is-active" : "schedule-badge"}>
-                      {active ? "生效中" : schedule.enabled ? "已启用" : "已停用"}
+                      {active ? t.scheduleActiveTag : schedule.enabled ? t.scheduleEnabledTag : t.scheduleDisabledTag}
                     </span>
                   </div>
                   <p className="schedule-time mono">
@@ -637,6 +634,7 @@ function SchedulePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispa
                   schedule={schedule}
                   active={active}
                   pro={pro}
+                  t={t}
                   dispatch={dispatch}
                   onEdit={() => {
                     setEditingId(schedule.id);
@@ -658,12 +656,14 @@ function ScheduleRowActions({
   schedule,
   active,
   pro,
+  t,
   dispatch,
   onEdit,
 }: {
   schedule: FocusSchedule;
   active: boolean;
   pro: boolean;
+  t: OptionsCopy;
   dispatch: OptionsProps["dispatch"];
   onEdit: () => void;
 }) {
@@ -672,7 +672,7 @@ function ScheduleRowActions({
     <span className="schedule-actions">
       <ExscindToggle
         pressed={schedule.enabled}
-        label={`启用排期 ${schedule.id}`}
+        label={t.scheduleToggleAria(schedule.id)}
         disabled={locked}
         onChange={(enabled) => {
           void dispatch({
@@ -682,7 +682,7 @@ function ScheduleRowActions({
         }}
       />
       <button type="button" className="action-btn" disabled={locked} onClick={onEdit}>
-        编辑
+        {t.scheduleEdit}
       </button>
       <button
         type="button"
@@ -690,13 +690,21 @@ function ScheduleRowActions({
         disabled={locked}
         onClick={() => void dispatch({ type: "delete-schedule", scheduleId: schedule.id })}
       >
-        删除
+        {t.scheduleDelete}
       </button>
     </span>
   );
 }
 
-function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+function IntentPanel({
+  snapshot,
+  dispatch,
+  t,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  t: OptionsCopy;
+}) {
   const [consent, setConsent] = useState(snapshot.settings.byokConsent);
   const [provider, setProvider] = useState<ByokProvider>(snapshot.settings.byokProvider);
   const [endpoint, setEndpoint] = useState(() => {
@@ -724,7 +732,7 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
       apiKey,
       provider,
     });
-    if (!result.error) setSavedTip("已保存");
+    if (!result.error) setSavedTip(t.intentSavedTip);
     setTestNote("");
   }
 
@@ -748,22 +756,22 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
 
   return (
     <section>
-      <h1>意图防火墙</h1>
+      <h1>{t.intentTitle}</h1>
       <div className="row-line">
         <div>
-          <strong>L1 本地引擎</strong>
-          <p className="subline">默认开启，0ms。URL、标题与首屏摘要留在这台设备上。</p>
+          <strong>{t.intentL1Title}</strong>
+          <p className="subline">{t.intentL1Desc}</p>
         </div>
-        <span className="badge">已启用</span>
+        <span className="badge">{t.intentL1Badge}</span>
       </div>
       <div className="row-line">
         <div>
-          <strong>L2 远程 BYOK / 本地 Ollama</strong>
-          <p className="subline">默认关闭。远程端点只在 L1 无法直接判定时调用。</p>
+          <strong>{t.intentL2Title}</strong>
+          <p className="subline">{t.intentL2Desc}</p>
         </div>
         <ExscindToggle
           pressed={snapshot.settings.byokEnabled}
-          label="远程 BYOK"
+          label={t.intentL2Aria}
           onChange={(enabled) => {
             const activeProvider = provider === "off" ? "openai" : provider;
             void dispatch({
@@ -779,18 +787,16 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
       </div>
       {localOllama ? (
         <p className="subline" style={{ marginTop: 12 }}>
-          本地运行，内容不离开这台电脑。
+          {t.intentOllamaNote}
         </p>
       ) : (
         <label className="check">
           <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-          <span>
-            我确认外发字段只包括当前专注目标、去除查询参数的域名与路径、标题、meta description，以及不超过 500 字的首屏纯文本。不发送 Cookie、URL 参数、表单、历史或完整 HTML。
-          </span>
+          <span>{t.intentConsentText}</span>
         </label>
       )}
       <label className="block">
-        端点
+        {t.intentProviderLabel}
         <select
           className="field"
           value={provider}
@@ -803,23 +809,23 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
             if (next === "ollama") setConsent(false);
           }}
         >
-          <option value="off">关闭</option>
-          <option value="openai">OpenAI 兼容</option>
-          <option value="deepseek">DeepSeek</option>
-          <option value="ollama">本地 Ollama</option>
+          <option value="off">{t.intentProviderOff}</option>
+          <option value="openai">{t.intentProviderOpenai}</option>
+          <option value="deepseek">{t.intentProviderDeepseek}</option>
+          <option value="ollama">{t.intentProviderOllama}</option>
         </select>
       </label>
       <label className="block">
-        地址
+        {t.intentEndpointLabel}
         <input className="field" value={endpoint} onChange={(event) => setEndpoint(event.target.value)} placeholder="https://api.example.com/v1/chat/completions" />
       </label>
       <label className="block">
-        密钥
+        {t.intentKeyLabel}
         <input className="field" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} autoComplete="off" />
       </label>
       <div className="intent-row" style={{ marginTop: 16 }}>
         <button type="button" className="btn-line" onClick={() => void saveByok()}>
-          保存边界
+          {t.intentSaveBtn}
         </button>
         <button
           type="button"
@@ -827,7 +833,7 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
           disabled={provider === "off"}
           onClick={() => void runTest()}
         >
-          测试连接
+          {t.intentTestBtn}
         </button>
       </div>
       {savedTip ? <p className="sage hint-banner">{savedTip}</p> : null}
@@ -836,46 +842,71 @@ function IntentPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatc
   );
 }
 
-function LicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+function LicensePanel({
+  snapshot,
+  dispatch,
+  locale,
+  t,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  locale: CopyLocale;
+  t: OptionsCopy;
+}) {
   const site = webBaseUrl();
   if (isPublicBeta()) {
     return (
       <section>
-        <h1>授权与设备</h1>
-        <p className="lede">{PUBLIC_BETA_LABEL_ZH}</p>
-        <p className="subline">{PUBLIC_BETA_LABEL_EN}</p>
-        <p className="lede">当前全部本地能力均可免费使用。周期排期、无限次 L1、BYOK、终身账本和导出留在这台设备上。</p>
+        <h1>{t.licenseTitle}</h1>
+        {locale === "zh-CN" ? (
+          <>
+            <p className="lede">{PUBLIC_BETA_LABEL_ZH}</p>
+            <p className="subline">{PUBLIC_BETA_LABEL_EN}</p>
+          </>
+        ) : (
+          <p className="lede">{PUBLIC_BETA_LABEL_EN}</p>
+        )}
+        <p className="lede">{t.licenseBetaBody}</p>
         {site.length > 0 ? (
           <p style={{ marginTop: 16 }}>
             <a className="linkish" href={`${site}/#pricing`} target="_blank" rel="noreferrer">
-              查看 Pro 早鸟买断与年付方案 →
+              {t.licenseBetaPricingLink}
             </a>
           </p>
         ) : null}
       </section>
     );
   }
-  return <PaidLicensePanel snapshot={snapshot} dispatch={dispatch} />;
+  return <PaidLicensePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} />;
 }
 
-function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+function PaidLicensePanel({
+  snapshot,
+  dispatch,
+  locale,
+  t,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  locale: CopyLocale;
+  t: OptionsCopy;
+}) {
   const [region, setRegion] = useState<LicenseRegion>(snapshot.license.region);
   const [code, setCode] = useState("");
-  const tierLabel =
-    snapshot.license.tier === "pro_ai" ? "Pro AI" : snapshot.license.tier === "pro" ? "Pro" : "免费版";
+  const tierLabel = t.licenseTierName(snapshot.license.tier);
   return (
     <section>
-      <h1>授权与设备</h1>
+      <h1>{t.licenseTitle}</h1>
       <div className="durations">
         <button type="button" className="chip" aria-pressed={region === "cn"} onClick={() => setRegion("cn")}>
-          中国大陆
+          {t.licenseRegionCn}
         </button>
         <button type="button" className="chip" aria-pressed={region === "global"} onClick={() => setRegion("global")}>
-          Global
+          {t.licenseRegionGlobal}
         </button>
       </div>
       <label className="block">
-        激活码
+        {t.licenseCodeLabel}
         <input className="field" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" />
       </label>
       <button
@@ -884,32 +915,32 @@ function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; di
         style={{ width: "auto", marginTop: 16, padding: "0 18px" }}
         onClick={() => void dispatch({ type: "activate-license", code, region })}
       >
-        激活
+        {t.licenseActivateBtn}
       </button>
       <div className="metrics" style={{ marginTop: 20 }}>
         <div className="metric">
-          <span>当前授权层级</span>
+          <span>{t.licenseTierHeading}</span>
           <strong style={{ fontSize: 22 }}>{tierLabel}</strong>
         </div>
         <div className="metric">
-          <span>已绑定设备</span>
+          <span>{t.licenseDevicesHeading}</span>
           <strong className="mono">{snapshot.license.devices.length} / 3</strong>
         </div>
         <div className="metric">
-          <span>30 天可解绑</span>
+          <span>{t.licenseUnbindsHeading}</span>
           <strong className="mono">{snapshot.license.unbindsRemaining}</strong>
         </div>
       </div>
       {isProTier(snapshot.license.tier) ? (
         <p style={{ marginTop: 16 }}>
-          <span className="badge">Pro+ 终身 5 折资格（$14.5/年）</span>
+          <span className="badge">{t.licenseProPlusTag}</span>
         </p>
       ) : null}
       <div style={{ marginTop: 8 }}>
         {snapshot.license.devices.map((device) => (
           <div key={`${device.deviceId}:${device.label}:${device.lastActiveDate}`} className="row-line">
             <span>
-              {device.label}
+              {deviceDisplayLabel(device.label, locale)}
               <span className="subline"> {device.lastActiveDate}</span>
             </span>
             <button
@@ -918,7 +949,7 @@ function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; di
               disabled={device.current || device.deviceId.length === 0 || snapshot.license.unbindsRemaining <= 0}
               onClick={() => void dispatch({ type: "unbind-device", deviceId: device.deviceId })}
             >
-              {device.current ? "本机" : "解绑旧设备"}
+              {device.current ? t.licenseCurrentDevice : t.licenseUnbindBtn}
             </button>
           </div>
         ))}
@@ -928,26 +959,34 @@ function PaidLicensePanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; di
   );
 }
 
-function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispatch: OptionsProps["dispatch"] }) {
+function PrivacyPanel({
+  snapshot,
+  dispatch,
+  t,
+}: {
+  snapshot: PublicSnapshot;
+  dispatch: OptionsProps["dispatch"];
+  t: OptionsCopy;
+}) {
   const pro = localPro(snapshot.license.tier);
   const site = webBaseUrl();
+  const localePref: LocalePreference = snapshot.settings.locale ?? "auto";
   return (
     <section>
-      <h1>隐私边界</h1>
-      <p className="lede">浏览记录、专注目标与 50/150 字原文默认不离开这台设备。下面只列出可以主动打开的联网口。</p>
+      <h1>{t.privacyTitle}</h1>
+      <p className="lede">{t.privacyLead}</p>
       {site.length > 0 ? (
         <p className="subline">
-          <a href={`${site}/privacy`}>零上传隐私说明</a>
+          <a href={`${site}/privacy`}>{t.privacyDocLink}</a>
         </p>
       ) : null}
       <div className="wire">
-        <p>只读规则 JSON，不携带浏览或行为数据。</p>
-        <p>临时暂停反馈默认关闭，勾选后只发送域名、页面类型、规则编号、版本、temp_pause 与 dayBucket。</p>
-        <p>远程 BYOK 默认关闭，请求体经过脱敏。本地 Ollama 按本地处理。</p>
-        <p>Pro+ 同步只在端到端加密初始化之后传输规则、排期与按日汇总，不传原文。</p>
+        {t.privacyWires.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
       </div>
       <div className="card-row" style={{ marginTop: 20 }}>
-        <p style={{ margin: 0 }}>全网净化（Pro，可选主机权限）</p>
+        <p style={{ margin: 0 }}>{t.privacyAllSitesLabel}</p>
         <button
           type="button"
           className="btn-line"
@@ -959,11 +998,11 @@ function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
             });
           }}
         >
-          {snapshot.settings.allSitesOptIn ? "已选择" : "启用可选权限"}
+          {snapshot.settings.allSitesOptIn ? t.privacyAllSitesDone : t.privacyAllSitesEnable}
         </button>
       </div>
       <div className="card-row" style={{ marginTop: 16 }}>
-        <p style={{ margin: 0 }}>主题</p>
+        <p style={{ margin: 0 }}>{t.privacyThemeLabel}</p>
         <span className="durations" style={{ margin: 0 }}>
           {(["auto", "light", "dark"] as const).map((mode) => (
             <button
@@ -973,17 +1012,34 @@ function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
               aria-pressed={snapshot.settings.themeMode === mode}
               onClick={() => void dispatch({ type: "set-theme", themeMode: mode })}
             >
-              {mode === "auto" ? "自动" : mode === "light" ? "日间" : "夜间"}
+              {t.privacyThemeModes[mode]}
+            </button>
+          ))}
+        </span>
+      </div>
+      <div className="card-row" style={{ marginTop: 16 }}>
+        <p style={{ margin: 0 }}>{t.privacyLanguageLabel}</p>
+        <span className="durations" style={{ margin: 0 }}>
+          {(["auto", "zh-CN", "en-US"] as const).map((pref) => (
+            <button
+              key={pref}
+              type="button"
+              className="chip"
+              data-locale-control={pref === "zh-CN" ? "true" : undefined}
+              aria-pressed={localePref === pref}
+              onClick={() => void dispatch({ type: "set-locale", locale: pref })}
+            >
+              {t.privacyLanguageOptions[pref]}
             </button>
           ))}
         </span>
       </div>
       {!isPublicBeta() ? (
         <div className="card-row" style={{ marginTop: 16 }}>
-          <p style={{ margin: 0 }}>Pro+ 端到端同步</p>
+          <p style={{ margin: 0 }}>{t.privacySyncLabel}</p>
           <ExscindToggle
             pressed={snapshot.license.proPlusSyncEnabled}
-            label="Pro+ 同步"
+            label={t.privacySyncAria}
             onChange={(enabled) => void dispatch({ type: "set-sync", enabled })}
           />
         </div>
@@ -992,54 +1048,27 @@ function PrivacyPanel({ snapshot, dispatch }: { snapshot: PublicSnapshot; dispat
   );
 }
 
-const GUIDE_CARDS = [
-  {
-    id: "purify",
-    title: "1. 六站首帧净化与 15 分钟安全阀",
-    desc: "已预设覆盖 B 站、YouTube、知乎、X、小红书与抖音：隐藏瀑布流与热榜，保留搜索框与关注入口。需要临时看原页面时，点弹窗底部的「暂停 15 分钟」或静默卡片按钮即可自动恢复。",
-    target: "sites" as const,
-    cta: "前往站点与场景细调",
-  },
-  {
-    id: "douyin",
-    title: "2. 抖音整屏静默 & 防滑切",
-    desc: "抖音保留顶部搜索与左侧「关注」「朋友」「我的」，整屏静默并隐藏精选/推荐/AI抖音/短剧/小游戏/下载APP；在关注、朋友、视频与直播间禁止滚轮及方向键翻页，评论与弹幕列表仍可独立滚动。",
-    target: "sites" as const,
-    cta: "查看抖音场景开关",
-  },
-  {
-    id: "lock",
-    title: "3. 专注锁、排期与冷静期",
-    desc: "在工具栏弹窗一键开启 25/45/60 分钟专注锁，或在排期面板设置工作日/深夜自动锁定。提前解锁需亲手写完 50/150 字反思并经历 60 秒前台冷静期（切走窗口会暂停计时）。",
-    target: "schedule" as const,
-    cta: "配置专注排期",
-  },
-  {
-    id: "intent",
-    title: "4. 意图防火墙与本地注意力账本",
-    desc: "上网前在弹窗写明任务目标，偏离到娱乐内容时会收到温和提醒；所有专注时长、拦截次数与反思仅存于本地，可在账本导出 JSON/CSV 或复制本周战报。",
-    target: "intent" as const,
-    cta: "设置意图边界",
-  },
-] as const;
-
-function GuidePanel({ onOpen }: { onOpen: (section: SectionId) => void }) {
+function GuidePanel({
+  onOpen,
+  t,
+}: {
+  onOpen: (section: SectionId) => void;
+  t: OptionsCopy;
+}) {
   const onboardingUrl =
     typeof chrome !== "undefined" && chrome.runtime?.getURL
       ? chrome.runtime.getURL("onboarding.html")
       : "onboarding.html";
 
   return (
-    <section aria-label="新手指南">
+    <section aria-label={t.guideAria}>
       <div className="panel-header">
-        <h1 className="panel-title">新人使用指南</h1>
-        <p className="panel-desc">
-          3 分钟摸清 Exscind 剔刃的核心用法：不封死网站，只把算法噪音移出视野，同时用温和摩擦护住你的注意力。
-        </p>
+        <h1 className="panel-title">{t.guideTitle}</h1>
+        <p className="panel-desc">{t.guideDesc}</p>
       </div>
 
       <div className="scene-grid" style={{ marginTop: 16 }}>
-        {GUIDE_CARDS.map((card) => (
+        {t.guideCards.map((card) => (
           <div key={card.id} className="scene-card" style={{ alignItems: "flex-start", flexDirection: "column", gap: 12 }}>
             <div className="scene-meta">
               <span className="scene-name">{card.title}</span>
@@ -1057,22 +1086,20 @@ function GuidePanel({ onOpen }: { onOpen: (section: SectionId) => void }) {
       <div className="card" style={{ marginTop: 16 }}>
         <div className="card-head">
           <div className="card-title-group">
-            <span className="card-kicker">ONBOARDING & DOCS</span>
-            <h2 className="card-title">推荐起步清单 & 快速入口</h2>
-            <p className="muted">
-              首次建议在浏览器扩展「详情」打开「允许在无痕模式下运行」并固定工具栏图标；也可以随时重看引导或前往官网沙盒与文档。
-            </p>
+            <span className="card-kicker">{t.guideChecklistKicker}</span>
+            <h2 className="card-title">{t.guideChecklistTitle}</h2>
+            <p className="muted">{t.guideChecklistDesc}</p>
           </div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
           <button type="button" className="btn-line" onClick={() => onOpen("ledger")}>
-            查看注意力账本
+            {t.guideOpenLedger}
           </button>
           <a className="btn-line" href={onboardingUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-            重新查看 3 步安装引导
+            {t.guideOpenOnboarding}
           </a>
           <a className="btn-line" href={officialSiteUrl()} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-            访问 Exscind 官网
+            {t.guideOpenSite}
           </a>
         </div>
       </div>
@@ -1107,7 +1134,7 @@ function initialFeedbackContext(): { site: FeedbackSite; route: string } {
   }
 }
 
-function FeedbackPanel() {
+function FeedbackPanel({ t }: { t: OptionsCopy }) {
   const initial = useMemo(initialFeedbackContext, []);
   const [kind, setKind] = useState<FeedbackKind>("leak");
   const [site, setSite] = useState<FeedbackSite>(initial.site);
@@ -1133,7 +1160,7 @@ function FeedbackPanel() {
   async function submitFeedback(event: React.FormEvent) {
     event.preventDefault();
     if (previewPayload.message.length < 2) {
-      setStatus({ type: "err", text: "请至少填写 2 个字的简要描述。" });
+      setStatus({ type: "err", text: t.feedbackMinLenErr });
       return;
     }
     setBusy(true);
@@ -1149,47 +1176,45 @@ function FeedbackPanel() {
         | null;
       if (response.ok && body?.ok && body.id) {
         setMessage("");
-        setStatus({ type: "ok", text: `已收到，反馈编号 ${body.id}` });
+        setStatus({ type: "ok", text: t.feedbackSentOk(body.id) });
       } else if (response.status === 429 || body?.errorCode === "RATE_LIMITED") {
-        setStatus({ type: "err", text: "提交过于频繁，请 1 小时后再试或前往 GitHub 提交截图。" });
+        setStatus({ type: "err", text: t.feedbackRateLimited });
       } else {
-        setStatus({ type: "err", text: "暂时未能送达反馈服务，请稍后重试或附截图提交 GitHub Issue。" });
+        setStatus({ type: "err", text: t.feedbackServiceErr });
       }
     } catch {
-      setStatus({ type: "err", text: "网络不可用或服务未响应，请稍后重试或通过 GitHub 提交。" });
+      setStatus({ type: "err", text: t.feedbackNetErr });
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section aria-label="体验反馈">
+    <section aria-label={t.feedbackAria}>
       <div className="panel-header">
-        <h1 className="panel-title">5 秒脱敏体验反馈</h1>
-        <p className="panel-desc">
-          遇到推荐/广告漏网、正常按钮被误藏或有体验建议，直接在这里提交；不附带 Cookie、完整网址或账号身份。
-        </p>
+        <h1 className="panel-title">{t.feedbackTitle}</h1>
+        <p className="panel-desc">{t.feedbackDesc}</p>
       </div>
 
       <form className="card" style={{ marginTop: 16 }} onSubmit={(e) => void submitFeedback(e)}>
         <div className="scene-grid">
           <label className="field-block">
-            <span className="field-label">问题类型</span>
+            <span className="field-label">{t.feedbackKindLabel}</span>
             <select
-              aria-label="问题类型"
+              aria-label={t.feedbackKindAria}
               className="field"
               value={kind}
               onChange={(e) => setKind(e.target.value as FeedbackKind)}
             >
-              <option value="leak">漏网：仍有推荐 / 广告 / 翻页</option>
-              <option value="false_positive">误杀：正常功能被隐藏</option>
-              <option value="ux_suggestion">体验建议</option>
+              <option value="leak">{t.feedbackKinds.leak}</option>
+              <option value="false_positive">{t.feedbackKinds.false_positive}</option>
+              <option value="ux_suggestion">{t.feedbackKinds.ux_suggestion}</option>
             </select>
           </label>
           <label className="field-block">
-            <span className="field-label">所属平台</span>
+            <span className="field-label">{t.feedbackSiteLabel}</span>
             <select
-              aria-label="所属平台"
+              aria-label={t.feedbackSiteAria}
               className="field"
               value={site}
               onChange={(e) => {
@@ -1200,18 +1225,18 @@ function FeedbackPanel() {
             >
               {presetSiteOrder.map((id) => (
                 <option key={id} value={id}>
-                  {SITE_LABELS[id].name}
+                  {t.siteLabels[id].name}
                 </option>
               ))}
-              <option value="other">其他平台 / 扩展自身</option>
+              <option value="other">{t.feedbackSiteOther}</option>
             </select>
           </label>
         </div>
 
         <label className="field-block" style={{ marginTop: 12 }}>
-          <span className="field-label">页面路由标识（不含 URL 参数）</span>
+          <span className="field-label">{t.feedbackRouteLabel}</span>
           <input
-            aria-label="页面路由标识"
+            aria-label={t.feedbackRouteAria}
             className="field mono"
             value={route}
             maxLength={80}
@@ -1220,13 +1245,13 @@ function FeedbackPanel() {
         </label>
 
         <label className="field-block" style={{ marginTop: 12 }}>
-          <span className="field-label">具体表现或建议（2–400 字）</span>
+          <span className="field-label">{t.feedbackMessageLabel}</span>
           <textarea
-            aria-label="具体表现或建议"
+            aria-label={t.feedbackMessageAria}
             className="field"
             rows={4}
             maxLength={400}
-            placeholder="例如：抖音左上角“短剧”按钮隐藏后留下空白灰块，或某页滚轮仍可切视频…"
+            placeholder={t.feedbackMessagePlaceholder}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
           />
@@ -1234,7 +1259,8 @@ function FeedbackPanel() {
 
         <div className="wire" style={{ marginTop: 12 }}>
           <p className="mono" style={{ margin: 0, fontSize: 12 }}>
-            将发送的脱敏字段：{JSON.stringify({ kind: previewPayload.kind, site: previewPayload.site, route: previewPayload.route, extensionVersion: extVersion })}
+            {t.feedbackPreviewPrefix}
+            {JSON.stringify({ kind: previewPayload.kind, site: previewPayload.site, route: previewPayload.route, extensionVersion: extVersion })}
           </p>
         </div>
 
@@ -1250,7 +1276,7 @@ function FeedbackPanel() {
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 14, alignItems: "center" }}>
           <button type="submit" className="btn-primary" style={{ width: "auto", padding: "0 18px" }} disabled={busy}>
-            {busy ? "发送中…" : "提交脱敏反馈"}
+            {busy ? t.feedbackBusy : t.feedbackSubmit}
           </button>
           <a
             className="btn-line"
@@ -1259,11 +1285,10 @@ function FeedbackPanel() {
             rel="noopener noreferrer"
             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
           >
-            需附截图？前往 GitHub 模板提交 →
+            {t.feedbackGithubLink}
           </a>
         </div>
       </form>
     </section>
   );
 }
-

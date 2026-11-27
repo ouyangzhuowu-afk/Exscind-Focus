@@ -1,13 +1,15 @@
-import { zhCN } from "@aegis/core";
+import { copyFor, type CopyLocale } from "@aegis/core";
 import { formatClock } from "../../shared/format";
 
 interface FocusRingProps {
   remainingMs: number;
   totalMs: number;
   paused: boolean;
+  locale?: CopyLocale;
 }
 
-export function FocusRing({ remainingMs, totalMs, paused }: FocusRingProps) {
+export function FocusRing({ remainingMs, totalMs, paused, locale = "zh-CN" }: FocusRingProps) {
+  const core = copyFor(locale);
   const size = 136;
   const stroke = 1.5;
   const radius = (size - stroke) / 2;
@@ -34,7 +36,7 @@ export function FocusRing({ remainingMs, totalMs, paused }: FocusRingProps) {
         </svg>
         <div className="ring-time mono">{formatClock(remainingMs)}</div>
       </div>
-      {paused ? <p className="ochre">{zhCN.unlock.focusPaused}</p> : null}
+      {paused ? <p className="ochre">{core.unlock.focusPaused}</p> : null}
     </div>
   );
 }

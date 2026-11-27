@@ -1,22 +1,26 @@
+import type { CopyLocale } from "@aegis/core";
 import { REPO_URL, type LandingCopy } from "../copy/landing";
 import { APP_VERSION_TAG, isPublicBeta } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 
 interface FooterProps {
   readonly copy: LandingCopy;
+  readonly locale?: CopyLocale;
   readonly onUnbind: () => void;
   readonly onFeedback?: () => void;
   readonly showUnbind?: boolean;
 }
 
-export function Footer({ copy, onUnbind, onFeedback, showUnbind = !isPublicBeta() }: FooterProps) {
+export function Footer({ copy, locale = "zh-CN", onUnbind, onFeedback, showUnbind = !isPublicBeta() }: FooterProps) {
   return (
     <footer className="bg-[#050506]">
       <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center justify-between gap-4 border-x border-white/[0.08] px-5 py-10 sm:px-8">
         <a href="/" className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-85">
           <BladeMark size={18} className="text-white" />
           <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND</span>
-          <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
+          {locale === "zh-CN" ? (
+            <span className="font-editorial text-[14px] italic text-zinc-500">剔刃</span>
+          ) : null}
           <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
             {APP_VERSION_TAG}
           </span>

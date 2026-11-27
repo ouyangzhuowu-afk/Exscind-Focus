@@ -45,16 +45,39 @@ for (const size of [16, 32, 48, 128]) {
   writeFileSync(resolve(icons, `icon${size}.png`), bladePng(size));
 }
 
+const LOCALES_EN = {
+  extName: { message: "Exscind" },
+  extShortName: { message: "Exscind" },
+  extDescription: {
+    message:
+      "Hide algorithmic feeds, trends & autoplay across 6 sites with zero flicker. Keep search, following & a calm focus lock.",
+  },
+};
+
+const LOCALES_ZH = {
+  extName: { message: "Exscind 剔刃" },
+  extShortName: { message: "Exscind" },
+  extDescription: {
+    message: "不封死网站，隐藏 6 大平台推荐流、热榜与连播，保留搜索与关注，搭配本地专注锁。",
+  },
+};
+
+mkdirSync(resolve(dist, "_locales/en"), { recursive: true });
+mkdirSync(resolve(dist, "_locales/zh_CN"), { recursive: true });
+writeFileSync(resolve(dist, "_locales/en/messages.json"), `${JSON.stringify(LOCALES_EN, null, 2)}\n`);
+writeFileSync(resolve(dist, "_locales/zh_CN/messages.json"), `${JSON.stringify(LOCALES_ZH, null, 2)}\n`);
+
 const hosts = [...PRESET_SITE_HOSTS];
 
 const manifest = {
   manifest_version: 3,
-  name: "Exscind 剔刃",
-  short_name: "Exscind",
-  version: "1.0.0",
-  description: "外科手术式剔除算法噪声，保留搜索与订阅。本地优先，首帧零闪烁。",
+  default_locale: "en",
+  name: "__MSG_extName__",
+  short_name: "__MSG_extShortName__",
+  version: "1.4.0",
+  description: "__MSG_extDescription__",
   action: {
-    default_title: "Exscind 剔刃",
+    default_title: "__MSG_extName__",
     default_popup: "popup.html",
     default_icon: {
       "16": "icons/icon16.png",

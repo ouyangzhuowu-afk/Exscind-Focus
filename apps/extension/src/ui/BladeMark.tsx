@@ -1,4 +1,6 @@
+import type { CopyLocale } from "@aegis/core";
 import { officialSiteUrl } from "../shared/endpoints";
+import { extensionCopyFor } from "../shared/i18n";
 
 export function BladeMark({ size = 18 }: { size?: number }) {
   return (
@@ -21,18 +23,19 @@ export function BladeMark({ size = 18 }: { size?: number }) {
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ locale = "zh-CN" }: { locale?: CopyLocale }) {
+  const copy = extensionCopyFor(locale).common;
   return (
     <a
       className="lockup lockup-link"
       href={officialSiteUrl()}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="访问 Exscind 剔刃官网"
+      aria-label={copy.wordmarkAria}
     >
       <BladeMark />
       <span className="lockup-name">EXSCIND</span>
-      <span className="lockup-cn">剔刃</span>
+      {copy.brandSub ? <span className="lockup-cn">{copy.brandSub}</span> : null}
     </a>
   );
 }

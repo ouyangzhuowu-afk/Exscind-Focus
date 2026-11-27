@@ -1,37 +1,64 @@
 import { useEffect, useState } from "react";
-import type { SiteId } from "@aegis/core";
-import { zhCN } from "@aegis/core";
+import type { CopyLocale, SiteId } from "@aegis/core";
+import { copyFor } from "@aegis/core";
+import { extensionCopyFor } from "../../shared/i18n";
+import { detectBrowserLocale } from "../../shared/locale";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 
-const SITES: readonly { id: SiteId; name: string; keeps: string }[] = [
-  { id: "bilibili", name: "B 站", keeps: "保留搜索与订阅" },
-  { id: "youtube", name: "YouTube", keeps: "保留搜索与订阅" },
-  { id: "zhihu", name: "知乎", keeps: "保留搜索与关注" },
-  { id: "x", name: "X", keeps: "保留搜索与正在关注" },
-  { id: "xiaohongshu", name: "小红书", keeps: "保留搜索与收藏" },
-  { id: "douyin", name: "抖音", keeps: "保留搜索与关注" },
-];
-
 interface OnboardingProps {
   incognito: boolean | null;
+  locale?: CopyLocale;
+  onLocaleChange?: (locale: CopyLocale) => void;
   onOpenIncognito: () => void;
   onFinish: (sites: SiteId[], tonight: boolean) => void;
 }
 
-export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: OnboardingProps) {
+export function OnboardingApp({
+  incognito,
+  locale: localeProp,
+  onLocaleChange,
+  onOpenIncognito,
+  onFinish,
+}: OnboardingProps) {
+  const [localLocale, setLocalLocale] = useState<CopyLocale>(() => detectBrowserLocale());
+  const locale = localeProp ?? localLocale;
+  const ext = extensionCopyFor(locale);
+  const t = ext.onboarding;
+  const core = copyFor(locale);
   const [step, setStep] = useState(1);
-  const [sites, setSites] = useState<SiteId[]>(SITES.map((site) => site.id));
+  const [sites, setSites] = useState<SiteId[]>(() => t.sites.map((site) => site.id));
   const [dailyHours, setDailyHours] = useState(2);
   const [previewOn, setPreviewOn] = useState(false);
   const [tonight, setTonight] = useState(false);
   const annualHours = dailyHours * 365;
   const annualDays = (annualHours / 24).toFixed(1);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.documentTitle;
+  }, [locale, t.documentTitle]);
+
   return (
     <main className="onboard">
       <div className="onboard-wrap">
-        <Wordmark />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <Wordmark locale={locale} />
+          <button
+            type="button"
+            className="icon-btn"
+            data-locale-control="true"
+            style={{ width: "auto", minWidth: 28, height: 26, padding: "0 8px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
+            aria-label={ext.common.switchToLocaleLabel}
+            onClick={() => {
+              const next: CopyLocale = locale === "zh-CN" ? "en-US" : "zh-CN";
+              setLocalLocale(next);
+              onLocaleChange?.(next);
+            }}
+          >
+            {ext.common.switchButtonText}
+          </button>
+        </div>
         <p className="step-code mono" style={{ marginTop: 28 }}>
           {String(step).padStart(2, "0")} / 03
         </p>
@@ -41,10 +68,10 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
         {step === 1 ? (
           <>
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
-              选择净化站点
+              {t.pickSitesHeading}
             </h1>
             <div className="site-list">
-              {SITES.map((site) => {
+              {t.sites.map((site) => {
                 const on = sites.includes(site.id);
                 return (
                   <button
@@ -68,7 +95,7 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
             </div>
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--aegis-border)" }}>
               <p className="subline" style={{ margin: "0 0 10px" }}>
-                每天大约被推荐流偷走多少小时？
+                {t.dailyHoursPrompt}
               </p>
               <div className="chip-row">
                 {([1, 2, 4, 6, 8] as const).map((hrs) => (
@@ -84,7 +111,7 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
                 ))}
               </div>
               <p className="subline mono" style={{ marginTop: 10 }}>
-                按此节奏，每年约被算法偷走 {annualHours} 小时（≈ {annualDays} 天）
+                {t.annualLostSummary(annualHours, annualDays)}
               </p>
             </div>
           </>
@@ -92,22 +119,22 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
         {step === 2 ? (
           <>
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
-              瞬间安静
+              {t.previewHeading}
             </h1>
             <div className="preview">
               <div className="card-row">
                 <p className="subline" style={{ margin: 0 }}>
-                  搜索与订阅保持可用
+                  {t.previewKeepText}
                 </p>
-                <ExscindToggle pressed={previewOn} label="预览剔刃净化" onChange={setPreviewOn} />
+                <ExscindToggle pressed={previewOn} label={t.previewToggleAria} onChange={setPreviewOn} />
               </div>
               <div className="noise-row" style={{ marginTop: 16 }}>
-                {["推荐", "热搜", "连播"].map((label) => (
+                {t.previewChips.map((label) => (
                   <div key={label} className={previewOn ? "noise is-gone" : "noise"} aria-hidden="true" />
                 ))}
               </div>
               <p className="quiet-line mono">
-                {previewOn ? "搜索框与你的订阅都在，其余噪声已移出视野。" : "算法噪声仍在视野里。"}
+                {previewOn ? t.previewOnLine : t.previewOffLine}
               </p>
             </div>
           </>
@@ -115,22 +142,22 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
         {step === 3 ? (
           <>
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
-              无痕保护与今晚专注锁
+              {t.step3Heading}
             </h1>
             <div className={incognito ? "incognito" : "incognito warn"}>
               {incognito ? (
-                <span className="badge">{zhCN.onboarding.incognitoClosed}</span>
+                <span className="badge">{core.onboarding.incognitoClosed}</span>
               ) : (
                 <button type="button" className="btn-line" onClick={onOpenIncognito}>
-                  {zhCN.onboarding.incognitoAllow}
+                  {core.onboarding.incognitoAllow}
                 </button>
               )}
             </div>
             <div className="card-row" style={{ marginTop: 20 }}>
-              <p style={{ margin: 0, fontSize: 14 }}>{zhCN.onboarding.tonightLock}</p>
+              <p style={{ margin: 0, fontSize: 14 }}>{core.onboarding.tonightLock}</p>
               <ExscindToggle
                 pressed={tonight}
-                label={zhCN.onboarding.tonightLock}
+                label={core.onboarding.tonightLock}
                 onChange={setTonight}
               />
             </div>
@@ -143,15 +170,15 @@ export function OnboardingApp({ incognito, onOpenIncognito, onFinish }: Onboardi
             onClick={() => setStep((current) => Math.max(1, current - 1))}
             disabled={step === 1}
           >
-            上一步
+            {t.prevStep}
           </button>
           {step < 3 ? (
             <button type="button" className="btn-line" onClick={() => setStep((current) => current + 1)}>
-              继续
+              {t.nextStep}
             </button>
           ) : (
             <button type="button" className="btn-primary" style={{ width: "auto", padding: "0 18px" }} onClick={() => onFinish(sites, tonight)}>
-              完成
+              {t.finishStep}
             </button>
           )}
         </div>

@@ -1,4 +1,4 @@
-import type { PageRouteId, SiteId } from "@aegis/core";
+import type { CopyLocale, PageRouteId, SiteId } from "@aegis/core";
 import { classifyUrl, pagePath } from "@aegis/rules";
 import type { SceneCategory, SyncMirror } from "../shared/mirror";
 import { SCENE_CATEGORIES } from "../shared/mirror";
@@ -9,6 +9,7 @@ export interface NavigationPlan {
   route: PageRouteId | null;
   active: boolean;
   categories: readonly SceneCategory[];
+  locale?: CopyLocale | undefined;
 }
 
 export interface NavigationContext {
@@ -19,7 +20,14 @@ export interface NavigationContext {
 export function planNavigation(href: string, context: NavigationContext): NavigationPlan {
   const classified = classifyUrl(href);
   if (!classified) {
-    return { redirectUrl: null, site: null, route: null, active: false, categories: [] };
+    return {
+      redirectUrl: null,
+      site: null,
+      route: null,
+      active: false,
+      categories: [],
+      locale: context.mirror.locale,
+    };
   }
   let host = "";
   try {
@@ -46,6 +54,7 @@ export function planNavigation(href: string, context: NavigationContext): Naviga
     route: classified.route,
     active: purificationOn,
     categories: stored ?? SCENE_CATEGORIES,
+    locale: context.mirror.locale,
   };
 }
 
@@ -56,6 +65,8 @@ export function applyNavigationPlan(root: HTMLElement, plan: NavigationPlan): vo
   else delete root.dataset.aegisRoute;
   if (plan.active) root.dataset.aegisActive = "1";
   else delete root.dataset.aegisActive;
+  if (plan.locale) root.dataset.aegisLocale = plan.locale;
+  else delete root.dataset.aegisLocale;
   for (const category of SCENE_CATEGORIES) {
     const name = `data-aegis-cat-${category}`;
     if (plan.categories.includes(category)) root.setAttribute(name, "1");

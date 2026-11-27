@@ -26,6 +26,7 @@ import {
 } from "@aegis/core";
 import type { SyncMirror } from "./mirror";
 import { ALL_SITES, normalizeSiteCategories } from "./mirror";
+import { normalizeLocalePreference, resolveLocale, type LocalePreference } from "./locale";
 import { capabilityTier } from "./release";
 
 export type ThemeMode = "auto" | "light" | "dark";
@@ -39,6 +40,7 @@ export interface Settings {
   /** Per-site scene switches. Missing on older installs; readers fill every scene on. */
   siteCategories: Record<SiteId, readonly RuleCategory[]>;
   themeMode: ThemeMode;
+  locale?: LocalePreference;
   byokEnabled: boolean;
   byokConsent: boolean;
   byokEndpoint: string;
@@ -123,6 +125,7 @@ export function defaultSettings(): Settings {
     knownSites: [...ALL_SITES],
     siteCategories: normalizeSiteCategories(undefined),
     themeMode: "dark",
+    locale: "auto",
     byokEnabled: false,
     byokConsent: false,
     byokEndpoint: "",
@@ -252,6 +255,7 @@ export function normalizeSettings(settings: Settings): Settings {
   }
   return {
     ...settings,
+    locale: normalizeLocalePreference(settings.locale),
     enabledSites: ALL_SITES.filter((site) => enabledSet.has(site)),
     knownSites: [...ALL_SITES],
     siteCategories: normalizeSiteCategories(settings.siteCategories),
@@ -350,6 +354,7 @@ export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
         untilMs: pause.untilMs,
       })),
     degradedRoutes: Array.isArray(state.degradedRoutes) ? [...state.degradedRoutes] : [],
+    locale: resolveLocale(state.settings.locale),
   };
 }
 

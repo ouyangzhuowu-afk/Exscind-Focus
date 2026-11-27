@@ -9,7 +9,8 @@ const dist = path.join(root, "apps/extension/dist");
 const releaseDir = path.join(root, "release");
 const webDownloads = path.join(root, "apps/web/public/downloads");
 
-const STORE_ZIP = "exscind-store-v1.0.0.zip";
+const STORE_ZIP = "exscind-store-v1.4.0.zip";
+const STORE_LEGACY_ZIP = "exscind-store-v1.0.0.zip";
 const WEB_ZIP = "exscind-v1.0.0-beta.zip";
 const WEB_SHA = "exscind-v1.0.0-beta.sha256.txt";
 
@@ -20,6 +21,8 @@ function fail(message) {
 
 for (const req of [
   "manifest.json",
+  "_locales/en/messages.json",
+  "_locales/zh_CN/messages.json",
   "bootstrap.js",
   "purify.css",
   "background.js",
@@ -68,9 +71,11 @@ if (process.platform === "win32") {
 }
 
 const digest = createHash("sha256").update(readFileSync(storeZipPath)).digest("hex");
+copyFileSync(storeZipPath, path.join(releaseDir, STORE_LEGACY_ZIP));
 copyFileSync(storeZipPath, path.join(webDownloads, WEB_ZIP));
 writeFileSync(path.join(webDownloads, WEB_SHA), `${digest}  ${WEB_ZIP}\n`, "utf8");
 
 console.log(`package-store: wrote release/${STORE_ZIP} (${statSync(storeZipPath).size} bytes)`);
+console.log(`package-store: synced release/${STORE_LEGACY_ZIP}`);
 console.log(`package-store: synced apps/web/public/downloads/${WEB_ZIP}`);
 console.log(`package-store: sha256 ${digest}`);

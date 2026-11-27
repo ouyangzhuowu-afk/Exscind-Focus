@@ -1,68 +1,73 @@
-# Exscind 剔刃 — Edge / Chrome 商店上架与商业化变现清单
+# Exscind 上架材料包与审核清单（v1.4.0）
 
-## 1. 商店打包产物
-运行以下命令生成可直接上传至 **Microsoft Edge Add-ons** 与 **Chrome Web Store** 的纯净压缩包（根目录直出 `manifest.json`）：
+> 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
+
+## 打包命令与提审压缩包
 
 ```bash
 pnpm build && pnpm package:store
 ```
 
-输出文件：
-- `release/exscind-store-v1.0.0.zip`（用于上传 Edge / Chrome 商店后台）
-- `apps/web/public/downloads/exscind-v1.0.0-beta.zip`（同步刷新官网一键安装包与 `.sha256.txt`）
+- 商店提审上传包：`release/exscind-store-v1.4.0.zip`（根目录直接包含 `manifest.json` 与 `_locales/` 双语配置）
+- 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
+- 官网首页：`https://exscind.pages.dev/`
+- 隐私说明页：`https://exscind.pages.dev/privacy`
+- 技术支持与反馈：`https://github.com/ouyangzhuowu-afk/Exscind/issues`
 
 ---
 
-## 2. 商店提审文案（可直接复制粘贴）
+## 一、商店展示文案（用户可见，可直接复制）
 
-### 名称与一句话简介
-- **中文名称**：`Exscind 剔刃 — 信息流净化与注意力防御`
-- **英文名称**：`Exscind — Surgical Feed Purifier & Focus Lock`
-- **中文简介（≤132 字）**：`不封死网站，只做外科手术式去算法化。首帧 0ms 零闪烁屏蔽 B站/YouTube/知乎/X/小红书推荐流与热榜，保留搜索与订阅，配合高摩擦专注锁。`
-- **英文简介（≤132 chars）**：`Remove algorithmic feeds, trending rails & autoplay across 5 platforms with 0ms flicker. Keep search & subscriptions + high-friction focus lock.`
-- **分类**：Productivity（效率工具）
-- **单一用途说明（Single Purpose）**：`Purify algorithmic recommendation feeds on supported websites and enforce user-configured focus lock schedules locally in the browser.`
+### 中文商店页（简体中文）
 
-### 权限声明（Chrome Web Store / Edge 审核必填）
-- `storage`：在本地保存用户的平台净化开关、排期设置、专注锁状态与注意力账本（100% 本地存储，默认不上传）。
-- `alarms`：驱动专注锁倒计时与多时段排期自动启停。
-- `scripting`：仅在用户主动开启并授权“全网净化”或手动激活单页规则时注入局部隐藏样式。
-- `tabs`：识别当前标签页所属平台及路由类型，并在专注锁期间拦截干扰页面跳转至守护页。
-- `host_permissions`（B站 / YouTube / 知乎 / X / 小红书）：在 `document_start` 阶段注入声明式 CSS，实现首帧 0ms 零闪烁净化。
-- `optional_host_permissions`（`http://*/*`, `https://*/*`）：默认不申请；仅当用户主动点击启用全网自定义净化时请求授权。
+- **扩展名称**：`Exscind 剔刃 — 信息流净化与专注锁`
+- **一句话简介（≤132 字）**：`不封死网站，只清掉刷屏推荐。打开 B站 / 抖音 / 小红书 / YouTube / 知乎 / X 即刻直达搜索与关注，配套高摩擦专注锁。`
+- **商店详情描述**：
+  > 打开网页原本只想查一个教程或看关注的创作者，结果一抬头就刷掉两小时。
+  > **Exscind 剔刃** 不把网站一刀封死，而是帮你把首页瀑布流、热榜、短剧/小游戏娱乐入口和自动连播静默收起，只留下干净的搜索框、关注动态和收藏夹。
+  >
+  > **你能得到什么**
+  > - **六大平台开箱即用**：覆盖 B 站、YouTube、知乎、X、小红书、抖音。页面打开瞬间呈现纯净界面，抖音关注/朋友页还可锁住滚轮与快捷键翻页，不再失控往下滑。
+  > - **15 分钟临时放行**：真要逛一下原首页或放松 15 分钟？一键临时放行，到点自动恢复保护，不影响正常查资料。
+  > - **有分量的专注锁与排期**：工作或深夜时段自动锁定娱乐流。如果想提前解锁，需要先亲手写下 50/150 字理由并等待 60 秒冷静期，帮你挡住绝大多数一时冲动。
+  > - **完全留在本地**：不读账号 Cookie，不记录浏览历史，你的专注时长与拦截统计只保存在当前浏览器里。
 
----
+### 英文商店页（English）
 
-## 3. 盈利模式与收款上线步骤
-当前官网与扩展已内置 **Hybrid 三档混合锚定定价（免费 + Pro 年付 ¥29/$15 + Pro 早鸟买断 ¥59/$19）** 与 **每年流失时间 ROI 计算器**：
-
-1. **国内收款（微信 / 支付宝）**：在爱发电或发卡平台创建两个商品（`Pro 年付 ¥29` 与 `Pro 早鸟买断 ¥59`），开启自动发卡（授权码由 `apps/api` 签发）。
-2. **海外收款（Lemon Squeezy）**：创建 `Pro Annual ($15/yr)` 与 `Pro Early-Bird Lifetime ($19)` 两个 Checkout 链接，并在 `apps/api` 配置 Webhook 密钥。
-3. **环境变量启用直连结账**：在部署环境变量或 `.env.production` 中填入：
-   - `VITE_CHECKOUT_CN_ANNUAL_URL`
-   - `VITE_CHECKOUT_CN_LIFETIME_URL`
-   - `VITE_CHECKOUT_GLOBAL_ANNUAL_URL`
-   - `VITE_CHECKOUT_GLOBAL_LIFETIME_URL`
-4. **开放扩展端激活面板**：当后端 Workers（`apps/api`）与发卡链路就绪后，将 `VITE_RELEASE_MODE` 从 `public_beta` 切换为 `ga` 并重新构建，即可在扩展设置页开放授权码激活与 3 台设备自助解绑。
+- **Extension Name**: `Exscind — Surgical Feed Purifier & Focus Lock`
+- **Short Summary (≤132 chars)**: `Clear algorithmic feeds across 6 major platforms without blocking the whole site. Keep search & subscriptions + a calm focus lock.`
+- **Store Description**:
+  > Opened a site to look up one tutorial and lost two hours to the home feed?
+  > **Exscind** keeps the parts you actually need — Search, Subscriptions, Following, and Saved Notes — while quietly hiding algorithmic waterfalls, trending sidebars, short-drama/minigame tabs, and autoplay distractions.
+  >
+  > **What you get**
+  > - **6 Platforms Clean Out of the Box**: Works across Bilibili, YouTube, Zhihu, X, Xiaohongshu, and Douyin. On Douyin Following/Friends/Watch pages, vertical wheel & shortcut video switching is blocked while comments stay scrollable.
+  > - **15-Minute Pause Valve**: Need a quick look at the normal feed? Pause any page for 15 minutes in one click; protection resumes automatically afterward.
+  > - **Mindful Focus Lock & Schedules**: Lock distraction feeds during work blocks or late nights. Early unlocks require typing 50–150 characters of real reflection plus a 60-second active-tab cooldown to stop impulse browsing.
+  > - **Private on Your Device**: Zero browsing history tracking, zero cookie access. Your settings and focus stats stay locally inside your browser.
 
 ---
 
-## 4. 无营业执照 / 个人开发者收款方案（微信 / 支付宝 / 海外）
+## 二、商店后台审核表单（审核员专用，逐栏复制）
 
-没有个体户或公司经营主体时，切勿使用高风险“个人收款码挂机免签”通道（极易被风控冻结）。推荐以下合规路径：
+- **Category / 分类**：`Productivity`（效率工具）
+- **Single Purpose / 单一用途**：`Quietly hide algorithmic recommendation feeds across six supported social/video platforms and enforce user-configured local focus locks.`
+- **权限说明（Permission Justifications）**：
+  - `storage`: `Store user platform toggles, weekly focus schedules, and local focus session statistics inside browser extension storage.`
+  - `alarms`: `Schedule start/end transitions for user-configured focus blocks and automatic expiry of temporary 15-minute page pauses.`
+  - `scripting`: `Apply user-selected local hide styles dynamically when switching page routes or opt-in all-site rules.`
+  - `tabs`: `Detect active tab domain/route to update the popup badge and redirect locked tabs to the local cooldown guard page during an active focus lock.`
+  - `Host permissions (bilibili.com, youtube.com, zhihu.com, x.com / twitter.com, xiaohongshu.com, douyin.com)`: `Inject hide rules at document_start so recommendation feeds do not flash on initial page load across the six supported platforms.`
+  - `Optional host permissions (http://*/*, https://*/*)`: `Not requested on install; only requested when the user explicitly opts in to global site purification in Settings.`
+- **隐私合规声明（Privacy Practices）**：
+  - Does NOT collect browsing history, cookies, form inputs, personal identity, or payment details.
+  - Remote network requests only occur when the user explicitly submits the optional feedback form or configures their own BYOK AI endpoint in Settings.
+  - No remote executable code is loaded or evaluated (`eval` / `new Function` / remote scripts are absent).
 
-### 国内收款（微信支付 + 支付宝）
-1. **面包多（mianbaoduo.com）—— 个人即买即发卡密首选**
-   - **资质**：个人身份证实名即可开店，无需营业执照。
-   - **能力**：原生支持微信支付与支付宝，自带数字商品/卡密（授权码）自动发货，买完即吐激活码给用户。
-   - **接入**：把面包多商品页链接直接填入 `VITE_CHECKOUT_CN_ANNUAL_URL` 与 `VITE_CHECKOUT_CN_LIFETIME_URL`。
-2. **爱发电（afdian.net）—— 适合持续订阅与 Webhook 发码**
-   - **资质**：个人创作者即可注册，原生支持微信支付与支付宝。
-   - **能力**：支持用户赞赏/按年赞助，提供订单 Webhook，可对接 `apps/api` 自动生成并发放激活码。
-3. **微信小程序「虚拟支付」（微信官方合规红利）**
-   - **资质**：微信官方已向**个人主体小程序**开放工具/会员类虚拟支付能力（安卓端约 1% 技术服务费，个人月收款额度 10 万元内；iOS 需遵守苹果 IAP）。适合后续配套极简「剔刃卡密助手」小程序收款。
-4. **个人聚合助手（如：小金商户助手 / 简付等）**
-   - 支持个人身份接入微信/支付宝 API 与表单收集，但需确认其风控规则允许软件授权码类虚拟商品。
+---
 
-### 海外收款（全球信用卡 / PayPal / Apple Pay）
-- **Lemon Squeezy / Paddle / Creem（Merchant of Record 代销商模式）**：个人身份证即可注册开户，无需境外公司或美国营业执照，由平台代为处理全球 VAT 税务、发票与拒付，按比例结算回国内银行卡或收款账户。
+## 三、定价与收款配置速查
+
+- **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $6.9` ｜ Pro 年度 `¥59 / $19` ｜ 早鸟终身买断 `¥99 / $29`（3 台设备 · 公开测试期全部本地专业能力免费开放）。
+- **收款渠道**：国内推荐使用 **面包多（工具软件类，个人实名支持微信/支付宝自动发码）** 或爱发电；海外使用 Lemon Squeezy / Creem。
+- **构建切换**：部署阶段通过环境变量配置 `VITE_CHECKOUT_CN_ANNUAL_URL`、`VITE_CHECKOUT_CN_LIFETIME_URL`、`VITE_CHECKOUT_GLOBAL_ANNUAL_URL`、`VITE_CHECKOUT_GLOBAL_LIFETIME_URL`，并将 `VITE_RELEASE_MODE` 切换为 `ga` 即可开放激活。

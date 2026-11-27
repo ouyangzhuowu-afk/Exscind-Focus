@@ -6,6 +6,8 @@ import { classifyUrl } from "@aegis/rules";
 import type { CommandReply, ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { PERSIST_KEY, snapshotFromStored } from "../../shared/model";
+import { extensionCopyFor } from "../../shared/i18n";
+import { detectBrowserLocale, resolveLocale } from "../../shared/locale";
 import { Wordmark } from "../../ui/BladeMark";
 import { resolveTheme } from "../../ui/theme";
 import { PopupView } from "./PopupView";
@@ -35,6 +37,8 @@ export function PopupRoot() {
   const [tab, setTab] = useState<{ id: number; url: string }>({ id: -1, url: "" });
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [error, setError] = useState("");
+  const locale = snapshot ? resolveLocale(snapshot.settings.locale) : detectBrowserLocale();
+  const t = extensionCopyFor(locale);
 
   const loadSnapshot = useCallback(async () => {
     setLoadFailed(false);
@@ -68,6 +72,11 @@ export function PopupRoot() {
   }, [loadSnapshot]);
 
   useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.popup.documentTitle;
+  }, [locale, t.popup.documentTitle]);
+
+  useEffect(() => {
     if (!snapshot) return;
     const theme = resolveTheme(snapshot.settings.themeMode, nowMs, snapshot.focus.timeZone);
     const night = isNightProtection(zonedParts(nowMs, snapshot.focus.timeZone));
@@ -80,18 +89,16 @@ export function PopupRoot() {
     return (
       <div className="popup">
         <header className="topbar">
-          <Wordmark />
+          <Wordmark locale={locale} />
         </header>
         <section className="card">
-          <h2>{loadFailed ? "扩展后台暂时未响应" : "正在唤醒剔刃…"}</h2>
+          <h2>{loadFailed ? t.popup.failedTitle : t.popup.loadingTitle}</h2>
           <p className="muted">
-            {loadFailed
-              ? "后台服务刚刚休眠或尚未就绪，点击下方按钮即可重新连接。"
-              : "正在读取本地净化规则与专注状态，不经过任何远程服务器。"}
+            {loadFailed ? t.popup.failedBody : t.popup.loadingBody}
           </p>
           {loadFailed ? (
             <button type="button" className="btn-primary" onClick={() => void loadSnapshot()}>
-              重试
+              {t.common.retry}
             </button>
           ) : null}
         </section>
@@ -103,7 +110,7 @@ export function PopupRoot() {
     void send(command).then((reply) => {
       if (reply?.snapshot) setSnapshot(reply.snapshot);
       if (!reply) return;
-      setError(reply.ok ? "" : reply.error || "操作没有完成，请稍后再试。");
+      setError(reply.ok ? "" : reply.error || t.common.fallbackError);
     });
   }
 

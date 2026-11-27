@@ -21,7 +21,9 @@ export function Hero({ copy, locale, onOpenInstall }: HeroProps) {
         <CrosshairCorners />
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-4 font-mono text-[11px] tracking-[0.14em] text-zinc-500">
-          <span>EXSCIND · 剔刃 / SURGICAL ATTENTION ENGINE</span>
+          <span>
+            {isZh ? "EXSCIND · 剔刃 / SURGICAL ATTENTION ENGINE" : "EXSCIND / SURGICAL ATTENTION ENGINE"}
+          </span>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={`${REPO_URL}/releases/latest`}

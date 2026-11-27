@@ -1,21 +1,32 @@
 import { useRef, useState } from "react";
-import { previewEssay, zhCN } from "@aegis/core";
-import type { EssayTier } from "@aegis/core";
+import { copyFor, previewEssay } from "@aegis/core";
+import type { CopyLocale, EssayTier } from "@aegis/core";
+import { extensionCopyFor } from "../../shared/i18n";
 
 interface EssaySheetProps {
   tier: EssayTier;
+  locale?: CopyLocale;
   text: string;
   onText: (value: string) => void;
   onCooldown: () => void;
   onReturn: () => void;
 }
 
-export function EssaySheet({ tier, text, onText, onCooldown, onReturn }: EssaySheetProps) {
+export function EssaySheet({
+  tier,
+  locale = "zh-CN",
+  text,
+  onText,
+  onCooldown,
+  onReturn,
+}: EssaySheetProps) {
+  const core = copyFor(locale);
+  const t = extensionCopyFor(locale).guard;
   const preview = previewEssay(text, tier);
   const showHint =
-    preview.message !== undefined &&
+    !preview.accepted &&
     preview.effectiveCount >= preview.requiredCount &&
-    !preview.accepted;
+    (preview.message !== undefined || preview.repetitionRejected || preview.diversityRejected);
   const [toast, setToast] = useState(false);
   const timer = useRef(0);
 
@@ -30,7 +41,7 @@ export function EssaySheet({ tier, text, onText, onCooldown, onReturn }: EssaySh
     <div>
       <div className="paper">
         <textarea
-          aria-label="解锁原因"
+          aria-label={t.essayAria}
           value={text}
           onChange={(event) => onText(event.target.value)}
           onPaste={block}
@@ -43,20 +54,20 @@ export function EssaySheet({ tier, text, onText, onCooldown, onReturn }: EssaySh
         />
         <div className="paper-foot">
           <span className="paper-hints">
-            {toast ? <span>{zhCN.unlock.pasteBlocked}</span> : null}
-            {showHint ? <span className="ochre">{preview.message}</span> : null}
+            {toast ? <span>{core.unlock.pasteBlocked}</span> : null}
+            {showHint ? <span className="ochre">{core.unlock.duplicateHint}</span> : null}
           </span>
           <span className={preview.effectiveCount >= preview.requiredCount ? "mono sage paper-count" : "mono paper-count"}>
-            {zhCN.unlock.wordCount(preview.effectiveCount, preview.requiredCount)}
+            {core.unlock.wordCount(preview.effectiveCount, preview.requiredCount)}
           </span>
         </div>
       </div>
       <div className="actions">
         <button type="button" className="btn-primary" onClick={onReturn}>
-          {zhCN.unlock.backToFocus}
+          {core.unlock.backToFocus}
         </button>
         <button type="button" className="btn-line" disabled={!preview.accepted} onClick={onCooldown}>
-          {zhCN.unlock.enterCooldown}
+          {core.unlock.enterCooldown}
         </button>
       </div>
     </div>

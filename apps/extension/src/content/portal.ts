@@ -1,5 +1,7 @@
-import type { SiteId } from "@aegis/core";
+import type { CopyLocale, SiteId } from "@aegis/core";
 import { officialSiteUrl } from "../shared/endpoints";
+import { extensionCopyFor } from "../shared/i18n";
+import { detectBrowserLocale } from "../shared/locale";
 import { todayEntry, type PublicSnapshot } from "../shared/model";
 
 const HOST_ID = "exscind-calm-portal";
@@ -22,8 +24,8 @@ const XHS_HALLS = new Set(["/red_video", "/livelist"]);
 type DouyinLockMode = "off" | "video" | "live";
 
 interface QuickLink {
-  label: string;
-  href: string;
+  readonly label: string;
+  readonly href: string;
 }
 
 interface PortalCopy {
@@ -32,6 +34,12 @@ interface PortalCopy {
   searchSelectors: string;
   links: readonly QuickLink[];
   pauseLabel: string;
+}
+
+function portalLocale(doc: Document): CopyLocale {
+  const attr = doc.documentElement.getAttribute("data-aegis-locale");
+  if (attr === "zh-CN" || attr === "en-US") return attr;
+  return detectBrowserLocale();
 }
 
 function parseUrl(href: string): URL | null {
@@ -100,149 +108,74 @@ function isDouyinFollowOrFriend(href: string): boolean {
   );
 }
 
-const SITE_PORTAL: Record<
-  SiteId,
-  {
-    name: string;
-    subtitle: string;
-    searchSelectors: string;
-    links: readonly QuickLink[];
-  }
-> = {
-  bilibili: {
-    name: "B 站首页推荐已静默",
-    subtitle: "已为你挡下首页瀑布流、轮播Banner与频道广告，顶栏搜索与个人资产完整保留。",
-    searchSelectors: "input.nav-search-input, input[placeholder*='搜索']",
-    links: [
-      { label: "关注动态", href: "https://t.bilibili.com/" },
-      { label: "我的收藏", href: "https://space.bilibili.com/" },
-      { label: "稍后再看", href: "https://www.bilibili.com/watchlater/#/list" },
-      { label: "历史记录", href: "https://www.bilibili.com/history" },
-    ],
-  },
-  youtube: {
-    name: "YouTube 首页推荐已静默",
-    subtitle: "已隐藏首页推荐视频网格与 Shorts，搜索框与订阅频道可直接使用。",
-    searchSelectors: "ytd-searchbox input#search, input#search",
-    links: [
-      { label: "订阅内容", href: "/feed/subscriptions" },
-      { label: "稍后观看", href: "/playlist?list=WL" },
-      { label: "历史记录", href: "/feed/history" },
-    ],
-  },
-  zhihu: {
-    name: "知乎首页推荐与热榜已静默",
-    subtitle: "已过滤信息流与热榜诱饵，保留站内搜索与你主动关注的动态。",
-    searchSelectors: "input.SearchBar-input, input[type='search']",
-    links: [
-      { label: "关注动态", href: "/follow" },
-      { label: "我的收藏", href: "/collections" },
-      { label: "创作中心", href: "/creator" },
-    ],
-  },
-  x: {
-    name: "X「为你推荐」已静默",
-    subtitle: "已隐藏默认算法推荐与右侧趋势，可切换「正在关注」或使用搜索与书签。",
-    searchSelectors: "[data-testid='SearchBox_Search_Input']",
-    links: [
-      { label: "我的书签", href: "/i/bookmarks" },
-      { label: "我的列表", href: "/i/lists" },
-      { label: "站内搜索", href: "/search" },
-    ],
-  },
-  xiaohongshu: {
-    name: "小红书发现流已静默",
-    subtitle: "已隐藏首页瀑布流与商业推广，保留顶部搜索与个人收藏入口。",
-    searchSelectors: "input.search-input, #search-input",
-    links: [
-      { label: "我的收藏", href: "/user/profile" },
-      { label: "消息通知", href: "/notification" },
-      { label: "创作中心", href: "https://creator.xiaohongshu.com/" },
-    ],
-  },
-  douyin: {
-    name: "抖音推荐流已静默",
-    subtitle: "已屏蔽精选、推荐、AI抖音、短剧、小游戏与信息流广告；保留顶部搜索、关注、朋友与我的。",
-    searchSelectors: "input[data-e2e='searchbar-input'], input[placeholder*='搜索']",
-    links: [
-      { label: "关注", href: "/follow" },
-      { label: "朋友", href: "/friend" },
-      { label: "我的", href: "/user/self" },
-    ],
-  },
+const SITE_SEARCH_SELECTORS: Record<SiteId, string> = {
+  bilibili: "input.nav-search-input, input[placeholder*='搜索']",
+  youtube: "ytd-searchbox input#search, input#search",
+  zhihu: "input.SearchBar-input, input[type='search']",
+  x: "[data-testid='SearchBox_Search_Input']",
+  xiaohongshu: "input.search-input, #search-input",
+  douyin: "input[data-e2e='searchbar-input'], input[placeholder*='搜索']",
 };
 
-function douyinOverlayTitle(href: string): { name: string; subtitle: string } {
+function douyinOverlayTitle(href: string, locale: CopyLocale): { name: string; subtitle: string } {
+  const p = extensionCopyFor(locale).portal;
   const parsed = parseUrl(href);
   const host = parsed?.hostname.toLowerCase() ?? "";
   const path = normalizedPath(parsed);
   if (host === "live.douyin.com") {
-    return {
-      name: "抖音直播广场已静默",
-      subtitle: "已隐藏直播广场瀑布流并静音后台媒体，顶部搜索与直播间直达完整保留。",
-    };
+    return { name: p.douyinLiveName, subtitle: p.douyinLiveSubtitle };
   }
   if (path === "/playlet" || path.startsWith("/playlet/") || path === "/series" || path.startsWith("/series/") || path === "/drama" || path.startsWith("/drama/")) {
-    return {
-      name: "抖音短剧板块已静默",
-      subtitle: "已拦截短剧娱乐流并静音后台媒体，保留顶部搜索、关注、朋友与我的。",
-    };
+    return { name: p.douyinPlayletName, subtitle: p.douyinPlayletSubtitle };
   }
   if (path === "/game" || path.startsWith("/game/") || path === "/minigame" || path.startsWith("/minigame/")) {
-    return {
-      name: "抖音小游戏板块已静默",
-      subtitle: "已拦截小游戏娱乐入口与内容，保留顶部搜索、关注、朋友与我的。",
-    };
+    return { name: p.douyinGameName, subtitle: p.douyinGameSubtitle };
   }
   if (path === "/ai" || path.startsWith("/ai/") || path === "/aisearch" || path.startsWith("/aisearch/")) {
-    return {
-      name: "AI 抖音娱乐流已静默",
-      subtitle: "已屏蔽 AI 抖音娱乐入口，如需检索请使用顶部站内搜索框。",
-    };
+    return { name: p.douyinAiName, subtitle: p.douyinAiSubtitle };
   }
   if (path === "/channel" || path.startsWith("/channel/") || path === "/vs") {
-    return {
-      name: "抖音频道广场已静默",
-      subtitle: "已屏蔽频道与放映厅瀑布流，保留顶部搜索、关注、朋友与我的。",
-    };
+    return { name: p.douyinChannelName, subtitle: p.douyinChannelSubtitle };
   }
-  return {
-    name: SITE_PORTAL.douyin.name,
-    subtitle: SITE_PORTAL.douyin.subtitle,
-  };
+  return { name: p.sites.douyin.name, subtitle: p.sites.douyin.subtitle };
 }
 
-function portalCopy(doc: Document, site: SiteId, route: string): PortalCopy | null {
+function portalCopy(doc: Document, site: SiteId, route: string, locale: CopyLocale): PortalCopy | null {
+  const p = extensionCopyFor(locale).portal;
   const href = doc.defaultView?.location.href ?? "";
   const path = pagePath(href);
   if (site === "xiaohongshu" && XHS_HALLS.has(path)) {
     const red = path === "/red_video";
-    const base = SITE_PORTAL.xiaohongshu;
+    const base = p.sites.xiaohongshu;
     return {
-      name: red ? "小红书 RED 推荐已静默" : "小红书直播广场已静默",
-      subtitle: red
-        ? "已隐藏 RED 推荐视频。顶部搜索、个人主页、消息和发布都还在。"
-        : "已隐藏直播广场。顶部搜索、个人主页、消息和发布都还在。",
-      searchSelectors: base.searchSelectors,
+      name: red ? p.xhsRedName : p.xhsLiveName,
+      subtitle: red ? p.xhsRedSubtitle : p.xhsLiveSubtitle,
+      searchSelectors: SITE_SEARCH_SELECTORS.xiaohongshu,
       links: base.links,
-      pauseLabel: "临时查看这一页 15 分钟",
+      pauseLabel: p.pausePage,
     };
   }
   if (site === "douyin") {
     if (isDouyinWhitelistedPage(href)) return null;
-    const base = SITE_PORTAL.douyin;
-    const title = douyinOverlayTitle(href);
+    const base = p.sites.douyin;
+    const title = douyinOverlayTitle(href, locale);
     return {
       name: title.name,
       subtitle: title.subtitle,
-      searchSelectors: base.searchSelectors,
+      searchSelectors: SITE_SEARCH_SELECTORS.douyin,
       links: base.links,
-      pauseLabel: "临时查看这一页 15 分钟",
+      pauseLabel: p.pausePage,
     };
   }
-  if (!HOME_ROUTES.has(route) || !(site in SITE_PORTAL)) return null;
-  const meta = SITE_PORTAL[site];
-  return { ...meta, pauseLabel: "临时查看原首页 15 分钟" };
+  if (!HOME_ROUTES.has(route) || !(site in SITE_SEARCH_SELECTORS)) return null;
+  const meta = p.sites[site];
+  return {
+    name: meta.name,
+    subtitle: meta.subtitle,
+    searchSelectors: SITE_SEARCH_SELECTORS[site],
+    links: meta.links,
+    pauseLabel: p.pauseDefault,
+  };
 }
 
 function portalCss(dark: boolean, fullOverlay = false): string {
@@ -568,10 +501,8 @@ function showScrollLockToast(win: Window, state: ScrollLockState): void {
     body.appendChild(host);
   }
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-  const text =
-    state.mode === "live"
-      ? "已锁定当前直播间 · 净化开启期间禁止滑切其他直播间"
-      : "已锁定当前视频 · 净化开启期间禁止上下滑切换（可正常滚动评论区）";
+  const portalCopy = extensionCopyFor(portalLocale(doc)).portal;
+  const text = state.mode === "live" ? portalCopy.scrollToastLive : portalCopy.scrollToastVideo;
   const dark = isDarkPage(doc);
   shadow.innerHTML = `<style>
     .pill{padding:9px 15px;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:0 12px 32px rgba(0,0,0,0.32);border:1px solid ${dark ? "rgba(255,255,255,0.14)" : "rgba(9,9,11,0.12)"};background:${dark ? "rgba(18,18,22,0.94)" : "rgba(255,255,255,0.96)"};color:${dark ? "#EDEDED" : "#09090B"};}
@@ -872,7 +803,9 @@ export function syncPortal(doc: Document): void {
       ),
     );
   const categoryOn = hall ? catSection : catHome;
-  const meta = portalCopy(doc, site, route);
+  const locale = portalLocale(doc);
+  const p = extensionCopyFor(locale).portal;
+  const meta = portalCopy(doc, site, route, locale);
   const showPortal = active && categoryOn && meta !== null && !xFollowingActive;
 
   syncDouyinChromePrune(doc, site === "douyin" && active && catNav);
@@ -906,7 +839,7 @@ export function syncPortal(doc: Document): void {
     host.style.cssText = "";
   }
 
-  const renderKey = `${site}:${route}:${meta.name}:${dark ? 1 : 0}`;
+  const renderKey = `${site}:${route}:${meta.name}:${dark ? 1 : 0}:${locale}`;
   if (existing && existing.getAttribute("data-exscind-key") === renderKey) {
     return;
   }
@@ -933,16 +866,16 @@ export function syncPortal(doc: Document): void {
   badge.href = officialSiteUrl();
   badge.target = "_blank";
   badge.rel = "noopener noreferrer";
-  badge.setAttribute("aria-label", "访问 Exscind 剔刃官网");
+  badge.setAttribute("aria-label", p.badgeAria);
   const dot = doc.createElement("span");
   dot.className = "dot";
   const badgeText = doc.createElement("span");
-  badgeText.textContent = "EXSCIND 剔刃 · 静默模式";
+  badgeText.textContent = p.badgeText;
   badge.append(dot, badgeText);
 
   const stat = doc.createElement("span");
   stat.className = "stat";
-  stat.textContent = "0ms 首帧静默";
+  stat.textContent = p.statDefault;
   top.append(badge, stat);
 
   const title = doc.createElement("h2");
@@ -967,7 +900,7 @@ export function syncPortal(doc: Document): void {
   const searchBtn = doc.createElement("button");
   searchBtn.type = "button";
   searchBtn.className = "btn-primary";
-  searchBtn.textContent = "聚焦站内搜索框";
+  searchBtn.textContent = p.searchButton;
   searchBtn.addEventListener("click", () => {
     const input = doc.querySelector<HTMLInputElement>(meta.searchSelectors);
     if (input) {
@@ -998,7 +931,7 @@ export function syncPortal(doc: Document): void {
     const snap = reply?.snapshot;
     if (!snap) return;
     const today = todayEntry(snap.ledger, snap.today);
-    stat.textContent = `今日已挡下 ${today.elementsHidden} 处诱饵`;
+    stat.textContent = p.statToday(today.elementsHidden);
   });
 }
 
@@ -1057,6 +990,7 @@ export function startPortal(win: Window): void {
     attributes: true,
     attributeFilter: [
       "data-aegis-active",
+      "data-aegis-locale",
       "data-aegis-cat-home",
       "data-aegis-cat-sidebar",
       "data-aegis-cat-section",

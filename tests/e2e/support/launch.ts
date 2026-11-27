@@ -10,6 +10,7 @@ export async function launchExtension(): Promise<BrowserContext> {
   const userDataDir = mkdtempSync(path.join(tmpdir(), "exscind-e2e-"));
   const context = await chromium.launchPersistentContext(userDataDir, {
     headless: false,
+    locale: "zh-CN",
     viewport: { width: 1280, height: 800 },
     args: [
       `--disable-extensions-except=${extensionDir}`,
@@ -21,6 +22,7 @@ export async function launchExtension(): Promise<BrowserContext> {
       "--disable-default-apps",
       "--disable-sync",
       "--no-first-run",
+      "--lang=zh-CN",
       "--disable-features=Translate,MediaRouter",
       "--extensions-on-chrome-urls",
     ],

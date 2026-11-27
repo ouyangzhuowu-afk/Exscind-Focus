@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { LicenseRegion } from "@aegis/core";
+import type { CopyLocale, LicenseRegion } from "@aegis/core";
 import { Check } from "lucide-react";
 import { pricesFor, type LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
@@ -9,6 +9,7 @@ import { CrosshairCorners, FadeUp } from "./MotionPrimitives";
 
 interface PricingSectionProps {
   readonly copy: LandingCopy;
+  readonly locale?: CopyLocale;
   readonly region: LicenseRegion;
   readonly onRegion: (region: LicenseRegion) => void;
   readonly showBeta?: boolean;
@@ -20,13 +21,14 @@ const HOURS_OPTIONS = [1, 2, 4, 6, 8] as const;
 
 export function PricingSection({
   copy,
+  locale = "zh-CN",
   region,
   onRegion,
   showBeta = isPublicBeta(),
   onOpenInstall = () => undefined,
   onOpenInstallFromPricing,
 }: PricingSectionProps) {
-  const prices = pricesFor(region);
+  const prices = pricesFor(region, locale);
   const [dailyHours, setDailyHours] = useState<number>(2);
   const [billingCycle, setBillingCycle] = useState<"annual" | "quarterly">("annual");
   const annualHours = dailyHours * 365;

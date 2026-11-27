@@ -86,4 +86,27 @@ test.describe("MV3 extension load", () => {
       await popup.close();
     }
   });
+
+  test("switches popup copy cleanly between ZH and EN with zero Han characters in EN", async () => {
+    const extensionId = new URL(worker.url()).host;
+    const popup = await context.newPage();
+    try {
+      await popup.goto(`chrome-extension://${extensionId}/popup.html`, { waitUntil: "domcontentloaded" });
+      await expect(popup.getByRole("heading", { name: "剔刃净化" })).toBeVisible();
+
+      await popup.locator('button[data-locale-control="true"]').click();
+      await expect(popup.getByRole("heading", { name: "Exscind Shield" })).toBeVisible();
+      const nonControlText = await popup.evaluate(() => {
+        const clone = document.body.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('[data-locale-control="true"]').forEach((el) => el.remove());
+        return clone.textContent ?? "";
+      });
+      expect(nonControlText).not.toMatch(/[\u4e00-\u9fff]/);
+
+      await popup.locator('button[data-locale-control="true"]').click();
+      await expect(popup.getByRole("heading", { name: "剔刃净化" })).toBeVisible();
+    } finally {
+      await popup.close();
+    }
+  });
 });

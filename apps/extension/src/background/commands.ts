@@ -1,4 +1,5 @@
 import type {
+  CopyLocale,
   FocusRejection,
   LicenseActivateErrorCode,
   LicenseActivateRequest,
@@ -15,6 +16,7 @@ import {
 } from "@aegis/rules";
 import {
   classifyL1,
+  copyFor,
   createFocusMachine,
   exportLedgerCsv,
   exportLedgerJson,
@@ -31,11 +33,11 @@ import {
   TEMP_RELEASE_MS,
   toIntentPageInput,
   validateEssay,
-  zhCN,
   zonedParts,
 } from "@aegis/core";
 import { askByok, testByokConnection } from "./byok";
 import type { DeviationBanner, ExtRequest } from "../shared/messages";
+import { normalizeLocalePreference, resolveLocale } from "../shared/locale";
 import { withLocalCapabilities, type LicenseDevice, type Persisted } from "../shared/model";
 import { ALL_SITES, categoriesFrom, normalizeSiteCategories } from "../shared/mirror";
 import { capabilityTier } from "../shared/release";
@@ -59,7 +61,37 @@ export interface CommandContext {
 
 export const MAX_COOLDOWN_TICK_MS = 2_500;
 
-const TAMPER_PASS_BLOCKED = "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+function tamperPassBlockedMessage(locale: CopyLocale): string {
+  return locale === "en-US"
+    ? "Emergency passes cannot be used on the tamper guard page. Write 150 words and wait through the 60s cooldown."
+    : "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+}
+
+function cmdText(locale: CopyLocale) {
+  return locale === "en-US"
+    ? {
+        invalidCategories: "Could not save rule categories for this site.",
+        unrecognizedPage: "Could not identify the current page.",
+        emptyGoal: "Write down one thing you want to finish first.",
+        byokNeedConsent: "Confirm what fields are sent out before enabling remote BYOK.",
+        byokNeedPro: "Remote BYOK is included in Pro. Free keeps detection local (L1).",
+        byokOkOllama: "Connected. Local Ollama responded.",
+        byokOkRemote: "Connected. Remote endpoint responded.",
+        exportNeedPro: "Lifetime export is included in Pro.",
+        unknownCommand: "Unknown command",
+      }
+    : {
+        invalidCategories: "无法保存这个站点的净化项。",
+        unrecognizedPage: "无法识别当前页面",
+        emptyGoal: "先写下一件要完成的事。",
+        byokNeedConsent: "开启远程 BYOK 前，需要确认外发字段边界。",
+        byokNeedPro: "远程 BYOK 属于 Pro。免费版只运行 L1。",
+        byokOkOllama: "连接正常，本地 Ollama 可以响应。",
+        byokOkRemote: "连接正常，远程端点可以响应。",
+        exportNeedPro: "终身导出属于 Pro。",
+        unknownCommand: "未知指令",
+      };
+}
 
 export function clampCooldownDeltaMs(
   deltaMs: number,
@@ -106,28 +138,37 @@ function fail(state: Persisted, error: string): CommandOutcome {
   return { state, error, exportText: "", banner: null, closeTab: false };
 }
 
-function explain(error: FocusRejection): string {
+function explain(error: FocusRejection, locale: CopyLocale): string {
+  const en = locale === "en-US";
   switch (error.code) {
     case "pro_required":
-      return "周期排期属于 Pro。免费版单次专注锁最长 60 分钟。";
+      return en
+        ? "Recurring schedules are included in Pro. Free ad-hoc locks support up to 60 minutes."
+        : "周期排期属于 Pro。免费版单次专注锁最长 60 分钟。";
     case "schedule_active":
-      return "当前排期正在生效，不能直接修改或删除。";
+      return en
+        ? "This schedule is currently active and cannot be edited or deleted."
+        : "当前排期正在生效，不能直接修改或删除。";
     case "invalid_schedule":
-      return "排期时间无效。";
+      return en ? "Schedule time range is invalid." : "排期时间无效。";
     case "invalid_duration":
-      return "专注时长无效。";
+      return en ? "Focus lock duration is invalid." : "专注时长无效。";
     case "not_found":
-      return "没有找到这条排期。";
+      return en ? "Schedule not found." : "没有找到这条排期。";
     case "duplicate_schedule":
-      return "这条排期已经存在。";
+      return en ? "This schedule already exists." : "这条排期已经存在。";
     case "pass_unavailable":
-      if (error.reason === "offline_synced") return zhCN.unlock.offlinePassDisabled;
-      if (error.reason === "free_tier") return "紧急通行证属于 Pro。";
-      return "本月紧急通行证已经用完。";
+      if (error.reason === "offline_synced") return copyFor(locale).unlock.offlinePassDisabled;
+      if (error.reason === "free_tier") {
+        return en ? "Emergency passes are included in Pro." : "紧急通行证属于 Pro。";
+      }
+      return en
+        ? "You have used all emergency passes for this month."
+        : "本月紧急通行证已经用完。";
     case "not_ready":
-      return "当前没有生效中的专注锁。";
+      return en ? "No active focus lock right now." : "当前没有生效中的专注锁。";
     case "essay_rejected":
-      return zhCN.unlock.duplicateHint;
+      return copyFor(locale).unlock.duplicateHint;
     default: {
       const unexpected: never = error;
       return unexpected;
@@ -305,20 +346,34 @@ function isActivateError(value: unknown): value is LicenseActivateErrorCode {
   );
 }
 
-function activateErrorMessage(code: LicenseActivateErrorCode | "BILLING_NOT_ACTIVE" | "unreachable"): string {
+function activateErrorMessage(
+  code: LicenseActivateErrorCode | "BILLING_NOT_ACTIVE" | "unreachable",
+  locale: CopyLocale,
+): string {
+  const en = locale === "en-US";
   switch (code) {
     case "DEVICE_LIMIT_REACHED":
-      return "这枚授权码已绑定 3 台设备，请先解绑一台旧设备再激活。";
+      return en
+        ? "This license key already has 3 bound devices. Unbind one first to activate here."
+        : "这枚授权码已绑定 3 台设备，请先解绑一台旧设备再激活。";
     case "REGION_MISMATCH":
-      return "这枚授权码与所选地区不一致，请切换地区后再试。";
+      return en
+        ? "This license key does not match the selected region. Switch region and retry."
+        : "这枚授权码与所选地区不一致，请切换地区后再试。";
     case "INVALID_LICENSE":
-      return "没有找到这枚授权码，请核对后重试。";
+      return en
+        ? "License key not found. Check it and try again."
+        : "没有找到这枚授权码，请核对后重试。";
     case "PAYLOAD_REJECTED":
-      return "授权码格式不对，请检查是否多复制了空格。";
+      return en
+        ? "Invalid license key format. Check for extra spaces."
+        : "授权码格式不对，请检查是否多复制了空格。";
     case "BILLING_NOT_ACTIVE":
-      return "公开测试期间暂未开放激活，全部本地功能已免费开启。";
+      return en
+        ? "License activation is paused during public beta — all local features are already unlocked."
+        : "公开测试期间暂未开放激活，全部本地功能已免费开启。";
     case "unreachable":
-      return "激活服务暂时不可达";
+      return en ? "Activation service is temporarily unreachable." : "激活服务暂时不可达";
     default: {
       const unexpected: never = code;
       return unexpected;
@@ -335,18 +390,27 @@ function isUnbindError(value: unknown): value is LicenseUnbindErrorCode {
   );
 }
 
-function unbindErrorMessage(code: LicenseUnbindErrorCode | "unreachable"): string {
+function unbindErrorMessage(code: LicenseUnbindErrorCode | "unreachable", locale: CopyLocale): string {
+  const en = locale === "en-US";
   switch (code) {
     case "INVALID_LICENSE":
-      return "没有找到这枚授权码，请检查是否输入正确。";
+      return en
+        ? "License key not found. Check your entry and try again."
+        : "没有找到这枚授权码，请检查是否输入正确。";
     case "UNKNOWN_DEVICE":
-      return "没有找到这台已绑定设备，可能已被解绑。";
+      return en
+        ? "That device binding was not found. It may already be unbound."
+        : "没有找到这台已绑定设备，可能已被解绑。";
     case "REGION_MISMATCH":
-      return "授权码地区与当前选择不一致，请切换后重试。";
+      return en
+        ? "Selected region does not match this license key. Switch region and retry."
+        : "授权码地区与当前选择不一致，请切换后重试。";
     case "UNBIND_QUOTA_EXCEEDED":
-      return "30 天内最多自助解绑 3 次，本月额度已用完。";
+      return en
+        ? "All 3 self-service unbinds for this 30-day window have been used."
+        : "30 天内最多自助解绑 3 次，本月额度已用完。";
     case "unreachable":
-      return "解绑服务暂时不可达";
+      return en ? "Unbind service is temporarily unreachable." : "解绑服务暂时不可达";
     default: {
       const unexpected: never = code;
       return unexpected;
@@ -374,12 +438,13 @@ function readDevices(value: unknown): LicenseDevice[] {
   });
 }
 
-function deviation(goal: string): DeviationBanner {
+function deviation(goal: string, locale: CopyLocale): DeviationBanner {
+  const copy = copyFor(locale);
   return {
-    body: zhCN.deviation.body(goal),
-    primary: zhCN.deviation.primary,
-    secondary: zhCN.deviation.secondary,
-    dismiss: zhCN.deviation.dismiss,
+    body: copy.deviation.body(goal),
+    primary: copy.deviation.primary,
+    secondary: copy.deviation.secondary,
+    dismiss: copy.deviation.dismiss,
   };
 }
 
@@ -390,6 +455,8 @@ export async function handleCommand(
 ): Promise<CommandOutcome> {
   const state = project(withLocalCapabilities(incoming), ctx);
   const nowMs = ctx.nowMs;
+  const locale = resolveLocale(state.settings.locale);
+  const msg = cmdText(locale);
 
   switch (command.type) {
     case "get-snapshot":
@@ -404,6 +471,11 @@ export async function handleCommand(
         ...state,
         settings: { ...state.settings, themeMode: command.themeMode },
       });
+    case "set-locale":
+      return ok({
+        ...state,
+        settings: { ...state.settings, locale: normalizeLocalePreference(command.locale) },
+      });
     case "save-sites":
       return ok({
         ...state,
@@ -411,7 +483,7 @@ export async function handleCommand(
       });
     case "save-site-categories": {
       if (!ALL_SITES.includes(command.site) || !Array.isArray(command.categories)) {
-        return fail(state, "无法保存这个站点的净化项。");
+        return fail(state, msg.invalidCategories);
       }
       return ok({
         ...state,
@@ -441,12 +513,12 @@ export async function handleCommand(
         nowMs,
         durationMs: command.minutes * 60 * 1000,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok({ ...applyEffects(state, reduced, nowMs), focusAccrualFromMs: nowMs });
     }
     case "pause-page": {
       const page = normalizePage(command.url);
-      if (!page) return fail(state, "无法识别当前页面");
+      if (!page) return fail(state, msg.unrecognizedPage);
       const pauses = [
         ...state.pauses.filter((pause) => !(pause.host === page.host && pause.path === page.path)),
         {
@@ -480,7 +552,7 @@ export async function handleCommand(
     }
     case "start-intent": {
       const goal = command.goal.trim();
-      if (!goal) return fail(state, "先写下一件要完成的事。");
+      if (!goal) return fail(state, msg.emptyGoal);
       const plan = startIntentSession({
         tier: capabilityTier(state.license.tier),
         goal,
@@ -489,7 +561,7 @@ export async function handleCommand(
         quota: state.intentQuota,
         id: `intent-${nowMs}`,
       });
-      if (!plan.ok) return fail(state, zhCN.intent.freeQuota(0));
+      if (!plan.ok) return fail(state, copyFor(locale).intent.freeQuota(0));
       return ok({ ...state, intentSession: plan.session, intentQuota: plan.quota });
     }
     case "intent-check": {
@@ -528,7 +600,7 @@ export async function handleCommand(
         }
       }
       if (verdict.kind !== "drift") return ok(state);
-      return ok(state, deviation(session.goal));
+      return ok(state, deviation(session.goal, locale));
     }
     case "intent-action": {
       if (command.action === "end") return ok({ ...state, intentSession: null });
@@ -549,18 +621,18 @@ export async function handleCommand(
         nowMs,
         extensionsTamper: command.tamper,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-submit": {
-      if (state.focus.phase.kind !== "writing") return fail(state, explain({ code: "not_ready" }));
+      if (state.focus.phase.kind !== "writing") return fail(state, explain({ code: "not_ready" }, locale));
       const essay = validateEssay(command.text, state.focus.phase.essayTier);
       const reduced = reduceFocus(state.focus, {
         type: "submit_essay",
         nowMs,
         accepted: essay.accepted,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-tick": {
@@ -594,18 +666,18 @@ export async function handleCommand(
     }
     case "guard-return": {
       const reduced = reduceFocus(state.focus, { type: "return_to_focus", nowMs });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-confirm": {
       const reduced = reduceFocus(state.focus, { type: "confirm_release", nowMs });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-pass": {
-      if (state.focus.extensionsTamper) return fail(state, TAMPER_PASS_BLOCKED);
+      if (state.focus.extensionsTamper) return fail(state, tamperPassBlockedMessage(locale));
       const reduced = reduceFocus(state.focus, { type: "use_pass", nowMs });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "set-tonight": {
@@ -621,7 +693,7 @@ export async function handleCommand(
             nowMs,
             schedule: tonightSchedule(TONIGHT_SCHEDULE_ID),
           });
-          if (reduced.error) return fail(state, explain(reduced.error));
+          if (reduced.error) return fail(state, explain(reduced.error, locale));
           next = applyEffects(next, reduced, nowMs);
         }
         if (!command.enabled && exists) {
@@ -630,7 +702,7 @@ export async function handleCommand(
             nowMs,
             scheduleId: TONIGHT_SCHEDULE_ID,
           });
-          if (reduced.error) return fail(state, explain(reduced.error));
+          if (reduced.error) return fail(state, explain(reduced.error, locale));
           next = applyEffects(next, reduced, nowMs);
         }
       }
@@ -642,7 +714,7 @@ export async function handleCommand(
         nowMs,
         schedule: command.schedule,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "update-schedule": {
@@ -651,7 +723,7 @@ export async function handleCommand(
         nowMs,
         schedule: command.schedule,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "delete-schedule": {
@@ -660,16 +732,16 @@ export async function handleCommand(
         nowMs,
         scheduleId: command.scheduleId,
       });
-      if (reduced.error) return fail(state, explain(reduced.error));
+      if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "set-byok": {
       const localOllama = command.provider === "ollama";
       if (command.enabled && !localOllama && !command.consent) {
-        return fail(state, "开启远程 BYOK 前，需要确认外发字段边界。");
+        return fail(state, msg.byokNeedConsent);
       }
       if (command.enabled && !isProIntent(capabilityTier(state.license.tier))) {
-        return fail(state, "远程 BYOK 属于 Pro。免费版只运行 L1。");
+        return fail(state, msg.byokNeedPro);
       }
       return ok({
         ...state,
@@ -689,12 +761,10 @@ export async function handleCommand(
         endpoint: command.endpoint,
         apiKey: command.apiKey,
         fetchImpl: ctx.fetchImpl,
+        locale,
       });
       if (!result.ok) return fail(state, result.message);
-      const note =
-        command.provider === "ollama"
-          ? "连接正常，本地 Ollama 可以响应。"
-          : "连接正常，远程端点可以响应。";
+      const note = command.provider === "ollama" ? msg.byokOkOllama : msg.byokOkRemote;
       return ok(state, null, note);
     }
     case "activate-license": {
@@ -711,7 +781,7 @@ export async function handleCommand(
         }),
       );
       if (!isRecord(json)) {
-        const message = activateErrorMessage("unreachable");
+        const message = activateErrorMessage("unreachable", locale);
         return fail(
           { ...state, license: { ...state.license, lastError: message } },
           message,
@@ -719,7 +789,7 @@ export async function handleCommand(
       }
       const response = json as Partial<LicenseActivateResponse>;
       if (response.code === "BILLING_NOT_ACTIVE") {
-        const message = activateErrorMessage("BILLING_NOT_ACTIVE");
+        const message = activateErrorMessage("BILLING_NOT_ACTIVE", locale);
         return fail(
           { ...state, license: { ...state.license, lastError: message } },
           message,
@@ -727,7 +797,7 @@ export async function handleCommand(
       }
       if (response.ok !== true) {
         const code = isActivateError(response.errorCode) ? response.errorCode : "unreachable";
-        const message = activateErrorMessage(code);
+        const message = activateErrorMessage(code, locale);
         if (code !== "DEVICE_LIMIT_REACHED") {
           return fail(
             { ...state, license: { ...state.license, lastError: message } },
@@ -805,7 +875,7 @@ export async function handleCommand(
       );
       if (!isRecord(json) || json.ok !== true) {
         const code = isRecord(json) && isUnbindError(json.errorCode) ? json.errorCode : "unreachable";
-        const message = unbindErrorMessage(code);
+        const message = unbindErrorMessage(code, locale);
         const remaining =
           isRecord(json) && typeof json.unbindsRemaining === "number"
             ? json.unbindsRemaining
@@ -842,7 +912,7 @@ export async function handleCommand(
     }
     case "export-ledger": {
       const exportTier = capabilityTier(state.license.tier);
-      if (!isProTier(exportTier)) return fail(state, "终身导出属于 Pro。");
+      if (!isProTier(exportTier)) return fail(state, msg.exportNeedPro);
       const snap = snapshotLedger(state.ledger, {
         retention: retentionForTier(exportTier),
         today: todayOf(state, nowMs),
@@ -865,7 +935,7 @@ export async function handleCommand(
     }
     default: {
       const unexpected: never = command;
-      return fail(state, `未知指令 ${JSON.stringify(unexpected)}`);
+      return fail(state, `${msg.unknownCommand} ${JSON.stringify(unexpected)}`);
     }
   }
 }

@@ -62,9 +62,11 @@ export function Navbar({
           <span className="font-mono text-[11.5px] font-semibold tracking-[0.18em] text-white">
             EXSCIND
           </span>
-          <span className="font-editorial hidden text-[14px] italic text-zinc-400 sm:inline">
-            剔刃
-          </span>
+          {locale === "zh-CN" ? (
+            <span className="font-editorial hidden text-[14px] italic text-zinc-400 sm:inline">
+              剔刃
+            </span>
+          ) : null}
         </a>
 
         <nav className="hidden min-w-0 items-center gap-6 md:flex" aria-label={copy.nav.sandbox}>

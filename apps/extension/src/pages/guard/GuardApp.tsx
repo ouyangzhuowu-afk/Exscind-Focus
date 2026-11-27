@@ -4,19 +4,19 @@ import type { CommandReply, ExtRequest } from "../../shared/messages";
 import {
   ACTIVE_FOCUS_COOLDOWN_MS,
   FREE_COUNTDOWN_MS,
+  copyFor,
   emergencyPassAvailability,
   isNightProtection,
-  zhCN,
   zonedParts,
 } from "@aegis/core";
 import { formatHms, pad2 } from "../../shared/format";
+import { extensionCopyFor } from "../../shared/i18n";
+import { resolveLocale } from "../../shared/locale";
 import { resolveGuardTheme } from "../../ui/theme";
 import { EssaySheet } from "./EssaySheet";
 import { FocusRing } from "./FocusRing";
 import { createGuardRunner, runGuardFrame } from "./clock";
 import type { GuardClock } from "./clock";
-
-const TAMPER_PASS_HINT = "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
 
 interface GuardAppProps {
   snapshot: PublicSnapshot | null;
@@ -35,6 +35,14 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
   const [confirmingPass, setConfirmingPass] = useState(false);
   const [error, setError] = useState("");
+  const locale = resolveLocale(snapshot?.settings.locale);
+  const core = copyFor(locale);
+  const t = extensionCopyFor(locale).guard;
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.documentTitle;
+  }, [locale, t.documentTitle]);
 
   useEffect(() => {
     if (!snapshot) return;
@@ -117,7 +125,7 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
   async function runCommand(command: ExtRequest) {
     const reply = await dispatch(command);
     if (!reply) return reply;
-    setError(reply.ok ? "" : reply.error || "操作没有完成，请稍后再试。");
+    setError(reply.ok ? "" : reply.error || t.fallbackError);
     return reply;
   }
 
@@ -135,9 +143,9 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
       <main className="guard">
         <article className="sheet">
           <div className="result-card">
-            <p className="sage result-title">已临时放行 10 分钟</p>
+            <p className="sage result-title">{t.releasedTitle}</p>
             <p className="lede">
-              本次放行将于 <span className="mono">{untilLabel}</span> 结束。你可以继续处理刚才的事。
+              {t.releasedBodyPrefix} <span className="mono">{untilLabel}</span> {t.releasedBodySuffix}
             </p>
             <button
               type="button"
@@ -147,7 +155,7 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
                 else window.close();
               }}
             >
-              关闭此页
+              {t.closePage}
             </button>
           </div>
         </article>
@@ -163,13 +171,13 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
       ? 0
       : Math.max(0, snapshot.focus.lock.lockUntilMs - snapshot.nowMs);
   const meta = [clockLabel];
-  if (tamper) meta.push(zhCN.unlock.tamperBadge);
-  else if (night) meta.push(zhCN.unlock.nightBadge);
-  if (remainingLock > 0) meta.push(`剩余专注 ${formatHms(remainingLock)}`);
+  if (tamper) meta.push(core.unlock.tamperBadge);
+  else if (night) meta.push(core.unlock.nightBadge);
+  if (remainingLock > 0) meta.push(t.remainingFocus(formatHms(remainingLock)));
   const phase = snapshot.focus.phase;
   const tier = phase.kind === "writing" ? phase.essayTier : night || tamper ? 150 : 50;
-  const title = night ? zhCN.unlock.midnightTitle(clockLabel) : `现在是 ${clockLabel}。`;
-  const lede = night ? zhCN.unlock.midnightEssay : zhCN.unlock.dayEssay(tier);
+  const title = night ? core.unlock.midnightTitle(clockLabel) : t.nowIs(clockLabel);
+  const lede = night ? core.unlock.midnightEssay : core.unlock.dayEssay(tier);
   const pass = emergencyPassAvailability({
     tier: snapshot.focus.tier,
     passesRemaining: snapshot.focus.lock.passesRemaining,
@@ -196,6 +204,7 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
         {phase.kind === "writing" ? (
           <EssaySheet
             tier={phase.essayTier}
+            locale={locale}
             text={text}
             onText={setText}
             onReturn={() => void runCommand({ type: "guard-return" })}
@@ -207,6 +216,7 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
             totalMs={FREE_COUNTDOWN_MS}
             remainingMs={freeLeft ?? FREE_COUNTDOWN_MS - phase.elapsedMs}
             paused={false}
+            locale={locale}
           />
         ) : null}
         {phase.kind === "cooldown" && !cooldownDone && clock ? (
@@ -214,28 +224,27 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
             totalMs={clock.requiredMs}
             remainingMs={Math.max(0, clock.requiredMs - clock.elapsedMs)}
             paused={clock.paused}
+            locale={locale}
           />
         ) : null}
         {cooldownDone ? (
           <div className="actions">
             <button type="button" className="btn-primary" onClick={() => void runCommand({ type: "guard-return" })}>
-              {zhCN.unlock.backToFocus}
+              {core.unlock.backToFocus}
             </button>
             <button type="button" className="btn-ochre" onClick={() => void runCommand({ type: "guard-confirm" })}>
-              {zhCN.unlock.confirmRelease}
+              {core.unlock.confirmRelease}
             </button>
           </div>
         ) : null}
-        {phase.kind === "idle" ? <p className="lede">当前没有生效中的专注锁。</p> : null}
+        {phase.kind === "idle" ? <p className="lede">{t.idleNotice}</p> : null}
         <div className="pass">
           {confirmingPass ? (
             <div className="confirm-bar pass-confirm">
-              <p className="confirm-copy">
-                确定用掉 1 张紧急通行证？本次放行 10 分钟，本月还剩 {passesAfterConfirm} 张
-              </p>
+              <p className="confirm-copy">{t.passConfirmText(passesAfterConfirm)}</p>
               <div className="confirm-actions">
                 <button type="button" className="btn-line" onClick={() => setConfirmingPass(false)}>
-                  取消
+                  {t.passCancel}
                 </button>
                 <button
                   type="button"
@@ -245,7 +254,7 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
                     void runCommand({ type: "guard-pass" });
                   }}
                 >
-                  确认放行
+                  {t.passConfirmBtn}
                 </button>
               </div>
             </div>
@@ -258,12 +267,12 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
                 setConfirmingPass(true);
               }}
             >
-              {zhCN.unlock.emergencyPass(snapshot.focus.lock.passesRemaining)}
+              {core.unlock.emergencyPass(snapshot.focus.lock.passesRemaining)}
             </button>
           )}
-          {passBlocked ? <p className="hint ochre">{TAMPER_PASS_HINT}</p> : null}
+          {passBlocked ? <p className="hint ochre">{t.tamperPassHint}</p> : null}
           {!passBlocked && !pass.available && pass.reason === "offline_synced" ? (
-            <p className="hint">{zhCN.unlock.offlinePassDisabled}</p>
+            <p className="hint">{core.unlock.offlinePassDisabled}</p>
           ) : null}
         </div>
       </article>

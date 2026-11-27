@@ -24,6 +24,8 @@ import {
   withLocalCapabilities,
 } from "../shared/model";
 import { capabilityTier } from "../shared/release";
+import { extensionCopyFor } from "../shared/i18n";
+import { detectBrowserLocale } from "../shared/locale";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
 import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { randomHex, sha256Hex } from "../shared/hash";
@@ -398,7 +400,7 @@ function install(): void {
     }).catch((err: unknown) => {
       sendResponse({
         ok: false,
-        error: err instanceof Error ? err.message : "操作没有完成，请稍后再试。",
+        error: err instanceof Error ? err.message : extensionCopyFor(detectBrowserLocale()).common.fallbackError,
         snapshot: null,
         exportText: "",
         banner: null,

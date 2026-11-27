@@ -355,27 +355,27 @@ const zhCN = {
     title: "数据留在这台设备上。",
     flickerTitle: "0ms 首帧零闪烁",
     flickerBody:
-      "预编译样式在 document_start 静态注入。路由写在 data-aegis-site 与 data-aegis-route 上，推荐流不会先闪一帧再消失。",
+      "样式在网页渲染第一帧之前就生效，推荐流和热榜不会先闪现半秒再消失，只留给你搜索和主动订阅。",
     localTitle: "100% 本地优先零上传",
     localBody:
-      "页面净化、专注锁、L1 意图判定和注意力账本都在设备上完成。浏览记录、专注目标与 50/150 字原文不离开设备。",
+      "页面净化、专注锁、意图提醒与专注统计全都在你当前浏览器本地完成，浏览历史与手写反思原文从不离开这台设备。",
     allowed: "允许",
     forbidden: "禁止",
     allowedRows: [
-      "只读规则 JSON。不携带浏览或行为数据。",
-      "激活校验只发送授权码或补差码，以及匿名设备哈希。",
-      "远程 BYOK 默认关闭。确认后只发送专注目标、去掉查询参数的域名与路径、title、meta description，以及不超过 500 字的首屏摘要。",
-      "暂停反馈默认不勾选。确认后仅 { domain, pageType, ruleId, ruleVersion, event: temp_pause, dayBucket }。",
-      "Pro+ 加密同步仅在登录、绑定并完成端到端初始化后发送规则、排期、锁定状态、通行证余量与按日聚合统计。",
+      "仅拉取纯规则清单，不携带任何浏览或行为数据。",
+      "激活校验仅发送授权码与匿名设备标识。",
+      "自备 AI（BYOK）默认关闭；仅在你明确开启并确认后，发送你当前写的任务目标与当前页面公开摘要。",
+      "误拦截或临时暂停匿名反馈默认关闭；你主动勾选提交时，只上传对应站点模块标识，不含个人身份信息。",
+      "加密云同步（规划中）仅在完成登录与端到端密钥设置后，同步设置与统计摘要。",
     ],
     forbiddenRows: [
-      "浏览记录、页面正文、50/150 字原文。",
-      "Cookie、登录态、URL 参数、表单、历史、跨页上下文、完整 HTML。",
-      "完整 URL、同步中的页面标题与内容、具体内容 ID、用户 ID、设备指纹原文。",
+      "浏览记录、页面正文、50/150 字手写内容。",
+      "Cookie、登录态、完整网址、表单、历史与网页源码。",
+      "账号信息、设备指纹原文或任何广告追踪标识。",
     ],
-    rulesTitle: "纯 JSON 声明式规则",
+    rulesTitle: "纯静态规则，无远程执行脚本",
     rulesBody:
-      "规则包是 JSON Schema v1，只有声明式 CSS 选择器、路由正则和元信息，没有远程脚本，符合 Chrome Web Store MV3。同一 (ruleId, ruleVersion) 在 24 小时内累计 10 个不同 dayBucket 时自动熔断为 degraded，发布新 ruleVersion 后恢复。",
+      "每条屏蔽规则只是纯声明式隐藏列表，没有任何可执行代码或远程脚本。遇到某条规则误伤网页时，系统会在核实后下线修复。",
   },
   pricing: {
     eyebrow: "PPP",
@@ -509,7 +509,7 @@ const enUS = {
   hero: {
     title: "Turn the internet from a dopamine slot machine back into a retrieval tool.",
     subtitle:
-      "Exscind (剔刃) does not block the site. It removes the algorithmic layer: flicker-free cleanup on six sites, a stepped focus lock, and a local-first default.",
+      "Exscind does not block the site. It removes the algorithmic layer: flicker-free cleanup on six sites, a stepped focus lock, and a local-first default.",
     install: "Install free (Chrome / Edge)",
     focus: "Try the late-night high-friction focus lock",
     statusSites: "6 Sites Ready",
@@ -654,7 +654,7 @@ const enUS = {
       "Two emergency passes a month. Confirm one, and the page opens for 10 minutes.",
     ],
     sheetTitle: "50-word note",
-    sheetNote: "Try typing “啊啊啊啊”, or the same short phrase twice. Repeats drop out of the count as you write.",
+    sheetNote: 'Try typing "aaaa" or pasting "test test". Repeated text drops out of the count as you write.',
     filtered: "Repeated runs are left out of the effective count.",
     preview: "Preview the 60-second pause",
     previewDone: "Preview over. Nothing on the web was unlocked.",
@@ -665,27 +665,27 @@ const enUS = {
     title: "The data stays on this device.",
     flickerTitle: "0ms, no flicker on the first frame",
     flickerBody:
-      "Compiled CSS is injected at document_start. The route is written to data-aegis-site and data-aegis-route, so the recommended feed never paints and then vanishes.",
+      "Hiding styles apply before the page paints, so recommended feeds and trending rails never flash on screen — only search and your subscriptions remain.",
     localTitle: "100% local-first, nothing uploaded",
     localBody:
-      "Cleanup, the focus lock, L1 intent, and the attention ledger run on the device. History, the focus goal, and the 50/150-word text never leave it.",
+      "Cleanup, focus locks, intent checks, and stats all run locally in your browser. Browsing history and your written unlock notes never leave your device.",
     allowed: "Allowed",
     forbidden: "Not sent",
     allowedRows: [
-      "Read-only rules JSON. No browsing or behavior data.",
-      "Activation sends the license or upgrade code, plus an anonymous device hash.",
-      "Remote BYOK stays off until you confirm. Then it may send the goal, host and path without the query, title, meta description, and a first-screen excerpt of at most 500 characters.",
-      "Pause feedback is unchecked by default. If you opt in: { domain, pageType, ruleId, ruleVersion, event: temp_pause, dayBucket }.",
-      "Pro+ encrypted sync, after sign-in and key setup, sends rules, schedules, lock state, pass balance, and daily aggregates.",
+      "Read-only rule lists only — zero browsing or behavior data attached.",
+      "License activation sends only your key and an anonymous device identifier.",
+      "Bring-your-own AI is off by default; when enabled and confirmed, it sends only your focus goal and a brief public page summary.",
+      "Optional pause feedback is unchecked by default and shares only the site section key, never personal identity.",
+      "Encrypted sync (planned) syncs only your settings and daily totals after explicit sign-in and key setup.",
     ],
     forbiddenRows: [
-      "Browsing history, page body, and the 50/150-word text.",
-      "Cookies, session, URL parameters, forms, history, cross-page context, and full HTML.",
-      "Full URLs, synced titles and content, content IDs, user IDs, and raw device fingerprints.",
+      "Browsing history, page bodies, and your 50/150-word unlock notes.",
+      "Cookies, login state, full URLs with parameters, forms, or full HTML.",
+      "Account profiles, raw device fingerprints, or advertising identifiers.",
     ],
-    rulesTitle: "Declarative JSON rules",
+    rulesTitle: "Static hiding rules, zero remote scripts",
     rulesBody:
-      "Rule packs are JSON Schema v1: CSS selectors, route patterns, and metadata. No remote script, which is what Manifest V3 asks of the Chrome Web Store. Ten distinct dayBuckets for the same (ruleId, ruleVersion) inside 24 hours mark that rule degraded. A new ruleVersion clears it.",
+      "Every cleanup rule is a plain static hiding list with zero executable or remote scripts. Broken selectors are automatically retired and updated cleanly.",
   },
   pricing: {
     eyebrow: "PPP",
@@ -860,10 +860,16 @@ export interface PriceColumn {
   readonly perDay: string;
 }
 
-export function pricesFor(region: LicenseRegion): PriceColumn {
+export function pricesFor(region: LicenseRegion, locale: CopyLocale = "zh-CN"): PriceColumn {
   switch (region) {
     case "cn":
-      return priceTable.cn;
+      return locale === "en-US"
+        ? {
+            ...priceTable.cn,
+            quarterly: "¥19.9/qtr",
+            annual: "¥59/yr",
+          }
+        : priceTable.cn;
     case "global":
       return priceTable.global;
     default: {

@@ -9,14 +9,35 @@ test.describe("MV3 store compliance", () => {
   test("ships a static Manifest V3 package without remote code or a service-worker interval", () => {
     const manifest = JSON.parse(readFileSync(path.join(DIST, "manifest.json"), "utf8")) as {
       manifest_version: number;
+      default_locale?: string;
       name: string;
       short_name: string;
+      description?: string;
       background: { service_worker: string; type: string };
     };
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.name).toBe("Exscind 剔刃");
-    expect(manifest.short_name).toBe("Exscind");
+    expect(manifest.default_locale).toBe("en");
+    expect(manifest.name).toBe("__MSG_extName__");
+    expect(manifest.short_name).toBe("__MSG_extShortName__");
+    expect(manifest.description).toBe("__MSG_extDescription__");
     expect(manifest.background).toEqual({ service_worker: "background.js", type: "module" });
+
+    const enMessages = JSON.parse(readFileSync(path.join(DIST, "_locales/en/messages.json"), "utf8")) as {
+      extName: { message: string };
+      extShortName: { message: string };
+      extDescription: { message: string };
+    };
+    expect(enMessages.extName.message).toBe("Exscind");
+    expect(enMessages.extShortName.message).toBe("Exscind");
+    expect(JSON.stringify(enMessages)).not.toMatch(/[\u4e00-\u9fff]/);
+
+    const zhMessages = JSON.parse(readFileSync(path.join(DIST, "_locales/zh_CN/messages.json"), "utf8")) as {
+      extName: { message: string };
+      extShortName: { message: string };
+      extDescription: { message: string };
+    };
+    expect(zhMessages.extName.message).toBe("Exscind 剔刃");
+    expect(zhMessages.extShortName.message).toBe("Exscind");
 
     const files = walk(DIST).filter((file) => /\.(js|html|css|json|svg)$/.test(file));
     expect(files.length).toBeGreaterThan(0);

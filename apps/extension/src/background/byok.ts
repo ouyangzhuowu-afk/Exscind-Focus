@@ -1,4 +1,4 @@
-import type { ByokSanitizedPayload, ByokSource, IntentVerdictKind } from "@aegis/core";
+import type { ByokSanitizedPayload, ByokSource, CopyLocale, IntentVerdictKind } from "@aegis/core";
 import { BYOK_PAYLOAD_KEYS, buildByokPayload } from "@aegis/core";
 import type { ByokProvider } from "../shared/model";
 import { ollamaDefaultEndpoint } from "../shared/ollama";
@@ -74,21 +74,49 @@ export const BYOK_TIMEOUT_MS = 8_000;
 
 export const OLLAMA_DEFAULT_ENDPOINT = ollamaDefaultEndpoint();
 
+function byokErrors(locale: CopyLocale) {
+  return locale === "en-US"
+    ? {
+        pickProvider: "Select an endpoint provider first.",
+        fillEndpoint: "Enter the endpoint URL first.",
+        probeGoal: "Connection probe",
+        ollamaUnreachable: "Cannot reach local Ollama. Make sure it is running with a valid address and model.",
+        endpointBadStatus: "The endpoint returned an error. Check the URL, API key, and model permissions.",
+        ollamaBadFormat: "Ollama responded, but the output format was unrecognized. Check the chat model.",
+        endpointBadFormat: "Endpoint responded, but the output format was unrecognized. Use an OpenAI-compatible chat endpoint.",
+        ollamaTimeout: "Cannot reach local Ollama. Make sure it is running on port 11434.",
+        endpointTimeout: "Connection timed out or failed. Check network access and try again.",
+      }
+    : {
+        pickProvider: "先选择端点类型。",
+        fillEndpoint: "先填写端点地址。",
+        probeGoal: "连接探测",
+        ollamaUnreachable: "当前连不上本地 Ollama。请确认它已启动，地址与模型名称正确。",
+        endpointBadStatus: "端点没有正常响应。请检查地址、密钥与模型权限。",
+        ollamaBadFormat: "Ollama 已响应，但返回格式无法识别。请确认已加载兼容的聊天模型。",
+        endpointBadFormat: "端点已响应，但返回格式无法识别。请确认模型与接口兼容 OpenAI Chat。",
+        ollamaTimeout: "当前连不上本地 Ollama。请确认它已启动，默认地址为本机 11434 端口。",
+        endpointTimeout: "连接超时或网络中断。请稍后重试，或先确认本机可以访问该地址。",
+      };
+}
+
 export async function testByokConnection(input: {
   provider: ByokProvider;
   endpoint: string;
   apiKey: string;
   fetchImpl: typeof fetch;
+  locale?: CopyLocale;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
+  const msg = byokErrors(input.locale ?? "zh-CN");
   if (input.provider === "off") {
-    return { ok: false, message: "先选择端点类型。" };
+    return { ok: false, message: msg.pickProvider };
   }
   const endpoint = input.endpoint.trim();
   if (endpoint.length === 0) {
-    return { ok: false, message: "先填写端点地址。" };
+    return { ok: false, message: msg.fillEndpoint };
   }
   const probe = buildByokPayload({
-    goal: "连接探测",
+    goal: msg.probeGoal,
     url: "https://example.test/",
     title: "probe",
     metaDescription: "",
@@ -108,30 +136,21 @@ export async function testByokConnection(input: {
     if (!response.ok) {
       return {
         ok: false,
-        message:
-          input.provider === "ollama"
-            ? "当前连不上本地 Ollama。请确认它已启动，地址与模型名称正确。"
-            : "端点没有正常响应。请检查地址、密钥与模型权限。",
+        message: input.provider === "ollama" ? msg.ollamaUnreachable : msg.endpointBadStatus,
       };
     }
     const verdict = verdictFromByokResponse(await response.json());
     if (verdict === null) {
       return {
         ok: false,
-        message:
-          input.provider === "ollama"
-            ? "Ollama 已响应，但返回格式无法识别。请确认已加载兼容的聊天模型。"
-            : "端点已响应，但返回格式无法识别。请确认模型与接口兼容 OpenAI Chat。",
+        message: input.provider === "ollama" ? msg.ollamaBadFormat : msg.endpointBadFormat,
       };
     }
     return { ok: true };
   } catch {
     return {
       ok: false,
-      message:
-        input.provider === "ollama"
-          ? "当前连不上本地 Ollama。请确认它已启动，默认地址为本机 11434 端口。"
-          : "连接超时或网络中断。请稍后重试，或先确认本机可以访问该地址。",
+      message: input.provider === "ollama" ? msg.ollamaTimeout : msg.endpointTimeout,
     };
   } finally {
     clearTimeout(timer);

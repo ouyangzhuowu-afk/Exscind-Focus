@@ -1,4 +1,5 @@
 import type { FocusSchedule, LicenseRegion, RuleCategory, SiteId } from "@aegis/core";
+import type { LocalePreference } from "./locale";
 import type { ByokProvider, PublicSnapshot, ThemeMode } from "./model";
 
 export interface DeviationBanner {
@@ -12,6 +13,7 @@ export type ExtRequest =
   | { type: "get-snapshot" }
   | { type: "set-purification"; enabled: boolean }
   | { type: "set-theme"; themeMode: ThemeMode }
+  | { type: "set-locale"; locale: LocalePreference }
   | { type: "start-lock"; minutes: 25 | 45 | 60 }
   | { type: "pause-page"; feedback: boolean; url: string; tabId: number }
   | { type: "start-intent"; goal: string }

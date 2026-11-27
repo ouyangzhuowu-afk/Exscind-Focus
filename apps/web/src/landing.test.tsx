@@ -388,4 +388,34 @@ describe("public beta install guide", () => {
     const mobileNav = screen.getByRole("navigation", { name: "打开导航菜单" });
     expect(within(mobileNav).getByRole("button", { name: "体验反馈" })).toBeInTheDocument();
   });
+
+  it("renders zero Chinese characters in EN mode across landing, all 6 sandbox tabs, and modals", async () => {
+    vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(document.title).not.toMatch(/[\u4e00-\u9fff]/);
+
+    for (const tabName of ["Bilibili home", "YouTube home", "Zhihu", "X timeline", "Xiaohongshu", "Douyin"]) {
+      await user.click(screen.getByRole("tab", { name: tabName }));
+    }
+
+    const assertNoHanOutsideLangSwitch = () => {
+      const langZhButton = screen.getByRole("button", { name: "中" });
+      const textWithoutSwitch = (document.body.textContent ?? "").replace(
+        langZhButton.textContent ?? "中",
+        "",
+      );
+      expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
+    };
+
+    assertNoHanOutsideLangSwitch();
+
+    await user.click(screen.getByRole("button", { name: "Install free (Chrome / Edge)" }));
+    assertNoHanOutsideLangSwitch();
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "5s Badcase Feedback" }));
+    assertNoHanOutsideLangSwitch();
+  });
 });

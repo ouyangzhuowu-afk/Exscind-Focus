@@ -2,6 +2,8 @@ import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../ui/extension.css";
 import type { CommandReply, ExtRequest } from "../../shared/messages";
+import { extensionCopyFor } from "../../shared/i18n";
+import { detectBrowserLocale, resolveLocale } from "../../shared/locale";
 import { Wordmark } from "../../ui/BladeMark";
 import { OptionsApp } from "./OptionsApp";
 
@@ -18,6 +20,8 @@ function Root() {
   const [snapshot, setSnapshot] = useState<CommandReply["snapshot"]>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState("");
+  const locale = snapshot ? resolveLocale(snapshot.settings.locale) : detectBrowserLocale();
+  const t = extensionCopyFor(locale);
 
   const loadSnapshot = useCallback(async () => {
     setLoadFailed(false);
@@ -39,10 +43,15 @@ function Root() {
     void loadSnapshot();
   }, [loadSnapshot]);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.options.documentTitle;
+  }, [locale, t.options.documentTitle]);
+
   async function dispatch(command: ExtRequest): Promise<{ exportText: string; error: string }> {
     const reply = await send(command);
     if (reply?.snapshot) setSnapshot(reply.snapshot);
-    const nextError = reply ? reply.error : "扩展后台暂时未响应，请稍后再试。";
+    const nextError = reply ? reply.error : t.options.failedTitle;
     setError(nextError);
     return { exportText: reply?.exportText ?? "", error: nextError };
   }
@@ -51,17 +60,15 @@ function Root() {
     return (
       <main className="options-shell">
         <div className="options-main" style={{ gridColumn: "1 / -1", maxWidth: 460 }}>
-          <Wordmark />
+          <Wordmark locale={locale} />
           <section className="card">
-            <h2>{loadFailed ? "扩展后台暂时未响应" : "正在加载设置…"}</h2>
+            <h2>{loadFailed ? t.options.failedTitle : t.options.loadingTitle}</h2>
             <p className="muted">
-              {loadFailed
-                ? "后台服务尚未就绪，点击下方按钮重试。"
-                : "正在读取本地规则与注意力账本。"}
+              {loadFailed ? t.options.failedBody : t.options.loadingBody}
             </p>
             {loadFailed ? (
               <button type="button" className="btn-primary" onClick={() => void loadSnapshot()}>
-                重试
+                {t.common.retry}
               </button>
             ) : null}
           </section>

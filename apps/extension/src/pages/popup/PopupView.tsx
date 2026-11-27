@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { SiteId } from "@aegis/core";
-import { isFocusLocked, zhCN } from "@aegis/core";
+import type { CopyLocale, SiteId } from "@aegis/core";
+import { copyFor, isFocusLocked } from "@aegis/core";
 import { classifyUrl, presetSiteOrder } from "@aegis/rules";
 import {
   AlertCircle,
@@ -21,28 +21,24 @@ import type { PublicSnapshot } from "../../shared/model";
 import { todayEntry } from "../../shared/model";
 import { normalizePage } from "../../shared/feedback";
 import { formatHms } from "../../shared/format";
+import { extensionCopyFor, siteName } from "../../shared/i18n";
+import { resolveLocale } from "../../shared/locale";
 import { SiteIcon } from "../../ui/SiteIcons";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 
-const SITE_LABEL: Record<SiteId, string> = {
-  bilibili: "B站",
-  youtube: "YouTube",
-  zhihu: "知乎",
-  x: "X",
-  xiaohongshu: "小红书",
-  douyin: "抖音",
-};
-
 export function PauseValve({
   visible,
+  locale = "zh-CN",
   onConfirm,
 }: {
   visible: boolean;
+  locale?: CopyLocale;
   onConfirm: (feedback: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(false);
+  const core = copyFor(locale);
   if (!visible) return null;
   return (
     <div>
@@ -55,7 +51,7 @@ export function PauseValve({
             setOpen(true);
           }}
         >
-          {zhCN.pause.pausePage}
+          {core.pause.pausePage}
         </button>
       ) : (
         <div className="confirm-bar">
@@ -65,7 +61,7 @@ export function PauseValve({
               checked={feedback}
               onChange={(event) => setFeedback(event.target.checked)}
             />
-            {zhCN.pause.anonymousFeedback}
+            {core.pause.anonymousFeedback}
           </label>
           <button
             type="button"
@@ -76,7 +72,7 @@ export function PauseValve({
               setFeedback(false);
             }}
           >
-            {zhCN.pause.confirm}
+            {core.pause.confirm}
           </button>
         </div>
       )}
@@ -118,6 +114,9 @@ export function PopupView({
 }: PopupViewProps) {
   const [minutes, setMinutes] = useState<25 | 45 | 60>(25);
   const [goal, setGoal] = useState("");
+  const locale = resolveLocale(snapshot.settings.locale);
+  const t = extensionCopyFor(locale);
+  const core = copyFor(locale);
   const classified = classifyUrl(tabUrl);
   const locked = isFocusLocked(snapshot.focus.lock, nowMs);
   const siteOn =
@@ -129,14 +128,14 @@ export function PopupView({
       )
     : false;
   const active = snapshot.settings.purificationEnabled && siteOn && !paused;
-  const label = classified ? SITE_LABEL[classified.site] : "";
+  const label = classified ? siteName(classified.site, locale) : "";
   const capsule = !classified
-    ? "当前站点 · 默认静默"
+    ? t.popup.capsuleDefaultSilent
     : paused
-      ? `${label} · 本页暂停`
+      ? t.popup.capsulePaused(label)
       : active
-        ? `${label} · 净化中`
-        : `${label} · 默认静默`;
+        ? t.popup.capsuleActive(label)
+        : t.popup.capsuleSilent(label);
   const today = todayEntry(snapshot.ledger, snapshot.today);
   const remain =
     snapshot.focus.lock.lockUntilMs === null
@@ -151,14 +150,29 @@ export function PopupView({
   return (
     <div className="popup">
       <header className="topbar">
-        <Wordmark />
+        <Wordmark locale={locale} />
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
           <button
             type="button"
             className="icon-btn"
+            data-locale-control="true"
+            style={{ width: "auto", minWidth: 26, height: 26, padding: "0 7px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
+            aria-label={t.common.switchToLocaleLabel}
+            onClick={() =>
+              dispatch({
+                type: "set-locale",
+                locale: locale === "zh-CN" ? "en-US" : "zh-CN",
+              })
+            }
+          >
+            {t.common.switchButtonText}
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
             style={{ width: 26, height: 26, borderRadius: 999 }}
-            aria-label={snapshot.settings.themeMode === "light" ? "切换深色模式" : "切换浅色模式"}
+            aria-label={snapshot.settings.themeMode === "light" ? t.popup.themeToDark : t.popup.themeToLight}
             onClick={() =>
               dispatch({
                 type: "set-theme",
@@ -186,23 +200,21 @@ export function PopupView({
             <div>
               <span className="card-kicker">
                 {active ? <ShieldCheck className="icon-sm" /> : <ShieldOff className="icon-sm" />}
-                <span>{classified ? `${label} · ${classified.route}` : "全站就绪"}</span>
+                <span>{classified ? `${label} · ${classified.route}` : t.popup.statusReady}</span>
               </span>
-              <h2>剔刃净化</h2>
-              <p className="subline mono">
-                今日已剔除 {today.elementsHidden} 处诱饵 · 0ms 闪烁
-              </p>
+              <h2>{t.popup.purifyHeading}</h2>
+              <p className="subline mono">{t.popup.purifySubline(today.elementsHidden)}</p>
             </div>
             <ExscindToggle
               pressed={snapshot.settings.purificationEnabled}
-              label="剔刃净化"
+              label={t.popup.purifyHeading}
               onChange={(enabled) => dispatch({ type: "set-purification", enabled })}
             />
           </div>
           <div className="site-matrix">
             <div className="site-matrix-head">
               <span className="site-matrix-label">
-                {presetSiteOrder.length} 平台快捷切换（{snapshot.settings.enabledSites.length}/{presetSiteOrder.length}）
+                {t.popup.platformMatrixLabel(snapshot.settings.enabledSites.length, presetSiteOrder.length)}
               </span>
               <button
                 type="button"
@@ -210,19 +222,20 @@ export function PopupView({
                 onClick={onSites ?? onSettings}
               >
                 <SlidersHorizontal className="icon-sm" />
-                <span>场景细调 →</span>
+                <span>{t.popup.customizeScenes}</span>
               </button>
             </div>
-            <div className="site-pills" role="group" aria-label="平台净化开关">
+            <div className="site-pills" role="group" aria-label={t.popup.platformGroupAria}>
               {presetSiteOrder.map((site) => {
                 const enabled = snapshot.settings.enabledSites.includes(site);
+                const labelText = siteName(site, locale);
                 return (
                   <button
                     key={site}
                     type="button"
                     role="switch"
                     aria-checked={enabled}
-                    aria-label={SITE_LABEL[site]}
+                    aria-label={labelText}
                     data-site={site}
                     data-current={classified?.site === site ? "true" : undefined}
                     className="site-pill"
@@ -234,7 +247,7 @@ export function PopupView({
                     }
                   >
                     <SiteIcon site={site} className="icon-sm" />
-                    <span>{SITE_LABEL[site]}</span>
+                    <span>{labelText}</span>
                   </button>
                 );
               })}
@@ -246,24 +259,24 @@ export function PopupView({
             <div className="card-title-group">
               <span className="card-kicker">
                 <Lock className="icon-sm" />
-                <span>防沉迷拦截</span>
+                <span>{t.popup.lockKicker}</span>
               </span>
-              <h2>专注锁</h2>
+              <h2>{t.popup.lockHeading}</h2>
             </div>
           </div>
           {locked ? (
             <div className="card-row" style={{ marginTop: 12 }}>
               <div>
                 <p className="countdown mono">{formatHms(remain)}</p>
-                <p className="subline">{zhCN.unlock.guardActive}</p>
+                <p className="subline">{core.unlock.guardActive}</p>
               </div>
               <button type="button" className="linkish" onClick={onUnlock}>
-                {zhCN.unlock.temporaryUnlock}
+                {core.unlock.temporaryUnlock}
               </button>
             </div>
           ) : (
             <>
-              <div className="durations" role="group" aria-label="专注时长">
+              <div className="durations" role="group" aria-label={t.popup.durationAria}>
                 {([25, 45, 60] as const).map((value) => (
                   <button
                     key={value}
@@ -282,7 +295,7 @@ export function PopupView({
                 onClick={() => dispatch({ type: "start-lock", minutes })}
               >
                 <Lock className="icon-sm" />
-                <span>开启专注锁</span>
+                <span>{t.popup.startLock}</span>
               </button>
             </>
           )}
@@ -292,11 +305,11 @@ export function PopupView({
             <div className="intent-active">
               <span className="card-kicker">
                 <Sparkles className="icon-sm" />
-                <span>当前意图</span>
+                <span>{t.popup.intentKicker}</span>
               </span>
-              <h2>意图会话</h2>
+              <h2>{t.popup.intentHeading}</h2>
               <p className="intent-goal">{snapshot.intentGoal}</p>
-              <p className="countdown mono">{intentRemainMinutes} 分钟</p>
+              <p className="countdown mono">{t.popup.intentMinutes(intentRemainMinutes)}</p>
               <button
                 type="button"
                 className="btn-line"
@@ -308,7 +321,7 @@ export function PopupView({
                   })
                 }
               >
-                结束会话
+                {t.popup.intentEnd}
               </button>
             </div>
           ) : (
@@ -322,23 +335,24 @@ export function PopupView({
               <input
                 className="field"
                 value={goal}
-                placeholder={zhCN.intent.goalPlaceholder}
+                placeholder={core.intent.goalPlaceholder}
                 onChange={(event) => setGoal(event.target.value)}
-                aria-label={zhCN.intent.goalPlaceholder}
+                aria-label={core.intent.goalPlaceholder}
               />
-              <button type="submit" className="icon-btn" aria-label="开始意图会话">
+              <button type="submit" className="icon-btn" aria-label={t.popup.intentStartAria}>
                 <ArrowRight className="icon-sm" />
               </button>
             </form>
           )}
           {snapshot.freeIntentRemaining >= 0 ? (
-            <p className="hint">{zhCN.intent.freeQuota(snapshot.freeIntentRemaining)}</p>
+            <p className="hint">{core.intent.freeQuota(snapshot.freeIntentRemaining)}</p>
           ) : null}
         </section>
       </div>
       <footer className="footer">
         <PauseValve
           visible={!locked && active}
+          locale={locale}
           onConfirm={(feedback) => {
             dispatch({
               type: "pause-page",
@@ -352,15 +366,15 @@ export function PopupView({
           <button
             type="button"
             className="icon-btn"
-            aria-label="体验反馈"
+            aria-label={t.popup.footerFeedbackAria}
             onClick={onFeedback ?? onSettings}
           >
             <MessageSquarePlus className="icon-sm" />
           </button>
-          <button type="button" className="icon-btn" aria-label="注意力账本" onClick={onLedger}>
+          <button type="button" className="icon-btn" aria-label={t.popup.footerLedgerAria} onClick={onLedger}>
             <BarChart3 className="icon-sm" />
           </button>
-          <button type="button" className="icon-btn" aria-label="设置" onClick={onSettings}>
+          <button type="button" className="icon-btn" aria-label={t.popup.footerSettingsAria} onClick={onSettings}>
             <Settings className="icon-sm" />
           </button>
         </span>

@@ -48,6 +48,10 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    document.title =
+      locale === "zh-CN"
+        ? "Exscind 剔刃 — 外科手术式信息流净化与注意力防御"
+        : "Exscind — Surgical Feed Purifier & Focus Lock";
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     } catch {
@@ -81,6 +85,7 @@ export function App() {
         <PrivacySection copy={copy} />
         <PricingSection
           copy={copy}
+          locale={locale}
           region={region}
           onRegion={setRegion}
           showBeta={beta}
@@ -90,6 +95,7 @@ export function App() {
       </main>
       <Footer
         copy={copy}
+        locale={locale}
         onUnbind={() => setUnbindOpen(true)}
         onFeedback={openFeedback}
         showUnbind={!beta}
