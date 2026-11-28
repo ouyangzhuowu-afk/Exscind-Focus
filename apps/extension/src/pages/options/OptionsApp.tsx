@@ -37,6 +37,7 @@ import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
 import { SiteIcon } from "../../ui/SiteIcons";
 import { Wordmark } from "../../ui/BladeMark";
+import { resolveTheme } from "../../ui/theme";
 import { ExscindToggle } from "../../ui/Toggle";
 import { scheduleWeekdayLabel } from "./scheduleLabels";
 
@@ -121,11 +122,21 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
     : pro
       ? t.statusPro
       : t.statusFree;
+  const resolvedTheme = resolveTheme(snapshot.settings.themeMode, snapshot.nowMs, snapshot.focus.timeZone);
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = t.documentTitle;
   }, [locale, t.documentTitle]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = resolvedTheme;
+    try {
+      globalThis.localStorage?.setItem("aegis.theme", snapshot.settings.themeMode);
+    } catch {
+      // Ignore storage access errors in restricted test environments.
+    }
+  }, [resolvedTheme, snapshot.settings.themeMode]);
 
   function open(next: SectionId) {
     setSection(next);
@@ -158,15 +169,15 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
                 type="button"
                 className="icon-btn"
                 style={{ width: 28, height: 28, borderRadius: 999 }}
-                aria-label={snapshot.settings.themeMode === "light" ? ext.popup.themeToDark : ext.popup.themeToLight}
+                aria-label={resolvedTheme === "light" ? ext.popup.themeToDark : ext.popup.themeToLight}
                 onClick={() =>
                   void dispatch({
                     type: "set-theme",
-                    themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+                    themeMode: resolvedTheme === "light" ? "dark" : "light",
                   })
                 }
               >
-                {snapshot.settings.themeMode === "light" ? (
+                {resolvedTheme === "light" ? (
                   <Moon className="icon-sm" />
                 ) : (
                   <Sun className="icon-sm" />

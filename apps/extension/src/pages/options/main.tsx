@@ -5,6 +5,7 @@ import type { CommandReply, ExtRequest } from "../../shared/messages";
 import { extensionCopyFor } from "../../shared/i18n";
 import { detectBrowserLocale, resolveLocale } from "../../shared/locale";
 import { Wordmark } from "../../ui/BladeMark";
+import { resolveTheme } from "../../ui/theme";
 import { OptionsApp } from "./OptionsApp";
 
 async function send(command: ExtRequest): Promise<CommandReply | null> {
@@ -47,6 +48,13 @@ function Root() {
     document.documentElement.lang = locale;
     document.title = t.options.documentTitle;
   }, [locale, t.options.documentTitle]);
+
+  useEffect(() => {
+    const fallback = localStorage.getItem("aegis.theme");
+    const mode = snapshot?.settings.themeMode ?? (fallback === "light" || fallback === "dark" || fallback === "auto" ? fallback : "dark");
+    const tz = snapshot?.focus.timeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
+    document.documentElement.dataset.theme = resolveTheme(mode, snapshot?.nowMs ?? Date.now(), tz);
+  }, [snapshot]);
 
   async function dispatch(command: ExtRequest): Promise<{ exportText: string; error: string }> {
     const reply = await send(command);

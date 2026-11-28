@@ -200,4 +200,24 @@ describe("options app", () => {
     expect((screen.getByRole("switch", { name: "B站清理总开关" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("switch", { name: "B站首页推荐" }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("syncs document data-theme and toggles light/dark mode from the sidebar button", () => {
+    const dispatch = mockDispatch();
+    const darkSnap = baseSnapshot();
+    const { rerender } = render(
+      <OptionsApp snapshot={darkSnap} error="" dispatch={dispatch} />,
+    );
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(screen.getByRole("button", { name: "换到浅色外观" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "set-theme", themeMode: "light" });
+
+    const lightSnap = {
+      ...darkSnap,
+      settings: { ...darkSnap.settings, themeMode: "light" as const },
+    };
+    rerender(<OptionsApp snapshot={lightSnap} error="" dispatch={dispatch} />);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    fireEvent.click(screen.getByRole("button", { name: "换到深色外观" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "set-theme", themeMode: "dark" });
+  });
 });

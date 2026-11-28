@@ -25,6 +25,7 @@ import { extensionCopyFor, localeSiteOrder, siteName } from "../../shared/i18n";
 import { resolveLocale } from "../../shared/locale";
 import { isPublicBeta } from "../../shared/release";
 import { SiteIcon } from "../../ui/SiteIcons";
+import { resolveTheme } from "../../ui/theme";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 
@@ -179,13 +180,24 @@ export function PopupView({
     : false;
   const active = snapshot.settings.purificationEnabled && siteOn && !paused;
   const label = classified ? siteName(classified.site, locale) : "";
-  const capsule = !classified
-    ? t.popup.capsuleDefaultSilent
-    : paused
-      ? t.popup.capsulePaused(label)
-      : active
-        ? t.popup.capsuleActive(label)
-        : t.popup.capsuleSilent(label);
+  const resolvedTheme = resolveTheme(snapshot.settings.themeMode, nowMs, snapshot.focus.timeZone);
+  const inTrial = !isPublicBeta() && snapshot.trialActive && snapshot.license.tier === "free";
+  const planLabel = isPublicBeta()
+    ? t.popup.planBeta
+    : inTrial
+      ? t.popup.trialBadge(snapshot.trialDaysRemaining)
+      : pro
+        ? snapshot.license.planCode
+          ? t.options.licensePlanName(snapshot.license.planCode)
+          : snapshot.effectiveTier === "pro_ai"
+            ? "Pro AI"
+            : t.popup.planPro
+        : t.popup.planFree;
+  const planBadgeClass = inTrial
+    ? "capsule plan-badge is-trial"
+    : pro
+      ? "capsule plan-badge is-pro"
+      : "capsule plan-badge";
   const today = todayEntry(snapshot.ledger, snapshot.today);
   const remain =
     snapshot.focus.lock.lockUntilMs === null
@@ -207,7 +219,14 @@ export function PopupView({
       <header className="topbar">
         <Wordmark locale={locale} />
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <span className={active ? "capsule on" : "capsule"}>{capsule}</span>
+          <button
+            type="button"
+            className={planBadgeClass}
+            aria-label={t.popup.planBadgeAria}
+            onClick={onSettings}
+          >
+            {planLabel}
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -227,15 +246,15 @@ export function PopupView({
             type="button"
             className="icon-btn"
             style={{ width: 26, height: 26, borderRadius: 999 }}
-            aria-label={snapshot.settings.themeMode === "light" ? t.popup.themeToDark : t.popup.themeToLight}
+            aria-label={resolvedTheme === "light" ? t.popup.themeToDark : t.popup.themeToLight}
             onClick={() =>
               dispatch({
                 type: "set-theme",
-                themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+                themeMode: resolvedTheme === "light" ? "dark" : "light",
               })
             }
           >
-            {snapshot.settings.themeMode === "light" ? (
+            {resolvedTheme === "light" ? (
               <Moon className="icon-sm" />
             ) : (
               <Sun className="icon-sm" />
@@ -255,7 +274,11 @@ export function PopupView({
             <div>
               <span className="card-kicker">
                 {active ? <ShieldCheck className="icon-sm" /> : <ShieldOff className="icon-sm" />}
-                <span>{classified ? `${label} · ${popupRouteLabel(classified.route, locale)}` : t.popup.statusReady}</span>
+                <span>
+                  {classified
+                    ? `${label} · ${popupRouteLabel(classified.route, locale)}${paused ? ` · ${t.popup.pausedTag}` : ""}`
+                    : t.popup.statusReady}
+                </span>
               </span>
               <h2>{t.popup.purifyHeading}</h2>
               <p className="subline mono">{t.popup.purifySubline(today.elementsHidden)}</p>
@@ -275,11 +298,6 @@ export function PopupView({
                   ? t.popup.platformMatrixLabel(activeSites.length, presetSiteOrder.length)
                   : t.popup.freeMatrixLabel(activeSites.length, FREE_MAX_SITES)}
               </span>
-              {!isPublicBeta() && snapshot.trialActive && snapshot.license.tier === "free" ? (
-                <span className="capsule on trial-badge">
-                  {t.popup.trialBadge(snapshot.trialDaysRemaining)}
-                </span>
-              ) : null}
               <button
                 type="button"
                 className="link-subtle"

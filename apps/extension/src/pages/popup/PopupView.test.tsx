@@ -269,4 +269,52 @@ describe("popup view", () => {
     expect(screen.getByText("排除：培训广告, 八卦")).toBeTruthy();
     expect((screen.getByRole("button", { name: "结束任务" }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("shows membership plan badge in topbar next to locale switch and opens settings on click", () => {
+    const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const onSettings = vi.fn();
+    const { rerender } = render(
+      <PopupView
+        snapshot={baseSnapshot()}
+        tabUrl="https://example.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={onSettings}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.queryByText("当前网页 · 不改动原貌")).toBeNull();
+    const trialBtn = screen.getByRole("button", { name: "查看当前套餐与会员状态" });
+    expect(trialBtn.textContent).toBe("试用 7天");
+    fireEvent.click(trialBtn);
+    expect(onSettings).toHaveBeenCalledTimes(1);
+
+    const paid = {
+      ...baseSnapshot(),
+      trialActive: false,
+      effectiveTier: "pro" as const,
+      license: {
+        ...baseSnapshot().license,
+        tier: "pro" as const,
+        planCode: "pro_quarterly" as const,
+      },
+    };
+    rerender(
+      <PopupView
+        snapshot={paid}
+        tabUrl="https://example.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={onSettings}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "查看当前套餐与会员状态" }).textContent).toBe("Pro 季卡");
+  });
 });
