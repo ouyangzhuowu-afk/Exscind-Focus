@@ -34,7 +34,7 @@ export const zhCN = {
     temporaryUnlock: "临时解锁",
   },
   intent: {
-    goalPlaceholder: "此刻你要完成什么任务？",
+    goalPlaceholder: "写下此刻正事（例如：写周报 / 查资料）",
     freeQuota: (remaining: number) =>
       `今天还能免费用 ${remaining} 次任务提醒（每次最长 45 分钟）`,
   },

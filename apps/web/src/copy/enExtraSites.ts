@@ -109,7 +109,7 @@ export const enExtraSites: ExtraSitesCopy = {
         items: [
           { title: "Stopping the 'For You' tab cut my daily X time from 70 minutes to 8 — and I miss nothing important.", author: "@chen_indie", meta: "3h ago", tag: "Following" },
           { title: "Sorted six months of Bookmarks into topic folders this weekend. Way better than doomscrolling.", author: "@yuri_notes", meta: "5h ago", tag: "Following" },
-          { title: "Exscind v1.6.2 is live with plain-English wording and a friendlier setup flow.", author: "@exscind_app", meta: "Yesterday", tag: "Release" },
+          { title: "Exscind v1.6.3 clarifies every feature guide and Pro plan scope right inside the popup and settings.", author: "@exscind_app", meta: "Today", tag: "Release" },
         ],
       },
     ],

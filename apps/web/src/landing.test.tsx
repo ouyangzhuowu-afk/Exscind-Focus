@@ -250,14 +250,14 @@ describe("Exscind landing", () => {
     );
     const chromeRender = render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
-    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.2）" });
+    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.3）" });
     expect(within(chromeDialog).getByText("chrome://extensions")).toBeInTheDocument();
     chromeRender.unmount();
 
     setUa("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "把链接发到电脑安装" }));
-    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.2）" });
+    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.3）" });
     expect(within(mobileDialog).getByRole("button", { name: "复制官网链接发给电脑" })).toBeInTheDocument();
   });
 
@@ -287,7 +287,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "复制校验码" }));
     expect(writeText).toHaveBeenCalledWith(SHA);
 
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.2 .zip）" }));
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.3 .zip）" }));
     expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步选中该文件夹即可");
     unmount();
 
@@ -295,7 +295,7 @@ describe("Exscind landing", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
     await screen.findByRole("dialog");
-    expect(screen.getByRole("button", { name: "下载安装包（v1.6.2 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.6.3 .zip）" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 

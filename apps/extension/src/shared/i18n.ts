@@ -85,6 +85,7 @@ export interface ExtensionCopy {
     readonly statusReady: string;
     readonly purifyHeading: string;
     readonly purifySubline: (hiddenCount: number) => string;
+    readonly purifyGuide: string;
     readonly platformMatrixLabel: (enabled: number, total: number) => string;
     readonly freeMatrixLabel: (active: number, max: number) => string;
     readonly trialBadge: (days: number) => string;
@@ -93,10 +94,12 @@ export interface ExtensionCopy {
     readonly lockedControlHint: string;
     readonly lockKicker: string;
     readonly lockHeading: string;
+    readonly lockDesc: string;
     readonly durationAria: string;
     readonly startLock: string;
     readonly intentKicker: string;
     readonly intentHeading: string;
+    readonly intentDesc: string;
     readonly intentMinutes: (mins: number) => string;
     readonly intentOngoingHint: string;
     readonly intentEnd: string;
@@ -126,16 +129,19 @@ export interface ExtensionCopy {
   readonly onboarding: {
     readonly documentTitle: string;
     readonly pickSitesHeading: string;
+    readonly pickSitesHint: string;
     readonly sites: readonly { id: SiteId; name: string; keeps: string }[];
     readonly dailyHoursPrompt: string;
     readonly annualLostSummary: (hours: number, days: string) => string;
     readonly previewHeading: string;
+    readonly previewHint: string;
     readonly previewKeepText: string;
     readonly previewToggleAria: string;
     readonly previewChips: readonly string[];
     readonly previewOnLine: string;
     readonly previewOffLine: string;
     readonly step3Heading: string;
+    readonly step3Hint: string;
     readonly prevStep: string;
     readonly nextStep: string;
     readonly finishStep: string;
@@ -211,6 +217,7 @@ export interface ExtensionCopy {
     readonly scheduleDurationHour: (hours: number) => string;
     readonly scheduleDurationOvernight: (span: string) => string;
     readonly intentTitle: string;
+    readonly intentDesc: string;
     readonly intentL1Title: string;
     readonly intentL1Desc: string;
     readonly intentL1Badge: string;
@@ -230,6 +237,11 @@ export interface ExtensionCopy {
     readonly intentSavedTip: string;
     readonly intentTestBtn: string;
     readonly licenseTitle: string;
+    readonly licenseDesc: string;
+    readonly licenseCoverageTitle: string;
+    readonly licenseCoverageRows: readonly string[];
+    readonly licensePricingCta: string;
+    readonly licenseRedeemCta: string;
     readonly licenseBetaBody: string;
     readonly licenseBetaPricingLink: string;
     readonly licenseTrialBadge: (days: number) => string;
@@ -256,6 +268,7 @@ export interface ExtensionCopy {
     readonly privacyDocLink: string;
     readonly privacyWires: readonly string[];
     readonly privacyAllSitesLabel: string;
+    readonly privacyAllSitesDesc: string;
     readonly privacyAllSitesDone: string;
     readonly privacyAllSitesEnable: string;
     readonly privacyThemeLabel: string;
@@ -374,18 +387,21 @@ const zhExtensionCopy: ExtensionCopy = {
     statusReady: "全部网站已就绪",
     purifyHeading: "推荐清理",
     purifySubline: (hiddenCount) => `今天藏起 ${hiddenCount} 处推荐 · 不闪屏`,
-    platformMatrixLabel: (enabled, total) => `${total} 个网站开关（已开 ${enabled}/${total}）`,
-    freeMatrixLabel: (active, max) => `免费任选（${active}/${max}）`,
+    purifyGuide: "自动藏起选中网站的推荐刷屏；点下方平台按钮随时开/关，点右边「细致设置」调首页/侧栏/热榜。",
+    platformMatrixLabel: (enabled, total) => `${total} 个网站开关（已开 ${enabled}/${total} · 点击可切换）`,
+    freeMatrixLabel: (active, max) => `免费任选 ${max} 个站藏首页（已选 ${active}/${max} · 点击切换）`,
     trialBadge: (days) => `Pro 试用 ${days} 天`,
     customizeScenes: "细致设置 →",
     platformGroupAria: "网站清理开关",
     lockedControlHint: "专注锁开启期间不能关掉清理",
     lockKicker: "防刷保护",
     lockHeading: "专注锁",
+    lockDesc: "选时长点开启后，锁定期间不能关屏蔽或暂停；提前开锁要手写理由并冷静 60 秒。",
     durationAria: "专注时长",
     startLock: "开启专注锁",
-    intentKicker: "这次要做的事",
+    intentKicker: "防跑偏护航",
     intentHeading: "防走神提醒",
+    intentDesc: "先写一句现在想做的正事并点 → 开始；刷到无关视频时网页顶部会温和提醒你回来，不封网页。",
     intentMinutes: (mins) => `${mins} 分钟`,
     intentOngoingHint: "护航中 · 随时可结束",
     intentEnd: "结束任务",
@@ -416,6 +432,7 @@ const zhExtensionCopy: ExtensionCopy = {
   onboarding: {
     documentTitle: "Exscind 剔刃 — 3 步快速设置",
     pickSitesHeading: "挑选想变干净的网站",
+    pickSitesHint: "保留站内搜索与关注动态，自动藏起推荐刷屏；免费版可任选 2 个网站首页清理，新装前 7 天可试用全部 6 站。",
     sites: [
       { id: "bilibili", name: "B 站", keeps: "保留搜索与关注" },
       { id: "youtube", name: "YouTube", keeps: "保留搜索与订阅" },
@@ -427,12 +444,14 @@ const zhExtensionCopy: ExtensionCopy = {
     dailyHoursPrompt: "你每天大概会多刷掉几个小时推荐视频？",
     annualLostSummary: (hours, days) => `算下来，每年大约会被推荐刷掉 ${hours} 小时（差不多 ${days} 天）`,
     previewHeading: "打开立刻变安静",
+    previewHint: "拨动下方开关体验开启效果：打开网页即刻收起推荐与热榜，不闪屏也不影响正常搜索。",
     previewKeepText: "搜索框和订阅都还在",
     previewToggleAria: "试试藏起推荐效果",
     previewChips: ["推荐", "热搜", "连播"],
     previewOnLine: "搜索框和订阅都在，乱七八糟的推荐已经看不到了。",
     previewOffLine: "刷屏推荐还在页面上。",
     step3Heading: "无痕窗口保护与今晚专注锁",
+    step3Hint: "建议在扩展详情页勾选无痕模式权限，避免开隐身窗口绕过屏蔽；开启今晚定时锁后每晚 23:00 到点会自动保护。",
     prevStep: "上一步",
     nextStep: "继续",
     finishStep: "完成设置",
@@ -496,22 +515,22 @@ const zhExtensionCopy: ExtensionCopy = {
     },
     sitesSectionAria: "网站清理",
     sitesTitle: "各网站精细开关",
-    sitesDesc: "可以分别控制这 6 个网站要不要清理，以及首页、频道页、侧边栏、搜索、导航红点这 5 个位置，改完立刻生效。",
+    sitesDesc: "【干嘛用的】决定 6 个常刷网站要不要藏起干扰区域。 【怎么用】先点下方标签选好网站，上面总开关控制整站开启/关闭，下面 5 张卡片分别控制首页、频道、看视频时的侧栏、搜索热词与红点入口（改完刷新网页生效）。",
     sitesFreeNote: (max) =>
-      `免费版可任意选 ${max} 个网站永久免费清理首页；侧栏、热搜与抖音防滑走属于 Pro 功能。`,
+      `当前为免费版：可任意选 ${max} 个网站永久免费清理首页推荐（在弹窗或此处随时替换）；侧栏推荐、热搜词、Shorts 改横屏与抖音防滑走属于 Pro 功能。`,
     sitesLockedNote: "专注锁正在保护中：锁定期内不能关掉已打开的清理开关，需要先解锁才能修改。",
     sitesTabsAria: "选择网站",
     siteMasterTitle: (site) => `${site} 清理总开关`,
     siteMasterDesc: (site) => `关掉之后，打开 ${site} 会恢复平台原本的完整样子。`,
     siteMasterAria: (site) => `${site}清理总开关`,
-    ledgerDesc: "全部数据只保存在你这台浏览器里，绝不上传。",
+    ledgerDesc: "【干嘛用的】记录你开专注锁的累计分钟、在冷静页成功忍住回头的次数，以及帮你藏起的推荐数。 【怎么用】点「复制本周成绩单」可一键发打卡；Pro 版可导出 CSV / JSON 表格备份。统计只留本机，绝不上传。",
     ledgerFocus7d: "近 7 天专注时间",
     ledgerMinuteUnit: "分钟",
     ledgerResisted: "忍住没点开",
     ledgerCountUnit: "次",
     ledgerStreak: "连续专注天数",
     ledgerDayUnit: "天",
-    ledgerStreakExempt: (used) => `每月请假次数 ${used}/1`,
+    ledgerStreakExempt: (used) => `本月请假护盾已用 ${used}/1 次`,
     ledgerWeekTitle: "近 7 天每天专注分布",
     ledgerWeekMeta: (avgMins, totalHidden) => `平均每天 ${avgMins} 分钟 · 累计挡掉 ${totalHidden} 处推荐`,
     ledgerBarsAria: "近 7 天专注分钟数",
@@ -527,8 +546,8 @@ const zhExtensionCopy: ExtensionCopy = {
     ledgerUnlockPro: "解锁 Pro 永久保存记录",
     scheduleAria: "专注排期",
     scheduleTitle: "每日定时锁定",
-    scheduleDesc: "设好每天固定专注时段，到点自动锁住干扰页面；正在锁定时不能临时删改。",
-    scheduleFreeNote: "免费版暂不支持每天定时，但你可以随时手动开最长 60 分钟的专注锁。",
+    scheduleDesc: "【干嘛用的】固定时段容易刷停不下来？设好后每天到点自动锁住娱乐入口，无需手工点开启。 【怎么用】点下方预设一键填入，或选星期与起止时间点「添加定时」。计划正在生效期间不能临时删改。",
+    scheduleFreeNote: "说明：每日自动定时属于 Pro 功能（新装 7 天免费试用期内可用）。平时也能随时点浏览器右上角剔刃图标，手动开 25 / 45 / 60 分钟专注锁。",
     scheduleEmptyHint: "还没有定时计划。点击下面预设快速添加，或者自定义星期和时间。",
     schedulePresetWorkday: "工作日 09:30–12:00",
     schedulePresetNight: "每晚 23:00–06:00",
@@ -556,11 +575,12 @@ const zhExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} 小时`,
     scheduleDurationOvernight: (span) => `跨夜 ${span}`,
     intentTitle: "任务防走神提醒",
-    intentL1Title: "内置基础识别（免费）",
-    intentL1Desc: "默认已开，不联网。只在本机对照网页标题判断你有没有跑偏。",
+    intentDesc: "【干嘛用的】工作学习前立个目标，刷到无关视频时顶部会温和提醒你回来，不直接封站。 【怎么用】点浏览器右上角剔刃图标，在弹窗底部写下本次任务并点 → 开始；本页只设置“用什么方式判断有没有跑偏”——下面免费的内置识别已自动开启，普通用户全页保持默认什么都不用填！",
+    intentL1Title: "内置基础识别（免费 · 默认已开）",
+    intentL1Desc: "完全不联网，也不配任何密钥。直接在本机对照你的任务和网页标题判断有没有跑偏。",
     intentL1Badge: "运行中",
-    intentL2Title: "接入自己的 AI 帮手（可选 · 进阶）",
-    intentL2Desc: "默认关闭。普通用户不用设置！只有你想让大模型帮忙看一眼拿不准的网页时才需填写。",
+    intentL2Title: "接入自己的 AI 帮手（可选 · 仅进阶玩家）",
+    intentL2Desc: "默认关闭，不懂技术直接略过即可！只有当你希望用自己的 AI 密钥或电脑本机 Ollama 帮忙细致看边缘网页时，才需要打开并填写下方内容。",
     intentL2Aria: "外部 AI 帮手",
     intentOllamaNote: "在你的电脑本机运行，网页内容绝不会发给外部服务器。",
     intentConsentText:
@@ -576,6 +596,15 @@ const zhExtensionCopy: ExtensionCopy = {
     intentSavedTip: "已保存",
     intentTestBtn: "测试连接",
     licenseTitle: "激活与设备管理",
+    licenseDesc: "【干嘛用的】查看当前是免费版、7 天试用还是 Pro，并输入激活码解锁全部功能或管理绑定的 3 台电脑。 【怎么用】在官网购买并拿回激活码 → 下面选对购买地区 → 粘贴激活码点「激活」。",
+    licenseCoverageTitle: "套餐包含内容 & 使用说明",
+    licenseCoverageRows: [
+      "1. 免费版（Free ¥0）：任选 2 个网站永久隐藏首页推荐（在弹窗随时换站）+ 手动 25/45/60 分钟专注锁 + 每天 1 次防走神提醒 + 7 天专注记录。（不含视频侧栏/热搜、Shorts 改横屏、抖音防滑走、每日定时与导出）",
+      "2. Pro 版（年付 / 季卡 / V1.x 买断功能完全一致）：全 6 站 × 5 处清理 + Shorts 自动转横屏 & 抖音防手滑 + 每日自动定时 + 无限次防走神（支持全网生效）+ 终身记录导出；1 枚激活码可用 3 台电脑。",
+      "3. 如何买 / 找回 / 换机：点下面链接即可去官网购买或凭订单号查回激活码；换新电脑前直接在下方列表点「解绑旧设备」就能腾出名额（30 天可换绑 3 次）。",
+    ],
+    licensePricingCta: "查看套餐价格与购买 →",
+    licenseRedeemCta: "凭订单号找回激活码 →",
     licenseBetaBody: "当前全部本地功能都可以免费体验：每日定时、无限次防走神提醒、自定义 AI、终身专注记录和表格导出。",
     licenseBetaPricingLink: "看看 Pro 早鸟买断和年付方案 →",
     licenseTrialBadge: (days) => `7 天免绑卡 Pro 试用中 · 还剩 ${days} 天`,
@@ -619,6 +648,7 @@ const zhExtensionCopy: ExtensionCopy = {
       "开启加密同步后只同步你的规则、定时计划和统计汇总，绝不上传手写解锁内容。",
     ],
     privacyAllSitesLabel: "对所有网站开启防走神提醒（Pro · 需额外授权）",
+    privacyAllSitesDesc: "【怎么用】默认仅在 B 站/YouTube/知乎/X/小红书/抖音检查是否跑偏；点右边按钮开启权限后，开启「防走神提醒」时访问其他任意网页（如新闻、论坛）分心也能收到顶部提醒（仍只本地对照标题，不上传历史）。",
     privacyAllSitesDone: "已开启",
     privacyAllSitesEnable: "点此开启权限",
     privacyThemeLabel: "外观颜色",
@@ -637,29 +667,29 @@ const zhExtensionCopy: ExtensionCopy = {
     guideCards: [
       {
         id: "purify",
-        title: "1. 六个常用网站打开就干净 · 随时暂停 15 分钟",
-        desc: "安装好就能直接用：B 站、YouTube、知乎、X、小红书、抖音打开就把推荐流和热榜藏起，保留搜索框和关注列表。真想看原主页？点弹窗底部的「暂停 15 分钟」就好，到点自动恢复。",
+        title: "1. 六大网站打开即干净（免费可任选 2 站 · Pro 全开）",
+        desc: "【干嘛用】打开 B 站、YouTube、知乎、X、小红书、抖音时自动藏起首页推荐和热榜，保留搜索框和关注列表。 【怎么用】安装好即自动开启；点扩展弹窗里 6 个网站按钮随时开关，想临时看一眼原本首页就点弹窗最底部的「暂停这一页 15 分钟」。",
         target: "sites",
         cta: "调整各网站清理开关",
       },
       {
         id: "douyin",
-        title: "2. 抖音防连续刷屏 & 防手滑切走",
-        desc: "抖音留住顶栏搜索和「关注 / 朋友 / 我的」，把精选、推荐、短剧、小游戏全部收起；在关注、朋友、视频和直播间挡住滚轮和上下键切走视频，评论区依然可以照常上下翻。",
+        title: "2. 抖音防连续刷屏 & 防手滑切走（Pro / 7 天试用内可用）",
+        desc: "【干嘛用】防止看一条有用视频后手滑滚轮又刷了半小时。 【怎么用】自动把精选、推荐、短剧、小游戏和广告藏起静音，保留搜索与「关注 / 朋友 / 我的」；打开单条视频或直播时滚轮和上下键不会切集，评论区依然正常滑动。",
         target: "sites",
         cta: "看看抖音的开关设置",
       },
       {
         id: "lock",
         title: "3. 专注锁、每日定时与 60 秒冷静期",
-        desc: "点一下图标就能开 25/45/60 分钟专注锁，也能设每天自动定时锁定。想提前解锁需要写满 50/150 字真实原因并等 60 秒倒计时（切去干别的事会自动暂停）。",
+        desc: "【干嘛用】防一时手贱手动把扩展开关关掉。 【怎么用】点浏览器右上角图标就能手开 25/45/60 分钟专注锁（或进左侧「每日定时」设固定自动锁定时间）。锁期间想提前解锁，需要亲手写满 50/150 字理由并等 60 秒倒计时。",
         target: "schedule",
         cta: "设置每日定时",
       },
       {
         id: "intent",
-        title: "4. 防走神提醒与专注记录",
-        desc: "查资料前在小窗写一句目标，走神刷到娱乐视频时会温和提醒你；所有专注分钟数和统计只留在本地，随时导出备份表格或复制成绩单。",
+        title: "4. 防走神提醒与本地专注记录",
+        desc: "【干嘛用】上网查资料时防跑偏，并看到每天省下多少时间。 【怎么用】开始前点工具栏图标，在弹窗底部写下任务（如“写报告”）点 → 即可护航；所有统计只留本地，随时去「专注记录」复制成绩单或导出备份。",
         target: "intent",
         cta: "看看防走神设置",
       },
@@ -809,18 +839,21 @@ const enExtensionCopy: ExtensionCopy = {
     statusReady: "Ready on supported sites",
     purifyHeading: "Feed Cleanup",
     purifySubline: (hiddenCount) => `${hiddenCount} distractions hidden today · no flash`,
-    platformMatrixLabel: (enabled, total) => `${total} websites (${enabled}/${total} on)`,
-    freeMatrixLabel: (active, max) => `Free picks (${active}/${max} on)`,
+    purifyGuide: "Auto-hides feeds on toggled websites below. Click any pill to switch, or Fine-tune for sidebars & trends.",
+    platformMatrixLabel: (enabled, total) => `${total} websites (${enabled}/${total} on · click to toggle)`,
+    freeMatrixLabel: (active, max) => `Free: any ${max} sites for home (${active}/${max} on · click to swap)`,
     trialBadge: (days) => `Pro trial · ${days}d left`,
     customizeScenes: "Fine-tune →",
     platformGroupAria: "Website cleanup switches",
     lockedControlHint: "Cannot turn off while Focus Lock is running",
     lockKicker: "FOCUS GUARD",
     lockHeading: "Focus Lock",
+    lockDesc: "Stops impulse disabling: while running, hiding stays locked. Early unlock asks for a note + 60s wait.",
     durationAria: "Focus duration",
     startLock: "Start Focus Lock",
-    intentKicker: "CURRENT GOAL",
+    intentKicker: "STAY ON TRACK",
     intentHeading: "Stay on Track",
+    intentDesc: "Write your goal and press → before browsing. A gentle bar nudges you back if you drift to unrelated videos.",
     intentMinutes: (mins) => `${mins} min`,
     intentOngoingHint: "Watching · stop anytime",
     intentEnd: "Finish Goal",
@@ -852,6 +885,7 @@ const enExtensionCopy: ExtensionCopy = {
   onboarding: {
     documentTitle: "Exscind — 3-Step Quick Setup",
     pickSitesHeading: "Choose which websites to clean up",
+    pickSitesHint: "Keeps search & subscriptions while hiding feeds. Includes a free 7-day 6-site Pro trial (afterward any 2 sites stay free forever).",
     sites: [
       { id: "bilibili", name: "Bilibili", keeps: "Keeps search & subscriptions" },
       { id: "youtube", name: "YouTube", keeps: "Keeps search & subscriptions" },
@@ -864,12 +898,14 @@ const enExtensionCopy: ExtensionCopy = {
     annualLostSummary: (hours, days) =>
       `At that pace, distracting feeds eat ~${hours} hours a year (≈ ${days} full days).`,
     previewHeading: "See it get quiet",
+    previewHint: "Flip the switch to see how websites open right into Search & Subscriptions without noisy grids.",
     previewKeepText: "Search & subscriptions stay right there",
     previewToggleAria: "Preview Exscind cleanup",
     previewChips: ["For You", "Trending", "Autoplay"],
     previewOnLine: "Search and subscriptions stay intact—the noisy feeds are gone.",
     previewOffLine: "Distracting feeds are still visible.",
     step3Heading: "Private windows & tonight's focus lock",
+    step3Hint: "Enable Incognito on the extensions page to avoid private-window bypasses; turning on tonight's lock schedules quiet hours at 23:00.",
     prevStep: "Back",
     nextStep: "Continue",
     finishStep: "Finish",
@@ -934,9 +970,9 @@ const enExtensionCopy: ExtensionCopy = {
     sitesSectionAria: "Websites",
     sitesTitle: "Website Cleanup Controls",
     sitesDesc:
-      "Turn cleanup on or off for all 6 sites and fine-tune 5 areas on each page. Changes take effect immediately.",
+      "What it does: choose which websites to clean and which sections (Home feed, Channels, Sidebars, Search, Badges) stay hidden. How to use: pick a website tab, toggle its Master Switch or individual areas below, and reload the tab.",
     sitesFreeNote: (max) =>
-      `Free keeps unlimited home-feed cleanup on any ${max} websites. Extra areas and Douyin swipe-lock belong to Pro.`,
+      `Free plan: keep home-feed cleanup on any ${max} websites forever (click pills to swap). Video sidebars, trends, Shorts normal view & Douyin swipe-lock belong to Pro.`,
     sitesLockedNote:
       "Focus Lock is on: enabled websites and switches can't be turned off until you unlock.",
     sitesTabsAria: "Choose website",
@@ -944,14 +980,14 @@ const enExtensionCopy: ExtensionCopy = {
     siteMasterDesc: (site) =>
       `When turned off, ${site} loads normally with everything shown.`,
     siteMasterAria: (site) => `${site} master switch`,
-    ledgerDesc: "Stored 100% inside your browser. Your stats never leave this computer.",
+    ledgerDesc: "What it does: tracks Focus Lock minutes, urges resisted on the calm unlock gate, and feeds hidden. How to use: copy your Weekly Recap to share or export CSV/JSON backups in Pro. Everything stays inside this browser.",
     ledgerFocus7d: "Focus time (7 days)",
     ledgerMinuteUnit: "min",
     ledgerResisted: "Distractions resisted",
     ledgerCountUnit: "",
     ledgerStreak: "Focus streak",
     ledgerDayUnit: "d",
-    ledgerStreakExempt: (used) => `Monthly pass day ${used}/1`,
+    ledgerStreakExempt: (used) => `Monthly streak skip used ${used}/1`,
     ledgerWeekTitle: "Last 7 Days · Focus Activity",
     ledgerWeekMeta: (avgMins, totalHidden) =>
       `${avgMins} min/day avg · ${totalHidden} distractions hidden`,
@@ -969,8 +1005,8 @@ const enExtensionCopy: ExtensionCopy = {
     scheduleAria: "Focus Schedules",
     scheduleTitle: "Daily Focus Schedules",
     scheduleDesc:
-      "Set daily times when distracting websites lock automatically. Active schedules can't be changed mid-session.",
-    scheduleFreeNote: "Daily schedules are part of Pro. Free lets you lock manually for up to 60 minutes anytime.",
+      "What it does: locks distracting feeds automatically during set hours so you don't rely on willpower. How to use: click a quick preset or pick days & start/end times, then click Add Schedule. Running schedules can't be edited until finished.",
+    scheduleFreeNote: "Daily auto-schedules belong to Pro (free to test during your 7-day trial). Free lets you start 25/45/60-min manual Focus Locks anytime from the toolbar popup.",
     scheduleEmptyHint: "No schedules yet. Pick a preset or choose your own days and hours below.",
     schedulePresetWorkday: "Weekdays 09:30–12:00",
     schedulePresetNight: "Nightly 23:00–06:00",
@@ -998,11 +1034,12 @@ const enExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} hr`,
     scheduleDurationOvernight: (span) => `Overnight ${span}`,
     intentTitle: "Focus Check-in",
-    intentL1Title: "Built-in Focus Check (Free)",
-    intentL1Desc: "Always on, completely offline. Compares your goal against page titles right inside your browser.",
+    intentDesc: "How to use: click the Exscind toolbar icon, type your task under Stay on Track (e.g. 'Study notes'), and press →. A gentle top bar reminds you if you wander off-topic without blocking pages. This page only chooses how drift is checked—the free built-in offline check works right out of the box, so leave the AI setup below switched off unless you want custom AI review.",
+    intentL1Title: "Built-in Focus Check (Free · Active)",
+    intentL1Desc: "Always on, completely offline, zero keys needed. Compares your goal against page titles right inside your browser.",
     intentL1Badge: "Active",
-    intentL2Title: "Connect Your Own AI (Optional)",
-    intentL2Desc: "Off by default. Leave this off unless you want your own AI to double-check borderline pages.",
+    intentL2Title: "Connect Your Own AI (Optional · Advanced)",
+    intentL2Desc: "Keep this off unless you want your own OpenAI/DeepSeek key or local Ollama to review borderline pages. Most users leave this untouched.",
     intentL2Aria: "Connect your own AI",
     intentOllamaNote: "Runs right on your computer. Nothing goes over the internet.",
     intentConsentText:
@@ -1018,6 +1055,15 @@ const enExtensionCopy: ExtensionCopy = {
     intentSavedTip: "Saved",
     intentTestBtn: "Test Connection",
     licenseTitle: "License & Devices",
+    licenseDesc: "Check your current tier (Free, 7-day Trial, or Pro), activate a code, or remove old computers. Buy on exscind.app, copy your code from the receipt or Look Up modal, pick your region below, and click Activate.",
+    licenseCoverageTitle: "What's Included · Free vs Pro & How to Manage",
+    licenseCoverageRows: [
+      "1. Free ($0): unlimited home-feed hiding on any 2 sites (swap picks in popup) + manual 25/45/60-min Focus Lock + 1 daily check-in + 7-day local history. (Excludes video sidebars/trends, Shorts redirect, Douyin swipe-lock, daily schedules & export.)",
+      "2. Pro (Annual, Quarterly & V1.x Buyout share the exact same features): all 6 sites × 5 areas + Shorts/Douyin binge guards + daily auto-schedules + unlimited check-ins (optional all-sites) + lifetime history export across 3 computers.",
+      "3. Buy, look up, or move computers: use the links below to upgrade or find a lost code; before switching PCs, click Remove device in the list below (3 self-service swaps per 30 days).",
+    ],
+    licensePricingCta: "View Pricing & Buy →",
+    licenseRedeemCta: "Look up code from order →",
     licenseBetaBody:
       "All local Pro features are free to try right now: daily schedules, unlimited focus check-ins, custom AI, lifetime focus history, and CSV/JSON backups.",
     licenseBetaPricingLink: "View Pro Early-Bird & Annual Plans →",
@@ -1065,6 +1111,7 @@ const enExtensionCopy: ExtensionCopy = {
       "Encrypted sync (when enabled) syncs only your toggles, schedules, and daily totals—never unlock notes.",
     ],
     privacyAllSitesLabel: "Enable focus check-in on all websites (Pro, extra permission)",
+    privacyAllSitesDesc: "Optional: Exscind checks only the 6 presets by default. Allow this permission if you want Stay-on-Track reminders on any website while a goal is active (titles still checked locally only).",
     privacyAllSitesDone: "Enabled",
     privacyAllSitesEnable: "Allow permission",
     privacyThemeLabel: "Appearance",
@@ -1084,29 +1131,29 @@ const enExtensionCopy: ExtensionCopy = {
     guideCards: [
       {
         id: "purify",
-        title: "1. Six Sites Clean Out of the Box + 15-Min Pause",
-        desc: "Covers Bilibili, YouTube, Zhihu, X, Xiaohongshu, and Douyin right away — hiding recommendation feeds while keeping search and subscriptions. Need a quick look? Pause any page for 15 minutes from the popup or clean card.",
+        title: "1. Six Sites Clean Out of the Box (Free picks 2 · Pro unlocks all 6)",
+        desc: "What it does: hides home feeds and hot lists on YouTube, X, Bilibili, Zhihu, Xiaohongshu & Douyin while keeping search and subscriptions. How to use: toggle website pills in the popup anytime, or pause the current tab for 15 minutes from the bottom button.",
         target: "sites",
         cta: "Adjust website switches",
       },
       {
         id: "douyin",
-        title: "2. Douyin Clean View & Swipe Lock",
-        desc: "Keeps Search, Following, Friends, and Profile while hiding Featured, Recommend, AI Douyin, Playlets, Minigames, and App prompts. Stops accidental mouse wheel or arrow-key video skipping while comments stay scrollable.",
+        title: "2. Douyin Clean View & Swipe Lock (Pro / 7-day Trial)",
+        desc: "What it does: keeps Search, Following, Friends & Profile while hiding Featured, For You, AI Douyin, Playlets & Minigames. How to use: stays on automatically—wheel and arrow keys stop skipping videos while comments still scroll freely.",
         target: "sites",
         cta: "See Douyin switches",
       },
       {
         id: "lock",
         title: "3. Focus Lock, Daily Schedules & 60s Pause",
-        desc: "Start 25/45/60-min locks from the popup or set automatic workday and late-night schedules. Early unlocks ask for 50/150 typed characters and a 60-second pause while the tab stays open.",
+        desc: "What it does: keeps hiding active so you can't turn Exscind off mid-impulse. How to use: start 25/45/60-min locks from the popup or set recurring workday/bedtime hours under Daily Schedules. Early unlocks ask for 50/150 typed chars + a 60s active-tab pause.",
         target: "schedule",
         cta: "Set daily schedules",
       },
       {
         id: "intent",
-        title: "4. Focus Check-in & Local Focus History",
-        desc: "Write down your goal before browsing to get gentle drift reminders. Everything stays inside your browser with easy CSV/JSON backup export anytime.",
+        title: "4. Stay on Track & Local Focus History",
+        desc: "What it does: nudges you back gently when browsing drifts off-task and logs minutes focused. How to use: type your task under Stay on Track in the popup before opening sites; copy recaps or export CSV/JSON anytime under Focus History.",
         target: "intent",
         cta: "Set up Focus Check-in",
       },

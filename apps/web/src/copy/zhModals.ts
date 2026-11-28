@@ -52,7 +52,7 @@ export const zhModals: ModalsCopy = {
     supportFallback: "反馈与支持请通过 support@exscind.app 或 GitHub Issues 联系。",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃（v1.6.2）",
+    title: "安装 Exscind 剔刃（v1.6.3）",
     lead: "用 Edge 浏览器可直接去官方商店一键安装；用 Chrome 浏览器按照下面 3 步加载压缩包，1 分钟就能用上。",
     edgeStoreBadge: "Microsoft Edge 官方商店 · 推荐",
     edgeStoreTitle: "Edge 浏览器一键安装（会自动更新）",
@@ -82,7 +82,7 @@ export const zhModals: ModalsCopy = {
     copyEdge: "复制 Edge 扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址手动复制。",
-    download: "下载安装包（v1.6.2 .zip）",
+    download: "下载安装包（v1.6.3 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步选中该文件夹即可",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "安全校验码（可选核对）",

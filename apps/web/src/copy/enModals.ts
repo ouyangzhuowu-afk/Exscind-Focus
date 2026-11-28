@@ -52,7 +52,7 @@ export const enModals: ModalsCopy = {
     supportFallback: "Reach support via support@exscind.app or GitHub.",
   },
   installGuide: {
-    title: "Install Exscind (v1.6.2)",
+    title: "Install Exscind (v1.6.3)",
     lead: "If you use Microsoft Edge, install in one click from the official store. On Chrome, follow the quick 1-minute manual steps below while the store review finishes.",
     edgeStoreBadge: "Microsoft Edge Add-ons · Recommended",
     edgeStoreTitle: "Using Edge? Install in 1 click from the official store",
@@ -83,7 +83,7 @@ export const enModals: ModalsCopy = {
     copyEdge: "Copy Edge extensions link",
     copied: "Copied",
     copyFailed: "Copy didn't work—please select the address above and copy it manually.",
-    download: "Download extension package (v1.6.2 .zip)",
+    download: "Download extension package (v1.6.3 .zip)",
     downloadHint: "The download has started! Unzip it, then select that folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "File check (optional)",

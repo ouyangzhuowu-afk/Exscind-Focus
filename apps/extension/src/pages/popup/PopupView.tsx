@@ -243,6 +243,7 @@ export function PopupView({
               </span>
               <h2>{t.popup.purifyHeading}</h2>
               <p className="subline mono">{t.popup.purifySubline(today.elementsHidden)}</p>
+              <p className="subline" style={{ marginTop: 4 }}>{t.popup.purifyGuide}</p>
             </div>
             <ExscindToggle
               pressed={snapshot.settings.purificationEnabled}
@@ -312,6 +313,7 @@ export function PopupView({
                 <span>{t.popup.lockKicker}</span>
               </span>
               <h2>{t.popup.lockHeading}</h2>
+              <p className="subline">{t.popup.lockDesc}</p>
             </div>
           </div>
           {locked ? (
@@ -382,24 +384,32 @@ export function PopupView({
               </button>
             </div>
           ) : (
-            <form
-              className="intent-row"
-              onSubmit={(event) => {
-                event.preventDefault();
-                dispatch({ type: "start-intent", goal });
-              }}
-            >
-              <input
-                className="field"
-                value={goal}
-                placeholder={core.intent.goalPlaceholder}
-                onChange={(event) => setGoal(event.target.value)}
-                aria-label={core.intent.goalPlaceholder}
-              />
-              <button type="submit" className="icon-btn" aria-label={t.popup.intentStartAria}>
-                <ArrowRight className="icon-sm" />
-              </button>
-            </form>
+            <div>
+              <span className="card-kicker">
+                <Sparkles className="icon-sm" />
+                <span>{t.popup.intentKicker}</span>
+              </span>
+              <h2>{t.popup.intentHeading}</h2>
+              <p className="subline" style={{ marginBottom: 8 }}>{t.popup.intentDesc}</p>
+              <form
+                className="intent-row"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  dispatch({ type: "start-intent", goal });
+                }}
+              >
+                <input
+                  className="field"
+                  value={goal}
+                  placeholder={core.intent.goalPlaceholder}
+                  onChange={(event) => setGoal(event.target.value)}
+                  aria-label={core.intent.goalPlaceholder}
+                />
+                <button type="submit" className="icon-btn" aria-label={t.popup.intentStartAria}>
+                  <ArrowRight className="icon-sm" />
+                </button>
+              </form>
+            </div>
           )}
           {snapshot.freeIntentRemaining >= 0 ? (
             <p className="hint">{core.intent.freeQuota(snapshot.freeIntentRemaining)}</p>
@@ -424,14 +434,27 @@ export function PopupView({
             type="button"
             className="icon-btn"
             aria-label={t.popup.footerFeedbackAria}
+            title={t.popup.footerFeedbackAria}
             onClick={onFeedback ?? onSettings}
           >
             <MessageSquarePlus className="icon-sm" />
           </button>
-          <button type="button" className="icon-btn" aria-label={t.popup.footerLedgerAria} onClick={onLedger}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t.popup.footerLedgerAria}
+            title={t.popup.footerLedgerAria}
+            onClick={onLedger}
+          >
             <BarChart3 className="icon-sm" />
           </button>
-          <button type="button" className="icon-btn" aria-label={t.popup.footerSettingsAria} onClick={onSettings}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={t.popup.footerSettingsAria}
+            title={t.popup.footerSettingsAria}
+            onClick={onSettings}
+          >
             <Settings className="icon-sm" />
           </button>
         </span>
