@@ -780,7 +780,10 @@ function IntentPanel({
 
   return (
     <section>
-      <h1>{t.intentTitle}</h1>
+      <div className="panel-header">
+        <h1 className="panel-title">{t.intentTitle}</h1>
+        <p className="panel-desc">{t.intentDesc}</p>
+      </div>
       <div className="row-line">
         <div>
           <strong>{t.intentL1Title}</strong>
@@ -866,6 +869,35 @@ function IntentPanel({
   );
 }
 
+function LicenseCoverageBox({
+  site,
+  t,
+}: {
+  site: string;
+  t: OptionsCopy;
+}) {
+  return (
+    <div className="wire" style={{ marginTop: 14, marginBottom: 14 }}>
+      <p style={{ margin: "0 0 8px", fontWeight: 600 }}>{t.licenseCoverageTitle}</p>
+      {t.licenseCoverageRows.map((line) => (
+        <p key={line} style={{ margin: "6px 0 0", fontSize: 12.5, lineHeight: 1.6 }}>
+          {line}
+        </p>
+      ))}
+      {site.length > 0 ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 14, marginTop: 10 }}>
+          <a className="linkish" href={`${site}/#pricing`} target="_blank" rel="noreferrer">
+            {t.licensePricingCta}
+          </a>
+          <a className="linkish" href={`${site}/redeem`} target="_blank" rel="noreferrer">
+            {t.licenseRedeemCta}
+          </a>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function LicensePanel({
   snapshot,
   dispatch,
@@ -881,7 +913,10 @@ function LicensePanel({
   if (isPublicBeta()) {
     return (
       <section>
-        <h1>{t.licenseTitle}</h1>
+        <div className="panel-header">
+          <h1 className="panel-title">{t.licenseTitle}</h1>
+          <p className="panel-desc">{t.licenseDesc}</p>
+        </div>
         {locale === "zh-CN" ? (
           <>
             <p className="lede">{PUBLIC_BETA_LABEL_ZH}</p>
@@ -891,6 +926,7 @@ function LicensePanel({
           <p className="lede">{PUBLIC_BETA_LABEL_EN}</p>
         )}
         <p className="lede">{t.licenseBetaBody}</p>
+        <LicenseCoverageBox site={site} t={t} />
         {site.length > 0 ? (
           <p style={{ marginTop: 16 }}>
             <a className="linkish" href={`${site}/#pricing`} target="_blank" rel="noreferrer">
@@ -901,18 +937,20 @@ function LicensePanel({
       </section>
     );
   }
-  return <PaidLicensePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} />;
+  return <PaidLicensePanel snapshot={snapshot} dispatch={dispatch} locale={locale} site={site} t={t} />;
 }
 
 function PaidLicensePanel({
   snapshot,
   dispatch,
   locale,
+  site,
   t,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
   locale: CopyLocale;
+  site: string;
   t: OptionsCopy;
 }) {
   const [region, setRegion] = useState<LicenseRegion>(snapshot.license.region);
@@ -937,7 +975,10 @@ function PaidLicensePanel({
 
   return (
     <section>
-      <h1>{t.licenseTitle}</h1>
+      <div className="panel-header">
+        <h1 className="panel-title">{t.licenseTitle}</h1>
+        <p className="panel-desc">{t.licenseDesc}</p>
+      </div>
       {snapshot.license.tier === "free" ? (
         <p style={{ marginBottom: 14 }}>
           {snapshot.trialActive ? (
@@ -947,6 +988,7 @@ function PaidLicensePanel({
           )}
         </p>
       ) : null}
+      <LicenseCoverageBox site={site} t={t} />
       {paidActive && snapshot.licenseLifecycle === "grace_period" ? (
         <div className="row-line" style={{ marginBottom: 14 }}>
           <span className="ochre">{t.licenseGraceBanner}</span>
@@ -1062,7 +1104,10 @@ function PrivacyPanel({
         ))}
       </div>
       <div className="card-row" style={{ marginTop: 20 }}>
-        <p style={{ margin: 0 }}>{t.privacyAllSitesLabel}</p>
+        <div>
+          <p style={{ margin: 0 }}>{t.privacyAllSitesLabel}</p>
+          <p className="subline" style={{ marginTop: 4 }}>{t.privacyAllSitesDesc}</p>
+        </div>
         <button
           type="button"
           className="btn-line"
@@ -1222,7 +1267,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
   const extVersion =
     typeof chrome !== "undefined" && chrome.runtime?.getManifest
       ? chrome.runtime.getManifest().version
-      : "1.6.2";
+      : "1.6.3";
 
   const previewPayload = {
     kind,

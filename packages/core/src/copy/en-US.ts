@@ -37,7 +37,7 @@ export const enUS = {
     temporaryUnlock: "Temporary unlock",
   },
   intent: {
-    goalPlaceholder: "What are you here to finish?",
+    goalPlaceholder: "What are you finishing? (e.g. Write report)",
     freeQuota: (remaining: number) =>
       `${remaining} free focus check-in${remaining === 1 ? "" : "s"} left today (45 min max)`,
   },

@@ -145,11 +145,11 @@ export const enUS = {
   focus: {
     eyebrow: "Focus lock · Write a quick note · Pause 60s",
     title: "A hard wall just makes you uninstall the app.",
-    body: "Exscind doesn't lock you out completely. Unlocking just asks for an honest note and one quiet minute.",
+    body: "Exscind never blocks sites permanently. Unlocking asks for an honest note and one quiet minute so impulse fades first.",
     points: [
-      "Step-up check-in: 50 characters the first time during the day. Late at night, on repeat tries, or on the extensions page, it goes up to 150.",
-      "The 60-second timer only counts down while you stay on the page. Switch windows and it pauses.",
-      "Two emergency passes a month: use one when it's truly urgent and get 10 minutes right away.",
+      "How to start: click the Exscind toolbar icon, pick 25 / 45 / 60 min, and click Start Focus Lock (or set daily auto-locks in Pro).",
+      "What it does: hides feeds strictly while running. Early unlock asks for 50 typed chars (150 late at night, repeat tries, or extensions page) plus a 60s active-tab wait.",
+      "True emergencies: Pro includes 2 monthly emergency passes—confirm one to unlock for 10 minutes right away.",
     ],
     sheetTitle: "Quick unlock note (50 chars)",
     sheetNote: 'Try typing "aaaa" or repeating "test test". Junk repeats automatically drop out of your count.',
@@ -205,10 +205,11 @@ export const enUS = {
     freeName: "Free",
     freeCta: "Install Free (7-day Pro trial)",
     freeFeatures: [
-      "7-day free Pro trial on install — no card needed, settings preserved",
-      "Unlimited home-feed cleanup on any 2 sites forever",
-      "Quick Focus Lock (up to 60 min with a 15-sec pause)",
-      "1 daily focus check-in + 7-day local focus history",
+      "7-day free Pro trial on install: test all 6 sites, deep cleanups & daily schedules with zero card required (returns cleanly to Free on day 8)",
+      "Unlimited home-feed hiding on any 2 sites forever: pick or swap your 2 websites anytime from the toolbar popup",
+      "Manual Focus Lock (up to 60 min): start from the popup to keep feeds locked; early unlock asks for a written note + wait",
+      "1 daily Stay-on-Track check-in + 7-day local focus stats: write a task in the popup to get gentle detour nudges",
+      "Not included in Free: video sidebars/trends/search cleanup, Shorts normal view, Douyin swipe-lock, daily auto-schedules & CSV/JSON export",
     ],
     subName: "Pro Pass",
     subBadge: "Most Popular",
@@ -219,11 +220,11 @@ export const enUS = {
     annualCta: "Start Pro Annual",
     quarterlyCta: "Start Pro Quarterly",
     subFeatures: [
-      "Clean every corner across all 6 sites (feeds, sidebars, search prompts & badges)",
-      "YouTube Shorts switch cleanly to normal view + Douyin stops swipe-looping",
-      "Daily focus schedules + write-to-unlock guard + 2 emergency passes/month",
-      "Unlimited focus check-ins (connect local Ollama or your own AI key)",
-      "Use on up to 3 computers & export backup (CSV / JSON) anytime",
+      "All 6 sites × 5 distraction zones cleaned: YouTube, X, Bilibili, Zhihu, Xiaohongshu & Douyin — hides home feeds, sidebars, trends, channels & badges (customize in Settings → Websites)",
+      "YouTube & Douyin binge guards: Shorts auto-open as normal videos; Douyin watch/live/follow locks wheel & arrow skipping while comments scroll",
+      "Daily auto Focus Schedules + 2 passes/mo: set workday or bedtime locks in Settings → Daily Schedules; spend a pass for instant 10-min access",
+      "Unlimited Stay-on-Track check-ins (all-website option): write your goal in the popup to catch detours on any site; add Ollama or your own AI if desired",
+      "Lifetime history + CSV/JSON backup + 3 computers: paste your code in Settings → License & Devices after checkout and swap computers yourself anytime",
     ],
     proName: "Pro V1.x Buyout",
     proBadge: "Early-bird price",
@@ -234,11 +235,11 @@ export const enUS = {
     buyoutNote: "Pay once · 3 computers · all V1.x updates & website fixes included",
     proCta: "Get V1.x Early-Bird Buyout",
     buyoutFeatures: [
-      "Includes every Pro feature across all 6 sites and focus schedules",
-      "One-time payment covers the entire V1.x release series with zero renewals",
-      "All website layout fixes and rule updates throughout V1.x",
-      "Lifetime local focus history + CSV / JSON backup export",
-      "Works on up to 3 computers with easy self-service device switching",
+      "Identical Pro features included: all 6 sites × 5 zones, YouTube/Douyin binge guards, daily schedules, unlimited check-ins & CSV/JSON export",
+      "One-time payment covers the entire Exscind V1.x generation with zero recurring fees",
+      "Includes all V1.x platform redesign fixes, new cleanup rules & local V1.x feature updates",
+      "Works on up to 3 computers simultaneously with easy self-service device switching (3 per 30 days)",
+      "Scope note: covers all local V1.x capabilities permanently; separate future V2 major releases or optional paid cloud sync are not included",
     ],
   },
   faq: {
@@ -252,7 +253,7 @@ export const enUS = {
       {
         question: "How do I install on Edge vs Chrome?",
         answer:
-          "Microsoft Edge Add-ons is live for one-click install and automatic updates. While Chrome Web Store review wraps up, download the v1.6.2 zip, unzip it into a folder you'll keep, open chrome://extensions, turn on Developer mode in the top-right, and click Load unpacked. Turning on Allow in Incognito stops easy workarounds too.",
+          "Microsoft Edge Add-ons is live for one-click install and automatic updates. While Chrome Web Store review wraps up, download the v1.6.3 zip, unzip it into a folder you'll keep, open chrome://extensions, turn on Developer mode in the top-right, and click Load unpacked. Turning on Allow in Incognito stops easy workarounds too.",
       },
       {
         question: "What gets hidden on YouTube, X, and other sites — will normal features break?",
@@ -270,9 +271,9 @@ export const enUS = {
           "Click the Exscind icon and hit Pause this page for 15 minutes at the bottom. Clean mode turns right back on afterward, or you can toggle specific areas per site in Settings.",
       },
       {
-        question: "How do billing, 7-day refunds, and switching computers work?",
+        question: "How do purchase, activation, 7-day refunds, and moving computers work?",
         answer:
-          "Global purchases, receipts, taxes, and refunds are handled securely by our payment partner Creem. Full refunds are available within 7 days if your key hasn't been used or if a verified bug can't be resolved. One license works on 3 computers and can be moved up to 3 times every 30 days.",
+          "Global purchases, receipts, and refunds go through Creem (7-day full refund if unused or an unfixable bug occurs). After checkout, copy your code from the receipt (or use Look up license key in the footer), then paste it inside the extension under Settings → License & Devices. One code works on 3 computers and can move up to 3 times every 30 days.",
       },
       {
         question: "Why don't feeds flash briefly before disappearing like other blockers?",

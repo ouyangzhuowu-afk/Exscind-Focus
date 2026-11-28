@@ -70,6 +70,7 @@ export function OnboardingApp({
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
               {t.pickSitesHeading}
             </h1>
+            <p className="subline" style={{ marginTop: 8 }}>{t.pickSitesHint}</p>
             <div className="site-list">
               {t.sites.map((site) => {
                 const on = sites.includes(site.id);
@@ -121,6 +122,7 @@ export function OnboardingApp({
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
               {t.previewHeading}
             </h1>
+            <p className="subline" style={{ marginTop: 8 }}>{t.previewHint}</p>
             <div className="preview">
               <div className="card-row">
                 <p className="subline" style={{ margin: 0 }}>
@@ -144,6 +146,7 @@ export function OnboardingApp({
             <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
               {t.step3Heading}
             </h1>
+            <p className="subline" style={{ marginTop: 8 }}>{t.step3Hint}</p>
             <div className={incognito ? "incognito" : "incognito warn"}>
               {incognito ? (
                 <span className="badge">{core.onboarding.incognitoClosed}</span>
