@@ -27,6 +27,7 @@ describe("Exscind landing", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     vi.useRealTimers();
     setUa(originalUa);
     window.history.pushState({}, "", "/");
@@ -146,7 +147,7 @@ describe("Exscind landing", () => {
       />,
     );
     expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
-      "V1.5 · 全部本地能力免费使用",
+      "V1.6 · 全部本地能力免费使用",
     );
     const launchBtns = screen.getAllByRole("button", { name: "正式版开放购买" });
     expect(launchBtns).toHaveLength(2);
@@ -155,10 +156,65 @@ describe("Exscind landing", () => {
     }
   });
 
+  it("renders live Global Creem checkout links and honest CN coming-soon state in GA mode", async () => {
+    vi.stubEnv("VITE_CHECKOUT_GLOBAL_QUARTERLY_URL", "https://www.creem.io/product/prod_qtr");
+    vi.stubEnv("VITE_CHECKOUT_GLOBAL_ANNUAL_URL", "https://www.creem.io/product/prod_ann");
+    vi.stubEnv("VITE_CHECKOUT_GLOBAL_LIFETIME_URL", "https://www.creem.io/product/prod_life");
+    vi.stubEnv("VITE_CHECKOUT_CN_QUARTERLY_URL", "");
+    vi.stubEnv("VITE_CHECKOUT_CN_ANNUAL_URL", "");
+    vi.stubEnv("VITE_CHECKOUT_CN_LIFETIME_URL", "");
+
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <PricingSection
+        copy={zhCN}
+        locale="zh-CN"
+        region="cn"
+        onRegion={() => undefined}
+        showBeta={false}
+      />,
+    );
+    expect(screen.getByTestId("cn-checkout-coming-soon")).toHaveTextContent("中国大陆（微信 / 支付宝）在线支付即将开放");
+    const cnBtns = screen.getAllByRole("button", { name: "国内支付即将开放" });
+    expect(cnBtns).toHaveLength(2);
+    for (const btn of cnBtns) {
+      expect(btn).toBeDisabled();
+    }
+
+    rerender(
+      <PricingSection
+        copy={enUS}
+        locale="en-US"
+        region="global"
+        onRegion={() => undefined}
+        showBeta={false}
+      />,
+    );
+    expect(screen.queryByTestId("cn-checkout-coming-soon")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start Pro Annual" })).toHaveAttribute(
+      "href",
+      "https://www.creem.io/product/prod_ann",
+    );
+    expect(screen.getByRole("link", { name: "Get V1.x Early-Bird Buyout" })).toHaveAttribute(
+      "href",
+      "https://www.creem.io/product/prod_life",
+    );
+    await user.click(screen.getByTestId("billing-quarterly"));
+    expect(screen.getByRole("link", { name: "Start Pro Quarterly" })).toHaveAttribute(
+      "href",
+      "https://www.creem.io/product/prod_qtr",
+    );
+  });
+
   it("keeps device unbind local when no API URL is configured", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole("button", { name: "自助解绑旧设备" }));
+    const unbindBtn = screen.queryByRole("button", { name: "自助解绑旧设备" });
+    if (!unbindBtn) {
+      expect(release.isPublicBeta()).toBe(true);
+      return;
+    }
+    await user.click(unbindBtn);
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeInTheDocument();
     expect(screen.getByText("同一授权码每 30 天最多自助解绑 3 次。")).toBeInTheDocument();
@@ -190,14 +246,14 @@ describe("Exscind landing", () => {
     );
     const chromeRender = render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
-    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.5 六站版）" });
+    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.6 六站版）" });
     expect(within(chromeDialog).getByText("chrome://extensions")).toBeInTheDocument();
     chromeRender.unmount();
 
     setUa("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "把链接发到电脑安装" }));
-    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.5 六站版）" });
+    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.6 六站版）" });
     expect(within(mobileDialog).getByRole("button", { name: "复制官网链接发给电脑" })).toBeInTheDocument();
   });
 
@@ -227,7 +283,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "复制校验码" }));
     expect(writeText).toHaveBeenCalledWith(SHA);
 
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.5.0 .zip）" }));
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.0 .zip）" }));
     expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步加载文件夹");
     unmount();
 
@@ -235,7 +291,7 @@ describe("Exscind landing", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
     await screen.findByRole("dialog");
-    expect(screen.getByRole("button", { name: "下载安装包（v1.5.0 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.6.0 .zip）" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 

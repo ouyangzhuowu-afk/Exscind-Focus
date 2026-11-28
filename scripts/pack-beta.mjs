@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 import { verifyExtensionZip, writeDeterministicZip } from "./lib/zip.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const BETA_NAME = "exscind-v1.5.0-beta";
+const BETA_NAME = "exscind-v1.6.0-beta";
 const ZIP_NAME = `${BETA_NAME}.zip`;
 const SHA_NAME = `${BETA_NAME}.sha256.txt`;
 const DIST = path.join(root, "apps/extension/dist");

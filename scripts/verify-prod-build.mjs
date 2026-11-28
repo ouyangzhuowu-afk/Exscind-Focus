@@ -186,12 +186,28 @@ function assertBetaLabel(extensionMode, webMode) {
     .filter((file) => file.endsWith(".js") || file.endsWith(".html"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const label = "V1.5 · 全部本地能力免费使用";
+  const label = "V1.6 · 全部本地能力免费使用";
   if (extensionMode === "public_beta" && !extension.includes(label)) {
     fail("extension bundle is missing the release label");
   }
   if (webMode === "public_beta" && !web.includes(label)) {
     fail("web bundle is missing the release label");
+  }
+  if (webMode === "ga") {
+    const zhIndex = readFileSync(path.join(root, "apps/web/dist/index.html"), "utf8");
+    const enIndex = readFileSync(path.join(root, "apps/web/dist/en/index.html"), "utf8");
+    if (zhIndex.includes("暂未开启在线支付")) {
+      fail("apps/web/dist/index.html still contains public_beta payment banner in ga mode");
+    }
+    if (!zhIndex.includes("v1.6.0")) {
+      fail("apps/web/dist/index.html is missing v1.6.0 version tag");
+    }
+    if (
+      !enIndex.includes("https://www.creem.io/product/prod_2IO0tMkHthCOE9iPzmQl3A") ||
+      !enIndex.includes("https://www.creem.io/product/prod_6N77IBHKFySLy1Fm7OqgEQ")
+    ) {
+      fail("apps/web/dist/en/index.html is missing live Global Creem checkout links");
+    }
   }
   if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");
   if (!web.includes("/terms")) fail("web bundle does not link the direct terms path");

@@ -13,7 +13,7 @@ export const zhCN = {
       "Exscind 剔刃授权范围（3 台设备、V1.x 买断）、7 天退款政策与 Creem Merchant of Record 结算说明。",
   },
   beta: {
-    label: "V1.5 · 全部本地能力免费使用",
+    label: "V1.6 · 全部本地能力免费使用",
   },
   nav: {
     sandbox: "交互沙盒",
@@ -191,6 +191,8 @@ export const zhCN = {
     title: "价格写在明处。",
     betaLead: "当前公开版可免费体验全部本地能力；以下为正式版定价方案，暂未开启在线支付。",
     betaPaidCta: "正式版开放购买",
+    unavailablePaidCta: "国内支付即将开放",
+    cnComingSoonLead: "中国大陆（微信 / 支付宝）在线支付即将开放；海外购买（Creem · USD）已正式上线，可切换至 Global 方案。",
     regionLabel: "计价地区",
     cn: "中国大陆（¥）",
     global: "Global（USD $）",
@@ -245,7 +247,7 @@ export const zhCN = {
       {
         question: "Edge 和 Chrome 怎么安装？Chrome 为什么需要手动加载？",
         answer:
-          "Microsoft Edge 已上架官方商店，点击「添加到 Edge」即可一键安装并自动更新。Chrome Web Store 正在审核筹备中；目前可下载 v1.5.0 官方安装包并解压，在 chrome://extensions 打开右上角「开发者模式」点击加载，建议顺手开启「在无痕模式下启用」。",
+          "Microsoft Edge 已上架官方商店，点击「添加到 Edge」即可一键安装并自动更新。Chrome Web Store 正在审核筹备中；目前可下载 v1.6.0 官方安装包并解压，在 chrome://extensions 打开右上角「开发者模式」点击加载，建议顺手开启「在无痕模式下启用」。",
       },
       {
         question: "具体屏蔽了哪些内容？抖音和 YouTube 会不会把正常视频也屏蔽掉？",

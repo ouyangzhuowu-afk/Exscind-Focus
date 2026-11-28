@@ -182,6 +182,8 @@ export interface LandingCopy {
     readonly title: string;
     readonly betaLead: string;
     readonly betaPaidCta: string;
+    readonly unavailablePaidCta: string;
+    readonly cnComingSoonLead: string;
     readonly regionLabel: string;
     readonly cn: string;
     readonly global: string;
