@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   BYOK_PAYLOAD_KEYS,
   buildByokPayload,
+  buildLocalIntentProfile,
   classifyL1,
   hostAllowed,
   isIntentSessionActive,
   normalizeIntentSession,
+  parseExcludeTerms,
   scoreIntent,
   sessionRemainingMs,
   startIntentSession,
@@ -218,5 +220,75 @@ describe("L1 intent firewall", () => {
       firstScreenText: "docs",
     }).pathname).toBe("/docs");
     expect(() => buildByokPayload({ goal: "x", url: "not a url" })).toThrow(/Invalid BYOK url/);
+  });
+
+  it("expands database goal locally so MySQL/B+Tree/InnoDB pages are on_task without network", () => {
+    const verdict = classifyL1({
+      goal: "数据库",
+      page: {
+        ...EMPTY_PAGE,
+        hostname: "zhuanlan.zhihu.com",
+        pathname: "/p/12345",
+        title: "MySQL B+树索引与 InnoDB 事务隔离级别详解",
+        metaDescription: "解析 MVCC 与锁机制",
+        firstScreenText: "深入理解 B+ 树索引与事务隔离。",
+      },
+    });
+    expect(verdict.kind).toBe("on_task");
+    expect(verdict.needsHigherTier).toBe(false);
+
+    const gossip = classifyL1({
+      goal: "数据库",
+      page: {
+        ...EMPTY_PAGE,
+        hostname: "www.zhihu.com",
+        pathname: "/question/999",
+        title: "某明星红毯造型上热搜",
+        firstScreenText: "娱乐圈八卦热点盘点。",
+      },
+    });
+    expect(gossip.kind).toBe("drift");
+  });
+
+  it("rejects pages hitting exclude terms and supports AI-expanded profiles", () => {
+    expect(parseExcludeTerms("不要培训广告，八卦；avoid gaming")).toEqual([
+      "培训广告",
+      "八卦",
+      "gaming",
+    ]);
+
+    const local = buildLocalIntentProfile("数据库", "培训广告, 八卦");
+    expect(local.positiveTerms).toContain("mysql");
+    expect(local.negativeTerms).toContain("培训广告");
+
+    const excluded = classifyL1({
+      goal: "数据库",
+      exclude: "培训广告, 八卦",
+      page: {
+        ...EMPTY_PAGE,
+        hostname: "ad.example.com",
+        title: "MySQL 数据库培训广告限时 9.9 元包就业",
+        firstScreenText: "速成训练营报名入口。",
+      },
+    });
+    expect(excluded.kind).toBe("drift");
+
+    const aiVerdict = classifyL1({
+      goal: "系统设计",
+      profile: {
+        positiveTerms: ["consistent hashing", "一致性哈希", "负载均衡"],
+        negativeTerms: ["明星八卦"],
+        allowedTopics: ["分布式缓存"],
+        blockedTopics: [],
+        expandedBy: "byok",
+      },
+      page: {
+        ...EMPTY_PAGE,
+        hostname: "blog.example.com",
+        title: "深入浅出一致性哈希与负载均衡",
+        firstScreenText: "Consistent hashing reduces cache misses.",
+      },
+    });
+    expect(aiVerdict).toEqual({ kind: "on_task", engine: "byok", needsHigherTier: false });
   });
 });

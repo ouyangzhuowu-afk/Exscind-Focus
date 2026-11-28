@@ -153,6 +153,9 @@ export function PopupView({
 }: PopupViewProps) {
   const [minutes, setMinutes] = useState<25 | 45 | 60>(25);
   const [goal, setGoal] = useState("");
+  const [intentMode, setIntentMode] = useState<"gentle" | "strict">("gentle");
+  const [showExclude, setShowExclude] = useState(false);
+  const [exclude, setExclude] = useState("");
   const locale = resolveLocale(snapshot.settings.locale);
   const t = extensionCopyFor(locale);
   const core = copyFor(locale);
@@ -379,12 +382,20 @@ export function PopupView({
         <section className="card">
           {snapshot.intentActive ? (
             <div className="intent-active">
-              <span className="card-kicker">
-                <Sparkles className="icon-sm" />
-                <span>{t.popup.intentKicker}</span>
-              </span>
+              <div className="intent-head-row">
+                <span className="card-kicker">
+                  <Sparkles className="icon-sm" />
+                  <span>{t.popup.intentKicker}</span>
+                </span>
+                {snapshot.intentMode === "strict" ? (
+                  <span className="intent-strict-badge">{t.popup.intentStrictBadge}</span>
+                ) : null}
+              </div>
               <h2>{t.popup.intentHeading}</h2>
               <p className="intent-goal">{snapshot.intentGoal}</p>
+              {snapshot.intentExclude ? (
+                <p className="hint">{t.popup.intentExcludeSummary(snapshot.intentExclude)}</p>
+              ) : null}
               {intentTimed ? (
                 <p className="countdown mono">{t.popup.intentMinutes(intentRemainMinutes)}</p>
               ) : (
@@ -396,6 +407,8 @@ export function PopupView({
               <button
                 type="button"
                 className="btn-line"
+                disabled={locked && snapshot.intentMode === "strict"}
+                title={locked && snapshot.intentMode === "strict" ? t.popup.intentLockedEndHint : undefined}
                 onClick={() =>
                   dispatch({
                     type: "intent-action",
@@ -419,7 +432,13 @@ export function PopupView({
                 className="intent-row"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  dispatch({ type: "start-intent", goal });
+                  const trimmedExclude = exclude.trim();
+                  dispatch({
+                    type: "start-intent",
+                    goal,
+                    mode: intentMode,
+                    ...(trimmedExclude ? { exclude: trimmedExclude } : {}),
+                  });
                 }}
               >
                 <input
@@ -433,6 +452,68 @@ export function PopupView({
                   <ArrowRight className="icon-sm" />
                 </button>
               </form>
+              <div className="intent-controls">
+                <div className="mode-pills" role="group" aria-label={t.popup.intentModeAria}>
+                  <button
+                    type="button"
+                    className="mode-pill"
+                    aria-pressed={intentMode === "gentle"}
+                    onClick={() => setIntentMode("gentle")}
+                  >
+                    {t.popup.intentModeGentle}
+                  </button>
+                  <button
+                    type="button"
+                    className="mode-pill"
+                    aria-pressed={intentMode === "strict"}
+                    onClick={() => setIntentMode("strict")}
+                  >
+                    {t.popup.intentModeStrict}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="ghost-sm"
+                  aria-expanded={showExclude}
+                  onClick={() => setShowExclude((prev) => !prev)}
+                >
+                  {t.popup.intentExcludeToggle}
+                </button>
+              </div>
+              {showExclude ? (
+                <input
+                  className="field intent-exclude-input"
+                  value={exclude}
+                  placeholder={t.popup.intentExcludePlaceholder}
+                  onChange={(event) => setExclude(event.target.value)}
+                  aria-label={t.popup.intentExcludePlaceholder}
+                />
+              ) : null}
+              {intentMode === "strict" && !snapshot.settings.allSitesOptIn ? (
+                <button
+                  type="button"
+                  className="intent-all-sites"
+                  onClick={() => {
+                    const permissionsApi =
+                      typeof chrome !== "undefined" ? chrome.permissions : undefined;
+                    if (!permissionsApi?.request) {
+                      onSettings();
+                      return;
+                    }
+                    permissionsApi.request(
+                      { origins: ["http://*/*", "https://*/*"] },
+                      (granted) => {
+                        if (granted) dispatch({ type: "set-all-sites", enabled: true });
+                      },
+                    );
+                  }}
+                >
+                  {t.popup.intentAllSitesBtn}
+                </button>
+              ) : null}
+              {snapshot.settings.byokEnabled ? (
+                <p className="hint" style={{ marginTop: 6 }}>{t.popup.intentAiReadyHint}</p>
+              ) : null}
             </div>
           )}
           {snapshot.freeIntentRemaining >= 0 ? (

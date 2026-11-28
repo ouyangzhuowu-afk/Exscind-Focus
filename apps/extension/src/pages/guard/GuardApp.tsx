@@ -6,6 +6,7 @@ import {
   FREE_COUNTDOWN_MS,
   copyFor,
   emergencyPassAvailability,
+  isFocusLocked,
   isNightProtection,
   zonedParts,
 } from "@aegis/core";
@@ -23,7 +24,18 @@ const HOLD_CONFIRM_MS = 800;
 interface GuardAppProps {
   snapshot: PublicSnapshot | null;
   tamper: boolean;
+  intentDrift?: boolean;
   dispatch: (command: ExtRequest) => Promise<CommandReply | null>;
+}
+
+function readGoalFromSearch(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const goal = new URLSearchParams(window.location.search).get("goal")?.trim();
+    return goal ? goal.slice(0, 80) : null;
+  } catch {
+    return null;
+  }
 }
 
 function readTargetSiteFromSearch(): string | null {
@@ -49,7 +61,7 @@ function formatReleaseUntil(untilMs: number, timeZone: string): string {
   return `${pad2(parts.hour)}:${pad2(parts.minute)}`;
 }
 
-export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
+export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: GuardAppProps) {
   const [text, setText] = useState("");
   const [clock, setClock] = useState<GuardClock | null>(null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
@@ -221,15 +233,28 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
       ? 0
       : Math.max(0, snapshot.focus.lock.lockUntilMs - snapshot.nowMs);
   const targetSite = readTargetSiteFromSearch();
+  const locked = isFocusLocked(snapshot.focus.lock, snapshot.nowMs);
+  const driftGoal = readGoalFromSearch() ?? (snapshot.intentGoal || "");
   const meta = [clockLabel];
-  if (tamper) meta.push(core.unlock.tamperBadge);
+  if (intentDrift) meta.push(t.driftBadge);
+  else if (tamper) meta.push(core.unlock.tamperBadge);
   else if (night) meta.push(core.unlock.nightBadge);
   if (targetSite) meta.push(t.targetSiteLabel(targetSite));
   if (remainingLock > 0) meta.push(t.remainingFocus(formatHms(remainingLock)));
   const phase = snapshot.focus.phase;
   const tier = phase.kind === "writing" ? phase.essayTier : night || tamper ? 150 : 50;
-  const title = night ? core.unlock.midnightTitle(clockLabel) : t.nowIs(clockLabel);
-  const lede = night ? core.unlock.midnightEssay : core.unlock.dayEssay(tier);
+  const title = intentDrift
+    ? driftGoal
+      ? t.driftGoalLabel(driftGoal)
+      : t.driftTitle
+    : night
+      ? core.unlock.midnightTitle(clockLabel)
+      : t.nowIs(clockLabel);
+  const lede = intentDrift
+    ? t.driftBody
+    : night
+      ? core.unlock.midnightEssay
+      : core.unlock.dayEssay(tier);
   const pass = emergencyPassAvailability({
     tier: snapshot.focus.tier,
     passesRemaining: snapshot.focus.lock.passesRemaining,
@@ -241,6 +266,153 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
   const cooldownDone =
     phase.kind === "confirm" || (clock !== null && clock.elapsedMs >= clock.requiredMs && phase.kind === "cooldown");
   const passesAfterConfirm = Math.max(0, snapshot.focus.lock.passesRemaining - 1);
+
+  if (intentDrift) {
+    const closeOrBack = () => {
+      window.close();
+      if (history.length > 1) history.back();
+    };
+    const showUnlockGate = locked && phase.kind !== "idle";
+    return (
+      <main className="guard">
+        <article className="sheet">
+          <p className="micro mono">{meta.join(" · ")}</p>
+          <h1>{title}</h1>
+          <p className="lede">{lede}</p>
+          {error ? (
+            <p className="error-bar" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className="actions">
+            <button type="button" className="btn-primary drift-primary" onClick={closeOrBack}>
+              {t.driftCloseBtn}
+            </button>
+          </div>
+          {!locked ? (
+            <div className="drift-actions">
+              {targetSite ? (
+                <button
+                  type="button"
+                  className="btn-line"
+                  onClick={() => {
+                    void runCommand({ type: "intent-action", action: "allow", host: targetSite }).then((res) => {
+                      if (res?.ok && history.length > 1) history.back();
+                    });
+                  }}
+                >
+                  {t.driftAllowHostBtn}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn-line"
+                onClick={() => {
+                  void runCommand({ type: "intent-action", action: "end", host: targetSite ?? "" });
+                }}
+              >
+                {t.driftEndBtn}
+              </button>
+            </div>
+          ) : !showUnlockGate ? (
+            <div className="drift-lock-box">
+              <p className="hint">{t.driftLockedHint}</p>
+              <button
+                type="button"
+                className="btn-line"
+                onClick={() => void runCommand({ type: "guard-open", tamper: false })}
+              >
+                {t.driftRequestUnlockBtn}
+              </button>
+            </div>
+          ) : (
+            <>
+              {phase.kind === "writing" ? (
+                <EssaySheet
+                  tier={phase.essayTier}
+                  locale={locale}
+                  text={text}
+                  onText={setText}
+                  onReturn={() => void runCommand({ type: "guard-return" })}
+                  onCooldown={() => void runCommand({ type: "guard-submit", text })}
+                />
+              ) : null}
+              {phase.kind === "free_countdown" ? (
+                <FocusRing
+                  totalMs={FREE_COUNTDOWN_MS}
+                  remainingMs={freeLeft ?? FREE_COUNTDOWN_MS - phase.elapsedMs}
+                  paused={false}
+                  locale={locale}
+                />
+              ) : null}
+              {phase.kind === "cooldown" && !cooldownDone && clock ? (
+                <FocusRing
+                  totalMs={clock.requiredMs}
+                  remainingMs={Math.max(0, clock.requiredMs - clock.elapsedMs)}
+                  paused={clock.paused}
+                  locale={locale}
+                />
+              ) : null}
+              {cooldownDone ? (
+                <div className="actions confirm-split">
+                  <button type="button" className="btn-primary" onClick={() => void runCommand({ type: "guard-return" })}>
+                    {core.unlock.backToFocus}
+                  </button>
+                  <button
+                    type="button"
+                    className="hold-unlock"
+                    aria-label={core.unlock.confirmRelease}
+                    onPointerDown={() => startHoldConfirm()}
+                    onPointerUp={() => stopHold()}
+                    onPointerLeave={() => stopHold()}
+                    onPointerCancel={() => stopHold()}
+                  >
+                    <span aria-hidden="true" className="hold-unlock-fill" style={{ width: `${holdProgress}%` }} />
+                    <span className="hold-unlock-label">
+                      <span>{core.unlock.confirmRelease}</span>
+                    </span>
+                  </button>
+                </div>
+              ) : null}
+              <div className="pass">
+                {confirmingPass ? (
+                  <div className="confirm-bar pass-confirm">
+                    <p className="confirm-copy">{t.passConfirmText(passesAfterConfirm)}</p>
+                    <div className="confirm-actions">
+                      <button type="button" className="btn-line" onClick={() => setConfirmingPass(false)}>
+                        {t.passCancel}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ochre"
+                        onClick={() => {
+                          setConfirmingPass(false);
+                          void runCommand({ type: "guard-pass" });
+                        }}
+                      >
+                        {t.passConfirmBtn}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!passEnabled}
+                    onClick={() => {
+                      if (!passEnabled) return;
+                      setConfirmingPass(true);
+                    }}
+                  >
+                    {core.unlock.emergencyPass(snapshot.focus.lock.passesRemaining)}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </article>
+      </main>
+    );
+  }
 
   return (
     <main className="guard">

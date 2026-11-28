@@ -124,4 +124,34 @@ describe("guard app", () => {
       vi.useRealTimers();
     }
   });
+
+  it("renders intentDrift guard view with unlocked allow/end actions and Focus Lock gate", () => {
+    const dispatch = vi.fn(async () => reply());
+    const unlocked = {
+      ...baseSnapshot(),
+      intentActive: true,
+      intentGoal: "数据库",
+      intentMode: "strict" as const,
+    };
+    const { rerender } = render(
+      <GuardApp snapshot={unlocked} tamper={false} intentDrift dispatch={dispatch} />,
+    );
+    expect(screen.getByText("当前目标：《数据库》")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "关闭此页，回到刚才的目标" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "结束本次任务" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "intent-action", action: "end", host: "" });
+
+    const lockedFocus = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    ).state;
+    const lockedSnap = {
+      ...unlocked,
+      focus: lockedFocus,
+    };
+    rerender(<GuardApp snapshot={lockedSnap} tamper={false} intentDrift dispatch={dispatch} />);
+    expect(screen.queryByRole("button", { name: "结束本次任务" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /申请临时解锁/ }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "guard-open", tamper: false });
+  });
 });

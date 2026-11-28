@@ -12,17 +12,22 @@ async function send(command: ExtRequest): Promise<CommandReply | null> {
 }
 
 export function GuardRoot() {
-  const tamper = new URLSearchParams(location.search).get("reason") === "extensions_tamper";
+  const reason = new URLSearchParams(location.search).get("reason");
+  const tamper = reason === "extensions_tamper";
+  const intentDrift = reason === "intent_drift";
   const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     if (opened) return;
     setOpened(true);
-    void send({ type: "guard-open", tamper }).then((reply) => {
+    const initialCommand: ExtRequest = intentDrift
+      ? { type: "get-snapshot" }
+      : { type: "guard-open", tamper };
+    void send(initialCommand).then((reply) => {
       if (reply?.snapshot) setSnapshot(reply.snapshot);
     });
-  }, [opened, tamper]);
+  }, [intentDrift, opened, tamper]);
 
   const dispatch = useCallback(async (command: ExtRequest): Promise<CommandReply | null> => {
     const reply = await send(command);
@@ -34,7 +39,7 @@ export function GuardRoot() {
     return reply;
   }, []);
 
-  return <GuardApp snapshot={snapshot} tamper={tamper} dispatch={dispatch} />;
+  return <GuardApp snapshot={snapshot} tamper={tamper} intentDrift={intentDrift} dispatch={dispatch} />;
 }
 
 const root = document.getElementById("root");

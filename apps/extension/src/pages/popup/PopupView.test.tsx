@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createFocusMachine, reduceFocus } from "@aegis/core";
+import { createFocusMachine, reduceFocus, zhCN } from "@aegis/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPersisted, toSnapshot } from "../../shared/model";
 import type { ExtRequest } from "../../shared/messages";
@@ -207,4 +207,66 @@ describe("popup view", () => {
     expect(screen.getByRole("switch", { name: "Reddit" })).toBeTruthy();
   });
 
+  it("supports strict mode toggle + exclude terms on start and locks End during Focus Lock", () => {
+    const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const { rerender } = render(
+      <PopupView
+        snapshot={baseSnapshot()}
+        tabUrl="https://www.bilibili.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    const goalInput = screen.getByPlaceholderText(zhCN.intent.goalPlaceholder);
+    fireEvent.change(goalInput, {
+      target: { value: "数据库" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "强拦截" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ 排除词" }));
+    fireEvent.change(screen.getByPlaceholderText(/不想看到的内容/), {
+      target: { value: "培训广告, 八卦" },
+    });
+    fireEvent.submit(goalInput.closest("form")!);
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "start-intent",
+      goal: "数据库",
+      exclude: "培训广告, 八卦",
+      mode: "strict",
+    });
+
+    const lockedFocus = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    ).state;
+    const lockedStrictSnap = {
+      ...baseSnapshot(),
+      focus: lockedFocus,
+      intentActive: true,
+      intentGoal: "数据库",
+      intentExclude: "培训广告, 八卦",
+      intentMode: "strict" as const,
+      intentEndsAtMs: null,
+    };
+    rerender(
+      <PopupView
+        snapshot={lockedStrictSnap}
+        tabUrl="https://www.zhihu.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.getByText("强拦截")).toBeTruthy();
+    expect(screen.getByText("排除：培训广告, 八卦")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "结束任务" }) as HTMLButtonElement).disabled).toBe(true);
+  });
 });
