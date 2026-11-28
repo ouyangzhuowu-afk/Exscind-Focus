@@ -80,7 +80,9 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("price-annual")).toHaveTextContent("¥59/年");
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");
     expect(screen.getByTestId("price-regular")).toHaveTextContent("¥149");
+    expect(screen.getByText(/¥0\.16/)).toBeInTheDocument();
     expect(screen.getByTestId("roi-result")).toHaveTextContent("730 小时");
+    expect(screen.queryByText(/Lemon Squeezy/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId("billing-quarterly"));
     expect(screen.getByTestId("price-annual")).toHaveTextContent("¥19.9/季");
@@ -90,11 +92,13 @@ describe("Exscind landing", () => {
 
     await user.click(screen.getByRole("tab", { name: /Global/ }));
     expect(screen.getByTestId("price-free")).toHaveTextContent("$0");
-    expect(screen.getByTestId("price-annual")).toHaveTextContent("$6.9/qtr");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("$9.9/qtr");
     await user.click(screen.getByTestId("billing-annual"));
-    expect(screen.getByTestId("price-annual")).toHaveTextContent("$19/yr");
-    expect(screen.getByTestId("price-early")).toHaveTextContent("$29");
-    expect(screen.getByTestId("price-regular")).toHaveTextContent("$49");
+    expect(screen.getByTestId("price-annual")).toHaveTextContent("$24/yr");
+    expect(screen.getByTestId("price-early")).toHaveTextContent("$39");
+    expect(screen.getByTestId("price-regular")).toHaveTextContent("$59");
+    expect(screen.getByText(/\$0\.07/)).toBeInTheDocument();
+    expect(screen.getByText(/较季卡省 39%/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: /中国大陆/ }));
     expect(screen.getByTestId("price-early")).toHaveTextContent("¥99");

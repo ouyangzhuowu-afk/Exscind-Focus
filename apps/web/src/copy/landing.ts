@@ -738,11 +738,11 @@ const zhCN = {
     title: "价格写在明处。",
     betaLead: "当前全部本地能力均可免费使用。以下是完整版本定价方案，暂未开启在线支付。",
     regionLabel: "计价地区",
-    cn: "中国大陆（¥ 微信/支付宝发卡）",
-    global: "Global（$ Lemon Squeezy）",
+    cn: "中国大陆（¥ 微信 / 支付宝）",
+    global: "Global（USD $）",
     calcLabel: "每天大约被推荐流偷走多少小时？",
     calcResult: (hours, days) => `每年流失 ${hours} 小时（约 ${days} 个整天）`,
-    calcAnchor: (perDay) => `Pro 早鸟首年折合每天仅 ${perDay}`,
+    calcAnchor: (perDay) => `Pro 年付折合每天仅 ${perDay}`,
     forever: "永久免费",
     freeName: "免费",
     freeCta: "免费使用基础版",
@@ -761,12 +761,12 @@ const zhCN = {
     annualCta: "订阅 Pro 年付",
     quarterlyCta: "开通 Pro 季卡",
     proName: "Pro 买断",
-    proBadge: "限时早鸟",
+    proBadge: "早鸟限前 200 席",
     early: "早鸟买断",
     regular: "正式原价",
     devices: "3 台设备",
     proAnchor: "不到两年年费，永久拥有",
-    buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新",
+    buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新与规则维护",
     proCta: "锁定早鸟买断",
     proFeatures: [
       "解锁全部 6 站 × 5 类全路由深度净化（含侧栏 / 连播 / 搜索 / 导航）",
@@ -794,7 +794,7 @@ const zhCN = {
     sections: [
       {
         heading: "1. 授权与设备范围",
-        body: "Exscind 剔刃提供免费基础版与 Pro 付费方案（季卡 90 天、年付 365 天及早鸟/标准买断）。单枚 Pro 授权码最多同时绑定 3 台活跃桌面浏览器，每 30 天最多自助解绑旧设备 3 次。",
+        body: "Exscind 剔刃提供免费基础版与 Pro 付费方案（季卡 90 天、年付 365 天及早鸟/标准买断）。单枚 Pro 授权码最多同时绑定 3 台活跃桌面浏览器，每 30 天最多自助解绑旧设备 3 次；一次性买断授权对应 V1.x 主版本终身使用权，包含 V1.x 周期内的全部功能迭代与网站规则维护。",
       },
       {
         heading: "2. 隐私与本地运行边界",
@@ -1383,10 +1383,10 @@ const enUS = {
     betaLead: "All local capabilities are free to use right now. Full release pricing is listed below; online checkout is not open yet.",
     regionLabel: "Currency region",
     cn: "Mainland China (¥ WeChat / Alipay)",
-    global: "Global ($ Lemon Squeezy)",
+    global: "Global (USD $)",
     calcLabel: "Hours lost to feeds each day?",
     calcResult: (hours, days) => `${hours} hours lost/year (~${days} full days)`,
-    calcAnchor: (perDay) => `Early-bird Pro works out to ${perDay}/day in year 1`,
+    calcAnchor: (perDay) => `Pro Annual works out to just ${perDay}/day`,
     forever: "Free forever",
     freeName: "Free",
     freeCta: "Start with Free",
@@ -1405,12 +1405,12 @@ const enUS = {
     annualCta: "Start Pro Annual",
     quarterlyCta: "Start Pro Quarterly",
     proName: "Pro buyout",
-    proBadge: "EARLY BIRD",
+    proBadge: "EARLY BIRD · 200 SEATS",
     early: "Early bird",
     regular: "Regular",
     devices: "3 devices",
     proAnchor: "Less than 2 years of Pro — yours forever",
-    buyoutNote: "One-time buyout · 3 devices · all V1.x updates",
+    buyoutNote: "One-time buyout · 3 devices · all V1.x updates & rule maintenance",
     proCta: "Lock in Early-Bird Buyout",
     proFeatures: [
       "All 6 platforms × 5 full-route scenes (home / sections / sidebar / search / nav)",
@@ -1438,7 +1438,7 @@ const enUS = {
     sections: [
       {
         heading: "1. License & Device Scope",
-        body: "Exscind offers a Free tier and paid Pro plans (90-day Quarterly, 365-day Annual, and Lifetime buyout). Each Pro license activates up to 3 desktop browsers simultaneously, with up to 3 self-service device unbinds every 30 days.",
+        body: "Exscind offers a Free tier and paid Pro plans (90-day Quarterly, 365-day Annual, and one-time V1.x Buyout). Each Pro license activates up to 3 desktop browsers simultaneously, with up to 3 self-service device unbinds every 30 days. One-time buyout licenses grant lifetime access to the V1.x major series, including all V1.x updates and site rule maintenance.",
       },
       {
         heading: "2. Local-First Operation",
@@ -1554,15 +1554,15 @@ export const priceTable = {
     annual: "¥59/年",
     early: "¥99",
     regular: "¥149",
-    perDay: "¥0.27",
+    perDay: "¥0.16",
   },
   global: {
     free: "$0",
-    quarterly: "$6.9/qtr",
-    annual: "$19/yr",
-    early: "$29",
-    regular: "$49",
-    perDay: "$0.08",
+    quarterly: "$9.9/qtr",
+    annual: "$24/yr",
+    early: "$39",
+    regular: "$59",
+    perDay: "$0.07",
   },
 } as const satisfies Record<
   LicenseRegion,
@@ -1583,6 +1583,7 @@ export interface PriceColumn {
   readonly early: string;
   readonly regular: string;
   readonly perDay: string;
+  readonly annualNote: string;
 }
 
 export function pricesFor(region: LicenseRegion, locale: CopyLocale = "zh-CN"): PriceColumn {
@@ -1593,10 +1594,22 @@ export function pricesFor(region: LicenseRegion, locale: CopyLocale = "zh-CN"): 
             ...priceTable.cn,
             quarterly: "¥19.9/qtr",
             annual: "¥59/yr",
+            annualNote: "~¥4.9/mo · 3 devices · save 26% vs quarterly",
           }
-        : priceTable.cn;
+        : {
+            ...priceTable.cn,
+            annualNote: "约 ¥4.9/月 · 3 台设备 · 较季卡省 26%",
+          };
     case "global":
-      return priceTable.global;
+      return locale === "en-US"
+        ? {
+            ...priceTable.global,
+            annualNote: "~$2.00/mo · 3 devices · save 39% vs quarterly",
+          }
+        : {
+            ...priceTable.global,
+            annualNote: "约 $2.0/月 · 3 台设备 · 较季卡省 39%",
+          };
     default: {
       const unexpected: never = region;
       throw new Error(`Unknown region: ${String(unexpected)}`);
