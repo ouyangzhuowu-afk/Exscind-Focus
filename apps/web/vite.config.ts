@@ -9,7 +9,7 @@ function routeFallbacks(): Plugin {
     apply: "build",
     closeBundle() {
       const dist = resolve("dist");
-      for (const route of ["privacy", "terms"]) {
+      for (const route of ["privacy", "terms", "redeem"]) {
         mkdirSync(resolve(dist, route), { recursive: true });
         copyFileSync(resolve(dist, "index.html"), resolve(dist, route, "index.html"));
       }

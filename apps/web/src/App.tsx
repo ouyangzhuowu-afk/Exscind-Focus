@@ -11,9 +11,10 @@ import { InstallDrawer } from "./components/InstallDrawer";
 import { Navbar } from "./components/Navbar";
 import { PricingSection } from "./components/PricingSection";
 import { PrivacySection } from "./components/PrivacySection";
+import { RedeemDrawer } from "./components/RedeemDrawer";
 import { TermsDrawer } from "./components/TermsDrawer";
 import { UnbindDrawer } from "./components/UnbindDrawer";
-import { isPrivacyPath, isPublicBeta, isTermsPath } from "./lib/release";
+import { isPrivacyPath, isPublicBeta, isRedeemPath, isTermsPath } from "./lib/release";
 
 const LOCALE_STORAGE_KEY = "exscind.web.locale";
 
@@ -34,12 +35,23 @@ function readInitialLocale(): CopyLocale {
   return "zh-CN";
 }
 
+function readInitialOrderId(): string {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get("order_id") ?? params.get("out_trade_no") ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
 export function App() {
   const [locale, setLocale] = useState<CopyLocale>(readInitialLocale);
   const [region, setRegion] = useState<LicenseRegion>(() =>
     readInitialLocale() === "en-US" ? "global" : "cn",
   );
   const [unbindOpen, setUnbindOpen] = useState(false);
+  const [redeemOpen, setRedeemOpen] = useState(() => isRedeemPath(window.location.pathname));
+  const [initialOrderId] = useState<string>(readInitialOrderId);
   const [installOpen, setInstallOpen] = useState(false);
   const [installContextNote, setInstallContextNote] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -109,6 +121,7 @@ export function App() {
         copy={copy}
         locale={locale}
         onUnbind={() => setUnbindOpen(true)}
+        onRedeem={() => setRedeemOpen(true)}
         onFeedback={openFeedback}
         onOpenTerms={() => setTermsOpen(true)}
         showUnbind={!beta}
@@ -121,6 +134,12 @@ export function App() {
       />
       <FeedbackDrawer open={feedbackOpen} locale={locale} onClose={() => setFeedbackOpen(false)} />
       <TermsDrawer open={termsOpen} copy={copy} onClose={() => setTermsOpen(false)} />
+      <RedeemDrawer
+        open={redeemOpen}
+        copy={copy}
+        initialOrderId={initialOrderId}
+        onClose={() => setRedeemOpen(false)}
+      />
       {beta ? null : (
         <UnbindDrawer
           open={unbindOpen}

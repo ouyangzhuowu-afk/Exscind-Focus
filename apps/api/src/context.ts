@@ -6,5 +6,9 @@ export type AppEnv = {
     now: () => number;
     webhookSecret: string;
     feedbackWebhookUrl: string;
+    mianbaoduoDeveloperKey: string;
+    mianbaoduoMinAmountYuan: number;
+    mianbaoduoProductMatch: string;
+    mianbaoduoFetch: typeof fetch;
   };
 };

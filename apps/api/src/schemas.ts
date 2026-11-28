@@ -97,6 +97,15 @@ export const upgradeCnSchema = z
 
 export const eligibilityKeySchema = licenseKeySchema;
 
+export const mianbaoduoRedeemSchema = z
+  .object({
+    orderId: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9]{32}$/),
+  })
+  .strict();
+
 const customDataSchema = z
   .object({
     license_key: licenseKeySchema,

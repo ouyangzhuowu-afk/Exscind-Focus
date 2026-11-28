@@ -143,3 +143,7 @@ export function isPrivacyPath(pathname: string): boolean {
 export function isTermsPath(pathname: string): boolean {
   return pathname === "/terms" || pathname === "/terms/";
 }
+
+export function isRedeemPath(pathname: string): boolean {
+  return pathname === "/redeem" || pathname === "/redeem/";
+}
