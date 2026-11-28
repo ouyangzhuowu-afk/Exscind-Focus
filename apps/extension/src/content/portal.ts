@@ -17,11 +17,15 @@ const HOME_ROUTES = new Set([
   "x.home",
   "xiaohongshu.explore",
   "douyin.home",
+  "reddit.home",
+  "instagram.home",
+  "linkedin.home",
+  "tiktok.home",
 ]);
 
 const XHS_HALLS = new Set(["/red_video", "/livelist"]);
 
-type DouyinLockMode = "off" | "video" | "live";
+type ScrollLockMode = "off" | "video" | "live";
 
 interface QuickLink {
   readonly label: string;
@@ -115,6 +119,10 @@ const SITE_SEARCH_SELECTORS: Record<SiteId, string> = {
   x: "[data-testid='SearchBox_Search_Input']",
   xiaohongshu: "input.search-input, #search-input",
   douyin: "input[data-e2e='searchbar-input'], input[placeholder*='搜索']",
+  reddit: "reddit-search-large input[name='q'], input[name='q']",
+  instagram: "input[aria-label='Search input']",
+  linkedin: "input.search-global-typeahead__input",
+  tiktok: "input[data-e2e='search-user-input']",
 };
 
 function douyinOverlayTitle(href: string, locale: CopyLocale): { name: string; subtitle: string } {
@@ -163,6 +171,17 @@ function portalCopy(doc: Document, site: SiteId, route: string, locale: CopyLoca
       name: title.name,
       subtitle: title.subtitle,
       searchSelectors: SITE_SEARCH_SELECTORS.douyin,
+      links: base.links,
+      pauseLabel: p.pausePage,
+    };
+  }
+  if (site === "instagram" && (route === "instagram.explore" || (route === "instagram.reels" && path === "/reels"))) {
+    const base = p.sites.instagram;
+    const isReels = route === "instagram.reels";
+    return {
+      name: isReels ? p.igReelsName : p.igExploreName,
+      subtitle: isReels ? p.igReelsSubtitle : p.igExploreSubtitle,
+      searchSelectors: SITE_SEARCH_SELECTORS.instagram,
       links: base.links,
       pauseLabel: p.pausePage,
     };
@@ -435,7 +454,7 @@ export function syncMediaSilence(doc: Document, shouldSilence: boolean): void {
 }
 
 interface ScrollLockState {
-  mode: DouyinLockMode;
+  mode: ScrollLockMode;
   lastToastAt: number;
   toastTimer: number | null;
   attached: boolean;
@@ -518,7 +537,7 @@ function showScrollLockToast(win: Window, state: ScrollLockState): void {
   }, SCROLL_LOCK_TOAST_DURATION_MS);
 }
 
-export function syncScrollSwitchLock(win: Window, mode: DouyinLockMode): void {
+export function syncScrollSwitchLock(win: Window, mode: ScrollLockMode): void {
   let state = scrollLockStates.get(win);
   if (mode === "off") {
     if (!state) return;
@@ -761,7 +780,7 @@ function applyDouyinOverlayStyle(doc: Document, host: HTMLElement, dark: boolean
   host.style.cssText = `position:fixed;top:${top}px;left:${left}px;right:0;bottom:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-y:auto;box-sizing:border-box;background:${dark ? "#09090B" : "#FAFAFA"};`;
 }
 
-function douyinLockMode(
+function scrollLockMode(
   site: SiteId,
   route: string,
   href: string,
@@ -770,13 +789,28 @@ function douyinLockMode(
   catSidebar: boolean,
   catSection: boolean,
   hallMounted: boolean,
-): DouyinLockMode {
-  if (!active || site !== "douyin" || hallMounted) return "off";
-  if (isDouyinLiveRoom(href) && catSection) return "live";
-  if (route === "douyin.video" && catSidebar) return "video";
-  if (route === "douyin.home" && hasDouyinModal(href) && catSidebar) return "video";
-  if (route === "douyin.section" && catSection && isDouyinFollowOrFriend(href)) return "video";
-  if ((route === "douyin.search" || route === "douyin.section") && hasDouyinModal(href) && catSection) {
+): ScrollLockMode {
+  if (!active || hallMounted) return "off";
+  if (site === "douyin") {
+    if (isDouyinLiveRoom(href) && catSection) return "live";
+    if (route === "douyin.video" && catSidebar) return "video";
+    if (route === "douyin.home" && hasDouyinModal(href) && catSidebar) return "video";
+    if (route === "douyin.section" && catSection && isDouyinFollowOrFriend(href)) return "video";
+    if ((route === "douyin.search" || route === "douyin.section") && hasDouyinModal(href) && catSection) {
+      return "video";
+    }
+    return "off";
+  }
+  const path = pagePath(href);
+  if (site === "tiktok") {
+    if (route === "tiktok.video" && catSidebar) return "video";
+    if (route === "tiktok.section" && catSection) {
+      if (path === "/following" || path === "/friends") return "video";
+      if (/^\/@[^/]+\/live(?:\/.*)?$/.test(path)) return "live";
+    }
+    return "off";
+  }
+  if (site === "instagram" && route === "instagram.reels" && catSection) {
     return "video";
   }
   return "off";
@@ -795,7 +829,8 @@ export function syncPortal(doc: Document): void {
   const path = pagePath(href);
   const hall =
     (site === "xiaohongshu" && XHS_HALLS.has(path)) ||
-    (site === "douyin" && route === "douyin.section" && !isDouyinWhitelistedPage(href));
+    (site === "douyin" && route === "douyin.section" && !isDouyinWhitelistedPage(href)) ||
+    (site === "instagram" && (route === "instagram.explore" || (route === "instagram.reels" && path === "/reels")));
 
   const existing = doc.getElementById(HOST_ID);
   const xFollowingActive =
@@ -811,13 +846,15 @@ export function syncPortal(doc: Document): void {
   const p = extensionCopyFor(locale).portal;
   const meta = portalCopy(doc, site, route, locale);
   const showPortal = active && categoryOn && meta !== null && !xFollowingActive;
+  const shouldSilenceMedia =
+    showPortal && (site === "douyin" || site === "tiktok" || site === "instagram");
 
   syncDouyinChromePrune(doc, site === "douyin" && active && catNav);
-  syncMediaSilence(doc, site === "douyin" && showPortal);
+  syncMediaSilence(doc, shouldSilenceMedia);
   if (doc.defaultView) {
     syncScrollSwitchLock(
       doc.defaultView,
-      douyinLockMode(site, route, href, active, catHome, catSidebar, catSection, showPortal),
+      scrollLockMode(site, route, href, active, catHome, catSidebar, catSection, showPortal),
     );
   }
 

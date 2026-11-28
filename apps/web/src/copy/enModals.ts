@@ -12,8 +12,8 @@ export const enModals: ModalsCopy = {
         body: "Feed hiding, focus timers, unlock check-ins, focus reminders, and your focus history all stay inside your desktop browser. We don't require an account and never collect browsing history, cookies, passwords, or what you type to unlock.",
       },
       {
-        heading: "2. Only Runs on the 6 Supported Sites",
-        body: "By default, Exscind only runs on Bilibili, YouTube, Zhihu, X, Xiaohongshu, and Douyin to hide distracting feeds—it cannot read all the other websites you visit.",
+        heading: "2. Only Runs on the 10 Supported Sites",
+        body: "By default, Exscind only runs on YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin to hide distracting feeds—it cannot read all the other websites you visit.",
       },
       {
         heading: "3. Network Requests Only When You Ask",
@@ -45,59 +45,36 @@ export const enModals: ModalsCopy = {
       },
       {
         heading: "4. Independent Tool Notice",
-        body: "Exscind is an independent productivity tool and has no affiliation with Bilibili, YouTube, Zhihu, X, Xiaohongshu, or Douyin. If a site redesign breaks a rule, we push updates to fix it.",
+        body: "Exscind is an independent productivity tool and has no affiliation with YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin. If a site redesign breaks a rule, we push updates to fix it.",
       },
     ],
     supportLabel: "Customer support: ",
     supportFallback: "Reach support via support@exscind.app or GitHub.",
   },
   installGuide: {
-    title: "Install Exscind (v1.6.3)",
-    lead: "If you use Microsoft Edge, install in one click from the official store. On Chrome, follow the quick 1-minute manual steps below while the store review finishes.",
-    edgeStoreBadge: "Microsoft Edge Add-ons · Recommended",
-    edgeStoreTitle: "Using Edge? Install in 1 click from the official store",
+    title: "Install Exscind",
+    lead: "Exscind distributes exclusively through official browser stores for automatic updates and security.",
+    edgeStoreBadge: "Microsoft Edge Add-ons · Live",
+    edgeStoreTitle: "One-click install on Edge",
     edgeStoreBody:
-      "No unzipping needed—just click add, get automatic updates, and start your 7-day free Pro trial.",
-    edgeStoreCta: "Install on Microsoft Edge Add-ons",
-    manualSectionLabel: "Chrome · 1-minute manual setup",
+      "Install straight from Microsoft's official store with auto-updates and a 7-day free Pro trial (no card needed).",
+    edgeStoreCta: "Add on Microsoft Edge Add-ons",
+    chromeReviewBadge: "Chrome Web Store · In Review",
+    chromeReviewTitle: "Using Google Chrome?",
+    chromeReviewBody:
+      "Our Chrome Web Store listing is currently under review. To keep the release protected, we do not offer manual zip downloads.",
+    chromeReviewTip:
+      "Want it right now? Microsoft Edge uses the same Chromium engine and imports your Chrome bookmarks and passwords in seconds.",
     close: "Close",
     backdrop: "Close the install guide",
-    steps: [
-      {
-        index: "01",
-        title: "Download and unzip",
-        body: "Click the download button below and unzip the file into a permanent folder you won't delete (Chrome needs that folder to keep the extension working).",
-      },
-      {
-        index: "02",
-        title: "Load the folder in Chrome",
-        body: "Copy the browser address below into a new tab. Switch on Developer mode in the top-right corner (needed so Chrome lets you load our website package), click Load unpacked, and select the unzipped folder.",
-      },
-      {
-        index: "03",
-        title: "Pin & allow Incognito (optional)",
-        body: "Once Exscind appears in the list, click the toolbar puzzle icon to pin it, and optionally toggle Allow in Incognito on the details page.",
-      },
-    ],
-    copyChrome: "Copy Chrome extensions link",
-    copyEdge: "Copy Edge extensions link",
-    copied: "Copied",
-    copyFailed: "Copy didn't work—please select the address above and copy it manually.",
-    download: "Download extension package (v1.6.3 .zip)",
-    downloadHint: "The download has started! Unzip it, then select that folder in step 2.",
-    backup: "Backup download (GitHub Releases)",
-    shaLabel: "File check (optional)",
-    copySha: "Copy checksum",
-    unavailable:
-      "Trouble downloading? Try the backup link below—or after unzipping, open Extensions and switch on Developer mode in the top-right corner.",
     pricingBetaNotice:
-      "All local Pro features are unlocked free in this public build — install directly with no payment.",
-    mobileTitle: "You are on a mobile device",
+      "All local Pro features are unlocked free in this build — install directly with no payment.",
+    mobileTitle: "Browsing on a phone or tablet",
     mobileBody:
-      "Desktop extensions install on desktop Chrome or Edge. Copy this link to open it on your computer.",
-    copySiteUrl: "Copy website link for desktop",
+      "Exscind is a desktop browser extension. Copy this link and open it on your computer.",
+    copySiteUrl: "Copy website link",
     copiedSiteUrl: "Website link copied — open it in your desktop browser",
-    currentBrowser: "Your browser",
+    copyFailed: "Couldn't copy automatically — please visit exscind.app on desktop.",
   },
   unbind: {
     title: "Remove an old device",

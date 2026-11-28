@@ -11,6 +11,10 @@ function slimRules(): Plugin {
     ["x", "packages/rules/sites/x.json"],
     ["xiaohongshu", "packages/rules/sites/xiaohongshu.json"],
     ["douyin", "packages/rules/sites/douyin.json"],
+    ["reddit", "packages/rules/sites/reddit.json"],
+    ["instagram", "packages/rules/sites/instagram.json"],
+    ["linkedin", "packages/rules/sites/linkedin.json"],
+    ["tiktok", "packages/rules/sites/tiktok.json"],
   ] as const;
     const manifest = {
     sites: sites.map(([siteId, file]) => {

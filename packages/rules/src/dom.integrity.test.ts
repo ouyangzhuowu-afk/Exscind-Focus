@@ -572,6 +572,249 @@ const FIXTURES: Record<string, string> = {
     <div data-e2e="search-dropdown-hot" data-fixture="hide"></div>
     <div data-e2e="search-hot-board" data-fixture="hide"></div>
   `,
+  "reddit.home": `
+    <nav aria-label="Primary">
+      <reddit-search-large><input name="q" /></reddit-search-large>
+      <left-nav-communities-controller><a href="/r/rust">r/rust</a></left-nav-communities-controller>
+    </nav>
+    <shreddit-feed data-fixture="hide"></shreddit-feed>
+    <faceplate-batch data-fixture="hide"></faceplate-batch>
+    <div data-testid="frontpage-sidebar" data-fixture="hide"></div>
+    <div class="listing-page"><div class="sitetable" data-fixture="hide"></div></div>
+    <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+    <community-highlight-carousel data-fixture="hide"></community-highlight-carousel>
+  `,
+  "reddit.post": `
+    <shreddit-post><h1>Post body</h1></shreddit-post>
+    <shreddit-comment-tree id="comment-tree"><p>Comments</p></shreddit-comment-tree>
+    <pdp-right-rail data-fixture="hide"></pdp-right-rail>
+    <aside aria-label="Related posts" data-fixture="hide"></aside>
+    <shreddit-async-loader bundlename="pdp_right_rail" data-fixture="hide"></shreddit-async-loader>
+    <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+    <div data-testid="post-recommendations" data-fixture="hide"></div>
+  `,
+  "reddit.search": `
+    <reddit-search-large><input name="q" /></reddit-search-large>
+    <search-dynamic-id-cache-controller></search-dynamic-id-cache-controller>
+    <div data-testid="search-results"><a href="/r/rust/comments/1">Result</a></div>
+    <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+    <search-telemetry-tracker data-testid="trending-searches" data-fixture="hide"></search-telemetry-tracker>
+    <div data-testid="search-right-rail" data-fixture="hide"></div>
+    <faceplate-tracker noun="promoted" data-fixture="hide"></faceplate-tracker>
+  `,
+  "reddit.section": `
+    <reddit-search-large><input name="q" /></reddit-search-large>
+    <shreddit-feed feed-type="community"><shreddit-post>Community Post</shreddit-post></shreddit-feed>
+    <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+    <div data-testid="related-communities" data-fixture="hide"></div>
+    <community-highlight-carousel data-fixture="hide"></community-highlight-carousel>
+    <faceplate-tracker noun="popular_post" data-fixture="hide"></faceplate-tracker>
+  `,
+  "reddit.site.nav": `
+    <reddit-search-large><input name="q" /></reddit-search-large>
+    <left-nav-communities-controller><a href="/r/rust">r/rust</a></left-nav-communities-controller>
+    <a href="/submit">Create</a>
+    <left-nav-top-section>
+      <a href="/r/popular" data-fixture="hide">Popular</a>
+    </left-nav-top-section>
+    <a href="/r/popular/" data-fixture="hide">Popular slash</a>
+    <a href="/r/all" data-fixture="hide">All</a>
+    <a href="/r/all/" data-fixture="hide">All slash</a>
+    <a href="/explore" data-fixture="hide">Explore</a>
+    <a href="/explore/" data-fixture="hide">Explore slash</a>
+  `,
+  "reddit.site.sidebar": `
+    <nav aria-label="Primary"><reddit-search-large><input name="q" /></reddit-search-large></nav>
+    <aside aria-label="Popular communities" data-fixture="hide"></aside>
+    <recent-posts data-fixture="hide"></recent-posts>
+    <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+  `,
+  "instagram.home": `
+    <nav role="navigation">
+      <input aria-label="Search input" />
+      <a href="/direct/inbox/">Direct</a>
+      <a href="/accounts/activity/">Activity</a>
+    </nav>
+    <div role="menu" aria-label="Stories" data-fixture="hide"></div>
+    <div aria-label="Stories" data-fixture="hide"></div>
+    <main role="main">
+      <section><article data-fixture="hide">Home post</article></section>
+      <aside aria-label="Suggested for you" data-fixture="hide"></aside>
+      <section aria-label="Suggested for you" data-fixture="hide"></section>
+    </main>
+  `,
+  "instagram.reels": `
+    <nav role="navigation"><a href="/direct/inbox/">Direct</a></nav>
+    <section aria-label="Reels" data-fixture="hide"></section>
+    <div aria-label="Reels feed" data-fixture="hide"></div>
+    <button aria-label="Next reel" data-fixture="hide">Next</button>
+    <button aria-label="Previous reel" data-fixture="hide">Prev</button>
+  `,
+  "instagram.explore": `
+    <nav role="navigation">
+      <input aria-label="Search input" />
+      <a href="/direct/inbox/">Direct</a>
+    </nav>
+    <main role="main">
+      <div aria-label="Explore" data-fixture="hide"></div>
+      <section aria-label="Explore grid" data-fixture="hide"></section>
+    </main>
+  `,
+  "instagram.section": `
+    <nav role="navigation"><a href="/direct/inbox/">Direct</a></nav>
+    <header role="banner">Profile</header>
+    <div aria-label="Direct messages">Thread</div>
+    <section aria-label="Suggested for you" data-fixture="hide"></section>
+    <div aria-label="Suggested accounts" data-fixture="hide"></div>
+    <div role="dialog" aria-label="Get the app" data-fixture="hide"></div>
+  `,
+  "instagram.site.nav": `
+    <nav role="navigation">
+      <input aria-label="Search input" />
+      <a href="/">Home</a>
+      <a href="/direct/inbox/">Direct</a>
+      <a href="/explore/" data-fixture="hide">Explore</a>
+      <a href="/reels/" data-fixture="hide">Reels</a>
+      <a href="/explore" data-fixture="hide">Explore</a>
+      <a href="/reels" data-fixture="hide">Reels</a>
+    </nav>
+  `,
+  "instagram.site.sidebar": `
+    <nav role="navigation"><a href="/direct/inbox/">Direct</a></nav>
+    <aside aria-label="Suggested for you" data-fixture="hide"></aside>
+    <div aria-label="Suggested for you" data-fixture="hide"></div>
+  `,
+  "instagram.site.search": `
+    <nav role="navigation"><input aria-label="Search input" placeholder="Trending" /></nav>
+    <div aria-label="Suggested searches" data-fixture="hide"></div>
+    <div aria-label="Trending searches" data-fixture="hide"></div>
+  `,
+  "linkedin.home": `
+    <nav class="global-nav__nav">
+      <input class="search-global-typeahead__input" />
+      <a href="/messaging/">Messaging</a>
+      <a href="/jobs/">Jobs</a>
+    </nav>
+    <main class="scaffold-layout__main">
+      <div class="feed-shared-update-v2" data-fixture="hide"></div>
+      <div data-finite-scroll-hotkey-context="FEED" data-fixture="hide"></div>
+    </main>
+    <aside class="scaffold-layout__aside">
+      <section aria-label="LinkedIn News" class="news-module" data-fixture="hide"></section>
+      <div class="feed-follows-module" data-fixture="hide"></div>
+    </aside>
+  `,
+  "linkedin.jobs": `
+    <input class="search-global-typeahead__input" />
+    <div class="jobs-search-results-list">Job result</div>
+    <div class="jobs-details__main-content">Job details</div>
+    <div class="jobs-home-upsell-card" data-fixture="hide"></div>
+    <section class="jobs-premium-upsell" data-fixture="hide"></section>
+    <div data-test-id="promoted-job-banner" data-fixture="hide"></div>
+  `,
+  "linkedin.search": `
+    <input class="search-global-typeahead__input" />
+    <div class="search-reusables__filters-bar">People | Posts</div>
+    <div class="search-results-container">Search result</div>
+    <aside class="scaffold-layout__aside"><section class="ad-banner-container" data-fixture="hide"></section></aside>
+    <div class="search-reusables__promoted-card" data-fixture="hide"></div>
+    <div class="search-global-typeahead__trending" data-fixture="hide"></div>
+  `,
+  "linkedin.section": `
+    <input class="search-global-typeahead__input" />
+    <div class="feed-shared-update-v2--permalink">Single post permalink</div>
+    <div class="msg-conversations-container">Messages</div>
+    <section class="pv-top-card">Profile header</section>
+    <aside class="scaffold-layout__aside">
+      <section class="news-module" data-fixture="hide"></section>
+      <section class="ad-banner-container" data-fixture="hide"></section>
+    </aside>
+    <div class="pv-profile-pymk" data-fixture="hide"></div>
+    <section class="browsemap-card" data-fixture="hide"></section>
+  `,
+  "linkedin.site.nav": `
+    <nav class="global-nav__nav">
+      <input class="search-global-typeahead__input" />
+      <a href="/messaging/">Messaging</a>
+      <a href="/jobs/">Jobs</a>
+      <a href="/mynetwork/">Network</a>
+      <li class="global-nav__primary-item"><a href="/premium/products/" data-fixture="hide">Try Premium</a></li>
+      <a class="premium-upsell-link" href="/premium/" data-fixture="hide">Premium</a>
+      <span class="notification-badge--show" data-fixture="hide">9</span>
+      <a href="/games/" data-fixture="hide">Games</a>
+    </nav>
+  `,
+  "linkedin.site.sidebar": `
+    <nav class="global-nav__nav"><input class="search-global-typeahead__input" /></nav>
+    <aside class="scaffold-layout__aside">
+      <section class="news-module" data-fixture="hide"></section>
+      <section class="ad-banner-container" data-fixture="hide"></section>
+      <div class="feed-follows-module" data-fixture="hide"></div>
+    </aside>
+  `,
+  "tiktok.home": `
+    <nav data-e2e="nav-container">
+      <input data-e2e="search-user-input" />
+      <a data-e2e="nav-following" href="/following">Following</a>
+      <a data-e2e="nav-profile" href="/profile">Profile</a>
+    </nav>
+    <div data-e2e="recommend-list-item-container" data-fixture="hide"></div>
+    <div data-e2e="explore-item-list" data-fixture="hide"></div>
+    <div data-e2e="live-card-list" data-fixture="hide"></div>
+    <button data-e2e="arrow-right" data-fixture="hide">Next</button>
+    <button data-e2e="arrow-left" data-fixture="hide">Prev</button>
+  `,
+  "tiktok.video": `
+    <input data-e2e="search-user-input" />
+    <div data-e2e="video-player-container"><video></video></div>
+    <div data-e2e="browse-video-desc">Title</div>
+    <div data-e2e="comment-list">Comments</div>
+    <div data-e2e="recommend-video-list" data-fixture="hide"></div>
+    <div data-e2e="related-video-list" data-fixture="hide"></div>
+    <button data-e2e="arrow-right" data-fixture="hide">Next</button>
+    <button data-e2e="arrow-left" data-fixture="hide">Prev</button>
+    <div data-e2e="video-switch-next" data-fixture="hide"></div>
+  `,
+  "tiktok.search": `
+    <input data-e2e="search-user-input" />
+    <div data-e2e="search-top-tab">Top | Videos</div>
+    <div data-e2e="search_top-item-list">Search results</div>
+    <div data-e2e="search-hot-list" data-fixture="hide"></div>
+    <div data-e2e="search-guess-list" data-fixture="hide"></div>
+    <div data-e2e="search-ad-card" data-fixture="hide"></div>
+    <div data-e2e="search-side-recommend" data-fixture="hide"></div>
+  `,
+  "tiktok.section": `
+    <input data-e2e="search-user-input" />
+    <div data-e2e="user-post-item-list">User posts</div>
+    <div data-e2e="following-feed-container">Following</div>
+    <div data-e2e="live-room-player">Live player</div>
+    <div data-e2e="live-chat-list">Chat</div>
+    <div data-e2e="explore-item-list" data-fixture="hide"></div>
+    <div data-e2e="live-square-list" data-fixture="hide"></div>
+    <button data-e2e="arrow-right" data-fixture="hide">Next</button>
+    <button data-e2e="arrow-left" data-fixture="hide">Prev</button>
+    <div data-e2e="live-switch-next" data-fixture="hide"></div>
+  `,
+  "tiktok.site.nav": `
+    <nav data-e2e="nav-container">
+      <input data-e2e="search-user-input" />
+      <a data-e2e="nav-following" href="/following">Following</a>
+      <a data-e2e="nav-friends" href="/friends">Friends</a>
+      <a data-e2e="nav-profile" href="/profile">Profile</a>
+      <a data-e2e="nav-foryou" href="/foryou" data-fixture="hide">For You</a>
+      <a data-e2e="nav-explore" href="/explore" data-fixture="hide">Explore</a>
+      <a data-e2e="nav-live" href="/live" data-fixture="hide">LIVE</a>
+      <div data-e2e="get-app-promo" data-fixture="hide">Get App</div>
+    </nav>
+  `,
+  "tiktok.site.search": `
+    <nav data-e2e="nav-container">
+      <input data-e2e="search-user-input" placeholder="Hot search" />
+    </nav>
+    <div data-e2e="search-suggest-hot" data-fixture="hide"></div>
+    <div data-e2e="search-hot-board" data-fixture="hide"></div>
+  `,
 };
 
 const CATEGORIES = ["home", "section", "sidebar", "search", "nav"] as const;

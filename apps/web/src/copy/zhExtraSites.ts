@@ -338,4 +338,70 @@ export const zhExtraSites: ExtraSitesCopy = {
     notices: "推荐刷屏已收起 · 滚轮/按键不会手滑切走",
     shieldSummary: "已隐藏：精选 / 推荐 / AI 抖音 / 短剧 / 小游戏 · 关注页与视频页不手滑连刷",
   },
+  reddit: {
+    tab: "Reddit",
+    search: "搜索社区、帖子或讨论",
+    subsTitle: "保留的社区与收藏",
+    navItems: [
+      {
+        id: "subs",
+        label: "已加入社区",
+        count: "8 个",
+        items: [
+          { title: "r/rust · 异步运行时 Pin 与任务调度原理梳理", author: "r/rust", meta: "14 分钟前 · 62 评论", tag: "技术讨论" },
+          { title: "r/typescript · TS 5.8 类型收窄实战对比", author: "r/typescript", meta: "1 小时前 · 41 评论", tag: "精选帖" },
+          { title: "r/LocalLLaMA · 本机 Ollama 轻量化模型推理笔记", author: "r/LocalLLaMA", meta: "3 小时前 · 118 评论", tag: "教程" },
+        ],
+      },
+      {
+        id: "saved",
+        label: "已收藏帖子",
+        count: "42",
+        items: [
+          { title: "SQLite FTS5 全文检索性能对比测试笔记", author: "u/db_engineer", meta: "收藏 · 深度评测", tag: "已收藏" },
+          { title: "MV3 document_start 零闪烁规则注入实践", author: "u/web_internals", meta: "收藏 · 工程手记", tag: "已收藏" },
+          { title: "无干扰桌面护眼色温与工作台布置清单", author: "u/calm_studio", meta: "收藏 · 清单", tag: "已收藏" },
+        ],
+      },
+      {
+        id: "comments",
+        label: "我的回复",
+        count: "15",
+        items: [
+          { title: "在 r/productivity 回复：藏起首页推荐比封死整站更容易坚持", author: "个人回复", meta: "128 赞同 · 昨天", tag: "回复" },
+          { title: "在 r/browsers 回复：桌面端扩展首屏样式注入对比", author: "个人回复", meta: "54 赞同 · 2 天前", tag: "回复" },
+          { title: "草稿：独立工具极简结构设计记录", author: "本地草稿", meta: "今天编辑", tag: "草稿" },
+        ],
+      },
+      {
+        id: "custom",
+        label: "自定义分组",
+        count: "2 组",
+        items: [
+          { title: "系统工程组（r/rust + r/systems + r/databases）", author: "个人分组", meta: "纯时间序 · 无广告", tag: "专注组" },
+          { title: "界面排版与设计（3 个设计社区）", author: "个人分组", meta: "纯时间序 · 无广告", tag: "设计组" },
+          { title: "静默阅读与学习笔记", author: "个人分组", meta: "绝不混入 Popular", tag: "纯净" },
+        ],
+      },
+    ],
+    creatorsTitle: "常逛技术社区",
+    creators: [
+      { handle: "RS", name: "r/rust", note: "刚更新底层讨论" },
+      { handle: "TS", name: "r/typescript", note: "类型系统问答" },
+      { handle: "LL", name: "r/LocalLLaMA", note: "本机 AI 运行笔记" },
+    ],
+    bookmarks: "个人收藏",
+    cards: [
+      { title: "r/all 热榜第一：全网围观某突发大事件，已有 1.4 万条吵架评论！", meta: "r/popular · 4.2w 赞", badge: "Popular" },
+      { title: "猜你喜欢：停不下来的猎奇反转短视频实拍", meta: "首页推荐流", badge: "算法推荐" },
+      { title: "因为你上个月点开过相关帖子，再刷这几条", meta: "算法猜你喜欢", badge: "为你推荐" },
+      { title: "深夜热议反转贴（点进去看 2000 条回复）", meta: "r/all", badge: "热榜 #1" },
+      { title: "Promoted · 某 SaaS 限时促销推广广告贴", meta: "商业推广", badge: "广告" },
+      { title: "热门社区精选轮播 · 左滑继续刷更多", meta: "精选货架", badge: "轮播诱饵" },
+    ],
+    trendingTitle: "Popular & 热帖",
+    trending: ["r/popular 全站第 1", "r/all 热门刷屏流", "Promoted 广告卡片", "右侧推荐社区栏", "帖子页底部关联推荐"],
+    notices: "Popular、All、首页流与推广广告已标记",
+    shieldSummary: "已屏蔽：首页推荐流 · r/popular · r/all · 推广贴 ｜ 保留：搜索与已加入社区",
+  },
 };

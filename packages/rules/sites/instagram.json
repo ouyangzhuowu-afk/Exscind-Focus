@@ -1,0 +1,235 @@
+{
+  "siteId": "instagram",
+  "hostPatterns": [
+    "instagram.com",
+    "www.instagram.com"
+  ],
+  "rules": [
+    {
+      "id": "instagram.home",
+      "ruleId": "instagram.home",
+      "page": "instagram.home",
+      "route": "instagram.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "home",
+      "routePattern": "^/$",
+      "hides": [
+        "main[role='main'] section article",
+        "div[role='menu'][aria-label='Stories']",
+        "div[aria-label='Stories']",
+        "aside[aria-label='Suggested for you']",
+        "section[aria-label='Suggested for you']"
+      ],
+      "hideSelectors": [
+        "main[role='main'] section article",
+        "div[role='menu'][aria-label='Stories']",
+        "div[aria-label='Stories']",
+        "aside[aria-label='Suggested for you']",
+        "section[aria-label='Suggested for you']"
+      ],
+      "preserves": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']",
+        "a[href='/accounts/activity/']",
+        "input[aria-label='Search input']"
+      ],
+      "preservedSelectors": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']",
+        "a[href='/accounts/activity/']",
+        "input[aria-label='Search input']"
+      ],
+      "selector": "main[role='main'] section article, div[role='menu'][aria-label='Stories'], div[aria-label='Stories'], aside[aria-label='Suggested for you'], section[aria-label='Suggested for you']"
+    },
+    {
+      "id": "instagram.reels",
+      "ruleId": "instagram.reels",
+      "page": "instagram.reels",
+      "route": "instagram.reels",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/reels?(?:/.*)?$",
+      "hides": [
+        "section[aria-label='Reels']",
+        "div[aria-label='Reels feed']",
+        "button[aria-label='Next reel']",
+        "button[aria-label='Previous reel']"
+      ],
+      "hideSelectors": [
+        "section[aria-label='Reels']",
+        "div[aria-label='Reels feed']",
+        "button[aria-label='Next reel']",
+        "button[aria-label='Previous reel']"
+      ],
+      "preserves": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']"
+      ],
+      "preservedSelectors": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']"
+      ],
+      "selector": "section[aria-label='Reels'], div[aria-label='Reels feed'], button[aria-label='Next reel'], button[aria-label='Previous reel']"
+    },
+    {
+      "id": "instagram.explore",
+      "ruleId": "instagram.explore",
+      "page": "instagram.explore",
+      "route": "instagram.explore",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/explore(?:/.*)?$",
+      "hides": [
+        "main[role='main'] div[aria-label='Explore']",
+        "main[role='main'] section[aria-label='Explore grid']"
+      ],
+      "hideSelectors": [
+        "main[role='main'] div[aria-label='Explore']",
+        "main[role='main'] section[aria-label='Explore grid']"
+      ],
+      "preserves": [
+        "nav[role='navigation']",
+        "input[aria-label='Search input']",
+        "a[href^='/direct/']"
+      ],
+      "preservedSelectors": [
+        "nav[role='navigation']",
+        "input[aria-label='Search input']",
+        "a[href^='/direct/']"
+      ],
+      "selector": "main[role='main'] div[aria-label='Explore'], main[role='main'] section[aria-label='Explore grid']"
+    },
+    {
+      "id": "instagram.section",
+      "ruleId": "instagram.section",
+      "page": "instagram.section",
+      "route": "instagram.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/.+",
+      "hides": [
+        "section[aria-label='Suggested for you']",
+        "div[aria-label='Suggested accounts']",
+        "div[role='dialog'][aria-label='Get the app']"
+      ],
+      "hideSelectors": [
+        "section[aria-label='Suggested for you']",
+        "div[aria-label='Suggested accounts']",
+        "div[role='dialog'][aria-label='Get the app']"
+      ],
+      "preserves": [
+        "nav[role='navigation']",
+        "div[aria-label='Direct messages']",
+        "header[role='banner']",
+        "a[href^='/direct/']"
+      ],
+      "preservedSelectors": [
+        "nav[role='navigation']",
+        "div[aria-label='Direct messages']",
+        "header[role='banner']",
+        "a[href^='/direct/']"
+      ],
+      "selector": "section[aria-label='Suggested for you'], div[aria-label='Suggested accounts'], div[role='dialog'][aria-label='Get the app']"
+    },
+    {
+      "id": "instagram.site.nav",
+      "ruleId": "instagram.site.nav",
+      "page": "instagram.home",
+      "route": "instagram.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/.*$",
+      "hides": [
+        "nav a[href='/explore/']",
+        "nav a[href='/reels/']",
+        "nav a[href='/explore']",
+        "nav a[href='/reels']"
+      ],
+      "hideSelectors": [
+        "nav a[href='/explore/']",
+        "nav a[href='/reels/']",
+        "nav a[href='/explore']",
+        "nav a[href='/reels']"
+      ],
+      "preserves": [
+        "nav a[href='/direct/inbox/']",
+        "nav a[href='/']",
+        "input[aria-label='Search input']"
+      ],
+      "preservedSelectors": [
+        "nav a[href='/direct/inbox/']",
+        "nav a[href='/']",
+        "input[aria-label='Search input']"
+      ],
+      "selector": "nav a[href='/explore/'], nav a[href='/reels/'], nav a[href='/explore'], nav a[href='/reels']"
+    },
+    {
+      "id": "instagram.site.sidebar",
+      "ruleId": "instagram.site.sidebar",
+      "page": "instagram.home",
+      "route": "instagram.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/.*$",
+      "hides": [
+        "aside[aria-label='Suggested for you']",
+        "div[aria-label='Suggested for you']"
+      ],
+      "hideSelectors": [
+        "aside[aria-label='Suggested for you']",
+        "div[aria-label='Suggested for you']"
+      ],
+      "preserves": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']"
+      ],
+      "preservedSelectors": [
+        "nav[role='navigation']",
+        "a[href^='/direct/']"
+      ],
+      "selector": "aside[aria-label='Suggested for you'], div[aria-label='Suggested for you']"
+    },
+    {
+      "id": "instagram.site.search",
+      "ruleId": "instagram.site.search",
+      "page": "instagram.home",
+      "route": "instagram.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/.*$",
+      "hides": [
+        "div[aria-label='Suggested searches']",
+        "div[aria-label='Trending searches']",
+        "input[aria-label='Search input']::placeholder"
+      ],
+      "hideSelectors": [
+        "div[aria-label='Suggested searches']",
+        "div[aria-label='Trending searches']",
+        "input[aria-label='Search input']::placeholder"
+      ],
+      "preserves": [
+        "input[aria-label='Search input']",
+        "nav[role='navigation']"
+      ],
+      "preservedSelectors": [
+        "input[aria-label='Search input']",
+        "nav[role='navigation']"
+      ],
+      "selector": "div[aria-label='Suggested searches'], div[aria-label='Trending searches'], input[aria-label='Search input']::placeholder"
+    }
+  ]
+}

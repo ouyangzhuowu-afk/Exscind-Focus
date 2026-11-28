@@ -20,6 +20,14 @@ const PRESET_SITE_HOSTS = [
   "*://xiaohongshu.com/*",
   "*://*.douyin.com/*",
   "*://douyin.com/*",
+  "*://*.reddit.com/*",
+  "*://reddit.com/*",
+  "*://*.instagram.com/*",
+  "*://instagram.com/*",
+  "*://*.linkedin.com/*",
+  "*://linkedin.com/*",
+  "*://*.tiktok.com/*",
+  "*://tiktok.com/*",
 ];
 
 const TEXT_EXT = new Set([".js", ".mjs", ".html", ".css", ".svg", ".json", ".txt"]);
@@ -110,7 +118,7 @@ function scanArtifacts(dir) {
 function scanRuleJson() {
   const dir = path.join(root, "packages/rules/sites");
   const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
-  if (files.length !== 6) fail(`expected 6 site rule files, found ${files.length}`);
+  if (files.length !== 10) fail(`expected 10 site rule files, found ${files.length}`);
   for (const name of files) {
     const source = readFileSync(path.join(dir, name), "utf8");
     if (/@import/i.test(source) || /url\s*\(/i.test(source)) {
@@ -124,7 +132,7 @@ function assertManifest() {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const hosts = manifest.host_permissions;
   if (!Array.isArray(hosts) || hosts.length !== PRESET_SITE_HOSTS.length) {
-    fail(`host_permissions must be the six-site list, got ${JSON.stringify(hosts)}`);
+    fail(`host_permissions must be the ten-site list, got ${JSON.stringify(hosts)}`);
   }
   for (const host of PRESET_SITE_HOSTS) {
     if (!hosts.includes(host)) fail(`host_permissions missing ${host}`);
@@ -186,7 +194,7 @@ function assertBetaLabel(extensionMode, webMode) {
     .filter((file) => file.endsWith(".js") || file.endsWith(".html"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const label = "V1.6 · 全部本地能力免费使用";
+  const label = "全部本地能力免费体验";
   if (extensionMode === "public_beta" && !extension.includes(label)) {
     fail("extension bundle is missing the release label");
   }
@@ -199,8 +207,18 @@ function assertBetaLabel(extensionMode, webMode) {
     if (zhIndex.includes("暂未开启在线支付")) {
       fail("apps/web/dist/index.html still contains public_beta payment banner in ga mode");
     }
-    if (!zhIndex.includes("v1.6.3")) {
-      fail("apps/web/dist/index.html is missing v1.6.3 version tag");
+    if (!zhIndex.includes("https://microsoftedge.microsoft.com/addons")) {
+      fail("apps/web/dist/index.html is missing official Microsoft Edge Add-ons link");
+    }
+    if (/\.zip/i.test(zhIndex) || /\.zip/i.test(enIndex)) {
+      fail("apps/web/dist must not contain .zip download references");
+    }
+    const distDownloads = path.join(root, "apps/web/dist/downloads");
+    if (statSync(distDownloads, { throwIfNoEntry: false })?.isDirectory()) {
+      const zips = walk(distDownloads).filter((f) => /\.zip$/i.test(f));
+      if (zips.length > 0) {
+        fail(`apps/web/dist/downloads must not ship .zip packages: ${zips.join(", ")}`);
+      }
     }
     if (
       !enIndex.includes("https://www.creem.io/product/prod_2IO0tMkHthCOE9iPzmQl3A") ||
@@ -228,6 +246,9 @@ function assertPrivacyFallback() {
 
   for (const rel of [
     "en/index.html",
+    "en/youtube/index.html",
+    "en/x/index.html",
+    "en/reddit/index.html",
     "privacy/index.html",
     "terms/index.html",
     "en/privacy/index.html",
@@ -237,6 +258,31 @@ function assertPrivacyFallback() {
     if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
       fail(`missing prerendered page: apps/web/dist/${rel}`);
     }
+  }
+
+  for (const seoRel of ["en/youtube/index.html", "en/x/index.html", "en/reddit/index.html"]) {
+    const html = readFileSync(path.join(webDist, seoRel), "utf8");
+    if (!html.includes('<link rel="canonical"') || !html.includes("application/ld+json")) {
+      fail(`apps/web/dist/${seoRel} is missing canonical or JSON-LD`);
+    }
+  }
+
+  const sitemapFile = path.join(webDist, "sitemap.xml");
+  const robotsFile = path.join(webDist, "robots.txt");
+  if (!statSync(sitemapFile, { throwIfNoEntry: false })?.isFile()) {
+    fail("missing apps/web/dist/sitemap.xml");
+  }
+  if (!statSync(robotsFile, { throwIfNoEntry: false })?.isFile()) {
+    fail("missing apps/web/dist/robots.txt");
+  }
+  const sitemapXml = readFileSync(sitemapFile, "utf8");
+  for (const urlPath of ["/en/youtube/", "/en/x/", "/en/reddit/", "/privacy/", "/terms/"]) {
+    if (!sitemapXml.includes(`https://exscind.app${urlPath}`)) {
+      fail(`sitemap.xml missing ${urlPath}`);
+    }
+  }
+  if (!readFileSync(robotsFile, "utf8").includes("sitemap.xml")) {
+    fail("robots.txt missing sitemap.xml reference");
   }
 
   for (const rel of [

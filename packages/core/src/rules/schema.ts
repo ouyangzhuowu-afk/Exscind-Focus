@@ -14,6 +14,10 @@ const SITE_IDS = {
   x: true,
   xiaohongshu: true,
   douyin: true,
+  reddit: true,
+  instagram: true,
+  linkedin: true,
+  tiktok: true,
 } as const satisfies Record<SiteId, true>;
 
 const PAGE_ROUTES = {
@@ -43,6 +47,22 @@ const PAGE_ROUTES = {
   "douyin.video": true,
   "douyin.search": true,
   "douyin.section": true,
+  "reddit.home": true,
+  "reddit.post": true,
+  "reddit.search": true,
+  "reddit.section": true,
+  "instagram.home": true,
+  "instagram.reels": true,
+  "instagram.explore": true,
+  "instagram.section": true,
+  "linkedin.home": true,
+  "linkedin.jobs": true,
+  "linkedin.search": true,
+  "linkedin.section": true,
+  "tiktok.home": true,
+  "tiktok.video": true,
+  "tiktok.search": true,
+  "tiktok.section": true,
 } as const satisfies Record<PageRouteId, true>;
 
 function enumKeys<T extends string>(record: Record<T, true>): [T, ...T[]] {

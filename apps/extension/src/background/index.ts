@@ -319,6 +319,14 @@ const PORTAL_HOME_ROUTES = new Set([
   "douyin.video",
   "douyin.search",
   "douyin.section",
+  "reddit.home",
+  "instagram.home",
+  "instagram.reels",
+  "instagram.explore",
+  "linkedin.home",
+  "tiktok.home",
+  "tiktok.video",
+  "tiktok.section",
 ]);
 
 function ensurePortalInjected(tabId: number | undefined, route: string | null | undefined): Promise<void> {

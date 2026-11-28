@@ -388,6 +388,17 @@ describe("POST /v1/feedback/temp-pause", () => {
       clientSurface: "extension",
     }, feedbackIp(2));
     expect(recovered.status).toBe(200);
+
+    const redditReport = await postJson(app, "/v1/feedback/report", {
+      kind: "leak",
+      site: "reddit",
+      route: "reddit.home",
+      message: "Reddit popular post still visible",
+      extensionVersion: "1.7.0",
+      clientSurface: "extension",
+    }, feedbackIp(3));
+    expect(redditReport.status).toBe(200);
+    expect(redditReport.body?.["ok"]).toBe(true);
     vi.unstubAllGlobals();
   });
 });

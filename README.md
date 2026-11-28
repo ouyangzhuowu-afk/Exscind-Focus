@@ -1,15 +1,15 @@
 # Exscind（剔刃）
 
-**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X、小红书与抖音的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
+**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn 与 TikTok 的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
 
 > 新手上手？请直接阅读 **[新人使用指南（docs/user-guide.md）](docs/user-guide.md)**。
 
 
 ## 功能特性
 
-### 六站净化，保留核心操作
+### 十站净化，保留核心操作
 
-Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音** 六站的首页、侧栏和连播净化。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作。按下表计数，共 **20** 条页面验收项，部分条目覆盖多条路由。
+Exscind V1（`v1.7.0`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏和连播净化（Free 版含 7 天全功能试用，到期后任选 2 站首页永久免费；Pro 解锁全部 10 站深清）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，共 **32** 条页面验收项。
 
 | 站点与页面 | 净化范围 | 保留能力 |
 | --- | --- | --- |
@@ -35,8 +35,12 @@ Exscind V1 免费版完整提供 **B 站、YouTube、知乎、X（Twitter）、�
 | 抖音视频 `/video/*`、`/note/*` | 相关推荐、自动连播、广告卡，并锁定滚轮与方向键切集（保留评论区独立滚动） | 播放器与控制条、视频信息、评论区 |
 | 抖音搜索 `/search/*` | 搜索热榜、猜你想搜、商业广告及侧边推荐 | 顶部搜索框、筛选条件与匹配结果 |
 | 抖音频道与直播 `live.douyin.com`、`/channel/*`、`/vs` | 频道/放映厅/直播广场瀑布流并挂载静默入口；直播间开启防滚轮滑切其他直播间 | 搜索、关注/朋友/个人主页、直播播放与聊天区 |
+| Reddit 首页/社区/帖子 `/`, `/r/popular`, `/r/all`, `/comments/*` | 首页算法流、Popular/All 榜、右侧推荐社区与 Promoted 推广贴 | 搜索、已加入社区、`r/<subname>` 列表、帖子正文与评论区 |
+| Instagram Web `/`, `/reels`, `/explore`, `/direct/*` | 首页信息流与 Stories、Explore 网格、Reels 刷屏流与 Suggested 推荐；Reels 单页防滑切 | 顶部搜索、Direct 私信、消息通知与个人主页 |
+| LinkedIn `/`, `/feed`, `/jobs`, `/search` | 主信息流、LinkedIn News 侧栏、Games 入口与付费推广弹窗 | 搜索、Messaging 消息、Jobs 职位列表、`/feed/update/*` 单贴与个人页 |
+| TikTok Web `/`, `/foryou`, `/explore`, `/@*/video/*`, `/following` | For You/Explore 推荐与首页静音；视频页/关注/好友/直播间防滚轮滑切（保留评论与创作者中心） | 顶部搜索、关注/好友流、单视频播放、评论区与个人主页网格 |
 
-站点规则包在 `packages/rules/sites`：`bilibili.json`、`youtube.json`、`zhihu.json`、`x.json`、`xiaohongshu.json`、`douyin.json`。
+站点规则包在 `packages/rules/sites`：`bilibili.json`、`youtube.json`、`zhihu.json`、`x.json`、`xiaohongshu.json`、`douyin.json`、`reddit.json`、`instagram.json`、`linkedin.json`、`tiktok.json`。
 
 ### 声明式规则体系
 

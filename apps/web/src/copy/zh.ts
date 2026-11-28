@@ -1,19 +1,21 @@
 import type { LandingCopy } from "./types";
 
+const TEN_SITES_ZH = "B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok";
+
 export const zhCN = {
   meta: {
     homeTitle: "Exscind 剔刃 — 不封网站，只切掉推荐算法",
     homeDescription:
-      "支持 B 站、YouTube、知乎、X、小红书、抖音六大平台：打开网页瞬间藏起首页推荐与热榜，只留搜索与关注；搭配冷静专注锁，所有记录只留在本机。",
+      `支持 ${TEN_SITES_ZH} 十大平台：打开网页瞬间藏起首页推荐与热榜，只留搜索与关注；搭配冷静专注锁，所有记录只留在本机。`,
     privacyTitle: "隐私说明 — Exscind 剔刃",
     privacyDescription:
-      "Exscind 剔刃隐私说明：所有记录只留在本机、只在 6 大常用平台运行，以及 Creem 收款与客服邮箱 support@exscind.app。",
+      "Exscind 剔刃隐私说明：所有记录只留在本机、只在 10 大常用平台运行，以及 Creem 收款与客服邮箱 support@exscind.app。",
     termsTitle: "服务条款与退款说明 — Exscind 剔刃",
     termsDescription:
       "Exscind 剔刃会员可用 3 台电脑、支持 7 天退款，由 Creem 提供海外收款与收据服务。",
   },
   beta: {
-    label: "V1.6 · 全部本地能力免费使用",
+    label: "全部本地能力免费体验",
   },
   nav: {
     sandbox: "效果演示",
@@ -23,7 +25,7 @@ export const zhCN = {
     faq: "常见问题",
     install: "免费安装",
     installEdge: "添加到 Edge",
-    installChrome: "下载 Chrome 版",
+    installChrome: "免费安装",
     installMobile: "发到电脑安装",
     langGroup: "语言",
     menuOpen: "打开导航菜单",
@@ -35,12 +37,12 @@ export const zhCN = {
     titleLead: "不封网站，只切掉推荐算法。",
     titleAccent: "",
     subtitle:
-      "打开 B 站、YouTube、知乎、X、小红书、抖音时，首页刷屏推荐立刻自动藏起，搜索和关注照常能用，数据只留在你自己的电脑里。",
+      `打开 ${TEN_SITES_ZH} 等 10 大平台时，首页推荐与热榜立刻自动藏起；搜索和关注照常能用，记录只留在本机。`,
     installEdge: "添加到 Edge · 免费",
-    installChrome: "下载 Chrome 版 · 1 分钟加载",
+    installChrome: "免费安装（Edge 商店）",
     installMobile: "把链接发到电脑安装",
     focus: "试试深夜专注锁",
-    trustLine: "新装免费送 7 天完整 Pro 试用 · 不用绑卡 · 到期后任选 2 个网站永久免费",
+    trustLine: "新装免费送 7 天 Pro 试用 · 不用绑卡 · 到期后任选 2 站永久免费",
   },
   sandbox: {
     label: "效果演示",
@@ -68,7 +70,7 @@ export const zhCN = {
     trapsOff: (count) => `当前页面有 ${count} 处让人刷停不下来的推荐内容`,
     trapsOn: (count) => `已藏起 ${count} 处推荐与热榜 · 一打开就干净 · 数据未离开本机`,
     defaultSite: "bilibili",
-    siteOrder: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"],
+    siteOrder: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin", "reddit"],
     featured: {
       tab: "B站",
       search: "搜索视频、番剧或 UP 主",
@@ -141,6 +143,7 @@ export const zhCN = {
     zhihu: { tab: "知乎", search: "搜索问题、专栏或话题" },
     xiaohongshu: { tab: "小红书", search: "搜索笔记、教程或作者" },
     douyin: { tab: "抖音", search: "搜索视频、直播或作者" },
+    reddit: { tab: "Reddit", search: "搜索社区、帖子或讨论" },
   },
   focus: {
     eyebrow: "专注锁 · 先写几句 · 冷静一分钟",
@@ -203,7 +206,7 @@ export const zhCN = {
     freeName: "Free 基础版",
     freeCta: "免费安装（含 7 天 Pro 体验）",
     freeFeatures: [
-      "7 天全功能试用：装好体验全 6 站深清与定时，第 8 天自动回免费不扣费",
+      "7 天全功能试用：装好体验全 10 站深清与定时，第 8 天自动回免费不扣费",
       "任选 2 站永久藏首页：在弹窗点击站标随时切换",
       "手动专注锁（最长 60 分钟）：锁期间禁关屏蔽，提前解锁需写理由等 60 秒",
       "每日 1 次防走神提醒 + 7 天专注记录：写正事防跑偏",
@@ -218,8 +221,8 @@ export const zhCN = {
     annualCta: "订阅 Pro 年付",
     quarterlyCta: "开通 Pro 季卡",
     subFeatures: [
-      "全 6 站 × 5 处清理：B站/YouTube/知乎/X/小红书/抖音首页、侧栏、热搜、频道与红点全藏（可单调）",
-      "YouTube & 抖音防连刷：Shorts 自动换横屏；抖音视频/直播/关注锁滚轮防误切，评论区照常翻",
+      "全 10 站 × 5 处清理：覆盖上述 10 个平台，首页、侧栏、热搜、频道与红点全藏（可单调）",
+      "短视频防连刷：YouTube Shorts 自动换横屏；抖音/TikTok/IG Reels 锁滚轮防误切，评论区照常翻",
       "每日定时锁 + 每月 2 张通行证：设置好时段自动上锁；急事直放 10 分钟",
       "无限次全网防走神提醒：弹窗写正事即开（可全网生效），支持接自己 AI / Ollama",
       "终身记录 + CSV/JSON 导出 + 3 台电脑：购后在「激活与设备」贴码开通，随时换机",
@@ -233,7 +236,7 @@ export const zhCN = {
     buyoutNote: "一次买断不续费 · 3 台电脑 · 含 1.x 全部功能更新与改版修复",
     proCta: "选择 V1.x 早鸟买断",
     buyoutFeatures: [
-      "含 Pro 全部权益：全 6 站 5 处清理、防连刷、定时、无限次防走神与导出",
+      "含 Pro 全部权益：全 10 站 5 处清理、防连刷、定时、无限次防走神与导出",
       "只付一次，1.x 系列永久可用，不再按年或按季收费",
       "含 1.x 全周期新站适配、改版修复与本地功能更新",
       "1 枚激活码用 3 台电脑，30 天可自助换绑 3 次",
@@ -249,9 +252,9 @@ export const zhCN = {
     openFeedback: "5 秒快速反馈",
     items: [
       {
-        question: "Edge 和 Chrome 怎么安装？Chrome 为什么需要手动导入？",
+        question: "现在支持哪些浏览器？Chrome 什么时候能用？",
         answer:
-          "Edge 已上架官方商店可直接安装自动更新。Chrome 审完前可下载 v1.6.3 压缩包解压（别删目录），打开 chrome://extensions 开右上角「开发者模式」，点「加载已解压的扩展程序」选中目录，并建议打开无痕允许。",
+          "Microsoft Edge 官方商店已上架，点一下就能安装和自动更新；Chrome 商店正在审核中。为保护代码安全，官网暂不提供压缩包下载；用 Chrome 的朋友可以先用同内核的 Edge 立即体验（书签和密码一键导入）。",
       },
       {
         question: "具体藏掉了哪些内容？抖音和 YouTube 会不会把正常视频也屏蔽掉？",
@@ -288,6 +291,6 @@ export const zhCN = {
     github: "GitHub / 更新日志",
     contact: "联系反馈",
     disclaimer:
-      "Exscind 为独立效率工具，与 B 站、YouTube、知乎、X、小红书、抖音均无任何隶属或官方合作关系。",
+      `Exscind 为独立效率工具，与 ${TEN_SITES_ZH} 均无任何隶属或官方合作关系。`,
   },
 } as const satisfies LandingCopy;

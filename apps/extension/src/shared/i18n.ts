@@ -7,6 +7,34 @@ import type {
 } from "@aegis/core";
 import { PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "./release";
 
+export function localeSiteOrder(locale: CopyLocale): readonly SiteId[] {
+  return locale === "en-US"
+    ? [
+        "youtube",
+        "x",
+        "reddit",
+        "instagram",
+        "linkedin",
+        "tiktok",
+        "bilibili",
+        "zhihu",
+        "xiaohongshu",
+        "douyin",
+      ]
+    : [
+        "bilibili",
+        "youtube",
+        "zhihu",
+        "x",
+        "xiaohongshu",
+        "douyin",
+        "reddit",
+        "instagram",
+        "linkedin",
+        "tiktok",
+      ];
+}
+
 export function siteName(site: SiteId, locale: CopyLocale): string {
   if (locale === "en-US") {
     switch (site) {
@@ -22,6 +50,14 @@ export function siteName(site: SiteId, locale: CopyLocale): string {
         return "Xiaohongshu";
       case "douyin":
         return "Douyin";
+      case "reddit":
+        return "Reddit";
+      case "instagram":
+        return "Instagram";
+      case "linkedin":
+        return "LinkedIn";
+      case "tiktok":
+        return "TikTok";
     }
   }
   switch (site) {
@@ -37,6 +73,14 @@ export function siteName(site: SiteId, locale: CopyLocale): string {
       return "小红书";
     case "douyin":
       return "抖音";
+    case "reddit":
+      return "Reddit";
+    case "instagram":
+      return "Instagram";
+    case "linkedin":
+      return "LinkedIn";
+    case "tiktok":
+      return "TikTok";
   }
 }
 
@@ -85,11 +129,12 @@ export interface ExtensionCopy {
     readonly statusReady: string;
     readonly purifyHeading: string;
     readonly purifySubline: (hiddenCount: number) => string;
-    readonly purifyGuide: string;
     readonly platformMatrixLabel: (enabled: number, total: number) => string;
     readonly freeMatrixLabel: (active: number, max: number) => string;
     readonly trialBadge: (days: number) => string;
     readonly customizeScenes: string;
+    readonly morePlatforms: (count: number) => string;
+    readonly fewerPlatforms: string;
     readonly platformGroupAria: string;
     readonly lockedControlHint: string;
     readonly lockKicker: string;
@@ -153,6 +198,15 @@ export interface ExtensionCopy {
     readonly failedTitle: string;
     readonly failedBody: string;
     readonly navAria: string;
+    readonly navGroups: {
+      readonly control: string;
+      readonly insights: string;
+      readonly system: string;
+    };
+    readonly statusPro: string;
+    readonly statusFree: string;
+    readonly statusTrial: (days: number) => string;
+    readonly statusLocked: string;
     readonly nav: {
       readonly sites: string;
       readonly ledger: string;
@@ -348,6 +402,10 @@ export interface ExtensionCopy {
     readonly xhsRedSubtitle: string;
     readonly xhsLiveName: string;
     readonly xhsLiveSubtitle: string;
+    readonly igReelsName: string;
+    readonly igReelsSubtitle: string;
+    readonly igExploreName: string;
+    readonly igExploreSubtitle: string;
     readonly douyinLiveName: string;
     readonly douyinLiveSubtitle: string;
     readonly douyinPlayletName: string;
@@ -386,22 +444,23 @@ const zhExtensionCopy: ExtensionCopy = {
     themeToLight: "换到浅色外观",
     statusReady: "全部网站已就绪",
     purifyHeading: "推荐清理",
-    purifySubline: (hiddenCount) => `今天藏起 ${hiddenCount} 处推荐 · 不闪屏`,
-    purifyGuide: "自动藏起选中网站的推荐刷屏；点下方平台按钮随时开/关，点右边「细致设置」调首页/侧栏/热榜。",
-    platformMatrixLabel: (enabled, total) => `${total} 个网站开关（已开 ${enabled}/${total} · 点击可切换）`,
-    freeMatrixLabel: (active, max) => `免费任选 ${max} 个站藏首页（已选 ${active}/${max} · 点击切换）`,
-    trialBadge: (days) => `Pro 试用 ${days} 天`,
+    purifySubline: (hiddenCount) => `今天已藏起 ${hiddenCount} 处推荐`,
+    platformMatrixLabel: (enabled, total) => `已开启 ${enabled}/${total}`,
+    freeMatrixLabel: (active, max) => `免费已选 ${active}/${max}`,
+    trialBadge: (days) => `试用 ${days}天`,
     customizeScenes: "细致设置 →",
+    morePlatforms: (count) => `更多平台 (+${count})`,
+    fewerPlatforms: "收起其余平台",
     platformGroupAria: "网站清理开关",
     lockedControlHint: "专注锁开启期间不能关掉清理",
     lockKicker: "防刷保护",
     lockHeading: "专注锁",
-    lockDesc: "选时长点开启后，锁定期间不能关屏蔽或暂停；提前开锁要手写理由并冷静 60 秒。",
+    lockDesc: "锁定期禁关屏蔽，提前解锁需冷静 60 秒。",
     durationAria: "专注时长",
     startLock: "开启专注锁",
     intentKicker: "防跑偏护航",
     intentHeading: "防走神提醒",
-    intentDesc: "先写一句现在想做的正事并点 → 开始；刷到无关视频时网页顶部会温和提醒你回来，不封网页。",
+    intentDesc: "写下当前任务，刷跑偏时顶部温和提醒。",
     intentMinutes: (mins) => `${mins} 分钟`,
     intentOngoingHint: "护航中 · 随时可结束",
     intentEnd: "结束任务",
@@ -432,7 +491,7 @@ const zhExtensionCopy: ExtensionCopy = {
   onboarding: {
     documentTitle: "Exscind 剔刃 — 3 步快速设置",
     pickSitesHeading: "挑选想变干净的网站",
-    pickSitesHint: "保留站内搜索与关注动态，自动藏起推荐刷屏；免费版可任选 2 个网站首页清理，新装前 7 天可试用全部 6 站。",
+    pickSitesHint: "保留站内搜索与关注动态，自动藏起推荐刷屏；免费版可任选 2 个网站首页清理，新装前 7 天可试用全部 10 站。",
     sites: [
       { id: "bilibili", name: "B 站", keeps: "保留搜索与关注" },
       { id: "youtube", name: "YouTube", keeps: "保留搜索与订阅" },
@@ -440,6 +499,10 @@ const zhExtensionCopy: ExtensionCopy = {
       { id: "x", name: "X", keeps: "保留搜索与正在关注" },
       { id: "xiaohongshu", name: "小红书", keeps: "保留搜索与收藏" },
       { id: "douyin", name: "抖音", keeps: "保留搜索与关注" },
+      { id: "reddit", name: "Reddit", keeps: "保留搜索与已加入社区" },
+      { id: "instagram", name: "Instagram", keeps: "保留搜索、私信与通知" },
+      { id: "linkedin", name: "LinkedIn", keeps: "保留搜索、消息与职位" },
+      { id: "tiktok", name: "TikTok", keeps: "保留搜索、关注与个人主页" },
     ],
     dailyHoursPrompt: "你每天大概会多刷掉几个小时推荐视频？",
     annualLostSummary: (hours, days) => `算下来，每年大约会被推荐刷掉 ${hours} 小时（差不多 ${days} 天）`,
@@ -463,6 +526,15 @@ const zhExtensionCopy: ExtensionCopy = {
     failedTitle: "扩展刚休眠，暂时没连上",
     failedBody: "点一下下方按钮重试就好。",
     navAria: "设置菜单",
+    navGroups: {
+      control: "清理与专注",
+      insights: "记录与订阅",
+      system: "隐私与帮助",
+    },
+    statusPro: "Pro 会员",
+    statusFree: "免费版",
+    statusTrial: (days) => `Pro 试用 · 剩 ${days} 天`,
+    statusLocked: "专注锁保护中",
     nav: {
       sites: "网站清理",
       ledger: "专注记录",
@@ -480,6 +552,10 @@ const zhExtensionCopy: ExtensionCopy = {
       x: { name: "X", domain: "x.com" },
       xiaohongshu: { name: "小红书", domain: "xiaohongshu.com" },
       douyin: { name: "抖音", domain: "douyin.com" },
+      reddit: { name: "Reddit", domain: "reddit.com" },
+      instagram: { name: "Instagram", domain: "instagram.com" },
+      linkedin: { name: "LinkedIn", domain: "linkedin.com" },
+      tiktok: { name: "TikTok", domain: "tiktok.com" },
     },
     scenes: {
       home: {
@@ -515,15 +591,15 @@ const zhExtensionCopy: ExtensionCopy = {
     },
     sitesSectionAria: "网站清理",
     sitesTitle: "各网站精细开关",
-    sitesDesc: "【干嘛用的】决定 6 个常刷网站要不要藏起干扰区域。 【怎么用】先点下方标签选好网站，上面总开关控制整站开启/关闭，下面 5 张卡片分别控制首页、频道、看视频时的侧栏、搜索热词与红点入口（改完刷新网页生效）。",
+    sitesDesc: "选好网站后可单独开关首页、频道、侧栏、热搜与红点入口，改完刷新网页即生效。",
     sitesFreeNote: (max) =>
-      `当前为免费版：可任意选 ${max} 个网站永久免费清理首页推荐（在弹窗或此处随时替换）；侧栏推荐、热搜词、Shorts 改横屏与抖音防滑走属于 Pro 功能。`,
+      `免费版可任选 ${max} 个站永久清理首页；侧栏、热搜、Shorts 转横屏与抖音防滑走属于 Pro 功能。`,
     sitesLockedNote: "专注锁正在保护中：锁定期内不能关掉已打开的清理开关，需要先解锁才能修改。",
     sitesTabsAria: "选择网站",
     siteMasterTitle: (site) => `${site} 清理总开关`,
     siteMasterDesc: (site) => `关掉之后，打开 ${site} 会恢复平台原本的完整样子。`,
     siteMasterAria: (site) => `${site}清理总开关`,
-    ledgerDesc: "【干嘛用的】记录你开专注锁的累计分钟、在冷静页成功忍住回头的次数，以及帮你藏起的推荐数。 【怎么用】点「复制本周成绩单」可一键发打卡；Pro 版可导出 CSV / JSON 表格备份。统计只留本机，绝不上传。",
+    ledgerDesc: "统计只留在当前电脑浏览器里，不会上传；可复制成绩单打卡，或导出 CSV / JSON 备份。",
     ledgerFocus7d: "近 7 天专注时间",
     ledgerMinuteUnit: "分钟",
     ledgerResisted: "忍住没点开",
@@ -546,8 +622,8 @@ const zhExtensionCopy: ExtensionCopy = {
     ledgerUnlockPro: "解锁 Pro 永久保存记录",
     scheduleAria: "专注排期",
     scheduleTitle: "每日定时锁定",
-    scheduleDesc: "【干嘛用的】固定时段容易刷停不下来？设好后每天到点自动锁住娱乐入口，无需手工点开启。 【怎么用】点下方预设一键填入，或选星期与起止时间点「添加定时」。计划正在生效期间不能临时删改。",
-    scheduleFreeNote: "说明：每日自动定时属于 Pro 功能（新装 7 天免费试用期内可用）。平时也能随时点浏览器右上角剔刃图标，手动开 25 / 45 / 60 分钟专注锁。",
+    scheduleDesc: "设好固定时段后每天到点自动锁住娱乐入口，不用靠自觉；锁定生效期间不能删改。",
+    scheduleFreeNote: "每日自动定时属于 Pro 功能（新装 7 天免费试用期内可用）。平时点右上角图标可随时手动锁 25 / 45 / 60 分钟。",
     scheduleEmptyHint: "还没有定时计划。点击下面预设快速添加，或者自定义星期和时间。",
     schedulePresetWorkday: "工作日 09:30–12:00",
     schedulePresetNight: "每晚 23:00–06:00",
@@ -575,12 +651,12 @@ const zhExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} 小时`,
     scheduleDurationOvernight: (span) => `跨夜 ${span}`,
     intentTitle: "任务防走神提醒",
-    intentDesc: "【干嘛用的】工作学习前立个目标，刷到无关视频时顶部会温和提醒你回来，不直接封站。 【怎么用】点浏览器右上角剔刃图标，在弹窗底部写下本次任务并点 → 开始；本页只设置“用什么方式判断有没有跑偏”——下面免费的内置识别已自动开启，普通用户全页保持默认什么都不用填！",
+    intentDesc: "点右上角图标写下本次正事即可开启护航；免费的内置本机识别已自动工作，下方 AI 接口按需填写即可。",
     intentL1Title: "内置基础识别（免费 · 默认已开）",
-    intentL1Desc: "完全不联网，也不配任何密钥。直接在本机对照你的任务和网页标题判断有没有跑偏。",
+    intentL1Desc: "完全不联网，在本机对照任务目标与网页标题判断有没有跑偏。",
     intentL1Badge: "运行中",
-    intentL2Title: "接入自己的 AI 帮手（可选 · 仅进阶玩家）",
-    intentL2Desc: "默认关闭，不懂技术直接略过即可！只有当你希望用自己的 AI 密钥或电脑本机 Ollama 帮忙细致看边缘网页时，才需要打开并填写下方内容。",
+    intentL2Title: "接入自己的 AI 帮手（可选）",
+    intentL2Desc: "普通用户保持关闭即可；只有想用自有密钥或本机 Ollama 看边缘网页时才需要填写。",
     intentL2Aria: "外部 AI 帮手",
     intentOllamaNote: "在你的电脑本机运行，网页内容绝不会发给外部服务器。",
     intentConsentText:
@@ -596,19 +672,19 @@ const zhExtensionCopy: ExtensionCopy = {
     intentSavedTip: "已保存",
     intentTestBtn: "测试连接",
     licenseTitle: "激活与设备管理",
-    licenseDesc: "【干嘛用的】查看当前是免费版、7 天试用还是 Pro，并输入激活码解锁全部功能或管理绑定的 3 台电脑。 【怎么用】在官网购买并拿回激活码 → 下面选对购买地区 → 粘贴激活码点「激活」。",
-    licenseCoverageTitle: "套餐包含内容 & 使用说明",
+    licenseDesc: "查看当前套餐或试用天数，粘贴激活码解锁全部功能，并管理绑定的最多 3 台电脑。",
+    licenseCoverageTitle: "套餐包含与换机说明",
     licenseCoverageRows: [
-      "1. 免费版（Free ¥0）：任选 2 个网站永久隐藏首页推荐（在弹窗随时换站）+ 手动 25/45/60 分钟专注锁 + 每天 1 次防走神提醒 + 7 天专注记录。（不含视频侧栏/热搜、Shorts 改横屏、抖音防滑走、每日定时与导出）",
-      "2. Pro 版（年付 / 季卡 / V1.x 买断功能完全一致）：全 6 站 × 5 处清理 + Shorts 自动转横屏 & 抖音防手滑 + 每日自动定时 + 无限次防走神（支持全网生效）+ 终身记录导出；1 枚激活码可用 3 台电脑。",
-      "3. 如何买 / 找回 / 换机：点下面链接即可去官网购买或凭订单号查回激活码；换新电脑前直接在下方列表点「解绑旧设备」就能腾出名额（30 天可换绑 3 次）。",
+      "免费版（¥0）：任选 2 个网站藏首页（弹窗随时换）+ 手动专注锁 + 每天 1 次防走神 + 7 天记录。",
+      "Pro 版（季卡 / 年付 / V1.x 买断功能相同）：全 10 站 5 处深清、短视频防刷、每日定时、无限防走神与终身导出，1 码用 3 台电脑。",
+      "换机方法：在下面列表点「解绑旧设备」即可腾出名额（每 30 天可自主解绑 3 次）。",
     ],
     licensePricingCta: "查看套餐价格与购买 →",
     licenseRedeemCta: "凭订单号找回激活码 →",
     licenseBetaBody: "当前全部本地功能都可以免费体验：每日定时、无限次防走神提醒、自定义 AI、终身专注记录和表格导出。",
     licenseBetaPricingLink: "看看 Pro 早鸟买断和年付方案 →",
     licenseTrialBadge: (days) => `7 天免绑卡 Pro 试用中 · 还剩 ${days} 天`,
-    licenseTrialEnded: "7 天试用已经结束，你之前的设置和专注记录都完整留着。升级 Pro 即可解锁全部 6 个网站深层清理和每日定时锁定。",
+    licenseTrialEnded: "7 天试用已经结束，你之前的设置和专注记录都完整留着。升级 Pro 即可解锁全部 10 个网站深层清理和每日定时锁定。",
     licenseRegionCn: "中国大陆",
     licenseRegionGlobal: "海外（Global）",
     licenseCodeLabel: "激活码",
@@ -648,7 +724,7 @@ const zhExtensionCopy: ExtensionCopy = {
       "开启加密同步后只同步你的规则、定时计划和统计汇总，绝不上传手写解锁内容。",
     ],
     privacyAllSitesLabel: "对所有网站开启防走神提醒（Pro · 需额外授权）",
-    privacyAllSitesDesc: "【怎么用】默认仅在 B 站/YouTube/知乎/X/小红书/抖音检查是否跑偏；点右边按钮开启权限后，开启「防走神提醒」时访问其他任意网页（如新闻、论坛）分心也能收到顶部提醒（仍只本地对照标题，不上传历史）。",
+    privacyAllSitesDesc: "默认只在支持的 10 个网站检查跑偏；授权后在其他任意网页分心也能收到顶部温和提醒（仅本机比对标题）。",
     privacyAllSitesDone: "已开启",
     privacyAllSitesEnable: "点此开启权限",
     privacyThemeLabel: "外观颜色",
@@ -663,33 +739,33 @@ const zhExtensionCopy: ExtensionCopy = {
     privacySyncAria: "Pro+ 云同步",
     guideAria: "新手指南",
     guideTitle: "新人使用指南",
-    guideDesc: "3 分钟看懂怎么用：不封死网站，只帮你藏起刷屏推荐，需要专心时用有分量的专注锁护住时间。",
+    guideDesc: "不封死网站，只关掉刷屏推荐；需要专心时用有分量的专注锁护住时间。",
     guideCards: [
       {
         id: "purify",
-        title: "1. 六大网站打开即干净（免费可任选 2 站 · Pro 全开）",
-        desc: "【干嘛用】打开 B 站、YouTube、知乎、X、小红书、抖音时自动藏起首页推荐和热榜，保留搜索框和关注列表。 【怎么用】安装好即自动开启；点扩展弹窗里 6 个网站按钮随时开关，想临时看一眼原本首页就点弹窗最底部的「暂停这一页 15 分钟」。",
+        title: "1. 十大平台打开即干净（免费 2 站 · Pro 全 10 站）",
+        desc: "打开网站自动藏起首页推荐和热榜，保留搜索和关注；临时想看原页面点弹窗底部「暂停 15 分钟」。",
         target: "sites",
         cta: "调整各网站清理开关",
       },
       {
         id: "douyin",
         title: "2. 抖音防连续刷屏 & 防手滑切走（Pro / 7 天试用内可用）",
-        desc: "【干嘛用】防止看一条有用视频后手滑滚轮又刷了半小时。 【怎么用】自动把精选、推荐、短剧、小游戏和广告藏起静音，保留搜索与「关注 / 朋友 / 我的」；打开单条视频或直播时滚轮和上下键不会切集，评论区依然正常滑动。",
+        desc: "隐藏精选、短剧与小游戏，只留搜索、关注和朋友；单条视频与直播锁定滚轮/方向键防切集，评论区正常滚动。",
         target: "sites",
         cta: "看看抖音的开关设置",
       },
       {
         id: "lock",
         title: "3. 专注锁、每日定时与 60 秒冷静期",
-        desc: "【干嘛用】防一时手贱手动把扩展开关关掉。 【怎么用】点浏览器右上角图标就能手开 25/45/60 分钟专注锁（或进左侧「每日定时」设固定自动锁定时间）。锁期间想提前解锁，需要亲手写满 50/150 字理由并等 60 秒倒计时。",
+        desc: "点右上角图标可手动锁 25/45/60 分钟，或设每日自动锁定；提前解锁需亲手写理由并等 60 秒。",
         target: "schedule",
         cta: "设置每日定时",
       },
       {
         id: "intent",
         title: "4. 防走神提醒与本地专注记录",
-        desc: "【干嘛用】上网查资料时防跑偏，并看到每天省下多少时间。 【怎么用】开始前点工具栏图标，在弹窗底部写下任务（如“写报告”）点 → 即可护航；所有统计只留本地，随时去「专注记录」复制成绩单或导出备份。",
+        desc: "点图标在底部写下当前任务即可开启护航；所有统计只留本机，随时导出表格备份。",
         target: "intent",
         cta: "看看防走神设置",
       },
@@ -795,11 +871,51 @@ const zhExtensionCopy: ExtensionCopy = {
           { label: "我的", href: "/user/self" },
         ],
       },
+      reddit: {
+        name: "已为你收起 Reddit 首页推荐",
+        subtitle: "r/popular、r/all 与推广卡片已隐藏，保留站内搜索、已加入社区和发帖入口。",
+        links: [
+          { label: "我的社区", href: "/subreddits/mine" },
+          { label: "站内搜索", href: "/search" },
+          { label: "发帖", href: "/submit" },
+        ],
+      },
+      instagram: {
+        name: "已为你收起 Instagram 首页动态",
+        subtitle: "首页推荐流、Reels 与建议关注已收起并静音，保留顶部搜索、私信与通知。",
+        links: [
+          { label: "私信收件箱", href: "/direct/inbox/" },
+          { label: "通知", href: "/accounts/activity/" },
+          { label: "个人主页", href: "/accounts/edit/" },
+        ],
+      },
+      linkedin: {
+        name: "已为你收起 LinkedIn 首页动态流",
+        subtitle: "动态墙、LinkedIn News 与推广广告已隐藏，保留职位搜索、消息沟通和人脉管理。",
+        links: [
+          { label: "消息", href: "/messaging/" },
+          { label: "职位搜索", href: "/jobs/" },
+          { label: "人脉", href: "/mynetwork/" },
+        ],
+      },
+      tiktok: {
+        name: "已为你收起 TikTok 推荐视频流",
+        subtitle: "For You / Explore 与直播卡片已静音隐藏，只留搜索、关注、好友和个人主页。",
+        links: [
+          { label: "关注", href: "/following" },
+          { label: "好友", href: "/friends" },
+          { label: "个人主页", href: "/profile" },
+        ],
+      },
     },
     xhsRedName: "已收起小红书视频推荐流",
     xhsRedSubtitle: "推荐刷屏已藏好，顶栏搜索、个人主页、消息和发布入口都能正常点。",
     xhsLiveName: "已收起小红书直播广场",
     xhsLiveSubtitle: "直播推荐页已藏好，顶栏搜索、个人主页、消息和发布入口都能正常点。",
+    igReelsName: "已收起 Instagram Reels 刷屏流",
+    igReelsSubtitle: "Reels 瀑布流已静音收起，保留搜索、私信与通知。",
+    igExploreName: "已收起 Instagram 探索发现网格",
+    igExploreSubtitle: "探索页推荐网格已收起，可直接通过搜索或私信定位目标。",
     douyinLiveName: "已收起抖音直播广场",
     douyinLiveSubtitle: "直播广场与声音已收起，你可以直接搜索或点进想看的直播间。",
     douyinPlayletName: "已收起抖音短剧板块",
@@ -838,22 +954,23 @@ const enExtensionCopy: ExtensionCopy = {
     themeToLight: "Switch to light appearance",
     statusReady: "Ready on supported sites",
     purifyHeading: "Feed Cleanup",
-    purifySubline: (hiddenCount) => `${hiddenCount} distractions hidden today · no flash`,
-    purifyGuide: "Auto-hides feeds on toggled websites below. Click any pill to switch, or Fine-tune for sidebars & trends.",
-    platformMatrixLabel: (enabled, total) => `${total} websites (${enabled}/${total} on · click to toggle)`,
-    freeMatrixLabel: (active, max) => `Free: any ${max} sites for home (${active}/${max} on · click to swap)`,
-    trialBadge: (days) => `Pro trial · ${days}d left`,
+    purifySubline: (hiddenCount) => `${hiddenCount} distractions hidden today`,
+    platformMatrixLabel: (enabled, total) => `${enabled}/${total} on`,
+    freeMatrixLabel: (active, max) => `Free ${active}/${max}`,
+    trialBadge: (days) => `${days}d trial`,
     customizeScenes: "Fine-tune →",
+    morePlatforms: (count) => `More platforms (+${count})`,
+    fewerPlatforms: "Show fewer",
     platformGroupAria: "Website cleanup switches",
     lockedControlHint: "Cannot turn off while Focus Lock is running",
     lockKicker: "FOCUS GUARD",
     lockHeading: "Focus Lock",
-    lockDesc: "Stops impulse disabling: while running, hiding stays locked. Early unlock asks for a note + 60s wait.",
+    lockDesc: "Locks cleanup on; 60s wait to unlock early.",
     durationAria: "Focus duration",
     startLock: "Start Focus Lock",
     intentKicker: "STAY ON TRACK",
     intentHeading: "Stay on Track",
-    intentDesc: "Write your goal and press → before browsing. A gentle bar nudges you back if you drift to unrelated videos.",
+    intentDesc: "Set a task for gentle off-topic reminders.",
     intentMinutes: (mins) => `${mins} min`,
     intentOngoingHint: "Watching · stop anytime",
     intentEnd: "Finish Goal",
@@ -885,12 +1002,16 @@ const enExtensionCopy: ExtensionCopy = {
   onboarding: {
     documentTitle: "Exscind — 3-Step Quick Setup",
     pickSitesHeading: "Choose which websites to clean up",
-    pickSitesHint: "Keeps search & subscriptions while hiding feeds. Includes a free 7-day 6-site Pro trial (afterward any 2 sites stay free forever).",
+    pickSitesHint: "Keeps search & subscriptions while hiding feeds. Includes a free 7-day 10-site Pro trial (afterward any 2 sites stay free forever).",
     sites: [
-      { id: "bilibili", name: "Bilibili", keeps: "Keeps search & subscriptions" },
       { id: "youtube", name: "YouTube", keeps: "Keeps search & subscriptions" },
-      { id: "zhihu", name: "Zhihu", keeps: "Keeps search & following" },
       { id: "x", name: "X", keeps: "Keeps search & Following" },
+      { id: "reddit", name: "Reddit", keeps: "Keeps search & joined subreddits" },
+      { id: "instagram", name: "Instagram", keeps: "Keeps search, Direct & alerts" },
+      { id: "linkedin", name: "LinkedIn", keeps: "Keeps search, Messaging & Jobs" },
+      { id: "tiktok", name: "TikTok", keeps: "Keeps search, Following & Profile" },
+      { id: "bilibili", name: "Bilibili", keeps: "Keeps search & subscriptions" },
+      { id: "zhihu", name: "Zhihu", keeps: "Keeps search & following" },
       { id: "xiaohongshu", name: "Xiaohongshu", keeps: "Keeps search & saved notes" },
       { id: "douyin", name: "Douyin", keeps: "Keeps search & following" },
     ],
@@ -917,6 +1038,15 @@ const enExtensionCopy: ExtensionCopy = {
     failedTitle: "Extension just woke up — click to reconnect",
     failedBody: "It went idle in the background for a moment. Click below to retry.",
     navAria: "Settings menu",
+    navGroups: {
+      control: "Control",
+      insights: "Insights",
+      system: "System",
+    },
+    statusPro: "Pro Active",
+    statusFree: "Free Plan",
+    statusTrial: (days) => `Pro Trial · ${days}d left`,
+    statusLocked: "Focus Lock active",
     nav: {
       sites: "Websites",
       ledger: "Focus History",
@@ -934,6 +1064,10 @@ const enExtensionCopy: ExtensionCopy = {
       x: { name: "X", domain: "x.com" },
       xiaohongshu: { name: "Xiaohongshu", domain: "xiaohongshu.com" },
       douyin: { name: "Douyin", domain: "douyin.com" },
+      reddit: { name: "Reddit", domain: "reddit.com" },
+      instagram: { name: "Instagram", domain: "instagram.com" },
+      linkedin: { name: "LinkedIn", domain: "linkedin.com" },
+      tiktok: { name: "TikTok", domain: "tiktok.com" },
     },
     scenes: {
       home: {
@@ -970,9 +1104,9 @@ const enExtensionCopy: ExtensionCopy = {
     sitesSectionAria: "Websites",
     sitesTitle: "Website Cleanup Controls",
     sitesDesc:
-      "What it does: choose which websites to clean and which sections (Home feed, Channels, Sidebars, Search, Badges) stay hidden. How to use: pick a website tab, toggle its Master Switch or individual areas below, and reload the tab.",
+      "Pick a website tab to toggle its Master Switch or individual distraction zones, then reload the page.",
     sitesFreeNote: (max) =>
-      `Free plan: keep home-feed cleanup on any ${max} websites forever (click pills to swap). Video sidebars, trends, Shorts normal view & Douyin swipe-lock belong to Pro.`,
+      `Free plan includes home-feed cleanup on any ${max} sites. Video sidebars, trends, Shorts redirect & Douyin swipe-lock unlock with Pro.`,
     sitesLockedNote:
       "Focus Lock is on: enabled websites and switches can't be turned off until you unlock.",
     sitesTabsAria: "Choose website",
@@ -980,7 +1114,7 @@ const enExtensionCopy: ExtensionCopy = {
     siteMasterDesc: (site) =>
       `When turned off, ${site} loads normally with everything shown.`,
     siteMasterAria: (site) => `${site} master switch`,
-    ledgerDesc: "What it does: tracks Focus Lock minutes, urges resisted on the calm unlock gate, and feeds hidden. How to use: copy your Weekly Recap to share or export CSV/JSON backups in Pro. Everything stays inside this browser.",
+    ledgerDesc: "All focus metrics stay locally inside this browser. Copy your Weekly Recap or export CSV/JSON backups in Pro.",
     ledgerFocus7d: "Focus time (7 days)",
     ledgerMinuteUnit: "min",
     ledgerResisted: "Distractions resisted",
@@ -1005,8 +1139,8 @@ const enExtensionCopy: ExtensionCopy = {
     scheduleAria: "Focus Schedules",
     scheduleTitle: "Daily Focus Schedules",
     scheduleDesc:
-      "What it does: locks distracting feeds automatically during set hours so you don't rely on willpower. How to use: click a quick preset or pick days & start/end times, then click Add Schedule. Running schedules can't be edited until finished.",
-    scheduleFreeNote: "Daily auto-schedules belong to Pro (free to test during your 7-day trial). Free lets you start 25/45/60-min manual Focus Locks anytime from the toolbar popup.",
+      "Automatically lock distracting feeds during set hours every day. Active schedules stay locked until their window ends.",
+    scheduleFreeNote: "Daily auto-schedules unlock with Pro (active during your 7-day trial). Free lets you start 25/45/60-min manual locks from the popup.",
     scheduleEmptyHint: "No schedules yet. Pick a preset or choose your own days and hours below.",
     schedulePresetWorkday: "Weekdays 09:30–12:00",
     schedulePresetNight: "Nightly 23:00–06:00",
@@ -1034,12 +1168,12 @@ const enExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} hr`,
     scheduleDurationOvernight: (span) => `Overnight ${span}`,
     intentTitle: "Focus Check-in",
-    intentDesc: "How to use: click the Exscind toolbar icon, type your task under Stay on Track (e.g. 'Study notes'), and press →. A gentle top bar reminds you if you wander off-topic without blocking pages. This page only chooses how drift is checked—the free built-in offline check works right out of the box, so leave the AI setup below switched off unless you want custom AI review.",
+    intentDesc: "Write your task under Stay on Track in the toolbar popup to start. Built-in local matching is always active; custom AI below is optional.",
     intentL1Title: "Built-in Focus Check (Free · Active)",
-    intentL1Desc: "Always on, completely offline, zero keys needed. Compares your goal against page titles right inside your browser.",
+    intentL1Desc: "Always on and offline. Compares your task against page titles inside your browser.",
     intentL1Badge: "Active",
-    intentL2Title: "Connect Your Own AI (Optional · Advanced)",
-    intentL2Desc: "Keep this off unless you want your own OpenAI/DeepSeek key or local Ollama to review borderline pages. Most users leave this untouched.",
+    intentL2Title: "Connect Your Own AI (Optional)",
+    intentL2Desc: "Leave off unless you want your own API key or local Ollama to check borderline pages.",
     intentL2Aria: "Connect your own AI",
     intentOllamaNote: "Runs right on your computer. Nothing goes over the internet.",
     intentConsentText:
@@ -1055,12 +1189,12 @@ const enExtensionCopy: ExtensionCopy = {
     intentSavedTip: "Saved",
     intentTestBtn: "Test Connection",
     licenseTitle: "License & Devices",
-    licenseDesc: "Check your current tier (Free, 7-day Trial, or Pro), activate a code, or remove old computers. Buy on exscind.app, copy your code from the receipt or Look Up modal, pick your region below, and click Activate.",
-    licenseCoverageTitle: "What's Included · Free vs Pro & How to Manage",
+    licenseDesc: "View your plan status, activate a license key, and manage up to 3 linked computers.",
+    licenseCoverageTitle: "Plan Coverage & Device Transfers",
     licenseCoverageRows: [
-      "1. Free ($0): unlimited home-feed hiding on any 2 sites (swap picks in popup) + manual 25/45/60-min Focus Lock + 1 daily check-in + 7-day local history. (Excludes video sidebars/trends, Shorts redirect, Douyin swipe-lock, daily schedules & export.)",
-      "2. Pro (Annual, Quarterly & V1.x Buyout share the exact same features): all 6 sites × 5 areas + Shorts/Douyin binge guards + daily auto-schedules + unlimited check-ins (optional all-sites) + lifetime history export across 3 computers.",
-      "3. Buy, look up, or move computers: use the links below to upgrade or find a lost code; before switching PCs, click Remove device in the list below (3 self-service swaps per 30 days).",
+      "Free ($0): unlimited home-feed hiding on any 2 sites (swap in popup) + manual Focus Lock + 1 daily check-in + 7-day history.",
+      "Pro (Quarterly, Annual & V1.x Pass): all 10 sites × 5 zones, binge guards, daily schedules, unlimited check-ins & lifetime export on 3 computers.",
+      "Switching computers: click Remove device below to free a slot (3 self-service transfers per 30 days).",
     ],
     licensePricingCta: "View Pricing & Buy →",
     licenseRedeemCta: "Look up code from order →",
@@ -1069,7 +1203,7 @@ const enExtensionCopy: ExtensionCopy = {
     licenseBetaPricingLink: "View Pro Early-Bird & Annual Plans →",
     licenseTrialBadge: (days) => `7-day free Pro trial · ${days}d left`,
     licenseTrialEnded:
-      "Your 7-day trial has ended with all settings and history kept safe. Upgrade to Pro for all 6 sites, extra page cleanups, and daily schedules.",
+      "Your 7-day trial has ended with all settings and history kept safe. Upgrade to Pro for all 10 sites, extra page cleanups, and daily schedules.",
     licenseRegionCn: "Mainland China",
     licenseRegionGlobal: "Global",
     licenseCodeLabel: "License key",
@@ -1111,7 +1245,7 @@ const enExtensionCopy: ExtensionCopy = {
       "Encrypted sync (when enabled) syncs only your toggles, schedules, and daily totals—never unlock notes.",
     ],
     privacyAllSitesLabel: "Enable focus check-in on all websites (Pro, extra permission)",
-    privacyAllSitesDesc: "Optional: Exscind checks only the 6 presets by default. Allow this permission if you want Stay-on-Track reminders on any website while a goal is active (titles still checked locally only).",
+    privacyAllSitesDesc: "Runs on the 10 preset sites by default. Grant permission to get gentle off-task nudges on any site (checked locally).",
     privacyAllSitesDone: "Enabled",
     privacyAllSitesEnable: "Allow permission",
     privacyThemeLabel: "Appearance",
@@ -1127,33 +1261,33 @@ const enExtensionCopy: ExtensionCopy = {
     guideAria: "Quick Guide",
     guideTitle: "Quick Start Guide",
     guideDesc:
-      "Get started in 3 minutes: keep useful search & creators, hide noisy feeds, and protect your focus time calmly.",
+      "Keep search and creators you care about, hide infinite feeds, and lock in focus calmly.",
     guideCards: [
       {
         id: "purify",
-        title: "1. Six Sites Clean Out of the Box (Free picks 2 · Pro unlocks all 6)",
-        desc: "What it does: hides home feeds and hot lists on YouTube, X, Bilibili, Zhihu, Xiaohongshu & Douyin while keeping search and subscriptions. How to use: toggle website pills in the popup anytime, or pause the current tab for 15 minutes from the bottom button.",
+        title: "1. Ten Sites Clean Out of the Box (Free picks 2 · Pro unlocks all 10)",
+        desc: "Hides home feeds and hot lists automatically while keeping search and subscriptions. Toggle pills in the popup or pause a page for 15 minutes.",
         target: "sites",
         cta: "Adjust website switches",
       },
       {
         id: "douyin",
         title: "2. Douyin Clean View & Swipe Lock (Pro / 7-day Trial)",
-        desc: "What it does: keeps Search, Following, Friends & Profile while hiding Featured, For You, AI Douyin, Playlets & Minigames. How to use: stays on automatically—wheel and arrow keys stop skipping videos while comments still scroll freely.",
+        desc: "Keeps Search, Following, and Friends while muting Featured, Playlets, and Minigames. Wheel and arrow keys stop skipping videos while comments still scroll.",
         target: "sites",
         cta: "See Douyin switches",
       },
       {
         id: "lock",
         title: "3. Focus Lock, Daily Schedules & 60s Pause",
-        desc: "What it does: keeps hiding active so you can't turn Exscind off mid-impulse. How to use: start 25/45/60-min locks from the popup or set recurring workday/bedtime hours under Daily Schedules. Early unlocks ask for 50/150 typed chars + a 60s active-tab pause.",
+        desc: "Start 25/45/60-min Focus Locks from the popup or automate hours under Daily Schedules. Early unlock requires 50/150 typed chars plus a 60s pause.",
         target: "schedule",
         cta: "Set daily schedules",
       },
       {
         id: "intent",
         title: "4. Stay on Track & Local Focus History",
-        desc: "What it does: nudges you back gently when browsing drifts off-task and logs minutes focused. How to use: type your task under Stay on Track in the popup before opening sites; copy recaps or export CSV/JSON anytime under Focus History.",
+        desc: "Enter your task at the bottom of the popup before browsing. All stats stay on your computer with CSV/JSON backup export.",
         target: "intent",
         cta: "Set up Focus Check-in",
       },
@@ -1262,11 +1396,51 @@ const enExtensionCopy: ExtensionCopy = {
           { label: "Profile", href: "/user/self" },
         ],
       },
+      reddit: {
+        name: "Reddit Home Feed Hidden",
+        subtitle: "r/popular, r/all, and promoted posts are hidden. Search, joined communities, and post composer stay ready.",
+        links: [
+          { label: "Communities", href: "/subreddits/mine" },
+          { label: "Search", href: "/search" },
+          { label: "Create Post", href: "/submit" },
+        ],
+      },
+      instagram: {
+        name: "Instagram Home Feed Hidden",
+        subtitle: "Algorithmic home feed, Reels, and Suggested accounts are hidden and muted. Search, Direct, and alerts stay active.",
+        links: [
+          { label: "Direct Inbox", href: "/direct/inbox/" },
+          { label: "Notifications", href: "/accounts/activity/" },
+          { label: "Profile", href: "/accounts/edit/" },
+        ],
+      },
+      linkedin: {
+        name: "LinkedIn Feed Hidden",
+        subtitle: "Main algorithmic feed, LinkedIn News sidebar, and promoted cards are hidden. Messaging, Jobs, and Network stay ready.",
+        links: [
+          { label: "Messaging", href: "/messaging/" },
+          { label: "Jobs", href: "/jobs/" },
+          { label: "My Network", href: "/mynetwork/" },
+        ],
+      },
+      tiktok: {
+        name: "TikTok “For You” Feed Hidden",
+        subtitle: "For You, Explore, and Live discovery feeds are hidden and muted. Search, Following, Friends, and Profile stay intact.",
+        links: [
+          { label: "Following", href: "/following" },
+          { label: "Friends", href: "/friends" },
+          { label: "Profile", href: "/profile" },
+        ],
+      },
     },
     xhsRedName: "Xiaohongshu RED Stream Hidden",
     xhsRedSubtitle: "RED video stream is hidden. Search, Profile, Notifications, and Create remain available.",
     xhsLiveName: "Xiaohongshu Live Plaza Hidden",
     xhsLiveSubtitle: "Live grid is hidden. Search, Profile, Notifications, and Create remain available.",
+    igReelsName: "Instagram Reels Feed Hidden",
+    igReelsSubtitle: "Endless Reels feed is hidden and muted. Search and Direct inbox stay available.",
+    igExploreName: "Instagram Explore Grid Hidden",
+    igExploreSubtitle: "Algorithmic Explore grid is hidden. Use Search or Direct messages above.",
     douyinLiveName: "Douyin Live Plaza Hidden",
     douyinLiveSubtitle: "Live plaza streams are hidden and muted. Search and direct room links stay available.",
     douyinPlayletName: "Douyin Playlets Hidden",

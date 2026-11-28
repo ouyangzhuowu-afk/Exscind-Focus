@@ -1,8 +1,8 @@
 import type { LicenseRegion } from "@aegis/core";
 
-export const APP_VERSION = "1.6.3";
+export const APP_VERSION = "1.7.0";
 export const APP_VERSION_TAG = `v${APP_VERSION}`;
-export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.6.3.zip";
+export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.7.0.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
 export const EDGE_STORE_DEFAULT_URL =
   "https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim";
@@ -146,4 +146,14 @@ export function isTermsPath(pathname: string): boolean {
 
 export function isRedeemPath(pathname: string): boolean {
   return pathname === "/redeem" || pathname === "/redeem/";
+}
+
+export type EnSeoPlatform = "youtube" | "x" | "reddit";
+
+export function enSeoPlatformFromPath(pathname: string): EnSeoPlatform | null {
+  const norm = pathname.replace(/\/+$/, "");
+  if (norm === "/en/youtube") return "youtube";
+  if (norm === "/en/x") return "x";
+  if (norm === "/en/reddit") return "reddit";
+  return null;
 }

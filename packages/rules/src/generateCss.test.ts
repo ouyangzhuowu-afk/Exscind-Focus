@@ -56,6 +56,8 @@ describe("generateCss", () => {
     expect(SITE_CSS.zhihu).toContain(".SearchBar-input::placeholder");
     expect(SITE_CSS.xiaohongshu).toContain("input.search-input::placeholder");
     expect(SITE_CSS.douyin).toContain("input[data-e2e='searchbar-input']::placeholder");
+    expect(SITE_CSS.instagram).toContain("input[aria-label='Search input']::placeholder");
+    expect(SITE_CSS.tiktok).toContain("input[data-e2e='search-user-input']::placeholder");
     for (const siteId of presetSiteOrder) {
       expect(SITE_CSS[siteId]).not.toMatch(/@import|url\s*\(/i);
     }

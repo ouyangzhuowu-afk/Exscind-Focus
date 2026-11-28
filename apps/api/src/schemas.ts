@@ -40,7 +40,19 @@ export const tempPauseSchema = z
 export const userFeedbackSchema = z
   .object({
     kind: z.enum(["leak", "false_positive", "ux_suggestion"]),
-    site: z.enum(["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin", "other"]),
+    site: z.enum([
+      "bilibili",
+      "youtube",
+      "zhihu",
+      "x",
+      "xiaohongshu",
+      "douyin",
+      "reddit",
+      "instagram",
+      "linkedin",
+      "tiktok",
+      "other",
+    ]),
     route: z
       .string()
       .trim()

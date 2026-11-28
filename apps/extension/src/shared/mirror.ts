@@ -26,6 +26,10 @@ export const ALL_SITES: readonly SiteId[] = [
   "x",
   "xiaohongshu",
   "douyin",
+  "reddit",
+  "instagram",
+  "linkedin",
+  "tiktok",
 ];
 
 /** Keep known scenes, drop anything else. A non-array means every scene stays on. */

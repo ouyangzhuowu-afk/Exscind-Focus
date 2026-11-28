@@ -127,6 +127,25 @@ describe("site scene switches", () => {
     };
     const nextReload = normalizeSettings(turnedOffDouyin);
     expect(nextReload.enabledSites).not.toContain("douyin");
+
+    const sixSiteUpgrade = normalizeSettings({
+      ...state.settings,
+      enabledSites: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"],
+      knownSites: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"],
+    });
+    expect(sixSiteUpgrade.enabledSites).toEqual([
+      "bilibili",
+      "youtube",
+      "zhihu",
+      "x",
+      "xiaohongshu",
+      "douyin",
+      "reddit",
+      "instagram",
+      "linkedin",
+      "tiktok",
+    ]);
+    expect(sixSiteUpgrade.knownSites).toHaveLength(10);
   });
 
   it("enforces Free 2-site and home-only limits after the 7-day trial expires", async () => {

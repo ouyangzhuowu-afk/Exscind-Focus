@@ -13,6 +13,8 @@ const XHS_LIKES_ZH = ["2.4万", "8,910", "1.3万", "5,640", "3,280", "1,920"] as
 const XHS_LIKES_EN = ["24K", "8.9K", "13K", "5.6K", "3.3K", "1.9K"] as const;
 const DOUYIN_LIKES_ZH = ["4.2万", "1.9万", "8,740", "3.1万", "1.4万", "6,320"] as const;
 const DOUYIN_LIKES_EN = ["42K", "19K", "8.7K", "31K", "14K", "6.3K"] as const;
+const REDDIT_VOTES = ["42.1k", "8.4k", "3.9k", "14.2k", "Ad", "5.1k"] as const;
+const REDDIT_COMMENTS = ["1.4k", "612", "289", "2.1k", "0", "340"] as const;
 
 const EXTRA_UI_COPY = {
   zh: {
@@ -23,6 +25,8 @@ const EXTRA_UI_COPY = {
     xhsChips: ["推荐", "穿搭", "数码", "美食", "职场", "好物"],
     douyinChips: ["精选", "推荐", "直播", "热点", "放映厅"],
     douyinWheel: "↑↓ 上下滑动连播",
+    redditTabs: ["首页", "Popular", "All"],
+    redditComments: "评论",
   },
   en: {
     zhihuTabs: ["Following", "Recommend", "Hot", "Video"],
@@ -32,6 +36,8 @@ const EXTRA_UI_COPY = {
     xhsChips: ["For You", "Style", "Tech", "Food", "Career", "Deals"],
     douyinChips: ["Featured", "For You", "Live", "Hot", "Cinema"],
     douyinWheel: "↑↓ Swipe auto-next",
+    redditTabs: ["Home", "Popular", "All"],
+    redditComments: "comments",
   },
 } as const;
 
@@ -194,6 +200,51 @@ export function PlatformExtraNoiseView({
           </div>
         </div>
         <TrendingRail current={current} accentClass="text-[#F43F5E]" />
+      </div>
+    );
+  }
+
+  if (site === "reddit") {
+    return (
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
+        <div className="space-y-2">
+          <div className="flex items-center gap-4 border-b border-white/[0.08] pb-2 text-[11.5px]">
+            <span className="border-b-2 border-[#FF4500] pb-1 font-semibold text-[#FF6B3D]">
+              {ui.redditTabs[0]}
+            </span>
+            <span className="text-zinc-400">{ui.redditTabs[1]}</span>
+            <span className="text-zinc-400">{ui.redditTabs[2]}</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {current.cards.map((card, idx) => (
+              <article
+                key={card.title}
+                className="flex flex-col justify-between rounded-lg border border-white/[0.08] bg-[#111114] p-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded bg-[#FF4500]/15 px-1.5 py-0.5 text-[9.5px] font-medium text-[#FF6B3D]">
+                      {card.badge}
+                    </span>
+                    <span className="font-mono text-[9.5px] text-zinc-400">{card.meta}</span>
+                  </div>
+                  <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-[1.4] text-zinc-100">
+                    {card.title}
+                  </p>
+                </div>
+                <div className="mt-2.5 flex items-center gap-2 text-[10px]">
+                  <span className="rounded bg-[#FF4500]/15 px-2 py-0.5 font-medium text-[#FF6B3D]">
+                    ▲ {REDDIT_VOTES[idx % REDDIT_VOTES.length]}
+                  </span>
+                  <span className="text-zinc-400">
+                    💬 {REDDIT_COMMENTS[idx % REDDIT_COMMENTS.length]} {ui.redditComments}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <TrendingRail current={current} accentClass="text-[#FF6B3D]" />
       </div>
     );
   }

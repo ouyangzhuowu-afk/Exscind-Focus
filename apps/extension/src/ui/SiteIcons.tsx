@@ -75,5 +75,57 @@ export function SiteIcon({ site, className = "icon-sm" }: { site: SiteId; classN
           />
         </svg>
       );
+    case "reddit":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="13.5" r="7" stroke="currentColor" strokeWidth="1.7" />
+          <path
+            d="M12 6.5 13.5 3.5l3.5.8M9.5 13h.01M14.5 13h.01M9.5 16c1.4 1 3.6 1 5 0"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "instagram":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="4.5" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="12" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="16.8" cy="7.2" r="0.9" fill="currentColor" />
+        </svg>
+      );
+    case "linkedin":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" strokeWidth="1.7" />
+          <path
+            d="M8.5 10.5v5M8.5 8v.5M11.5 15.5v-5m0 1.5c0-1.1.9-1.8 2-1.8s2 .7 2 2v3.3"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case "tiktok":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M13.5 4.5v10.4a3.6 3.6 0 1 1-3-3.55"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M13.5 4.5c.8 2.2 2.4 3.7 4.7 4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
   }
 }

@@ -390,7 +390,124 @@ describe("classifyUrl", () => {
     });
   });
 
-  it("keeps every six-site host on a route, including section pages", () => {
+  it("keeps Reddit, Instagram, LinkedIn, and TikTok routes accurately classified", () => {
+    expect(classifyUrl("https://www.reddit.com/")).toEqual({ site: "reddit", route: "reddit.home" });
+    expect(classifyUrl("https://old.reddit.com/r/popular")).toEqual({ site: "reddit", route: "reddit.home" });
+    expect(classifyUrl("https://www.reddit.com/r/all/top")).toEqual({ site: "reddit", route: "reddit.home" });
+    expect(classifyUrl("https://www.reddit.com/r/rust/comments/abc123/async/")).toEqual({
+      site: "reddit",
+      route: "reddit.post",
+    });
+    expect(classifyUrl("https://www.reddit.com/search/?q=focus")).toEqual({
+      site: "reddit",
+      route: "reddit.search",
+    });
+    expect(classifyUrl("https://www.reddit.com/r/typescript")).toEqual({
+      site: "reddit",
+      route: "reddit.section",
+    });
+
+    expect(classifyUrl("https://www.instagram.com/")).toEqual({
+      site: "instagram",
+      route: "instagram.home",
+    });
+    expect(classifyUrl("https://www.instagram.com/reels/")).toEqual({
+      site: "instagram",
+      route: "instagram.reels",
+    });
+    expect(classifyUrl("https://www.instagram.com/reel/Cx123/")).toEqual({
+      site: "instagram",
+      route: "instagram.reels",
+    });
+    expect(classifyUrl("https://www.instagram.com/explore/")).toEqual({
+      site: "instagram",
+      route: "instagram.explore",
+    });
+    expect(classifyUrl("https://www.instagram.com/direct/inbox/")).toEqual({
+      site: "instagram",
+      route: "instagram.section",
+    });
+    expect(classifyUrl("https://www.instagram.com/alice/")).toEqual({
+      site: "instagram",
+      route: "instagram.section",
+    });
+
+    expect(classifyUrl("https://www.linkedin.com/")).toEqual({
+      site: "linkedin",
+      route: "linkedin.home",
+    });
+    expect(classifyUrl("https://www.linkedin.com/feed/")).toEqual({
+      site: "linkedin",
+      route: "linkedin.home",
+    });
+    expect(classifyUrl("https://www.linkedin.com/feed/update/urn:li:activity:123/")).toEqual({
+      site: "linkedin",
+      route: "linkedin.section",
+    });
+    expect(classifyUrl("https://www.linkedin.com/jobs/view/123")).toEqual({
+      site: "linkedin",
+      route: "linkedin.jobs",
+    });
+    expect(classifyUrl("https://www.linkedin.com/search/results/all/?keywords=ts")).toEqual({
+      site: "linkedin",
+      route: "linkedin.search",
+    });
+    expect(classifyUrl("https://www.linkedin.com/in/alice/")).toEqual({
+      site: "linkedin",
+      route: "linkedin.section",
+    });
+
+    expect(classifyUrl("https://www.tiktok.com/")).toEqual({
+      site: "tiktok",
+      route: "tiktok.home",
+    });
+    expect(classifyUrl("https://www.tiktok.com/foryou")).toEqual({
+      site: "tiktok",
+      route: "tiktok.home",
+    });
+    expect(classifyUrl("https://www.tiktok.com/explore")).toEqual({
+      site: "tiktok",
+      route: "tiktok.home",
+    });
+    expect(classifyUrl("https://www.tiktok.com/live")).toEqual({
+      site: "tiktok",
+      route: "tiktok.home",
+    });
+    expect(classifyUrl("https://www.tiktok.com/@alice/video/7300001")).toEqual({
+      site: "tiktok",
+      route: "tiktok.video",
+    });
+    expect(classifyUrl("https://www.tiktok.com/@alice/photo/7300002")).toEqual({
+      site: "tiktok",
+      route: "tiktok.video",
+    });
+    expect(classifyUrl("https://www.tiktok.com/search?q=focus")).toEqual({
+      site: "tiktok",
+      route: "tiktok.search",
+    });
+    expect(classifyUrl("https://www.tiktok.com/following")).toEqual({
+      site: "tiktok",
+      route: "tiktok.section",
+    });
+    expect(classifyUrl("https://www.tiktok.com/friends")).toEqual({
+      site: "tiktok",
+      route: "tiktok.section",
+    });
+    expect(classifyUrl("https://www.tiktok.com/@alice/live")).toEqual({
+      site: "tiktok",
+      route: "tiktok.section",
+    });
+    expect(classifyUrl("https://www.tiktok.com/@alice")).toEqual({
+      site: "tiktok",
+      route: "tiktok.section",
+    });
+    expect(classifyUrl("https://www.tiktok.com/tiktokstudio/upload")).toEqual({
+      site: "tiktok",
+      route: "tiktok.section",
+    });
+  });
+
+  it("keeps every preset host on a route, including section pages", () => {
     const cases = [
       ["https://bangumi.bilibili.com/anime", "bilibili", "bilibili.section"],
       ["https://www.bilibili.com/v/tech", "bilibili", "bilibili.section"],

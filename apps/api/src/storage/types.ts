@@ -69,7 +69,18 @@ export type RecordTempPauseResult =
 export interface UserFeedbackRecord {
   id: string;
   kind: "leak" | "false_positive" | "ux_suggestion";
-  site: "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin" | "other";
+  site:
+    | "bilibili"
+    | "youtube"
+    | "zhihu"
+    | "x"
+    | "xiaohongshu"
+    | "douyin"
+    | "reddit"
+    | "instagram"
+    | "linkedin"
+    | "tiktok"
+    | "other";
   route: string;
   message: string;
   extensionVersion: string;

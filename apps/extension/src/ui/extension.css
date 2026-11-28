@@ -1,32 +1,33 @@
 @import "@aegis/tokens/tokens.css";
 
-/* Vercel / Linear Monochrome Architectural Theme (Default Dark + Crisp Light Mode) */
+/* Exscind Architectural Monochrome Theme — aligned with exscind.app */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
   --aegis-canvas: #050506;
-  --aegis-card: #0b0b0d;
-  --aegis-surface: #0b0b0d;
-  --aegis-surface-subtle: #131316;
-  --aegis-surface-hover: #1b1b20;
-  --aegis-overlay: #16161a;
-  --aegis-border: rgba(255, 255, 255, 0.09);
-  --aegis-text: #ededed;
-  --aegis-text-secondary: #8c8c96;
+  --aegis-card: #09090b;
+  --aegis-surface: #09090b;
+  --aegis-surface-subtle: #0f0f12;
+  --aegis-surface-hover: #18181b;
+  --aegis-overlay: #141418;
+  --aegis-border: rgba(255, 255, 255, 0.08);
+  --aegis-border-strong: rgba(255, 255, 255, 0.16);
+  --aegis-text: #f4f4f5;
+  --aegis-text-secondary: #a1a1aa;
   --aegis-sage: #ffffff;
-  --aegis-sage-soft: rgba(255, 255, 255, 0.09);
-  --aegis-sage-ring: rgba(255, 255, 255, 0.28);
-  --aegis-success: #5fa387;
-  --aegis-success-soft: rgba(95, 163, 135, 0.14);
-  --aegis-success-ring: rgba(95, 163, 135, 0.3);
+  --aegis-sage-soft: rgba(255, 255, 255, 0.08);
+  --aegis-sage-ring: rgba(255, 255, 255, 0.24);
+  --aegis-success: #10b981;
+  --aegis-success-soft: rgba(16, 185, 129, 0.12);
+  --aegis-success-ring: rgba(16, 185, 129, 0.28);
   --aegis-ochre: #f59e0b;
-  --aegis-ochre-soft: rgba(245, 158, 11, 0.12);
-  --aegis-ochre-ring: rgba(245, 158, 11, 0.30);
-  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --aegis-shadow-sm: 0 6px 18px -4px rgba(0, 0, 0, 0.55);
-  --aegis-shadow-md: 0 14px 36px -10px rgba(0, 0, 0, 0.70);
-  --aegis-shadow-lg: 0 28px 72px -18px rgba(0, 0, 0, 0.85);
-  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --aegis-ochre-soft: rgba(245, 158, 11, 0.10);
+  --aegis-ochre-ring: rgba(245, 158, 11, 0.28);
+  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --aegis-shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
+  --aegis-shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
+  --aegis-shadow-lg: 0 24px 64px -18px rgba(0, 0, 0, 0.8);
+  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 [data-theme="light"] {
@@ -38,14 +39,15 @@
   --aegis-surface-hover: #e4e4e7;
   --aegis-overlay: #ffffff;
   --aegis-border: #e4e4e7;
+  --aegis-border-strong: #d4d4d8;
   --aegis-text: #09090b;
-  --aegis-text-secondary: #71717a;
+  --aegis-text-secondary: #52525b;
   --aegis-sage: #09090b;
-  --aegis-sage-soft: rgba(9, 9, 11, 0.07);
-  --aegis-sage-ring: rgba(9, 9, 11, 0.22);
-  --aegis-success: #3b6e5c;
-  --aegis-success-soft: rgba(59, 110, 92, 0.1);
-  --aegis-success-ring: rgba(59, 110, 92, 0.26);
+  --aegis-sage-soft: rgba(9, 9, 11, 0.06);
+  --aegis-sage-ring: rgba(9, 9, 11, 0.20);
+  --aegis-success: #059669;
+  --aegis-success-soft: rgba(5, 150, 105, 0.10);
+  --aegis-success-ring: rgba(5, 150, 105, 0.26);
   --aegis-ochre: #b45309;
   --aegis-ochre-soft: rgba(180, 83, 9, 0.10);
   --aegis-ochre-ring: rgba(180, 83, 9, 0.24);
@@ -214,11 +216,10 @@ a:focus-visible {
 /* ── Elevated Obsidian Card Surface ───────────────────────────────────── */
 
 .card {
-  background: var(--aegis-card);
+  background: var(--aegis-surface);
   border: 1px solid var(--aegis-border);
-  border-radius: 13px;
-  padding: 13px 14px;
-  box-shadow: var(--aegis-shadow-sm), var(--aegis-inset-highlight);
+  border-radius: 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -234,7 +235,7 @@ a:focus-visible {
 
 .card.locked {
   border-color: var(--aegis-ochre-ring);
-  background: linear-gradient(180deg, var(--aegis-ochre-soft), var(--aegis-card) 48%);
+  background: linear-gradient(180deg, var(--aegis-ochre-soft), var(--aegis-surface) 48%);
 }
 
 .card-head,
@@ -275,14 +276,14 @@ a:focus-visible {
   color: var(--aegis-text-secondary);
 }
 
-/* ── Switches & 5-Platform Switchboard ────────────────────────────────── */
+/* ── Switches & Platform Switchboard ──────────────────────────────────── */
 
 .toggle {
   position: relative;
   width: 38px;
   height: 22px;
   border-radius: 999px;
-  border: 1px solid var(--aegis-border);
+  border: 1px solid var(--aegis-border-strong);
   background: var(--aegis-surface-subtle);
   padding: 2px;
   flex-shrink: 0;
@@ -295,23 +296,35 @@ a:focus-visible {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   transition: transform 180ms var(--aegis-ease-detent);
 }
 
+[data-theme="light"] .toggle {
+  background: #e4e4e7;
+}
+
+[data-theme="light"] .toggle::after {
+  background: #ffffff;
+}
+
 .toggle[aria-checked="true"] {
-  background: var(--aegis-sage);
-  border-color: var(--aegis-sage);
+  background: var(--aegis-success);
+  border-color: var(--aegis-success);
 }
 
 .toggle[aria-checked="true"]::after {
   transform: translateX(16px);
-  background: #000000;
+  background: #ffffff;
 }
 
-[data-theme="light"] .toggle[aria-checked="true"]::after {
-  background: #ffffff;
+.toggle:disabled {
+  opacity: 0.45;
+}
+
+.toggle[aria-checked="true"]:disabled {
+  opacity: 0.86;
 }
 
 .site-matrix {
@@ -326,19 +339,36 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
 }
 
 .site-matrix-label {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--aegis-text-secondary);
+}
+
+.trial-badge {
+  font-size: 10.5px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--aegis-success-soft);
+  border-color: var(--aegis-success-ring);
+  color: var(--aegis-success);
 }
 
 .link-subtle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   padding: 3px 6px;
@@ -388,6 +418,25 @@ a:focus-visible {
   box-shadow: 0 0 0 1px var(--aegis-sage-ring);
 }
 
+.site-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--aegis-border);
+  background: transparent;
+  color: var(--aegis-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.site-more-toggle:hover {
+  background: var(--aegis-surface-subtle);
+  color: var(--aegis-text);
+}
+
 /* ── Buttons, Inputs, Keycaps ─────────────────────────────────────────── */
 
 .durations {
@@ -420,16 +469,16 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 9px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .btn,
 .btn-line {
-  border: 1px solid var(--aegis-border);
+  border: 1px solid var(--aegis-border-strong);
   background: var(--aegis-surface-subtle);
   color: var(--aegis-text);
 }
@@ -437,13 +486,13 @@ a:focus-visible {
 .btn:hover:not(:disabled),
 .btn-line:hover:not(:disabled) {
   background: var(--aegis-surface-hover);
+  border-color: var(--aegis-sage-ring);
 }
 
 .btn-primary {
   border: 1px solid var(--aegis-sage);
   background: var(--aegis-sage);
-  color: #06140e;
-  box-shadow: 0 2px 10px -2px var(--aegis-sage-ring);
+  color: #050506;
 }
 
 [data-theme="light"] .btn-primary {
@@ -451,7 +500,7 @@ a:focus-visible {
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  opacity: 0.9;
 }
 
 .countdown {
@@ -584,22 +633,62 @@ a:focus-visible {
   color: var(--aegis-ochre);
 }
 
-/* ── Options Shell (Raycast Sidebar + Panels) ─────────────────────────── */
+/* ── Options Shell (Architectural 1120px Frame aligned with exscind.app) ── */
 
 .options-shell {
   min-height: 100vh;
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  border-inline: 1px solid var(--aegis-border);
+  background: var(--aegis-canvas);
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: 248px minmax(0, 1fr);
 }
 
 .options-nav {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 24px 18px;
+  border-right: 1px solid var(--aegis-border);
+  background: var(--aegis-surface);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.options-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--aegis-border);
+}
+
+.options-nav-groups {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-group-label {
+  padding: 0 10px 6px;
+  font-family: var(--aegis-font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--aegis-text-secondary);
 }
 
 .nav-item {
@@ -607,8 +696,8 @@ a:focus-visible {
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--aegis-text-secondary);
@@ -623,45 +712,73 @@ a:focus-visible {
 }
 
 .nav-item[aria-current="page"] {
-  background: var(--aegis-card);
-  border-color: var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  border-color: var(--aegis-border-strong);
   color: var(--aegis-text);
   font-weight: 600;
-  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
 }
 
 .nav-item[aria-current="page"] .icon {
-  color: var(--aegis-sage);
+  color: var(--aegis-success);
+}
+
+.options-side-status {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--aegis-text);
+}
+
+.side-status-row.is-locked {
+  color: var(--aegis-ochre);
 }
 
 .options-main {
+  padding: 40px 44px 64px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-width: 0;
 }
 
 .panel-header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--aegis-border);
 }
 
 .panel-title {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.025em;
+  color: var(--aegis-text);
 }
 
 .panel-desc {
   margin: 0;
+  max-width: 68ch;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--aegis-text-secondary);
 }
 
 .site-tabs {
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -671,18 +788,18 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 7px 13px;
+  border-radius: 999px;
   border: 1px solid var(--aegis-border);
-  background: var(--aegis-card);
+  background: var(--aegis-surface);
   color: var(--aegis-text-secondary);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  box-shadow: var(--aegis-shadow-xs);
 }
 
 .site-tab:hover {
   background: var(--aegis-surface-subtle);
+  border-color: var(--aegis-border-strong);
   color: var(--aegis-text);
 }
 
@@ -697,69 +814,136 @@ a:focus-visible {
   width: 6px;
   height: 6px;
   border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.site-panel-frame {
+  margin-top: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-border);
+  overflow: hidden;
+}
+
+.site-master-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  background: var(--aegis-surface);
 }
 
 .scene-grid {
+  margin-top: 1px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--aegis-border);
 }
 
 .scene-card {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--aegis-border);
+  gap: 16px;
+  padding: 18px 22px;
+  background: var(--aegis-surface);
+  transition: background-color 160ms ease;
+}
+
+.scene-card:hover {
   background: var(--aegis-surface-subtle);
 }
 
-.scene-card.is-on {
-  background: var(--aegis-card);
-  border-color: var(--aegis-sage-ring);
-  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
+.scene-card.is-on .scene-name {
+  color: var(--aegis-text);
+}
+
+.scene-grid > .scene-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .scene-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .scene-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
+  color: var(--aegis-text);
 }
 
 .scene-desc {
-  font-size: 11.5px;
-  line-height: 1.45;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--aegis-text-secondary);
 }
 
-.scene-tags {
+.scene-io {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--aegis-text-secondary);
 }
 
-.scene-tag-hide {
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  background: var(--aegis-ochre-soft);
-  color: var(--aegis-ochre);
+.scene-io-hide,
+.scene-io-keep {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.scene-tag-keep {
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  background: var(--aegis-sage-soft);
-  color: var(--aegis-sage);
+.scene-io-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.scene-io-hide .scene-io-dot {
+  background: var(--aegis-ochre);
+}
+
+.scene-io-keep .scene-io-dot {
+  background: var(--aegis-success);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--aegis-border);
+  border: 1px solid var(--aegis-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  background: var(--aegis-surface);
+  transition: background-color 160ms ease;
+}
+
+.guide-card:hover {
+  background: var(--aegis-surface-subtle);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 /* ── Ledger, Schedule, Guard & Onboarding ───────────────────────────────── */
@@ -818,8 +1002,12 @@ a:focus-visible {
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 1px;
   margin-top: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-border);
+  overflow: hidden;
 }
 
 .metric {
@@ -827,11 +1015,8 @@ a:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   gap: 8px;
-  padding: 16px 18px;
-  border-radius: 13px;
-  border: 1px solid var(--aegis-border);
-  background: var(--aegis-card);
-  box-shadow: var(--aegis-shadow-xs), var(--aegis-inset-highlight);
+  padding: 18px 20px;
+  background: var(--aegis-surface);
 }
 
 .metric-label {
@@ -1236,18 +1421,41 @@ a:focus-visible {
   border-color: var(--aegis-sage-ring);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .options-shell {
     grid-template-columns: 1fr;
-    padding: 16px;
+    border-inline: 0;
   }
   .options-nav {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--aegis-border);
+    padding: 16px 18px;
+  }
+  .options-nav-groups {
     flex-direction: row;
     flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .nav-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .nav-group-label {
+    display: none;
   }
   .nav-item {
     width: auto;
   }
+  .options-main {
+    padding: 24px 18px 40px;
+  }
+  .scene-grid,
+  .guide-grid,
+  .field-grid,
   .metrics {
     grid-template-columns: 1fr;
   }

@@ -368,4 +368,75 @@ describe("calm home portal", () => {
       globalThis.chrome = previous;
     }
   });
+
+  it("mounts calm cards on Reddit, Instagram, LinkedIn, and TikTok, silences TikTok/IG home media, and locks Reels/TikTok swipe switching accurately", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-aegis-active", "1");
+    root.setAttribute("data-aegis-locale", "en-US");
+    root.setAttribute("data-aegis-cat-home", "1");
+    root.setAttribute("data-aegis-cat-sidebar", "1");
+    root.setAttribute("data-aegis-cat-section", "1");
+    root.setAttribute("data-aegis-cat-nav", "1");
+
+    for (const [site, route, url, expectTitle] of [
+      ["reddit", "reddit.home", "https://www.reddit.com/", "Reddit Home Feed Hidden"],
+      ["instagram", "instagram.home", "https://www.instagram.com/", "Instagram Home Feed Hidden"],
+      ["linkedin", "linkedin.home", "https://www.linkedin.com/", "LinkedIn Feed Hidden"],
+      ["tiktok", "tiktok.home", "https://www.tiktok.com/foryou", "TikTok"],
+    ] as const) {
+      document.body.innerHTML = "";
+      setTestUrl(url);
+      root.setAttribute("data-aegis-site", site);
+      root.setAttribute("data-aegis-route", route);
+      syncPortal(document);
+      expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(expectTitle);
+    }
+
+    // TikTok home silences autoplay video
+    const ttVideo = document.createElement("video");
+    ttVideo.muted = false;
+    vi.spyOn(ttVideo, "pause").mockImplementation(() => {});
+    Object.defineProperty(ttVideo, "paused", { configurable: true, get: () => false });
+    document.body.appendChild(ttVideo);
+    syncPortal(document);
+    expect(ttVideo.muted).toBe(true);
+
+    // TikTok video locks swipe switching; profile grid and studio do not
+    setTestUrl("https://www.tiktok.com/@alice/video/7300001");
+    root.setAttribute("data-aegis-site", "tiktok");
+    root.setAttribute("data-aegis-route", "tiktok.video");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")).toBeNull();
+    const ttWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ttWheel);
+    expect(ttWheel.defaultPrevented).toBe(true);
+
+    setTestUrl("https://www.tiktok.com/@alice");
+    root.setAttribute("data-aegis-route", "tiktok.section");
+    syncPortal(document);
+    const ttProfileWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ttProfileWheel);
+    expect(ttProfileWheel.defaultPrevented).toBe(false);
+
+    // Instagram /reels/ root shows calm card; single /reel/<id> locks swipe switching; /direct/* stays unlocked
+    setTestUrl("https://www.instagram.com/reels/");
+    root.setAttribute("data-aegis-site", "instagram");
+    root.setAttribute("data-aegis-route", "instagram.reels");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")).not.toBeNull();
+
+    setTestUrl("https://www.instagram.com/reel/Cx123/");
+    syncPortal(document);
+    expect(document.getElementById("exscind-calm-portal")).toBeNull();
+    const igWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(igWheel);
+    expect(igWheel.defaultPrevented).toBe(true);
+
+    setTestUrl("https://www.instagram.com/direct/inbox/");
+    root.setAttribute("data-aegis-route", "instagram.section");
+    syncPortal(document);
+    const dmWheel = new WheelEvent("wheel", { deltaY: 120, bubbles: true, cancelable: true });
+    document.body.dispatchEvent(dmWheel);
+    expect(dmWheel.defaultPrevented).toBe(false);
+  });
 });

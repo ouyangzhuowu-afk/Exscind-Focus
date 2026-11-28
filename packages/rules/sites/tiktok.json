@@ -1,0 +1,231 @@
+{
+  "siteId": "tiktok",
+  "hostPatterns": [
+    "tiktok.com",
+    "www.tiktok.com"
+  ],
+  "rules": [
+    {
+      "id": "tiktok.home",
+      "ruleId": "tiktok.home",
+      "page": "tiktok.home",
+      "route": "tiktok.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "home",
+      "routePattern": "^/(?:(?:foryou|explore|live)(?:/.*)?)?$",
+      "hides": [
+        "div[data-e2e='recommend-list-item-container']",
+        "div[data-e2e='explore-item-list']",
+        "div[data-e2e='live-card-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']"
+      ],
+      "hideSelectors": [
+        "div[data-e2e='recommend-list-item-container']",
+        "div[data-e2e='explore-item-list']",
+        "div[data-e2e='live-card-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']"
+      ],
+      "preserves": [
+        "input[data-e2e='search-user-input']",
+        "nav[data-e2e='nav-container']",
+        "a[data-e2e='nav-following']",
+        "a[data-e2e='nav-profile']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='search-user-input']",
+        "nav[data-e2e='nav-container']",
+        "a[data-e2e='nav-following']",
+        "a[data-e2e='nav-profile']"
+      ],
+      "selector": "div[data-e2e='recommend-list-item-container'], div[data-e2e='explore-item-list'], div[data-e2e='live-card-list'], button[data-e2e='arrow-right'], button[data-e2e='arrow-left']"
+    },
+    {
+      "id": "tiktok.video",
+      "ruleId": "tiktok.video",
+      "page": "tiktok.video",
+      "route": "tiktok.video",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "sidebar",
+      "routePattern": "^/[^/]+/(?:video|photo)/",
+      "hides": [
+        "div[data-e2e='recommend-video-list']",
+        "div[data-e2e='related-video-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']",
+        "div[data-e2e='video-switch-next']"
+      ],
+      "hideSelectors": [
+        "div[data-e2e='recommend-video-list']",
+        "div[data-e2e='related-video-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']",
+        "div[data-e2e='video-switch-next']"
+      ],
+      "preserves": [
+        "div[data-e2e='video-player-container']",
+        "div[data-e2e='browse-video-desc']",
+        "div[data-e2e='comment-list']",
+        "input[data-e2e='search-user-input']"
+      ],
+      "preservedSelectors": [
+        "div[data-e2e='video-player-container']",
+        "div[data-e2e='browse-video-desc']",
+        "div[data-e2e='comment-list']",
+        "input[data-e2e='search-user-input']"
+      ],
+      "selector": "div[data-e2e='recommend-video-list'], div[data-e2e='related-video-list'], button[data-e2e='arrow-right'], button[data-e2e='arrow-left'], div[data-e2e='video-switch-next']"
+    },
+    {
+      "id": "tiktok.search",
+      "ruleId": "tiktok.search",
+      "page": "tiktok.search",
+      "route": "tiktok.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "search",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        "div[data-e2e='search-hot-list']",
+        "div[data-e2e='search-guess-list']",
+        "div[data-e2e='search-ad-card']",
+        "div[data-e2e='search-side-recommend']"
+      ],
+      "hideSelectors": [
+        "div[data-e2e='search-hot-list']",
+        "div[data-e2e='search-guess-list']",
+        "div[data-e2e='search-ad-card']",
+        "div[data-e2e='search-side-recommend']"
+      ],
+      "preserves": [
+        "input[data-e2e='search-user-input']",
+        "div[data-e2e='search-top-tab']",
+        "div[data-e2e='search_top-item-list']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='search-user-input']",
+        "div[data-e2e='search-top-tab']",
+        "div[data-e2e='search_top-item-list']"
+      ],
+      "selector": "div[data-e2e='search-hot-list'], div[data-e2e='search-guess-list'], div[data-e2e='search-ad-card'], div[data-e2e='search-side-recommend']"
+    },
+    {
+      "id": "tiktok.section",
+      "ruleId": "tiktok.section",
+      "page": "tiktok.section",
+      "route": "tiktok.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/.+",
+      "hides": [
+        "div[data-e2e='explore-item-list']",
+        "div[data-e2e='live-square-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']",
+        "div[data-e2e='live-switch-next']"
+      ],
+      "hideSelectors": [
+        "div[data-e2e='explore-item-list']",
+        "div[data-e2e='live-square-list']",
+        "button[data-e2e='arrow-right']",
+        "button[data-e2e='arrow-left']",
+        "div[data-e2e='live-switch-next']"
+      ],
+      "preserves": [
+        "input[data-e2e='search-user-input']",
+        "div[data-e2e='user-post-item-list']",
+        "div[data-e2e='following-feed-container']",
+        "div[data-e2e='live-room-player']",
+        "div[data-e2e='live-chat-list']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='search-user-input']",
+        "div[data-e2e='user-post-item-list']",
+        "div[data-e2e='following-feed-container']",
+        "div[data-e2e='live-room-player']",
+        "div[data-e2e='live-chat-list']"
+      ],
+      "selector": "div[data-e2e='explore-item-list'], div[data-e2e='live-square-list'], button[data-e2e='arrow-right'], button[data-e2e='arrow-left'], div[data-e2e='live-switch-next']"
+    },
+    {
+      "id": "tiktok.site.nav",
+      "ruleId": "tiktok.site.nav",
+      "page": "tiktok.home",
+      "route": "tiktok.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/.*$",
+      "hides": [
+        "a[data-e2e='nav-foryou']",
+        "a[data-e2e='nav-explore']",
+        "a[data-e2e='nav-live']",
+        "a[href='/foryou']",
+        "a[href='/explore']",
+        "a[href='/live']",
+        "div[data-e2e='get-app-promo']"
+      ],
+      "hideSelectors": [
+        "a[data-e2e='nav-foryou']",
+        "a[data-e2e='nav-explore']",
+        "a[data-e2e='nav-live']",
+        "a[href='/foryou']",
+        "a[href='/explore']",
+        "a[href='/live']",
+        "div[data-e2e='get-app-promo']"
+      ],
+      "preserves": [
+        "input[data-e2e='search-user-input']",
+        "a[data-e2e='nav-following']",
+        "a[data-e2e='nav-friends']",
+        "a[data-e2e='nav-profile']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='search-user-input']",
+        "a[data-e2e='nav-following']",
+        "a[data-e2e='nav-friends']",
+        "a[data-e2e='nav-profile']"
+      ],
+      "selector": "a[data-e2e='nav-foryou'], a[data-e2e='nav-explore'], a[data-e2e='nav-live'], a[href='/foryou'], a[href='/explore'], a[href='/live'], div[data-e2e='get-app-promo']"
+    },
+    {
+      "id": "tiktok.site.search",
+      "ruleId": "tiktok.site.search",
+      "page": "tiktok.home",
+      "route": "tiktok.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "search",
+      "routePattern": "^/.*$",
+      "hides": [
+        "div[data-e2e='search-suggest-hot']",
+        "div[data-e2e='search-hot-board']",
+        "input[data-e2e='search-user-input']::placeholder"
+      ],
+      "hideSelectors": [
+        "div[data-e2e='search-suggest-hot']",
+        "div[data-e2e='search-hot-board']",
+        "input[data-e2e='search-user-input']::placeholder"
+      ],
+      "preserves": [
+        "input[data-e2e='search-user-input']",
+        "nav[data-e2e='nav-container']"
+      ],
+      "preservedSelectors": [
+        "input[data-e2e='search-user-input']",
+        "nav[data-e2e='nav-container']"
+      ],
+      "selector": "div[data-e2e='search-suggest-hot'], div[data-e2e='search-hot-board'], input[data-e2e='search-user-input']::placeholder"
+    }
+  ]
+}

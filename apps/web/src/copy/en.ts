@@ -4,16 +4,16 @@ export const enUS = {
   meta: {
     homeTitle: "Exscind — Keep the sites. Cut the algorithm.",
     homeDescription:
-      "Hide home feeds, Shorts, and trending clutter on YouTube, X, and 4 more sites the moment they open. Keep search and subscriptions, paired with a mindful focus lock. 100% private on your device.",
+      "Hide home feeds, Shorts, and trending clutter on YouTube, X, Reddit, and 7 more sites the moment they open. Keep search and subscriptions, paired with a mindful focus lock. 100% private on your device.",
     privacyTitle: "Privacy Notes — Exscind",
     privacyDescription:
-      "Exscind privacy details: everything stays on your computer, limited 6-site scope, Creem payment handling, and support@exscind.app.",
+      "Exscind privacy details: everything stays on your computer, limited 10-site scope, Creem payment handling, and support@exscind.app.",
     termsTitle: "Terms of Service & Refund Policy — Exscind",
     termsDescription:
       "Exscind licensing scope (3 devices, V1.x buyout), 7-day refund policy, and Creem billing terms.",
   },
   beta: {
-    label: "V1.6 · All local features free during public beta",
+    label: "All local features free during public beta",
   },
   nav: {
     sandbox: "Live Demo",
@@ -23,7 +23,7 @@ export const enUS = {
     faq: "FAQ",
     install: "Install free",
     installEdge: "Add to Edge",
-    installChrome: "Download Chrome",
+    installChrome: "Install free",
     installMobile: "Send to desktop",
     langGroup: "Language",
     menuOpen: "Open navigation menu",
@@ -35,12 +35,12 @@ export const enUS = {
     titleLead: "Keep the sites.",
     titleAccent: "Cut the algorithm.",
     subtitle:
-      "Hide Home feeds, YouTube Shorts, and X For You the instant each page opens — search and subscriptions stay right where you left them. Also works on Bilibili, Zhihu, Xiaohongshu, and Douyin.",
+      "Hide home feeds, YouTube Shorts, X For You, and Reddit Popular on 10 platforms the moment they open. Search and subscriptions stay intact, 100% private on your device.",
     installEdge: "Add to Edge · Free",
-    installChrome: "Download for Chrome · 1-min setup",
+    installChrome: "Install Free (Edge)",
     installMobile: "Send link to desktop",
     focus: "Try the focus lock",
-    trustLine: "Free 7-day full Pro trial on install · No card needed · Keep 2 sites free forever",
+    trustLine: "Free 7-day Pro trial on install · No card needed · Keep 2 sites free forever",
   },
   sandbox: {
     label: "Live Demo",
@@ -68,7 +68,7 @@ export const enUS = {
     trapsOff: (count) => `${count} feed distractions waiting to pull you in`,
     trapsOn: (count) => `${count} distractions hidden · zero flash · stays on your device`,
     defaultSite: "youtube",
-    siteOrder: ["youtube", "x", "bilibili", "zhihu", "xiaohongshu", "douyin"],
+    siteOrder: ["youtube", "x", "reddit", "bilibili", "zhihu", "xiaohongshu", "douyin"],
     featured: {
       tab: "YouTube",
       search: "Search videos or channels",
@@ -141,6 +141,7 @@ export const enUS = {
     zhihu: { tab: "Zhihu", search: "Search questions, topics, or columns" },
     xiaohongshu: { tab: "Xiaohongshu", search: "Search notes, guides, or creators" },
     douyin: { tab: "Douyin", search: "Search videos, lives, or creators" },
+    reddit: { tab: "Reddit", search: "Search subreddits, posts, or comments" },
   },
   focus: {
     eyebrow: "Focus lock · Write a quick note · Pause 60s",
@@ -205,7 +206,7 @@ export const enUS = {
     freeName: "Free",
     freeCta: "Install Free (7-day Pro trial)",
     freeFeatures: [
-      "7-day free Pro trial on install: test all 6 sites, deep cleanups & daily schedules with zero card required (returns cleanly to Free on day 8)",
+      "7-day free Pro trial on install: test all 10 sites, deep cleanups & daily schedules with zero card required (returns cleanly to Free on day 8)",
       "Unlimited home-feed hiding on any 2 sites forever: pick or swap your 2 websites anytime from the toolbar popup",
       "Manual Focus Lock (up to 60 min): start from the popup to keep feeds locked; early unlock asks for a written note + wait",
       "1 daily Stay-on-Track check-in + 7-day local focus stats: write a task in the popup to get gentle detour nudges",
@@ -220,8 +221,8 @@ export const enUS = {
     annualCta: "Start Pro Annual",
     quarterlyCta: "Start Pro Quarterly",
     subFeatures: [
-      "All 6 sites × 5 distraction zones cleaned: YouTube, X, Bilibili, Zhihu, Xiaohongshu & Douyin — hides home feeds, sidebars, trends, channels & badges (customize in Settings → Websites)",
-      "YouTube & Douyin binge guards: Shorts auto-open as normal videos; Douyin watch/live/follow locks wheel & arrow skipping while comments scroll",
+      "All 10 sites × 5 distraction zones cleaned: YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu & Douyin — hides home feeds, sidebars, trends, channels & badges (customize in Settings → Websites)",
+      "Short-video binge guards: YouTube Shorts auto-open as normal videos; Douyin, TikTok & Instagram Reels lock wheel/arrow skipping while comments scroll",
       "Daily auto Focus Schedules + 2 passes/mo: set workday or bedtime locks in Settings → Daily Schedules; spend a pass for instant 10-min access",
       "Unlimited Stay-on-Track check-ins (all-website option): write your goal in the popup to catch detours on any site; add Ollama or your own AI if desired",
       "Lifetime history + CSV/JSON backup + 3 computers: paste your code in Settings → License & Devices after checkout and swap computers yourself anytime",
@@ -235,7 +236,7 @@ export const enUS = {
     buyoutNote: "Pay once · 3 computers · all V1.x updates & website fixes included",
     proCta: "Get V1.x Early-Bird Buyout",
     buyoutFeatures: [
-      "Identical Pro features included: all 6 sites × 5 zones, YouTube/Douyin binge guards, daily schedules, unlimited check-ins & CSV/JSON export",
+      "Identical Pro features included: all 10 sites × 5 zones, Shorts/Reels/TikTok/Douyin binge guards, daily schedules, unlimited check-ins & CSV/JSON export",
       "One-time payment covers the entire Exscind V1.x generation with zero recurring fees",
       "Includes all V1.x platform redesign fixes, new cleanup rules & local V1.x feature updates",
       "Works on up to 3 computers simultaneously with easy self-service device switching (3 per 30 days)",
@@ -251,14 +252,14 @@ export const enUS = {
     openFeedback: "5s feedback",
     items: [
       {
-        question: "How do I install on Edge vs Chrome?",
+        question: "Which browsers are supported, and when is Chrome ready?",
         answer:
-          "Microsoft Edge Add-ons is live for one-click install and automatic updates. While Chrome Web Store review wraps up, download the v1.6.3 zip, unzip it into a folder you'll keep, open chrome://extensions, turn on Developer mode in the top-right, and click Load unpacked. Turning on Allow in Incognito stops easy workarounds too.",
+          "Microsoft Edge Add-ons is live now for one-click install and automatic updates. Chrome Web Store review is underway — we do not offer zip downloads outside official stores, so Chrome users can install right away on Edge (same Chromium engine) while review completes.",
       },
       {
-        question: "What gets hidden on YouTube, X, and other sites — will normal features break?",
+        question: "What gets hidden on YouTube, X, and Reddit — will normal features break?",
         answer:
-          "Not at all. Exscind hides home recommendation grids, YouTube Shorts shelves, X For You / Trends sidebars, and autoplay cards while keeping Search, Subscriptions, Following, and Watch Later working. YouTube Shorts switch to the clean watch page; Bilibili, Zhihu, Xiaohongshu, and Douyin are cleaned up the same way.",
+          "Not at all. Exscind hides home recommendation grids, YouTube Shorts shelves, X For You / Trends sidebars, Reddit r/popular & promoted cards, and autoplay feeds while keeping Search, Subscriptions, Following, Subreddits, and Watch Later working. YouTube Shorts switch to the clean watch page; Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin are cleaned up the same way.",
       },
       {
         question: "What happens after the 7-day no-card Pro trial ends?",
@@ -290,6 +291,6 @@ export const enUS = {
     github: "GitHub / changelog",
     contact: "Feedback",
     disclaimer:
-      "Exscind is an independent productivity tool and is not affiliated with or endorsed by YouTube, X, Bilibili, Zhihu, Xiaohongshu, or Douyin.",
+      "Exscind is an independent productivity tool and is not affiliated with or endorsed by YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin.",
   },
 } as const satisfies LandingCopy;

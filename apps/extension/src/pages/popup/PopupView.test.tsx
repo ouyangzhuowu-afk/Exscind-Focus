@@ -116,6 +116,7 @@ describe("popup view", () => {
     expect((screen.getByRole("switch", { name: "推荐清理" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("switch", { name: "知乎" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByRole("button", { name: "临时看这一页 15 分钟" })).toBeNull();
+    expect(screen.queryByText(/锁定期禁关屏蔽/)).toBeNull();
   });
 
   it("toggles a site directly from the always-visible six-site pills and links wordmark to official site", () => {
@@ -145,6 +146,11 @@ describe("popup view", () => {
     for (const label of ["B站", "YouTube", "知乎", "X", "小红书", "抖音"]) {
       expect(screen.getByRole("switch", { name: label })).toBeTruthy();
     }
+    expect(screen.queryByRole("switch", { name: "Reddit" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "更多平台 (+4)" }));
+    for (const label of ["Reddit", "Instagram", "LinkedIn", "TikTok"]) {
+      expect(screen.getByRole("switch", { name: label })).toBeTruthy();
+    }
     fireEvent.click(screen.getByRole("switch", { name: "B站" }));
     expect(dispatch).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -156,6 +162,49 @@ describe("popup view", () => {
     expect(onSites).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "快速反馈" }));
     expect(onFeedback).toHaveBeenCalled();
+  });
+
+  it("prioritizes overseas platforms in EN mode and auto-expands secondary sites when visited", () => {
+    const enSnap = {
+      ...baseSnapshot(),
+      settings: {
+        ...baseSnapshot().settings,
+        locale: "en-US" as const,
+      },
+    };
+    const { unmount } = render(
+      <PopupView
+        snapshot={enSnap}
+        tabUrl="https://www.reddit.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    for (const label of ["YouTube", "X", "Reddit", "Instagram", "LinkedIn", "TikTok"]) {
+      expect(screen.getByRole("switch", { name: label })).toBeTruthy();
+    }
+    expect(screen.queryByRole("switch", { name: "Bilibili" })).toBeNull();
+    unmount();
+
+    render(
+      <PopupView
+        snapshot={baseSnapshot()}
+        tabUrl="https://www.reddit.com/r/rust"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.getByRole("switch", { name: "Reddit" })).toBeTruthy();
   });
 
 });

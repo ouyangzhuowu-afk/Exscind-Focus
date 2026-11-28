@@ -137,6 +137,14 @@ describe("options app", () => {
       site: "douyin",
       categories: ["home", "section", "search", "nav"],
     });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Reddit" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Reddit首页推荐" }));
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "save-site-categories",
+      site: "reddit",
+      categories: ["section", "sidebar", "search", "nav"],
+    });
   });
 
   it("renders the newcomer guide tab and jumps to target panels", () => {

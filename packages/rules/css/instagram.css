@@ -1,0 +1,71 @@
+/* Aegis declarative rules for instagram 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] main[role='main'] section article {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] div[role='menu'][aria-label='Stories'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] div[aria-label='Stories'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] aside[aria-label='Suggested for you'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] section[aria-label='Suggested for you'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.reels"] section[aria-label='Reels'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.reels"] div[aria-label='Reels feed'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.reels"] button[aria-label='Next reel'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.reels"] button[aria-label='Previous reel'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.explore"] main[role='main'] div[aria-label='Explore'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.explore"] main[role='main'] section[aria-label='Explore grid'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.section"] section[aria-label='Suggested for you'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.section"] div[aria-label='Suggested accounts'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-section="1"][data-aegis-route="instagram.section"] div[role='dialog'][aria-label='Get the app'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-nav="1"] nav a[href='/explore/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-nav="1"] nav a[href='/reels/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-nav="1"] nav a[href='/explore'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-nav="1"] nav a[href='/reels'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-sidebar="1"] aside[aria-label='Suggested for you'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-sidebar="1"] div[aria-label='Suggested for you'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-search="1"] div[aria-label='Suggested searches'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-search="1"] div[aria-label='Trending searches'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-search="1"] input[aria-label='Search input']::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
