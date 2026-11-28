@@ -82,7 +82,7 @@ function cmdText(locale: CopyLocale) {
   return locale === "en-US"
     ? {
         invalidCategories: "Could not save settings for this website.",
-        freeSiteLimit: `Free includes up to ${FREE_MAX_SITES} websites with unlimited home-feed cleanup. Upgrade to Pro for all 6.`,
+        freeSiteLimit: `Free includes up to ${FREE_MAX_SITES} websites with unlimited home-feed cleanup. Upgrade to Pro for all 10.`,
         freeSceneLimit:
           "Extra page areas and Douyin scroll-lock belong to Pro. Free always keeps home-feed cleanup.",
         unrecognizedPage: "Could not identify the current page.",
@@ -95,11 +95,13 @@ function cmdText(locale: CopyLocale) {
         deviceUnboundNote: "This computer was removed from your license. Enter your key again to restore Pro.",
         focusLockProtected:
           "Focus Lock is on, so you can't turn off hiding, pause pages, or change websites until you unlock.",
+        intentLockProtected:
+          "Strict Focus Guard cannot be turned off while Focus Lock is active. Unlock temporarily first.",
         unknownCommand: "Unknown action",
       }
     : {
         invalidCategories: "无法保存这个网站的清理设置。",
-        freeSiteLimit: `免费版可选任意 ${FREE_MAX_SITES} 个网站永久免费清理首页，升级 Pro 即可全部 6 个一起用。`,
+        freeSiteLimit: `免费版可选任意 ${FREE_MAX_SITES} 个网站永久免费清理首页，升级 Pro 即可全部 10 个一起用。`,
         freeSceneLimit: "侧边栏、热搜与抖音防连续下滑属于 Pro 功能，免费版永久保留首页清理。",
         unrecognizedPage: "暂时认不出当前打开的页面",
         emptyGoal: "先写下你现在打算做什么。",
@@ -110,6 +112,7 @@ function cmdText(locale: CopyLocale) {
         exportNeedPro: "导出全部历史记录属于 Pro 功能。",
         deviceUnboundNote: "这台电脑的授权已经被移除了，如需继续用 Pro 请重新激活。",
         focusLockProtected: "专注锁正在保护中，暂时不能关掉清理、停用网站或临时暂停。需要先解锁才能调整。",
+        intentLockProtected: "专注锁生效期间不可直接关闭强拦截防跑偏，请先完成临时解锁。",
         unknownCommand: "不支持的操作",
       };
 }
@@ -144,6 +147,7 @@ export interface CommandOutcome {
   exportText: string;
   banner: DeviationBanner | null;
   closeTab: boolean;
+  redirectUrl: string;
 }
 
 function ok(
@@ -151,12 +155,13 @@ function ok(
   banner: DeviationBanner | null = null,
   exportText = "",
   closeTab = false,
+  redirectUrl = "",
 ): CommandOutcome {
-  return { state, error: "", exportText, banner, closeTab };
+  return { state, error: "", exportText, banner, closeTab, redirectUrl };
 }
 
 function fail(state: Persisted, error: string): CommandOutcome {
-  return { state, error, exportText: "", banner: null, closeTab: false };
+  return { state, error, exportText: "", banner: null, closeTab: false, redirectUrl: "" };
 }
 
 function explain(error: FocusRejection, locale: CopyLocale): string {
@@ -636,6 +641,8 @@ export async function handleCommand(
     case "start-intent": {
       const goal = command.goal.trim();
       if (!goal) return fail(state, msg.emptyGoal);
+      const exclude = command.exclude?.trim();
+      const mode = command.mode === "strict" ? "strict" : "gentle";
       const plan = startIntentSession({
         tier: effectiveTier,
         goal,
@@ -643,6 +650,8 @@ export async function handleCommand(
         today: todayOf(state, nowMs),
         quota: state.intentQuota,
         id: `intent-${nowMs}`,
+        ...(exclude ? { exclude } : {}),
+        mode,
       });
       if (!plan.ok) return fail(state, copyFor(locale).intent.freeQuota(0));
       return ok({ ...state, intentSession: plan.session, intentQuota: plan.quota });
@@ -658,7 +667,13 @@ export async function handleCommand(
         firstScreenText: command.firstScreenText,
       });
       const allowlist = state.hostAllows.map((allow) => allow.host);
-      let verdict = classifyL1({ goal: session.goal, page, allowlist });
+      let verdict = classifyL1({
+        goal: session.goal,
+        page,
+        allowlist,
+        ...(session.exclude ? { exclude: session.exclude } : {}),
+        ...(session.profile ? { profile: session.profile } : {}),
+      });
       const byokReady =
         state.settings.byokEnabled &&
         state.settings.byokProvider !== "off" &&
@@ -683,9 +698,27 @@ export async function handleCommand(
         }
       }
       if (verdict.kind !== "drift") return ok(state);
+      if (session.mode === "strict") {
+        const goalParam = encodeURIComponent(session.goal.slice(0, 60));
+        const fromParam = encodeURIComponent(page.hostname);
+        return ok(
+          state,
+          null,
+          "",
+          false,
+          `guard.html?reason=intent_drift&goal=${goalParam}&from=${fromParam}`,
+        );
+      }
       return ok(state, deviation(session.goal, locale));
     }
     case "intent-action": {
+      if (
+        locked &&
+        state.intentSession?.mode === "strict" &&
+        (command.action === "end" || command.action === "allow")
+      ) {
+        return fail(state, msg.intentLockProtected);
+      }
       if (command.action === "end") return ok({ ...state, intentSession: null });
       if (command.action === "allow") {
         return ok({

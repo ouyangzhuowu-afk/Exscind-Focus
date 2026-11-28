@@ -559,6 +559,94 @@ a:focus-visible {
   gap: 6px;
 }
 
+.intent-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.intent-strict-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--aegis-ochre);
+  color: var(--aegis-ochre);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.intent-controls {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mode-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+}
+
+.mode-pill {
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--aegis-text-secondary);
+}
+
+.mode-pill[aria-pressed="true"] {
+  background: var(--aegis-card);
+  color: var(--aegis-text);
+  box-shadow: var(--aegis-shadow-xs);
+}
+
+.ghost-sm {
+  border: none;
+  background: transparent;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--aegis-text-secondary);
+}
+
+.ghost-sm:hover {
+  background: var(--aegis-surface-subtle);
+  color: var(--aegis-text);
+}
+
+.intent-exclude-input {
+  width: 100%;
+  margin-top: 7px;
+}
+
+.intent-all-sites {
+  margin-top: 7px;
+  width: 100%;
+  border: 1px dashed var(--aegis-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: var(--aegis-ochre);
+  text-align: center;
+}
+
+.intent-all-sites:hover {
+  background: var(--aegis-surface-subtle);
+}
+
 .field,
 .input,
 .select,
@@ -1935,4 +2023,25 @@ a:focus-visible {
   margin: 12px 0 0;
   font-size: 12.5px;
   font-weight: 500;
+}
+
+.drift-primary {
+  width: 100%;
+}
+
+.drift-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drift-lock-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--aegis-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }

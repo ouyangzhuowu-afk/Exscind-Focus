@@ -164,13 +164,26 @@ export type FocusUnlockMode =
 
 export type IntentEngine = "l1" | "byok" | "on_device";
 
+export type IntentEnforcementMode = "gentle" | "strict";
+
+export interface IntentProfile {
+  readonly positiveTerms: readonly string[];
+  readonly negativeTerms: readonly string[];
+  readonly allowedTopics: readonly string[];
+  readonly blockedTopics: readonly string[];
+  readonly expandedBy: "l1_only" | "ollama" | "byok";
+}
+
 export interface IntentSession {
   id: string;
   goal: string;
+  exclude?: string;
+  mode?: IntentEnforcementMode;
   startedAtMs: number;
   /** Free sessions end at most 45 minutes after `startedAtMs`. `null` means manual end. */
   endsAtMs: number | null;
   engine: IntentEngine;
+  profile?: IntentProfile;
 }
 
 export interface IntentPageInput {

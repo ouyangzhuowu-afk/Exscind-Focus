@@ -3,6 +3,8 @@ import type {
   AttentionLedgerSnapshot,
   DailyLedgerEntry,
   FocusMachineState,
+  IntentEnforcementMode,
+  IntentProfile,
   IntentQuota,
   IntentSession,
   LedgerTotals,
@@ -135,6 +137,9 @@ export interface PublicSnapshot {
   trialDaysRemaining: number;
   effectiveSites: SiteId[];
   intentGoal: string;
+  intentExclude: string;
+  intentMode: IntentEnforcementMode;
+  intentProfileExpandedBy: IntentProfile["expandedBy"] | null;
   intentActive: boolean;
   intentStartedAtMs: number | null;
   intentEndsAtMs: number | null;
@@ -435,6 +440,9 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
     trialDaysRemaining: trialDaysRemaining(trialEndsAtMs, nowMs),
     effectiveSites: effectiveSitesForTier(effectiveState.settings.enabledSites, effectiveTier),
     intentGoal: active && session ? session.goal : "",
+    intentExclude: active && session?.exclude ? session.exclude : "",
+    intentMode: active && session?.mode ? session.mode : "gentle",
+    intentProfileExpandedBy: active && session?.profile ? session.profile.expandedBy : null,
     intentActive: active,
     intentStartedAtMs: active && session ? session.startedAtMs : null,
     intentEndsAtMs: active && session ? session.endsAtMs : null,

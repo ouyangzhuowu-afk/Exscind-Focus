@@ -1,4 +1,10 @@
-import type { FocusSchedule, LicenseRegion, RuleCategory, SiteId } from "@aegis/core";
+import type {
+  FocusSchedule,
+  IntentEnforcementMode,
+  LicenseRegion,
+  RuleCategory,
+  SiteId,
+} from "@aegis/core";
 import type { LocalePreference } from "./locale";
 import type { ByokProvider, PublicSnapshot, ThemeMode } from "./model";
 
@@ -16,7 +22,7 @@ export type ExtRequest =
   | { type: "set-locale"; locale: LocalePreference }
   | { type: "start-lock"; minutes: 25 | 45 | 60 }
   | { type: "pause-page"; feedback: boolean; url: string; tabId: number }
-  | { type: "start-intent"; goal: string }
+  | { type: "start-intent"; goal: string; exclude?: string; mode?: IntentEnforcementMode }
   | {
       type: "intent-check";
       url: string;

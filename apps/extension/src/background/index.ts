@@ -8,6 +8,7 @@ import {
 } from "@aegis/core";
 import { BUNDLED_RULES_MANIFEST, classifyUrl } from "@aegis/rules";
 import { scheduleAlarms } from "./alarms";
+import { expandIntentGoal } from "./byok";
 import { handleCommand } from "./commands";
 import type { CommandContext, CommandOutcome, GuardAttention } from "./commands";
 import { syncOptionalIntentFromChrome } from "./optionalIntent";
@@ -394,7 +395,71 @@ function install(): void {
         if (portalRoute) {
           await ensurePortalInjected(sender.tab?.id, portalRoute);
         }
-        if (message.type === "intent-check" && outcome.banner && sender.tab?.id !== undefined) {
+        if (message.type === "start-intent" && outcome.error.length === 0 && outcome.state.intentSession) {
+          const started = outcome.state.intentSession;
+          const settings = outcome.state.settings;
+          const byokReady =
+            settings.byokEnabled &&
+            settings.byokProvider !== "off" &&
+            settings.byokEndpoint.trim().length > 0 &&
+            (settings.byokProvider === "ollama" || settings.byokConsent);
+          if (byokReady) {
+            void (async () => {
+              const expanded = await expandIntentGoal({
+                provider: settings.byokProvider,
+                endpoint: settings.byokEndpoint,
+                apiKey: settings.byokApiKey,
+                goal: started.goal,
+                ...(started.exclude ? { exclude: started.exclude } : {}),
+                fetchImpl: fetch,
+              });
+              if (!expanded) return;
+              await enqueueStateOp(async () => {
+                const stampMs = Date.now();
+                const current = await extensionStore.read();
+                const active = current.intentSession;
+                if (!active || active.id !== started.id) return;
+                const existing = active.profile;
+                const mergedProfile = {
+                  positiveTerms: Array.from(
+                    new Set([...(existing?.positiveTerms ?? []), ...expanded.positiveTerms]),
+                  ).slice(0, 48),
+                  negativeTerms: Array.from(
+                    new Set([...(existing?.negativeTerms ?? []), ...expanded.negativeTerms]),
+                  ).slice(0, 32),
+                  allowedTopics: Array.from(
+                    new Set([...(existing?.allowedTopics ?? []), ...expanded.allowedTopics]),
+                  ).slice(0, 16),
+                  blockedTopics: Array.from(
+                    new Set([...(existing?.blockedTopics ?? []), ...expanded.blockedTopics]),
+                  ).slice(0, 32),
+                  expandedBy: expanded.expandedBy,
+                };
+                const updated: Persisted = {
+                  ...current,
+                  intentSession: {
+                    ...active,
+                    engine: expanded.expandedBy === "ollama" ? "on_device" : "byok",
+                    profile: mergedProfile,
+                  },
+                };
+                await extensionStore.write(updated, stampMs);
+                if (extensionStore.broadcast) await extensionStore.broadcast(updated, stampMs);
+              });
+            })().catch(() => undefined);
+          }
+        }
+        if (message.type === "intent-check" && outcome.redirectUrl && sender.tab?.id !== undefined) {
+          await chrome.tabs
+            .update(sender.tab.id, { url: chrome.runtime.getURL(outcome.redirectUrl) })
+            .catch(() => undefined);
+        }
+        if (
+          message.type === "intent-check" &&
+          !outcome.redirectUrl &&
+          outcome.banner &&
+          sender.tab?.id !== undefined
+        ) {
           const target =
             sender.frameId !== undefined
               ? { tabId: sender.tab.id, frameIds: [sender.frameId] }

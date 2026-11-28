@@ -1,7 +1,9 @@
 import type {
   ByokSanitizedPayload,
+  IntentEnforcementMode,
   IntentEngine,
   IntentPageInput,
+  IntentProfile,
   IntentSession,
   IntentVerdict,
   IntentVerdictKind,
@@ -56,6 +58,239 @@ export interface L1ClassifyInput {
   readonly goal: string;
   readonly page: IntentPageInput;
   readonly allowlist?: readonly string[];
+  readonly exclude?: string;
+  readonly profile?: IntentProfile;
+}
+
+interface TopicCluster {
+  readonly triggers: readonly string[];
+  readonly allowedTopics: readonly string[];
+  readonly terms: readonly string[];
+}
+
+export const LOCAL_TOPIC_CLUSTERS: readonly TopicCluster[] = [
+  {
+    triggers: ["数据库", "database", "sql", "dbms"],
+    allowedTopics: ["关系型数据库", "索引与存储引擎", "事务与锁", "查询调优"],
+    terms: [
+      "mysql",
+      "postgres",
+      "postgresql",
+      "sqlite",
+      "sql",
+      "innodb",
+      "btree",
+      "b+",
+      "索引",
+      "事务",
+      "隔离",
+      "幻读",
+      "死锁",
+      "分库",
+      "分表",
+      "查询优化",
+      "执行计划",
+      "explain",
+      "redis",
+      "mongodb",
+      "schema",
+      "nosql",
+      "acid",
+      "mvcc",
+    ],
+  },
+  {
+    triggers: ["算法", "algorithm", "leetcode", "刷题", "数据结构"],
+    allowedTopics: ["数据结构", "经典算法", "复杂度分析", "面试题解"],
+    terms: [
+      "leetcode",
+      "力扣",
+      "动态规划",
+      "dp",
+      "二叉树",
+      "图论",
+      "bfs",
+      "dfs",
+      "二分",
+      "回溯",
+      "贪心",
+      "链表",
+      "哈希",
+      "排序",
+      "时间复杂度",
+      "空间复杂度",
+    ],
+  },
+  {
+    triggers: ["前端", "frontend", "react", "vue", "css"],
+    allowedTopics: ["前端工程", "界面组件", "浏览器原理", "样式布局"],
+    terms: [
+      "react",
+      "vue",
+      "nextjs",
+      "vite",
+      "dom",
+      "css",
+      "tailwind",
+      "html",
+      "javascript",
+      "jsx",
+      "tsx",
+      "webpack",
+      "browser",
+      "渲染",
+      "组件",
+      "前端",
+    ],
+  },
+  {
+    triggers: ["后端", "backend", "微服务", "架构", "分布式"],
+    allowedTopics: ["服务端开发", "分布式系统", "容器部署", "接口协议"],
+    terms: [
+      "api",
+      "http",
+      "grpc",
+      "rest",
+      "graphql",
+      "docker",
+      "kubernetes",
+      "k8s",
+      "microservice",
+      "微服务",
+      "kafka",
+      "rabbitmq",
+      "nginx",
+      "并发",
+      "缓存",
+      "高可用",
+    ],
+  },
+  {
+    triggers: ["机器学习", "深度学习", "大模型", "llm", "人工智能", "machine learning"],
+    allowedTopics: ["模型架构", "训练微调", "推理部署", "检索增强"],
+    terms: [
+      "llm",
+      "transformer",
+      "pytorch",
+      "tensorflow",
+      "rag",
+      "embedding",
+      "attention",
+      "finetune",
+      "微调",
+      "推理",
+      "向量",
+      "大模型",
+      "神经网络",
+      "机器学习",
+      "深度学习",
+    ],
+  },
+  {
+    triggers: ["英语", "雅思", "托福", "ielts", "toefl", "英文"],
+    allowedTopics: ["听力训练", "阅读理解", "写作表达", "词汇语法"],
+    terms: [
+      "ielts",
+      "toefl",
+      "雅思",
+      "托福",
+      "vocabulary",
+      "grammar",
+      "listening",
+      "reading",
+      "speaking",
+      "writing",
+      "听力",
+      "阅读",
+      "口语",
+      "写作",
+      "单词",
+      "语法",
+    ],
+  },
+  {
+    triggers: ["论文", "paper", "文献", "科研", "arxiv"],
+    allowedTopics: ["学术文献", "实验方法", "引用综述"],
+    terms: [
+      "arxiv",
+      "ieee",
+      "acm",
+      "springer",
+      "nature",
+      "science",
+      "citation",
+      "abstract",
+      "methodology",
+      "benchmark",
+      "ablation",
+      "综述",
+      "文献",
+      "实验",
+      "引用",
+    ],
+  },
+  {
+    triggers: ["财报", "财务", "估值", "finance", "earnings"],
+    allowedTopics: ["财务报表", "公司估值", "现金流分析"],
+    terms: [
+      "revenue",
+      "ebitda",
+      "earnings",
+      "balance",
+      "cashflow",
+      "dcf",
+      "10-k",
+      "营收",
+      "净利润",
+      "毛利率",
+      "现金流",
+      "资产负债表",
+      "利润表",
+      "估值",
+    ],
+  },
+];
+
+const EXCLUDE_PREFIX_RE = /^(?:不要看?|别看|排除|屏蔽|过滤掉?|no\s+|avoid\s+|exclude\s+)/i;
+
+export function parseExcludeTerms(exclude?: string): string[] {
+  if (!exclude) return [];
+  const rawParts = exclude
+    .split(/[,，、;；\n\r]+/)
+    .map((part) => part.trim().replace(EXCLUDE_PREFIX_RE, "").trim())
+    .filter((part) => part.length > 0);
+  const out = new Set<string>();
+  for (const part of rawParts) {
+    out.add(part.normalize("NFKC").toLowerCase());
+    for (const sub of part.split(/\s+/)) {
+      const cleaned = sub.trim().replace(EXCLUDE_PREFIX_RE, "").trim();
+      if (cleaned.length > 0) out.add(cleaned.normalize("NFKC").toLowerCase());
+    }
+  }
+  return [...out];
+}
+
+export function buildLocalIntentProfile(goal: string, exclude?: string): IntentProfile {
+  const goalLower = goal.normalize("NFKC").toLowerCase();
+  const positives = new Set<string>();
+  for (const token of tokenizeIntentText(goal)) {
+    positives.add(token);
+  }
+  const allowedTopics = new Set<string>();
+  for (const cluster of LOCAL_TOPIC_CLUSTERS) {
+    if (cluster.triggers.some((trigger) => goalLower.includes(trigger))) {
+      for (const term of cluster.terms) positives.add(term.toLowerCase());
+      for (const topic of cluster.allowedTopics) allowedTopics.add(topic);
+    }
+  }
+  const blockedTopics = parseExcludeTerms(exclude);
+  return {
+    positiveTerms: [...positives].slice(0, 36),
+    negativeTerms: blockedTopics.slice(0, 24),
+    allowedTopics: [...allowedTopics].slice(0, 12),
+    blockedTopics: blockedTopics.slice(0, 24),
+    expandedBy: "l1_only",
+  };
 }
 
 const STOPWORDS = new Set([
@@ -246,13 +481,34 @@ function cosine(left: Map<string, number>, right: Map<string, number>): number {
   return dot / (Math.sqrt(leftNorm) * Math.sqrt(rightNorm));
 }
 
-export function scoreIntent(goal: string, page: IntentPageInput): L1Score {
-  const pageText = [
+function buildPageSearchText(page: IntentPageInput): string {
+  return [
     safeDecode(page.pathname),
     page.title,
     page.metaDescription,
     capExcerpt(page.firstScreenText),
   ].join("\n");
+}
+
+function countPhraseHits(textLower: string, pageTokens: ReadonlySet<string>, terms: readonly string[]): number {
+  let hits = 0;
+  for (const raw of terms) {
+    const term = raw.normalize("NFKC").toLowerCase().trim();
+    if (!term) continue;
+    if (textLower.includes(term)) {
+      hits += 1;
+      continue;
+    }
+    const subTokens = tokenizeIntentText(term);
+    if (subTokens.length > 0 && subTokens.every((tok) => pageTokens.has(tok))) {
+      hits += 1;
+    }
+  }
+  return hits;
+}
+
+export function scoreIntent(goal: string, page: IntentPageInput): L1Score {
+  const pageText = buildPageSearchText(page);
   const goalTokens = tokenizeIntentText(goal);
   const pageTokens = tokenizeIntentText(pageText);
   const goalSet = new Set(goalTokens);
@@ -278,8 +534,11 @@ export function verdictFromScore(score: L1Score): IntentVerdictKind {
   return "uncertain";
 }
 
-function verdict(kind: IntentVerdictKind, needsHigherTier: boolean): IntentVerdict {
-  const engine: IntentEngine = "l1";
+function verdict(
+  kind: IntentVerdictKind,
+  needsHigherTier: boolean,
+  engine: IntentEngine = "l1",
+): IntentVerdict {
   return { kind, engine, needsHigherTier };
 }
 
@@ -287,9 +546,48 @@ export function classifyL1(input: L1ClassifyInput): IntentVerdict {
   if (hostAllowed(input.page.hostname, input.allowlist ?? [])) {
     return verdict("on_task", false);
   }
+  const pageText = buildPageSearchText(input.page);
+  const pageLower = pageText.normalize("NFKC").toLowerCase();
+  const pageTokenSet = new Set(tokenizeIntentText(pageText));
+  const goalTokenSet = new Set(tokenizeIntentText(input.goal));
+  const profile = input.profile ?? buildLocalIntentProfile(input.goal, input.exclude);
+  const negativeList = Array.from(
+    new Set([
+      ...profile.negativeTerms,
+      ...profile.blockedTopics,
+      ...parseExcludeTerms(input.exclude),
+    ]),
+  );
   const score = scoreIntent(input.goal, input.page);
-  const kind = verdictFromScore(score);
-  return verdict(kind, kind === "uncertain");
+  let kind = verdictFromScore(score);
+
+  if (negativeList.length > 0) {
+    const negativeHits = countPhraseHits(pageLower, pageTokenSet, negativeList);
+    if (negativeHits > 0) {
+      return verdict("drift", false);
+    }
+  }
+
+  if (kind !== "on_task") {
+    const expandedPositive = profile.positiveTerms.filter((term) => {
+      const normalized = term.normalize("NFKC").toLowerCase().trim();
+      return normalized.length > 0 && !goalTokenSet.has(normalized);
+    });
+    const expandedHits = countPhraseHits(pageLower, pageTokenSet, expandedPositive);
+    if (expandedHits >= 2 || (expandedHits >= 1 && score.shared >= 1)) {
+      kind = "on_task";
+    } else if (expandedHits === 1 && kind === "drift") {
+      kind = "uncertain";
+    }
+  }
+
+  const engine: IntentEngine =
+    profile.expandedBy === "ollama"
+      ? "on_device"
+      : profile.expandedBy === "byok"
+        ? "byok"
+        : "l1";
+  return verdict(kind, kind === "uncertain", engine);
 }
 
 export function emptyIntentQuota(date: string): IntentQuota {
@@ -319,6 +617,9 @@ export function startIntentSession(input: {
   readonly today: string;
   readonly quota: IntentQuota;
   readonly id: string;
+  readonly exclude?: string;
+  readonly mode?: IntentEnforcementMode;
+  readonly profile?: IntentProfile;
 }): IntentSessionPlan {
   const quota =
     input.quota.date === input.today
@@ -328,14 +629,20 @@ export function startIntentSession(input: {
     return { ok: false, reason: "daily_limit", quota };
   }
   const endsAtMs = isProIntent(input.tier) ? null : input.nowMs + FREE_INTENT_SESSION_MS;
+  const exclude = input.exclude?.trim();
+  const mode: IntentEnforcementMode = input.mode ?? "gentle";
+  const profile = input.profile ?? buildLocalIntentProfile(input.goal, exclude);
   return {
     ok: true,
     session: {
       id: input.id,
       goal: input.goal,
+      ...(exclude ? { exclude } : {}),
+      mode,
       startedAtMs: input.nowMs,
       endsAtMs,
       engine: "l1",
+      profile,
     },
     quota: { date: input.today, used: quota.used + 1 },
   };
@@ -343,11 +650,17 @@ export function startIntentSession(input: {
 
 export function normalizeIntentSession(session: IntentSession | null): IntentSession | null {
   if (!session) return null;
-  if (
+  const endsAtMs =
     session.endsAtMs !== null &&
     session.endsAtMs - session.startedAtMs >= LEGACY_UNLIMITED_INTENT_MS
-  ) {
-    return { ...session, endsAtMs: null };
+      ? null
+      : session.endsAtMs;
+  if (endsAtMs !== session.endsAtMs || session.mode === undefined) {
+    return {
+      ...session,
+      endsAtMs,
+      mode: session.mode ?? "gentle",
+    };
   }
   return session;
 }

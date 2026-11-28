@@ -260,4 +260,70 @@ describe("focus lock enforcement against bypass commands", () => {
     expect(pauseDuringRelease.error).toBe("");
     expect(pauseDuringRelease.state.pauses).toHaveLength(1);
   });
+
+  it("redirects strict intent drift to guard and blocks ending strict intent while locked", async () => {
+    const started = await handleCommand(
+      lockedPersisted(),
+      { type: "start-intent", goal: "数据库", exclude: "八卦", mode: "strict" },
+      ctx(NOW),
+    );
+    expect(started.error).toBe("");
+    expect(started.state.intentSession?.mode).toBe("strict");
+
+    const onTask = await handleCommand(
+      started.state,
+      {
+        type: "intent-check",
+        url: "https://zhuanlan.zhihu.com/p/1",
+        title: "MySQL B+树索引与 InnoDB 事务隔离",
+        metaDescription: "",
+        firstScreenText: "索引与事务调优",
+      },
+      ctx(NOW),
+    );
+    expect(onTask.redirectUrl).toBe("");
+    expect(onTask.banner).toBeNull();
+
+    const drifted = await handleCommand(
+      started.state,
+      {
+        type: "intent-check",
+        url: "https://www.weibo.com/hot",
+        title: "娱乐圈明星热搜八卦",
+        metaDescription: "",
+        firstScreenText: "吃瓜热榜",
+      },
+      ctx(NOW),
+    );
+    expect(drifted.banner).toBeNull();
+    expect(drifted.redirectUrl).toContain("guard.html?reason=intent_drift");
+    expect(drifted.redirectUrl).toContain("from=www.weibo.com");
+
+    const blockedEnd = await handleCommand(
+      started.state,
+      { type: "intent-action", action: "end", host: "www.weibo.com" },
+      ctx(NOW),
+    );
+    expect(blockedEnd.error).toContain("临时解锁");
+    expect(blockedEnd.state.intentSession).not.toBeNull();
+
+    const gentleState = await handleCommand(
+      createPersisted(NOW, "UTC"),
+      { type: "start-intent", goal: "数据库", mode: "gentle" },
+      ctx(NOW),
+    );
+    const gentleDrift = await handleCommand(
+      gentleState.state,
+      {
+        type: "intent-check",
+        url: "https://www.weibo.com/hot",
+        title: "娱乐圈热搜",
+        metaDescription: "",
+        firstScreenText: "八卦",
+      },
+      ctx(NOW),
+    );
+    expect(gentleDrift.redirectUrl).toBe("");
+    expect(gentleDrift.banner).not.toBeNull();
+  });
 });

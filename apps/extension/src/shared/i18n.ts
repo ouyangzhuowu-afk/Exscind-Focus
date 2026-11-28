@@ -149,6 +149,16 @@ export interface ExtensionCopy {
     readonly intentOngoingHint: string;
     readonly intentEnd: string;
     readonly intentStartAria: string;
+    readonly intentModeAria: string;
+    readonly intentModeGentle: string;
+    readonly intentModeStrict: string;
+    readonly intentExcludeToggle: string;
+    readonly intentExcludePlaceholder: string;
+    readonly intentAllSitesBtn: string;
+    readonly intentStrictBadge: string;
+    readonly intentExcludeSummary: (terms: string) => string;
+    readonly intentLockedEndHint: string;
+    readonly intentAiReadyHint: string;
     readonly footerFeedbackAria: string;
     readonly footerLedgerAria: string;
     readonly footerSettingsAria: string;
@@ -170,6 +180,15 @@ export interface ExtensionCopy {
     readonly essayAria: string;
     readonly holdHint: string;
     readonly targetSiteLabel: (site: string) => string;
+    readonly driftBadge: string;
+    readonly driftGoalLabel: (goal: string) => string;
+    readonly driftTitle: string;
+    readonly driftBody: string;
+    readonly driftCloseBtn: string;
+    readonly driftAllowHostBtn: string;
+    readonly driftEndBtn: string;
+    readonly driftLockedHint: string;
+    readonly driftRequestUnlockBtn: string;
   };
   readonly onboarding: {
     readonly documentTitle: string;
@@ -465,6 +484,16 @@ const zhExtensionCopy: ExtensionCopy = {
     intentOngoingHint: "护航中 · 随时可结束",
     intentEnd: "结束任务",
     intentStartAria: "开始防走神护航",
+    intentModeAria: "跑偏拦截方式",
+    intentModeGentle: "温和提醒",
+    intentModeStrict: "强拦截",
+    intentExcludeToggle: "+ 排除词",
+    intentExcludePlaceholder: "不想看到的内容（如：培训广告、八卦）",
+    intentAllSitesBtn: "开启全网站检测（覆盖切标签页跑偏）",
+    intentStrictBadge: "强拦截",
+    intentExcludeSummary: (terms) => `排除：${terms}`,
+    intentLockedEndHint: "专注锁生效中，请先完成临时解锁后再结束强拦截",
+    intentAiReadyHint: "已接 AI · 启动时自动扩写同义词",
     footerFeedbackAria: "快速反馈",
     footerLedgerAria: "我的专注记录",
     footerSettingsAria: "设置",
@@ -487,6 +516,15 @@ const zhExtensionCopy: ExtensionCopy = {
     essayAria: "解锁原因",
     holdHint: "长按 0.8 秒确认",
     targetSiteLabel: (site) => `目标站点：${site}`,
+    driftBadge: "偏离任务强拦截",
+    driftGoalLabel: (goal) => `当前目标：《${goal}》`,
+    driftTitle: "这一页和刚才定下的任务不相关",
+    driftBody: "强拦截已把当前网页切换到冷静页，避免不知不觉刷偏。",
+    driftCloseBtn: "关闭此页，回到刚才的目标",
+    driftAllowHostBtn: "放行本域 15 分钟",
+    driftEndBtn: "结束本次任务",
+    driftLockedHint: "专注锁与强拦截同时生效中，不能直接关闭任务或放行整站。",
+    driftRequestUnlockBtn: "真有急事 · 申请临时解锁",
   },
   onboarding: {
     documentTitle: "Exscind 剔刃 — 3 步快速设置",
@@ -651,7 +689,7 @@ const zhExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} 小时`,
     scheduleDurationOvernight: (span) => `跨夜 ${span}`,
     intentTitle: "任务防走神提醒",
-    intentDesc: "点右上角图标写下本次正事即可开启护航；免费的内置本机识别已自动工作，下方 AI 接口按需填写即可。",
+    intentDesc: "点右上角图标写下任务目标即可护航，可选填排除词并开启「强拦截」；内置本机同义词扩展，无需联网。",
     intentL1Title: "内置基础识别（免费 · 默认已开）",
     intentL1Desc: "完全不联网，在本机对照任务目标与网页标题判断有没有跑偏。",
     intentL1Badge: "运行中",
@@ -975,6 +1013,16 @@ const enExtensionCopy: ExtensionCopy = {
     intentOngoingHint: "Watching · stop anytime",
     intentEnd: "Finish Goal",
     intentStartAria: "Start focus check-in",
+    intentModeAria: "Off-topic handling mode",
+    intentModeGentle: "Gentle",
+    intentModeStrict: "Strict",
+    intentExcludeToggle: "+ Exclude",
+    intentExcludePlaceholder: "Skip topics (e.g. gossip, ads)",
+    intentAllSitesBtn: "Enable all-site protection for new tabs",
+    intentStrictBadge: "Strict Guard",
+    intentExcludeSummary: (terms) => `Skipping: ${terms}`,
+    intentLockedEndHint: "Unlock Focus Lock temporarily before ending Strict Guard",
+    intentAiReadyHint: "AI connected · auto-expands related terms on start",
     footerFeedbackAria: "Quick Feedback",
     footerLedgerAria: "Focus History",
     footerSettingsAria: "Settings",
@@ -998,6 +1046,15 @@ const enExtensionCopy: ExtensionCopy = {
     essayAria: "Unlock reflection",
     holdHint: "Hold 0.8s to confirm",
     targetSiteLabel: (site) => `Target: ${site}`,
+    driftBadge: "STRICT FOCUS GUARD",
+    driftGoalLabel: (goal) => `Goal: ${goal}`,
+    driftTitle: "This page drifted away from your goal",
+    driftBody: "Strict Focus Guard redirected this tab so you don't lose track.",
+    driftCloseBtn: "Close Tab & Return to Goal",
+    driftAllowHostBtn: "Allow this site for 15 min",
+    driftEndBtn: "Finish Goal",
+    driftLockedHint: "Focus Lock + Strict Guard is active. Unlock temporarily before ending your goal.",
+    driftRequestUnlockBtn: "Request Temporary Unlock",
   },
   onboarding: {
     documentTitle: "Exscind — 3-Step Quick Setup",
@@ -1168,7 +1225,7 @@ const enExtensionCopy: ExtensionCopy = {
     scheduleDurationHour: (hours) => `${hours} hr`,
     scheduleDurationOvernight: (span) => `Overnight ${span}`,
     intentTitle: "Focus Check-in",
-    intentDesc: "Write your task under Stay on Track in the toolbar popup to start. Built-in local matching is always active; custom AI below is optional.",
+    intentDesc: "Set your goal (plus optional exclude words or Strict Guard) in the toolbar popup. Local matching works offline.",
     intentL1Title: "Built-in Focus Check (Free · Active)",
     intentL1Desc: "Always on and offline. Compares your task against page titles inside your browser.",
     intentL1Badge: "Active",

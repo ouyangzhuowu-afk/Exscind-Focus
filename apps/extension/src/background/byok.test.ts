@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { BYOK_PAYLOAD_KEYS } from "@aegis/core";
-import { BYOK_TIMEOUT_MS, askByok, byokChatBody, payloadFromChatBody, testByokConnection } from "./byok";
+import {
+  BYOK_TIMEOUT_MS,
+  EXPAND_TIMEOUT_MS,
+  askByok,
+  byokChatBody,
+  expandGoalChatBody,
+  expandIntentGoal,
+  payloadFromChatBody,
+  testByokConnection,
+} from "./byok";
 import { buildByokPayload } from "@aegis/core";
 import { handleCommand } from "./commands";
 import { createPersisted } from "../shared/model";
@@ -116,5 +125,55 @@ describe("BYOK redaction", () => {
     expect(calls).toBe(1);
     expect(outcome.error).toBe("");
     expect(outcome.banner).toBeNull();
+  });
+
+  it("expands intent goal safely and falls back to null on invalid JSON or timeout", async () => {
+    const body = expandGoalChatBody({ goal: "数据库", exclude: "培训广告" }, "gpt-4o-mini");
+    expect(body).toContain("数据库");
+    expect(body).toContain("培训广告");
+    expect(body).not.toContain("cookie");
+    expect(body).not.toContain("html");
+    expect(EXPAND_TIMEOUT_MS).toBe(5_000);
+
+    const okProfile = await expandIntentGoal({
+      provider: "openai",
+      endpoint: "https://example.test/v1/chat/completions",
+      apiKey: "sk-test",
+      goal: "数据库",
+      exclude: "培训广告",
+      fetchImpl: async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content:
+                    '```json\n{"positiveTerms":["MySQL","InnoDB","B+树"],"negativeTerms":["八卦"],"allowedTopics":["索引优化"],"blockedTopics":[]}\n```',
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        ),
+    });
+    expect(okProfile).toEqual({
+      positiveTerms: ["mysql", "innodb", "b+树"],
+      negativeTerms: ["八卦", "培训广告"],
+      allowedTopics: ["索引优化"],
+      blockedTopics: ["培训广告"],
+      expandedBy: "byok",
+    });
+
+    const malformed = await expandIntentGoal({
+      provider: "deepseek",
+      endpoint: "https://example.test/v1/chat/completions",
+      apiKey: "sk-test",
+      goal: "数据库",
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "not json" } }] }), {
+          status: 200,
+        }),
+    });
+    expect(malformed).toBeNull();
   });
 });
