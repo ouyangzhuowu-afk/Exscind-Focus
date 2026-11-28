@@ -252,7 +252,7 @@ export const enUS = {
       {
         question: "How do I install on Edge vs Chrome?",
         answer:
-          "Microsoft Edge Add-ons is live for one-click install and automatic updates. Chrome Web Store submission is in progress — download the v1.6.0 zip, unzip it into a permanent folder, turn on Developer mode on chrome://extensions, load unpacked, and optionally enable Incognito access.",
+          "Microsoft Edge Add-ons is live for one-click install and automatic updates. Chrome Web Store submission is in progress — download the v1.6.1 zip, unzip it into a permanent folder, turn on Developer mode on chrome://extensions, load unpacked, and optionally enable Incognito access.",
       },
       {
         question: "What gets hidden on YouTube, X, and other sites — will anything break normal viewing?",

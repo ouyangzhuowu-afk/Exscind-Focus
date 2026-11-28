@@ -1222,7 +1222,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
   const extVersion =
     typeof chrome !== "undefined" && chrome.runtime?.getManifest
       ? chrome.runtime.getManifest().version
-      : "1.6.0";
+      : "1.6.1";
 
   const previewPayload = {
     kind,

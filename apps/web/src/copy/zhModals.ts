@@ -82,7 +82,7 @@ export const zhModals: ModalsCopy = {
     copyEdge: "复制 Edge 的扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
-    download: "下载安装包（v1.6.0 .zip）",
+    download: "下载安装包（v1.6.1 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "校验码",
