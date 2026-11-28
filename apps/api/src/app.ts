@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./context";
-import { DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN } from "./env";
+import type { CreemProductMap } from "./domain/creem";
+import { DEFAULT_CREEM_API_BASE_URL, DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN } from "./env";
 import { json, LICENSE_JSON_HEADERS } from "./http";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerLicenseRoutes } from "./routes/license";
@@ -12,7 +13,13 @@ import type { Storage } from "./storage/types";
 export interface CreateAppOptions {
   storage: Storage;
   now?: () => number;
-  webhookSecret?: string;
+  environment?: string;
+  creemWebhookSecret?: string;
+  creemApiKey?: string;
+  creemApiBaseUrl?: string;
+  creemAllowTestEvents?: boolean;
+  creemProducts?: CreemProductMap;
+  creemFetch?: typeof fetch;
   feedbackWebhookUrl?: string;
   mianbaoduoDeveloperKey?: string;
   mianbaoduoMinAmountYuan?: number;
@@ -32,7 +39,13 @@ function billingDormant(pathname: string): boolean {
 
 export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   const now = options.now ?? (() => Date.now());
-  const webhookSecret = options.webhookSecret ?? "";
+  const environment = options.environment ?? "development";
+  const creemWebhookSecret = options.creemWebhookSecret ?? "";
+  const creemApiKey = options.creemApiKey ?? "";
+  const creemApiBaseUrl = (options.creemApiBaseUrl ?? DEFAULT_CREEM_API_BASE_URL).replace(/\/+$/, "");
+  const creemAllowTestEvents = options.creemAllowTestEvents === true;
+  const creemProducts = options.creemProducts ?? {};
+  const creemFetch = options.creemFetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const feedbackWebhookUrl = options.feedbackWebhookUrl ?? "";
   const mianbaoduoDeveloperKey = options.mianbaoduoDeveloperKey ?? "";
   const mianbaoduoMinAmountYuan =
@@ -44,7 +57,13 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   app.use("*", async (c, next) => {
     c.set("storage", options.storage);
     c.set("now", now);
-    c.set("webhookSecret", webhookSecret);
+    c.set("environment", environment);
+    c.set("creemWebhookSecret", creemWebhookSecret);
+    c.set("creemApiKey", creemApiKey);
+    c.set("creemApiBaseUrl", creemApiBaseUrl);
+    c.set("creemAllowTestEvents", creemAllowTestEvents);
+    c.set("creemProducts", creemProducts);
+    c.set("creemFetch", creemFetch);
     c.set("feedbackWebhookUrl", feedbackWebhookUrl);
     c.set("mianbaoduoDeveloperKey", mianbaoduoDeveloperKey);
     c.set("mianbaoduoMinAmountYuan", mianbaoduoMinAmountYuan);

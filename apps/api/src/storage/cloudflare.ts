@@ -1,4 +1,4 @@
-import type { RulesManifest } from "@aegis/core";
+import type { LicensePlanCode, RulesManifest } from "@aegis/core";
 import type { Env } from "../env";
 import {
   CIRCUIT_UNIQUE_LIMIT,
@@ -13,14 +13,16 @@ import {
 } from "../domain/time";
 import { newDeviceId, newFeedbackId } from "../domain/ids";
 import { cloneManifest, seedManifest } from "../domain/manifest";
-import { decideCnUpgrade, decideGlobalUpgrade } from "../domain/upgrade";
+import { decideCnUpgrade } from "../domain/upgrade";
 import type {
   ActivateDeviceResult,
   CircuitRecord,
   CnUpgradeResult,
-  GlobalUpgradeResult,
+  CreemOrderRecord,
   LicenseOffer,
   LicenseRecord,
+  LicenseSource,
+  LicenseStatusResult,
   MaskedDeviceRecord,
   PauseRecord,
   RecordTempPauseResult,
@@ -39,6 +41,22 @@ interface LicenseRow {
   region: LicenseRecord["region"];
   offer: LicenseOffer;
   activated_at_ms: number | null;
+  plan_code: LicensePlanCode;
+  expires_at_ms: number | null;
+  revoked_at_ms: number | null;
+  source: LicenseSource;
+}
+
+interface CreemOrderSqlRow {
+  order_id: string;
+  checkout_id: string;
+  subscription_id: string | null;
+  product_id: string;
+  plan_code: LicensePlanCode;
+  license_key: string;
+  status: CreemOrderRecord["status"];
+  created_at_ms: number;
+  updated_at_ms: number;
 }
 
 interface TopUpRow {
@@ -78,6 +96,24 @@ function licenseFromRow(row: LicenseRow): LicenseRecord {
     region: row.region,
     offer: row.offer,
     activatedAtMs: row.activated_at_ms,
+    planCode: row.plan_code ?? "pro_lifetime_early",
+    expiresAtMs: row.expires_at_ms ?? null,
+    revokedAtMs: row.revoked_at_ms ?? null,
+    source: row.source ?? "manual",
+  };
+}
+
+function creemOrderFromRow(row: CreemOrderSqlRow): CreemOrderRecord {
+  return {
+    orderId: row.order_id,
+    checkoutId: row.checkout_id,
+    subscriptionId: row.subscription_id,
+    productId: row.product_id,
+    planCode: row.plan_code,
+    licenseKey: row.license_key,
+    status: row.status,
+    createdAtMs: row.created_at_ms,
+    updatedAtMs: row.updated_at_ms,
   };
 }
 
@@ -99,7 +135,7 @@ function isManifest(value: unknown): value is RulesManifest {
 
 /**
  * KV holds the rules manifest. D1 holds licenses, devices, top-up codes,
- * pause buckets, and circuit breakers. Hashes never leave this adapter.
+ * pause buckets, circuit breakers, and Creem/Mianbaoduo order records.
  */
 export function createCloudflareStorage(env: Env): Storage {
   const db = env.DB;
@@ -210,26 +246,24 @@ export function createCloudflareStorage(env: Env): Storage {
     },
 
     async getLicense(licenseKey) {
-      const row = await db
-        .prepare(
-          `SELECT license_key, tier, region, offer, activated_at_ms
-           FROM licenses WHERE license_key = ?`,
-        )
-        .bind(licenseKey)
-        .first<LicenseRow>();
-      return row ? licenseFromRow(row) : null;
+      return thisLicense(db, licenseKey);
     },
 
     async putLicense(record) {
       await db
         .prepare(
-          `INSERT INTO licenses (license_key, tier, region, offer, activated_at_ms)
-           VALUES (?, ?, ?, ?, ?)
+          `INSERT INTO licenses
+             (license_key, tier, region, offer, activated_at_ms, plan_code, expires_at_ms, revoked_at_ms, source)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(license_key) DO UPDATE SET
              tier = excluded.tier,
              region = excluded.region,
              offer = excluded.offer,
-             activated_at_ms = excluded.activated_at_ms`,
+             activated_at_ms = excluded.activated_at_ms,
+             plan_code = excluded.plan_code,
+             expires_at_ms = excluded.expires_at_ms,
+             revoked_at_ms = excluded.revoked_at_ms,
+             source = excluded.source`,
         )
         .bind(
           record.licenseKey,
@@ -237,19 +271,16 @@ export function createCloudflareStorage(env: Env): Storage {
           record.region,
           record.offer,
           record.activatedAtMs,
+          record.planCode ?? "pro_lifetime_early",
+          record.expiresAtMs ?? null,
+          record.revokedAtMs ?? null,
+          record.source ?? "manual",
         )
         .run();
     },
 
     async getTopUp(code) {
-      const row = await db
-        .prepare(
-          `SELECT code, region, redeemed, redeemed_by_license_key, redeemed_at_ms
-           FROM top_up_codes WHERE code = ?`,
-        )
-        .bind(code)
-        .first<TopUpRow>();
-      return row ? topUpFromRow(row) : null;
+      return thisTopUp(db, code);
     },
 
     async putTopUp(record) {
@@ -275,13 +306,19 @@ export function createCloudflareStorage(env: Env): Storage {
     async activateDevice(input) {
       const license = await db
         .prepare(
-          `SELECT license_key, tier, region, offer, activated_at_ms
+          `SELECT license_key, tier, region, offer, activated_at_ms, plan_code, expires_at_ms, revoked_at_ms, source
            FROM licenses WHERE license_key = ?`,
         )
         .bind(input.licenseKey)
         .first<LicenseRow>();
       if (!license || license.tier === "free") {
         return { ok: false, errorCode: "INVALID_LICENSE" };
+      }
+      if (license.revoked_at_ms !== null) {
+        return { ok: false, errorCode: "LICENSE_REVOKED" };
+      }
+      if (license.expires_at_ms !== null && input.nowMs >= license.expires_at_ms) {
+        return { ok: false, errorCode: "LICENSE_EXPIRED" };
       }
       const hash = input.anonymousDeviceHash.toLowerCase();
       const date = utcDate(input.nowMs);
@@ -411,10 +448,39 @@ export function createCloudflareStorage(env: Env): Storage {
       };
     },
 
+    async getLicenseStatus(input): Promise<LicenseStatusResult> {
+      const license = await thisLicense(db, input.licenseKey);
+      if (!license || license.tier === "free") {
+        return { ok: false, errorCode: "INVALID_LICENSE" };
+      }
+      if (license.region !== input.region) {
+        return { ok: false, errorCode: "REGION_MISMATCH" };
+      }
+      const hash = input.anonymousDeviceHash.toLowerCase();
+      const activeDevice = await db
+        .prepare(
+          `SELECT device_id FROM devices
+           WHERE license_key = ? AND anonymous_device_hash = ? AND active = 1`,
+        )
+        .bind(input.licenseKey, hash)
+        .first<{ device_id: string }>();
+      const revoked = (license.revokedAtMs ?? null) !== null;
+      const expiresAtMs = license.expiresAtMs ?? null;
+      const valid = !revoked && (expiresAtMs === null || input.nowMs < expiresAtMs);
+      return {
+        ok: true,
+        valid,
+        tier: license.tier,
+        region: license.region,
+        planCode: license.planCode ?? "pro_lifetime_early",
+        expiresAtMs,
+        revoked,
+        deviceActive: activeDevice !== null,
+      };
+    },
+
     async unbindDevice(input) {
       const since = input.nowMs - UNBIND_WINDOW_MS;
-      // The trigger devices_record_unbind inserts the quota row in this same
-      // statement, so the next writer sees it before its own conditional update.
       const updated = await db
         .prepare(
           `UPDATE devices SET active = 0, unbound_at_ms = ?
@@ -430,8 +496,6 @@ export function createCloudflareStorage(env: Env): Storage {
           UNBIND_LIMIT,
         )
         .run();
-      // The quota trigger writes the event in this same statement. SQLite's
-      // changes() counts the device row; a positive count means this unbind won.
       if ((updated.meta.changes ?? 0) > 0) {
         const after = await db
           .prepare(
@@ -498,37 +562,6 @@ export function createCloudflareStorage(env: Env): Storage {
       return { ok: false, errorCode: "TOP_UP_ALREADY_REDEEMED" };
     },
 
-    async upgradeGlobalLicense(licenseKey) {
-      const current = await thisLicense(db, licenseKey);
-      const decision = decideGlobalUpgrade(current);
-      if (!decision.ok) return { ok: false, errorCode: decision.errorCode };
-      if (decision.kind === "idempotent") {
-        return { ok: true, tier: "pro_ai", idempotent: true };
-      }
-      const updated = await db
-        .prepare(
-          `UPDATE licenses SET tier = 'pro_ai'
-           WHERE license_key = ? AND region = 'global' AND tier = 'pro'
-             AND activated_at_ms IS NOT NULL`,
-        )
-        .bind(licenseKey)
-        .run();
-      if ((updated.meta.changes ?? 0) === 1) {
-        const upgraded: GlobalUpgradeResult = {
-          ok: true,
-          tier: "pro_ai",
-          idempotent: false,
-        };
-        return upgraded;
-      }
-      const again = decideGlobalUpgrade(await thisLicense(db, licenseKey));
-      if (!again.ok) return again;
-      if (again.kind === "idempotent") {
-        return { ok: true, tier: "pro_ai", idempotent: true };
-      }
-      return { ok: false, errorCode: "LICENSE_NOT_ACTIVATED" };
-    },
-
     async recordUserFeedback(input): Promise<RecordUserFeedbackResult> {
       const since = input.nowMs - 3_600_000;
       const counted = await db
@@ -573,7 +606,7 @@ export function createCloudflareStorage(env: Env): Storage {
         const candidate = await db
           .prepare(
             `SELECT license_key FROM licenses
-             WHERE region = 'cn' AND tier = 'pro' AND activated_at_ms IS NULL
+             WHERE region = 'cn' AND tier = 'pro' AND activated_at_ms IS NULL AND revoked_at_ms IS NULL
                AND NOT EXISTS (
                  SELECT 1 FROM mianbaoduo_orders
                  WHERE mianbaoduo_orders.license_key = licenses.license_key
@@ -611,6 +644,208 @@ export function createCloudflareStorage(env: Env): Storage {
         }
       }
       return { ok: false, errorCode: "OUT_OF_STOCK" };
+    },
+
+    async claimCreemWebhookEvent(input): Promise<boolean> {
+      const inserted = await db
+        .prepare(
+          `INSERT OR IGNORE INTO creem_webhook_events (event_id, event_type, processed_at_ms)
+           VALUES (?, ?, ?)`,
+        )
+        .bind(input.eventId, input.eventType, input.nowMs)
+        .run();
+      return (inserted.meta.changes ?? 0) === 1;
+    },
+
+    async upsertCreemCheckout(input): Promise<{ keysSynced: number }> {
+      let keysSynced = 0;
+      for (let idx = 0; idx < input.licenseKeys.length; idx += 1) {
+        const licenseKey = input.licenseKeys[idx];
+        if (!licenseKey) continue;
+        const orderRowId = idx === 0 ? input.orderId : `${input.orderId}:${idx}`;
+        await db.batch([
+          db
+            .prepare(
+              `INSERT INTO licenses
+                 (license_key, tier, region, offer, activated_at_ms, plan_code, expires_at_ms, revoked_at_ms, source)
+               VALUES (?1, 'pro', 'global', ?2, NULL, ?3, ?4, NULL, 'creem')
+               ON CONFLICT(license_key) DO UPDATE SET
+                 tier = CASE
+                   WHEN licenses.revoked_at_ms IS NOT NULL THEN licenses.tier
+                   WHEN licenses.tier = 'free' THEN 'pro'
+                   ELSE licenses.tier
+                 END,
+                 offer = CASE
+                   WHEN licenses.revoked_at_ms IS NOT NULL THEN licenses.offer
+                   ELSE excluded.offer
+                 END,
+                 plan_code = CASE
+                   WHEN licenses.revoked_at_ms IS NOT NULL THEN licenses.plan_code
+                   ELSE excluded.plan_code
+                 END,
+                 expires_at_ms = CASE
+                   WHEN licenses.revoked_at_ms IS NOT NULL THEN licenses.expires_at_ms
+                   WHEN excluded.expires_at_ms IS NULL THEN NULL
+                   WHEN licenses.expires_at_ms IS NULL THEN excluded.expires_at_ms
+                   WHEN excluded.expires_at_ms > licenses.expires_at_ms THEN excluded.expires_at_ms
+                   ELSE licenses.expires_at_ms
+                 END,
+                 source = CASE
+                   WHEN licenses.revoked_at_ms IS NOT NULL THEN licenses.source
+                   ELSE 'creem'
+                 END`,
+            )
+            .bind(licenseKey, input.offer, input.planCode, input.expiresAtMs),
+          db
+            .prepare(
+              `INSERT INTO creem_orders
+                 (order_id, checkout_id, subscription_id, product_id, plan_code, license_key, status, created_at_ms, updated_at_ms)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'active', ?7, ?7)
+               ON CONFLICT(order_id) DO UPDATE SET
+                 subscription_id = COALESCE(excluded.subscription_id, creem_orders.subscription_id),
+                 updated_at_ms = excluded.updated_at_ms`,
+            )
+            .bind(
+              orderRowId,
+              input.checkoutId,
+              input.subscriptionId,
+              input.productId,
+              input.planCode,
+              licenseKey,
+              input.nowMs,
+            ),
+        ]);
+        keysSynced += 1;
+      }
+      return { keysSynced };
+    },
+
+    async updateCreemSubscription(input): Promise<{ updated: number }> {
+      const orders = await db
+        .prepare(
+          `SELECT DISTINCT license_key FROM creem_orders WHERE subscription_id = ?`,
+        )
+        .bind(input.subscriptionId)
+        .all<{ license_key: string }>();
+
+      let updated = 0;
+      for (const row of orders.results) {
+        if (input.action === "paid" && input.expiresAtMs !== null) {
+          const res = await db
+            .prepare(
+              `UPDATE licenses
+               SET expires_at_ms = CASE
+                 WHEN expires_at_ms IS NULL OR ?1 > expires_at_ms THEN ?1
+                 ELSE expires_at_ms
+               END
+               WHERE license_key = ?2 AND revoked_at_ms IS NULL`,
+            )
+            .bind(input.expiresAtMs, row.license_key)
+            .run();
+          updated += res.meta.changes ?? 0;
+        } else if (input.action === "canceled" && input.expiresAtMs !== null) {
+          const res = await db
+            .prepare(
+              `UPDATE licenses SET expires_at_ms = ?1
+               WHERE license_key = ?2 AND revoked_at_ms IS NULL`,
+            )
+            .bind(input.expiresAtMs, row.license_key)
+            .run();
+          updated += res.meta.changes ?? 0;
+        } else if (input.action === "expired") {
+          const res = await db
+            .prepare(
+              `UPDATE licenses
+               SET expires_at_ms = CASE
+                 WHEN expires_at_ms IS NULL OR expires_at_ms > ?1 THEN ?1
+                 ELSE expires_at_ms
+               END
+               WHERE license_key = ?2 AND revoked_at_ms IS NULL`,
+            )
+            .bind(input.nowMs, row.license_key)
+            .run();
+          updated += res.meta.changes ?? 0;
+        }
+      }
+
+      if (input.action === "paid") {
+        await db
+          .prepare(
+            `UPDATE creem_orders SET status = 'active', updated_at_ms = ?1
+             WHERE subscription_id = ?2 AND status != 'revoked'`,
+          )
+          .bind(input.nowMs, input.subscriptionId)
+          .run();
+      } else if (input.action === "expired") {
+        await db
+          .prepare(
+            `UPDATE creem_orders SET status = 'expired', updated_at_ms = ?1
+             WHERE subscription_id = ?2 AND status != 'revoked'`,
+          )
+          .bind(input.nowMs, input.subscriptionId)
+          .run();
+      }
+
+      return { updated };
+    },
+
+    async revokeCreemOrder(input): Promise<{ revoked: number }> {
+      const clauses: string[] = [];
+      const bindings: Array<string> = [];
+      if (input.orderId !== null) {
+        clauses.push("(order_id = ? OR order_id LIKE ?)");
+        bindings.push(input.orderId, `${input.orderId}:%`);
+      }
+      if (input.checkoutId !== null) {
+        clauses.push("checkout_id = ?");
+        bindings.push(input.checkoutId);
+      }
+      if (input.subscriptionId !== null) {
+        clauses.push("subscription_id = ?");
+        bindings.push(input.subscriptionId);
+      }
+      if (clauses.length === 0) return { revoked: 0 };
+
+      const matched = await db
+        .prepare(
+          `SELECT order_id, license_key FROM creem_orders WHERE ${clauses.join(" OR ")}`,
+        )
+        .bind(...bindings)
+        .all<{ order_id: string; license_key: string }>();
+      if (matched.results.length === 0) return { revoked: 0 };
+
+      const seenKeys = new Set<string>();
+      for (const row of matched.results) {
+        await db
+          .prepare(
+            `UPDATE creem_orders SET status = 'revoked', updated_at_ms = ?1 WHERE order_id = ?2`,
+          )
+          .bind(input.nowMs, row.order_id)
+          .run();
+        if (!seenKeys.has(row.license_key)) {
+          seenKeys.add(row.license_key);
+          await db
+            .prepare(
+              `UPDATE licenses
+               SET revoked_at_ms = COALESCE(revoked_at_ms, ?1)
+               WHERE license_key = ?2`,
+            )
+            .bind(input.nowMs, row.license_key)
+            .run();
+        }
+      }
+      return { revoked: seenKeys.size };
+    },
+
+    async findCreemOrdersByCheckout(checkoutId): Promise<readonly CreemOrderRecord[]> {
+      const listed = await db
+        .prepare(
+          `SELECT order_id, checkout_id, subscription_id, product_id, plan_code, license_key, status, created_at_ms, updated_at_ms
+           FROM creem_orders WHERE checkout_id = ?`,
+        )
+        .bind(checkoutId)
+        .all<CreemOrderSqlRow>();
+      return listed.results.map(creemOrderFromRow);
     },
   };
 }
@@ -689,7 +924,7 @@ async function claimFeedbackVote(
 async function thisLicense(db: D1Database, licenseKey: string): Promise<LicenseRecord | null> {
   const row = await db
     .prepare(
-      `SELECT license_key, tier, region, offer, activated_at_ms
+      `SELECT license_key, tier, region, offer, activated_at_ms, plan_code, expires_at_ms, revoked_at_ms, source
        FROM licenses WHERE license_key = ?`,
     )
     .bind(licenseKey)

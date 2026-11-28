@@ -44,13 +44,22 @@ function readInitialOrderId(): string {
   }
 }
 
+function readInitialCheckoutId(): string {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return (params.get("checkout_id") ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
 function shouldOpenRedeemFromLocation(): boolean {
   try {
     if (isRedeemPath(window.location.pathname)) return true;
     if (window.location.hash.trim().toLowerCase() === "#redeem") return true;
     const params = new URLSearchParams(window.location.search);
     if (params.get("redeem") === "1") return true;
-    return readInitialOrderId().length > 0;
+    return readInitialOrderId().length > 0 || readInitialCheckoutId().length > 0;
   } catch {
     return false;
   }
@@ -63,6 +72,7 @@ export function App() {
   );
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [initialOrderId] = useState<string>(readInitialOrderId);
+  const [initialCheckoutId] = useState<string>(readInitialCheckoutId);
   const [redeemOpen, setRedeemOpen] = useState(shouldOpenRedeemFromLocation);
   const [installOpen, setInstallOpen] = useState(false);
   const [installContextNote, setInstallContextNote] = useState<string | null>(null);
@@ -160,6 +170,8 @@ export function App() {
         open={redeemOpen}
         copy={copy}
         initialOrderId={initialOrderId}
+        initialCheckoutId={initialCheckoutId}
+        defaultChannel={initialCheckoutId.length > 0 ? "creem" : "mbd"}
         onClose={() => setRedeemOpen(false)}
       />
       {beta ? null : (

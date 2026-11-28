@@ -551,6 +551,29 @@ describe("public beta install guide", () => {
       expect(await within(dialog).findByTestId("redeemed-license-key")).toHaveTextContent(
         "EXSCIND-CN-ABCD-EFGH-JKLM",
       );
+
+      fetchMock.mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            ok: true,
+            licenseKey: "CREEM-GL-ABCD-EFGH",
+            region: "global",
+            idempotent: false,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+      await user.click(within(dialog).getByRole("tab", { name: "Global · Creem" }));
+      await user.type(within(dialog).getByLabelText("Creem Checkout ID"), "chk_test_12345");
+      await user.click(within(dialog).getByRole("button", { name: "Look Up Creem License Key" }));
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        "https://api.exscind.app/v1/redeem/creem",
+        expect.objectContaining({ method: "POST" }),
+      );
+      expect(await within(dialog).findByTestId("redeemed-license-key")).toHaveTextContent(
+        "CREEM-GL-ABCD-EFGH",
+      );
+      expect(dialog.textContent ?? "").not.toMatch(/[\u4e00-\u9fff]/);
     } finally {
       vi.restoreAllMocks();
       window.history.pushState({}, "", "/");

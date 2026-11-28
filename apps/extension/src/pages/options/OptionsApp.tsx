@@ -903,6 +903,23 @@ function PaidLicensePanel({
   const [region, setRegion] = useState<LicenseRegion>(snapshot.license.region);
   const [code, setCode] = useState("");
   const tierLabel = t.licenseTierName(snapshot.license.tier);
+  const paidActive = isProTier(snapshot.license.tier);
+  const expiresAtMs = snapshot.license.expiresAtMs ?? null;
+  const validityLabel =
+    expiresAtMs === null
+      ? t.licenseLifetimeValue
+      : t.licenseValidUntil(new Date(expiresAtMs).toISOString().slice(0, 10));
+
+  function handleCodeChange(next: string) {
+    setCode(next);
+    const upper = next.trim().toUpperCase();
+    if (upper.startsWith("EXSCIND-CN-") || upper.startsWith("AEGIS-CN-")) {
+      setRegion("cn");
+    } else if (upper.length >= 6 && !upper.startsWith("EXSCIND-CN") && !upper.startsWith("AEGIS-CN")) {
+      setRegion("global");
+    }
+  }
+
   return (
     <section>
       <h1>{t.licenseTitle}</h1>
@@ -915,6 +932,18 @@ function PaidLicensePanel({
           )}
         </p>
       ) : null}
+      {paidActive && snapshot.licenseLifecycle === "grace_period" ? (
+        <div className="row-line" style={{ marginBottom: 14 }}>
+          <span className="ochre">{t.licenseGraceBanner}</span>
+          <button
+            type="button"
+            className="btn-line"
+            onClick={() => void dispatch({ type: "refresh-license" })}
+          >
+            {t.licenseRefreshBtn}
+          </button>
+        </div>
+      ) : null}
       <div className="durations">
         <button type="button" className="chip" aria-pressed={region === "cn"} onClick={() => setRegion("cn")}>
           {t.licenseRegionCn}
@@ -925,16 +954,27 @@ function PaidLicensePanel({
       </div>
       <label className="block">
         {t.licenseCodeLabel}
-        <input className="field" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" />
+        <input className="field" value={code} onChange={(event) => handleCodeChange(event.target.value)} autoComplete="off" />
       </label>
-      <button
-        type="button"
-        className="btn-primary"
-        style={{ width: "auto", marginTop: 16, padding: "0 18px" }}
-        onClick={() => void dispatch({ type: "activate-license", code, region })}
-      >
-        {t.licenseActivateBtn}
-      </button>
+      <div className="intent-row" style={{ marginTop: 16 }}>
+        <button
+          type="button"
+          className="btn-primary"
+          style={{ width: "auto", padding: "0 18px" }}
+          onClick={() => void dispatch({ type: "activate-license", code, region })}
+        >
+          {t.licenseActivateBtn}
+        </button>
+        {paidActive && snapshot.license.licenseKey.length > 0 ? (
+          <button
+            type="button"
+            className="btn-line"
+            onClick={() => void dispatch({ type: "refresh-license" })}
+          >
+            {t.licenseRefreshBtn}
+          </button>
+        ) : null}
+      </div>
       <div className="metrics" style={{ marginTop: 20 }}>
         <div className="metric">
           <span>{t.licenseTierHeading}</span>
@@ -949,8 +989,16 @@ function PaidLicensePanel({
           <strong className="mono">{snapshot.license.unbindsRemaining}</strong>
         </div>
       </div>
-      {isProTier(snapshot.license.tier) ? (
-        <p style={{ marginTop: 16 }}>
+      {paidActive ? (
+        <div className="row-line" style={{ marginTop: 16 }}>
+          <span>
+            {t.licensePlanHeading}: <strong>{t.licensePlanName(snapshot.license.planCode)}</strong>
+          </span>
+          <span className="subline">{validityLabel}</span>
+        </div>
+      ) : null}
+      {paidActive ? (
+        <p style={{ marginTop: 12 }}>
           <span className="badge">{t.licenseProPlusTag}</span>
         </p>
       ) : null}

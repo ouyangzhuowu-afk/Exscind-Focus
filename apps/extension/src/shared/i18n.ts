@@ -1,4 +1,10 @@
-import type { CopyLocale, LicenseTier, RuleCategory, SiteId } from "@aegis/core";
+import type {
+  CopyLocale,
+  LicensePlanCode,
+  LicenseTier,
+  RuleCategory,
+  SiteId,
+} from "@aegis/core";
 import { PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "./release";
 
 export function siteName(site: SiteId, locale: CopyLocale): string {
@@ -229,6 +235,13 @@ export interface ExtensionCopy {
     readonly licenseActivateBtn: string;
     readonly licenseTierHeading: string;
     readonly licenseTierName: (tier: LicenseTier) => string;
+    readonly licensePlanHeading: string;
+    readonly licensePlanName: (planCode: LicensePlanCode | null | undefined) => string;
+    readonly licenseValidityHeading: string;
+    readonly licenseLifetimeValue: string;
+    readonly licenseValidUntil: (date: string) => string;
+    readonly licenseGraceBanner: string;
+    readonly licenseRefreshBtn: string;
     readonly licenseDevicesHeading: string;
     readonly licenseUnbindsHeading: string;
     readonly licenseProPlusTag: string;
@@ -563,6 +576,25 @@ const zhExtensionCopy: ExtensionCopy = {
     licenseActivateBtn: "激活",
     licenseTierHeading: "当前授权层级",
     licenseTierName: (tier) => (tier === "pro_ai" ? "Pro AI" : tier === "pro" ? "Pro" : "免费版"),
+    licensePlanHeading: "授权方案",
+    licensePlanName: (planCode) => {
+      switch (planCode) {
+        case "pro_quarterly":
+          return "Pro 季卡";
+        case "pro_annual":
+          return "Pro 年付";
+        case "pro_lifetime_regular":
+          return "Pro 永久买断";
+        case "pro_lifetime_early":
+        default:
+          return "Pro 早鸟买断";
+      }
+    },
+    licenseValidityHeading: "有效期",
+    licenseLifetimeValue: "V1.x 永久有效",
+    licenseValidUntil: (date) => `有效期至 ${date}`,
+    licenseGraceBanner: "订阅已到期，已为您保留 3 天宽限期；如刚完成自动续费，点此立即刷新状态。",
+    licenseRefreshBtn: "刷新授权状态",
     licenseDevicesHeading: "已绑定设备",
     licenseUnbindsHeading: "30 天可解绑",
     licenseProPlusTag: "Pro+ 终身 5 折资格（$14.5/年）",
@@ -982,6 +1014,26 @@ const enExtensionCopy: ExtensionCopy = {
     licenseActivateBtn: "Activate",
     licenseTierHeading: "Active tier",
     licenseTierName: (tier) => (tier === "pro_ai" ? "Pro AI" : tier === "pro" ? "Pro" : "Free"),
+    licensePlanHeading: "Plan",
+    licensePlanName: (planCode) => {
+      switch (planCode) {
+        case "pro_quarterly":
+          return "Pro Quarterly";
+        case "pro_annual":
+          return "Pro Annual";
+        case "pro_lifetime_regular":
+          return "Pro Buyout";
+        case "pro_lifetime_early":
+        default:
+          return "Pro Early-Bird";
+      }
+    },
+    licenseValidityHeading: "Validity",
+    licenseLifetimeValue: "Lifetime (V1.x)",
+    licenseValidUntil: (date) => `Valid until ${date}`,
+    licenseGraceBanner:
+      "Subscription ended — you have a 3-day grace period. Just renewed? Refresh status now.",
+    licenseRefreshBtn: "Refresh status",
     licenseDevicesHeading: "Bound devices",
     licenseUnbindsHeading: "30-day unbinds left",
     licenseProPlusTag: "Pro+ 50% off discount eligible ($14.5/yr)",

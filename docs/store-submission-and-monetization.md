@@ -77,5 +77,10 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 ## 三、定价与收款配置速查
 
 - **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $9.9` ｜ Pro 年度 `¥59 / $24` ｜ 早鸟 V1.x 买断 `¥99 / $39`（限前 200 席，原价 `¥149 / $59`，3 台设备 · 公开测试期全部本地专业能力免费开放）。
-- **收款渠道**：国内使用 **面包多 Pay（工具软件类，个人实名支持微信/支付宝自动发码）**；海外使用 **Creem（Merchant of Record，官网 `https://exscind.app`）**。
-- **构建切换**：部署阶段通过环境变量配置 `VITE_CHECKOUT_CN_ANNUAL_URL`、`VITE_CHECKOUT_CN_LIFETIME_URL`、`VITE_CHECKOUT_GLOBAL_ANNUAL_URL`、`VITE_CHECKOUT_GLOBAL_LIFETIME_URL`，并将 `VITE_RELEASE_MODE` 切换为 `ga` 即可开放激活。
+- **收款渠道**：
+  - 国内：**面包多 Pay（工具软件类，个人实名支持微信/支付宝自动发码）**，官网 `/redeem` 通过 `POST /v1/redeem/mianbaoduo` 核验订单并原子发码。
+  - 海外：**Creem（Merchant of Record，官网 `https://exscind.app`）**，开启 Creem 原生 License Key 交付，Webhook 地址 `https://api.exscind.app/v1/webhooks/creem`，并支持 `/redeem` 凭 `checkout_id` 兜底查码。
+- **Worker 环境变量与 Secrets（`apps/api`）**：
+  - Secrets（`wrangler secret put`）：`CREEM_WEBHOOK_SECRET`、`CREEM_API_KEY`、`MIANBAODUO_DEVELOPER_KEY`
+  - Vars：`BILLING_ENABLED="true"`、`ENVIRONMENT="production"`、`CREEM_PRODUCT_QUARTERLY`、`CREEM_PRODUCT_ANNUAL`、`CREEM_PRODUCT_LIFETIME_EARLY`、`CREEM_PRODUCT_LIFETIME_REGULAR`
+- **构建切换（切 GA 正式售卖）**：部署阶段配置 `VITE_CHECKOUT_CN_QUARTERLY_URL` / `VITE_CHECKOUT_CN_ANNUAL_URL` / `VITE_CHECKOUT_CN_LIFETIME_URL` 与 `VITE_CHECKOUT_GLOBAL_QUARTERLY_URL` / `VITE_CHECKOUT_GLOBAL_ANNUAL_URL` / `VITE_CHECKOUT_GLOBAL_LIFETIME_URL`，并将官网与扩展的 `VITE_RELEASE_MODE` 切换为 `ga`。
