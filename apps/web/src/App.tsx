@@ -11,8 +11,9 @@ import { InstallDrawer } from "./components/InstallDrawer";
 import { Navbar } from "./components/Navbar";
 import { PricingSection } from "./components/PricingSection";
 import { PrivacySection } from "./components/PrivacySection";
+import { TermsDrawer } from "./components/TermsDrawer";
 import { UnbindDrawer } from "./components/UnbindDrawer";
-import { isPrivacyPath, isPublicBeta } from "./lib/release";
+import { isPrivacyPath, isPublicBeta, isTermsPath } from "./lib/release";
 
 const LOCALE_STORAGE_KEY = "exscind.web.locale";
 
@@ -35,11 +36,14 @@ function readInitialLocale(): CopyLocale {
 
 export function App() {
   const [locale, setLocale] = useState<CopyLocale>(readInitialLocale);
-  const [region, setRegion] = useState<LicenseRegion>("cn");
+  const [region, setRegion] = useState<LicenseRegion>(() =>
+    readInitialLocale() === "en-US" ? "global" : "cn",
+  );
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
   const [installContextNote, setInstallContextNote] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(() => isTermsPath(window.location.pathname));
   const copy = landingFor(locale);
   const beta = isPublicBeta();
 
@@ -106,6 +110,7 @@ export function App() {
         locale={locale}
         onUnbind={() => setUnbindOpen(true)}
         onFeedback={openFeedback}
+        onOpenTerms={() => setTermsOpen(true)}
         showUnbind={!beta}
       />
       <InstallDrawer
@@ -115,6 +120,7 @@ export function App() {
         onClose={() => setInstallOpen(false)}
       />
       <FeedbackDrawer open={feedbackOpen} locale={locale} onClose={() => setFeedbackOpen(false)} />
+      <TermsDrawer open={termsOpen} copy={copy} onClose={() => setTermsOpen(false)} />
       {beta ? null : (
         <UnbindDrawer
           open={unbindOpen}

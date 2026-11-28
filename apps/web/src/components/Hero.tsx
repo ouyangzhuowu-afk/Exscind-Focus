@@ -1,7 +1,7 @@
 import type { CopyLocale } from "@aegis/core";
 import { ArrowRight } from "lucide-react";
 import { REPO_URL, type LandingCopy } from "../copy/landing";
-import { APP_VERSION_TAG } from "../lib/release";
+import { APP_VERSION_TAG, edgeStoreUrl } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 import { InstallAction } from "./InstallDrawer";
 import { BlueprintHeroCanvas, CrosshairCorners, KineticMaskLine } from "./MotionPrimitives";
@@ -32,6 +32,14 @@ export function Hero({ copy, locale, onOpenInstall }: HeroProps) {
               className="rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 text-[10.5px] tracking-[0.08em] text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
             >
               {APP_VERSION_TAG} · {copy.hero.statusSites}
+            </a>
+            <a
+              href={edgeStoreUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10.5px] tracking-[0.08em] text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-emerald-200"
+            >
+              {copy.hero.edgeLiveBadge}
             </a>
             <span>DOCUMENT_START · 0.0MS · LOCAL-FIRST</span>
           </div>

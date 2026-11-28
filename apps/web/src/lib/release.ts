@@ -2,8 +2,10 @@ import type { LicenseRegion } from "@aegis/core";
 
 export const APP_VERSION = "1.4.0";
 export const APP_VERSION_TAG = `v${APP_VERSION}`;
-export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.0.0-beta.zip";
+export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.4.0-beta.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
+export const EDGE_STORE_DEFAULT_URL =
+  "https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim";
 
 export type CheckoutPlan = "quarterly" | "annual" | "lifetime";
 
@@ -109,6 +111,35 @@ function pointsAtThisSite(href: string, webBase: string | undefined): boolean {
   return href === base || href.startsWith(`${base}/`) || href.startsWith(`${base}?`) || href.startsWith(`${base}#`);
 }
 
+export function edgeStoreUrl(
+  configured: string | undefined = import.meta.env.VITE_EDGE_STORE_URL,
+): string {
+  if (configured !== undefined) {
+    const trimmed = configured.trim();
+    if (trimmed.length > 0) {
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:") return trimmed;
+      } catch {
+        // Fall through to default Edge Add-ons URL.
+      }
+    }
+  }
+  return EDGE_STORE_DEFAULT_URL;
+}
+
+export function supportEmail(
+  configured: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL,
+): string | null {
+  if (configured === undefined) return null;
+  const trimmed = configured.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : null;
+}
+
 export function isPrivacyPath(pathname: string): boolean {
   return pathname === "/privacy" || pathname === "/privacy/";
+}
+
+export function isTermsPath(pathname: string): boolean {
+  return pathname === "/terms" || pathname === "/terms/";
 }

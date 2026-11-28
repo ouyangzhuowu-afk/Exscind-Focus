@@ -6,6 +6,7 @@ import {
   betaBackupUrl,
   betaSha256,
   betaZipUrl,
+  edgeStoreUrl,
   installUrl,
   isDownloadAddress,
   opensInstallGuide,
@@ -35,6 +36,18 @@ export function InstallAction({
   readonly onOpen: () => void;
 }) {
   if (opensInstallGuide()) {
+    if (detectClientDevice() === "edge") {
+      return (
+        <a
+          href={edgeStoreUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={className}
+        >
+          {label}
+        </a>
+      );
+    }
     return (
       <button type="button" className={className} onClick={onOpen}>
         {label}
@@ -154,7 +167,27 @@ export function InstallDrawer({ open, copy, contextNote = null, onClose }: Insta
 
       <p className="mt-3 text-[13px] leading-6 text-zinc-400">{guide.lead}</p>
 
-      <ol className="mt-5 space-y-4">
+      <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
+        <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-emerald-300">
+          {guide.edgeStoreBadge}
+        </span>
+        <p className="mt-2 text-[14px] font-medium text-white">{guide.edgeStoreTitle}</p>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-zinc-300">{guide.edgeStoreBody}</p>
+        <a
+          href={edgeStoreUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-tactile mt-3 inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-center text-[13px] font-medium text-black hover:bg-zinc-200"
+        >
+          {guide.edgeStoreCta}
+        </a>
+      </div>
+
+      <p className="mt-5 border-t border-white/[0.08] pt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">
+        {guide.manualSectionLabel}
+      </p>
+
+      <ol className="mt-3 space-y-4">
         {guide.steps.map((step) => (
           <li key={step.index} className="flex gap-3">
             <span className="font-mono text-[12px] tabular-nums text-sage">{step.index}</span>

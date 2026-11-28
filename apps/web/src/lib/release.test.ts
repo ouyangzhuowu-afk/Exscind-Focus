@@ -3,15 +3,19 @@ import { apiBase } from "./unbind";
 import {
   BETA_BACKUP_FALLBACK,
   BETA_ZIP_FALLBACK,
+  EDGE_STORE_DEFAULT_URL,
   betaBackupUrl,
   betaSha256,
   betaZipUrl,
   checkoutUrl,
+  edgeStoreUrl,
   installUrl,
   isDownloadAddress,
   isPrivacyPath,
   isPublicBeta,
+  isTermsPath,
   opensInstallGuide,
+  supportEmail,
 } from "./release";
 
 const SHA = "a".repeat(64);
@@ -27,6 +31,17 @@ describe("web release gate", () => {
     expect(isPrivacyPath("/privacy")).toBe(true);
     expect(isPrivacyPath("/privacy/")).toBe(true);
     expect(isPrivacyPath("/")).toBe(false);
+    expect(isTermsPath("/terms")).toBe(true);
+    expect(isTermsPath("/terms/")).toBe(true);
+    expect(isTermsPath("/")).toBe(false);
+    expect(edgeStoreUrl(undefined)).toBe(EDGE_STORE_DEFAULT_URL);
+    expect(edgeStoreUrl("http://insecure.example")).toBe(EDGE_STORE_DEFAULT_URL);
+    expect(edgeStoreUrl("https://microsoftedge.microsoft.com/addons/detail/custom")).toBe(
+      "https://microsoftedge.microsoft.com/addons/detail/custom",
+    );
+    expect(supportEmail(undefined)).toBeNull();
+    expect(supportEmail("bad-email")).toBeNull();
+    expect(supportEmail(" support@exscind.app ")).toBe("support@exscind.app");
     expect(apiBase(undefined)).toBeNull();
     expect(apiBase("https://aegis-api.example.workers.dev/")).toBe("https://aegis-api.example.workers.dev");
   });
@@ -50,7 +65,8 @@ describe("web release gate", () => {
     expect(betaSha256("not-a-hash")).toBeNull();
     expect(betaSha256(`  ${SHA.toUpperCase()}  `)).toBe(SHA);
     expect(isDownloadAddress(BETA_ZIP_FALLBACK)).toBe(true);
-    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.0.0-beta.zip")).toBe(true);
+    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.4.0-beta.zip");
+    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.4.0-beta.zip")).toBe(true);
     expect(isDownloadAddress("notaurl")).toBe(false);
     expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
   });

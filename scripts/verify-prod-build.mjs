@@ -54,13 +54,21 @@ function assertPublicEnv(file) {
   const api = env.get("VITE_API_BASE_URL") ?? "";
   const web = env.get("VITE_WEB_BASE_URL") ?? "";
   const install = env.get("VITE_INSTALL_URL") ?? "";
-  if (!api.startsWith("https://") || !api.endsWith(".workers.dev")) {
-    fail(`${file} VITE_API_BASE_URL must be an https workers.dev origin`);
+  for (const [name, raw] of [
+    ["VITE_API_BASE_URL", api],
+    ["VITE_WEB_BASE_URL", web],
+    ["VITE_INSTALL_URL", install],
+  ]) {
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      fail(`${file} ${name} must be a valid https URL`);
+    }
+    if (parsed.protocol !== "https:" || parsed.hostname.length === 0) {
+      fail(`${file} ${name} must be an https origin`);
+    }
   }
-  if (!web.startsWith("https://") || !web.endsWith(".pages.dev")) {
-    fail(`${file} VITE_WEB_BASE_URL must be an https pages.dev origin`);
-  }
-  if (!install.startsWith("https://")) fail(`${file} VITE_INSTALL_URL must be https`);
   if (api.includes("localhost") || web.includes("localhost") || install.includes("127.0.0.1")) {
     fail(`${file} still points at a loopback host`);
   }
@@ -177,18 +185,20 @@ function assertBetaLabel() {
     .filter((file) => file.endsWith(".js") || file.endsWith(".html"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const label = "V1.0 · 全部本地能力免费使用";
+  const label = "V1.4 · 全部本地能力免费使用";
   if (!extension.includes(label)) fail("extension bundle is missing the release label");
   if (!web.includes(label)) fail("web bundle is missing the release label");
   if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");
+  if (!web.includes("/terms")) fail("web bundle does not link the direct terms path");
 }
 
 function assertPrivacyFallback() {
   const redirects = readFileSync(path.join(root, "apps/web/dist/_redirects"), "utf8");
-  if (!redirects.includes("/privacy") || !redirects.includes("200")) {
-    fail("apps/web/dist/_redirects is missing the /privacy SPA fallback");
+  if (!redirects.includes("/privacy") || !redirects.includes("/terms") || !redirects.includes("200")) {
+    fail("apps/web/dist/_redirects is missing the /privacy or /terms SPA fallback");
   }
   statSync(path.join(root, "apps/web/dist/privacy/index.html"));
+  statSync(path.join(root, "apps/web/dist/terms/index.html"));
 }
 
 const extensionEnv = assertPublicEnv(path.join(root, "apps/extension/.env.production"));

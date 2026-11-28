@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_BETA_ZIP_URL?: string;
   readonly VITE_BETA_BACKUP_URL?: string;
   readonly VITE_BETA_SHA256?: string;
+  readonly VITE_EDGE_STORE_URL?: string;
+  readonly VITE_SUPPORT_EMAIL?: string;
 }
 
 interface ImportMeta {

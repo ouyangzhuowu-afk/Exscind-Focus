@@ -131,8 +131,8 @@ test("records no unapproved upload across purified pages and extension pages", a
 
   const license = await context.newPage();
   await license.goto(extensionUrl(extensionId, "options.html#license"), { waitUntil: "domcontentloaded" });
-  await expect(license.getByText("V1.0 · 全部本地能力免费使用")).toBeVisible();
-  await expect(license.getByText("V1.0 · All local capabilities are free to use")).toBeVisible();
+  await expect(license.getByText("V1.4 · 全部本地能力免费使用")).toBeVisible();
+  await expect(license.getByText("V1.4 · All local capabilities are free to use")).toBeVisible();
   await license.close();
 
   const uploads = traffic.filter((hit) => hit.method !== "GET" && hit.method !== "HEAD");
