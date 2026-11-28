@@ -48,8 +48,9 @@ function assertPublicEnv(file) {
   if (/SECRET|TOKEN|ACCOUNT_ID|API_KEY/i.test(joined)) {
     fail(`${file} looks like it contains a secret`);
   }
-  if (env.get("VITE_RELEASE_MODE") !== "public_beta") {
-    fail(`${file} must set VITE_RELEASE_MODE=public_beta`);
+  const mode = env.get("VITE_RELEASE_MODE");
+  if (mode !== "public_beta" && mode !== "ga") {
+    fail(`${file} must set VITE_RELEASE_MODE to public_beta or ga`);
   }
   const api = env.get("VITE_API_BASE_URL") ?? "";
   const web = env.get("VITE_WEB_BASE_URL") ?? "";
@@ -176,7 +177,7 @@ function assertBootstrap() {
   console.log(`bootstrap.js ${bytes} bytes (${gzip} gzip). Raw cap ${RAW_BOOTSTRAP_CAP}; the older under-3KB line is not the gate.`);
 }
 
-function assertBetaLabel() {
+function assertBetaLabel(extensionMode, webMode) {
   const extension = walk(path.join(root, "apps/extension/dist"))
     .filter((file) => file.endsWith(".js"))
     .map((file) => readFileSync(file, "utf8"))
@@ -186,8 +187,12 @@ function assertBetaLabel() {
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
   const label = "V1.5 · 全部本地能力免费使用";
-  if (!extension.includes(label)) fail("extension bundle is missing the release label");
-  if (!web.includes(label)) fail("web bundle is missing the release label");
+  if (extensionMode === "public_beta" && !extension.includes(label)) {
+    fail("extension bundle is missing the release label");
+  }
+  if (webMode === "public_beta" && !web.includes(label)) {
+    fail("web bundle is missing the release label");
+  }
   if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");
   if (!web.includes("/terms")) fail("web bundle does not link the direct terms path");
 }
@@ -219,7 +224,7 @@ for (const dir of ["apps/extension/dist", "apps/web/dist"]) {
 scanRuleJson();
 const hosts = assertManifest();
 assertBootstrap();
-assertBetaLabel();
+assertBetaLabel(extensionEnv.get("VITE_RELEASE_MODE"), webEnv.get("VITE_RELEASE_MODE"));
 assertPrivacyFallback();
 console.log(`host_permissions ${hosts.join(", ")}`);
 console.log("verify-prod-build ok");

@@ -6,6 +6,8 @@ import type {
   IntentQuota,
   IntentSession,
   LedgerTotals,
+  LicenseLifecycleState,
+  LicensePlanCode,
   LicenseRegion,
   LicenseTier,
   PageRouteId,
@@ -20,9 +22,11 @@ import {
   effectiveSitesForTier,
   emptyIntentQuota,
   formatLocalDate,
+  isPaidLicenseEntitled,
   isProIntent,
   isTrialActive,
   monthlyPassAllowance,
+  resolveLicenseLifecycle,
   retentionForTier,
   snapshotLedger,
   summarizeLedger,
@@ -80,6 +84,11 @@ export interface LicenseState {
   region: LicenseRegion;
   /** Stored only after the user submits an activation code. Never sent to web pages. */
   licenseKey: string;
+  planCode?: LicensePlanCode | null;
+  expiresAtMs?: number | null;
+  revoked?: boolean;
+  lastValidatedAtMs?: number | null;
+  lastSeenNowMs?: number | null;
   proPlusDiscountEligible: boolean;
   proPlusSyncEnabled: boolean;
   devices: LicenseDevice[];
@@ -118,6 +127,7 @@ export interface PublicSnapshot {
   totals: LedgerTotals;
   license: LicenseState;
   effectiveTier: LicenseTier;
+  licenseLifecycle: LicenseLifecycleState;
   trialActive: boolean;
   trialEndsAtMs: number | null;
   trialDaysRemaining: number;
@@ -163,6 +173,11 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
       tier: "free",
       region: "global",
       licenseKey: "",
+      planCode: null,
+      expiresAtMs: null,
+      revoked: false,
+      lastValidatedAtMs: null,
+      lastSeenNowMs: null,
       proPlusDiscountEligible: false,
       proPlusSyncEnabled: false,
       devices: [{ deviceId: "", label: "本机", lastActiveDate: today, current: true }],
@@ -232,11 +247,21 @@ export function normalizePersistedLicense(state: Persisted): Persisted {
         !("alias" in before)
       );
     });
+  const planCode = raw.planCode ?? null;
+  const expiresAtMs = raw.expiresAtMs ?? null;
+  const revoked = raw.revoked === true;
+  const lastValidatedAtMs = raw.lastValidatedAtMs ?? null;
+  const lastSeenNowMs = raw.lastSeenNowMs ?? null;
   if (
     licenseKey === raw.licenseKey &&
     proPlusDiscountEligible === raw.proPlusDiscountEligible &&
     devicesSame &&
-    !("proPlusHalfPrice" in raw)
+    !("proPlusHalfPrice" in raw) &&
+    raw.planCode === planCode &&
+    raw.expiresAtMs === expiresAtMs &&
+    raw.revoked === revoked &&
+    raw.lastValidatedAtMs === lastValidatedAtMs &&
+    raw.lastSeenNowMs === lastSeenNowMs
   ) {
     return state;
   }
@@ -246,6 +271,11 @@ export function normalizePersistedLicense(state: Persisted): Persisted {
       tier: raw.tier,
       region: raw.region,
       licenseKey,
+      planCode,
+      expiresAtMs,
+      revoked,
+      lastValidatedAtMs,
+      lastSeenNowMs,
       proPlusDiscountEligible,
       proPlusSyncEnabled: raw.proPlusSyncEnabled,
       devices,
@@ -275,13 +305,38 @@ export function normalizeSettings(settings: Settings): Settings {
   };
 }
 
+export function licenseLifecycleForState(
+  state: Pick<Persisted, "license">,
+  nowMs: number = Date.now(),
+): LicenseLifecycleState {
+  const clockMs = Math.max(nowMs, state.license.lastSeenNowMs ?? 0);
+  return resolveLicenseLifecycle(
+    {
+      tier: state.license.tier,
+      expiresAtMs: state.license.expiresAtMs ?? null,
+      revoked: state.license.revoked === true,
+    },
+    clockMs,
+  );
+}
+
 export function effectiveTierForState(
   state: Pick<Persisted, "license" | "trialEndsAtMs">,
   nowMs: number = Date.now(),
   mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
 ): LicenseTier {
-  const trialOn = isTrialActive(state.trialEndsAtMs, nowMs);
-  return capabilityTier(state.license.tier, mode, trialOn);
+  const clockMs = Math.max(nowMs, state.license.lastSeenNowMs ?? 0);
+  const entitled = isPaidLicenseEntitled(
+    {
+      tier: state.license.tier,
+      expiresAtMs: state.license.expiresAtMs ?? null,
+      revoked: state.license.revoked === true,
+    },
+    clockMs,
+  );
+  if (entitled) return state.license.tier;
+  const trialOn = isTrialActive(state.trialEndsAtMs, clockMs);
+  return capabilityTier("free", mode, trialOn);
 }
 
 export function withLocalCapabilities(
@@ -366,6 +421,7 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
     totals: summarizeLedger(ledger),
     license: effectiveState.license,
     effectiveTier,
+    licenseLifecycle: licenseLifecycleForState(effectiveState, nowMs),
     trialActive,
     trialEndsAtMs,
     trialDaysRemaining: trialDaysRemaining(trialEndsAtMs, nowMs),

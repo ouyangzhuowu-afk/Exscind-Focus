@@ -2,6 +2,7 @@ import type { LicenseRecord, TopUpRecord } from "../storage/types";
 import type { Hono } from "hono";
 import { createApp } from "../app";
 import type { AppEnv } from "../context";
+import type { CreemProductMap } from "../domain/creem";
 import {
   YOUTUBE_HOME_RULE_ID,
   YOUTUBE_HOME_RULE_V1,
@@ -10,6 +11,13 @@ import { MemoryStorage } from "../storage/memory";
 
 export const WEBHOOK_SECRET = "test-webhook-secret";
 export const T0 = Date.parse("2026-11-19T12:00:00.000Z");
+
+export const CREEM_PRODUCTS: CreemProductMap = {
+  quarterly: "prod_creem_quarterly",
+  annual: "prod_creem_annual",
+  lifetimeEarly: "prod_creem_lifetime_early",
+  lifetimeRegular: "prod_creem_lifetime_regular",
+};
 
 export const KEYS = {
   cnEarly: "AEGIS-CN-EARLY-001",
@@ -92,7 +100,17 @@ export function postJson(
   });
 }
 
-export function harness(webhookSecret = WEBHOOK_SECRET, billingEnabled = true): {
+export function harness(
+  webhookSecret = WEBHOOK_SECRET,
+  billingEnabled = true,
+  extra?: {
+    environment?: string;
+    creemAllowTestEvents?: boolean;
+    creemApiKey?: string;
+    creemFetch?: typeof fetch;
+    creemProducts?: CreemProductMap;
+  },
+): {
   storage: MemoryStorage;
   clock: { ms: number };
   app: Hono<AppEnv>;
@@ -103,7 +121,12 @@ export function harness(webhookSecret = WEBHOOK_SECRET, billingEnabled = true): 
     storage,
     now: () => clock.ms,
     billingEnabled,
-    ...(webhookSecret.length > 0 ? { webhookSecret } : {}),
+    environment: extra?.environment ?? "development",
+    creemAllowTestEvents: extra?.creemAllowTestEvents ?? false,
+    creemProducts: extra?.creemProducts ?? CREEM_PRODUCTS,
+    ...(extra?.creemApiKey ? { creemApiKey: extra.creemApiKey } : {}),
+    ...(extra?.creemFetch ? { creemFetch: extra.creemFetch } : {}),
+    ...(webhookSecret.length > 0 ? { creemWebhookSecret: webhookSecret } : {}),
   });
   return { storage, clock, app };
 }
@@ -170,34 +193,17 @@ export async function hmacHex(secret: string, body: string): Promise<string> {
   return hex;
 }
 
-export function lemonBody(input: {
-  licenseKey: string;
-  eventName?: string;
-  status?: string;
-  total?: number;
-  currency?: string;
-  refunded?: boolean;
-  upgrade?: string;
-  email?: string;
+export function creemWebhookBody(input: {
+  id?: string;
+  eventType?: string;
+  mode?: "test" | "live";
+  object?: Record<string, unknown>;
 }): string {
   return JSON.stringify({
-    meta: {
-      event_name: input.eventName ?? "order_created",
-      custom_data: {
-        license_key: input.licenseKey,
-        upgrade: input.upgrade ?? "pro_ai",
-      },
-    },
-    data: {
-      type: "orders",
-      attributes: {
-        status: input.status ?? "paid",
-        total: input.total ?? 1000,
-        currency: input.currency ?? "USD",
-        refunded: input.refunded ?? false,
-        user_email: input.email ?? "person@example.com",
-        user_name: "Private Person",
-      },
-    },
+    id: input.id ?? "evt_creem_001",
+    eventType: input.eventType ?? "checkout.completed",
+    created_at: T0,
+    mode: input.mode ?? "live",
+    object: input.object ?? {},
   });
 }

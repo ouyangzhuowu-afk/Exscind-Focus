@@ -18,7 +18,7 @@ export const LICENSE_JSON_HEADERS = {
   ...PUBLIC_JSON_HEADERS,
 } as const;
 
-type Status = 200 | 400 | 401 | 404 | 409 | 422 | 429 | 502 | 503;
+type Status = 200 | 400 | 401 | 403 | 404 | 409 | 422 | 429 | 502 | 503;
 
 export function json(
   c: Context<AppEnv>,

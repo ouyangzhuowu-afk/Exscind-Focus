@@ -12,14 +12,20 @@ import {
 import { newDeviceId, newFeedbackId } from "../domain/ids";
 import { circuitKey } from "../domain/safety";
 import { cloneManifest, seedManifest } from "../domain/manifest";
-import { decideCnUpgrade, decideGlobalUpgrade } from "../domain/upgrade";
-import type { RulesManifest } from "@aegis/core";
+import { decideCnUpgrade } from "../domain/upgrade";
+import type {
+  LicensePlanCode,
+  LicenseRegion,
+  RulesManifest,
+} from "@aegis/core";
 import type {
   ActivateDeviceResult,
   CircuitRecord,
   CnUpgradeResult,
-  GlobalUpgradeResult,
+  CreemOrderRecord,
+  LicenseOffer,
   LicenseRecord,
+  LicenseStatusResult,
   MaskedDeviceRecord,
   MianbaoduoOrderRecord,
   PauseRecord,
@@ -55,6 +61,9 @@ export interface MemoryInspection {
     licenseKey: string;
     tier: LicenseRecord["tier"];
     region: LicenseRecord["region"];
+    planCode: LicensePlanCode;
+    expiresAtMs: number | null;
+    revoked: boolean;
     activated: boolean;
   }[];
   topUps: readonly { code: string; redeemed: boolean }[];
@@ -68,6 +77,8 @@ export interface MemoryInspection {
   feedbackVoteCount: number;
   feedbackReports: readonly UserFeedbackRecord[];
   mianbaoduoOrders: readonly MianbaoduoOrderRecord[];
+  creemOrders: readonly CreemOrderRecord[];
+  creemEventIds: readonly string[];
 }
 
 function mask(device: DeviceRow): MaskedDeviceRecord {
@@ -78,6 +89,16 @@ function mask(device: DeviceRow): MaskedDeviceRecord {
     deviceId: device.deviceId,
     label: device.label,
     lastActiveDate: device.lastActiveDate,
+  };
+}
+
+function normalizeLicense(record: LicenseRecord): LicenseRecord {
+  return {
+    ...record,
+    planCode: record.planCode ?? "pro_lifetime_early",
+    expiresAtMs: record.expiresAtMs ?? null,
+    revokedAtMs: record.revokedAtMs ?? null,
+    source: record.source ?? "manual",
   };
 }
 
@@ -98,6 +119,8 @@ export class MemoryStorage implements Storage {
   private readonly feedbackReports: UserFeedbackRecord[] = [];
   private readonly feedbackReportWindows = new Map<string, number[]>();
   private readonly mianbaoduoOrders = new Map<string, MianbaoduoOrderRecord>();
+  private readonly creemOrders = new Map<string, CreemOrderRecord>();
+  private readonly creemEvents = new Map<string, { eventType: string; processedAtMs: number }>();
 
   async getManifest(): Promise<RulesManifest> {
     return cloneManifest(this.manifest);
@@ -163,11 +186,11 @@ export class MemoryStorage implements Storage {
 
   async getLicense(licenseKey: string): Promise<LicenseRecord | null> {
     const record = this.licenses.get(licenseKey);
-    return record ? { ...record } : null;
+    return record ? normalizeLicense(record) : null;
   }
 
   async putLicense(record: LicenseRecord): Promise<void> {
-    this.licenses.set(record.licenseKey, { ...record });
+    this.licenses.set(record.licenseKey, normalizeLicense(record));
   }
 
   async getTopUp(code: string): Promise<TopUpRecord | null> {
@@ -188,6 +211,16 @@ export class MemoryStorage implements Storage {
     const license = this.licenses.get(input.licenseKey);
     if (!license || license.tier === "free") {
       return { ok: false, errorCode: "INVALID_LICENSE" };
+    }
+    if ((license.revokedAtMs ?? null) !== null) {
+      return { ok: false, errorCode: "LICENSE_REVOKED" };
+    }
+    if (
+      license.expiresAtMs !== undefined &&
+      license.expiresAtMs !== null &&
+      input.nowMs >= license.expiresAtMs
+    ) {
+      return { ok: false, errorCode: "LICENSE_EXPIRED" };
     }
     const hash = input.anonymousDeviceHash.toLowerCase();
     const date = utcDate(input.nowMs);
@@ -229,6 +262,41 @@ export class MemoryStorage implements Storage {
     this.devices.push(created);
     this.markActivated(license, input.nowMs);
     return { ok: true, device: mask(created) };
+  }
+
+  async getLicenseStatus(input: {
+    licenseKey: string;
+    anonymousDeviceHash: string;
+    region: LicenseRegion;
+    nowMs: number;
+  }): Promise<LicenseStatusResult> {
+    const license = this.licenses.get(input.licenseKey);
+    if (!license || license.tier === "free") {
+      return { ok: false, errorCode: "INVALID_LICENSE" };
+    }
+    if (license.region !== input.region) {
+      return { ok: false, errorCode: "REGION_MISMATCH" };
+    }
+    const hash = input.anonymousDeviceHash.toLowerCase();
+    const deviceActive = this.devices.some(
+      (device) =>
+        device.licenseKey === input.licenseKey &&
+        device.anonymousDeviceHash === hash &&
+        device.active,
+    );
+    const revoked = (license.revokedAtMs ?? null) !== null;
+    const expiresAtMs = license.expiresAtMs ?? null;
+    const valid = !revoked && (expiresAtMs === null || input.nowMs < expiresAtMs);
+    return {
+      ok: true,
+      valid,
+      tier: license.tier,
+      region: license.region,
+      planCode: license.planCode ?? "pro_lifetime_early",
+      expiresAtMs,
+      revoked,
+      deviceActive,
+    };
   }
 
   async unbindDevice(input: {
@@ -274,16 +342,6 @@ export class MemoryStorage implements Storage {
     decision.topUp.redeemedAtMs = input.nowMs;
     decision.license.tier = "pro_ai";
     return { ok: true, tier: "pro_ai" };
-  }
-
-  async upgradeGlobalLicense(licenseKey: string): Promise<GlobalUpgradeResult> {
-    const decision = decideGlobalUpgrade(this.licenses.get(licenseKey) ?? null);
-    if (!decision.ok) return decision;
-    if (decision.kind === "idempotent") {
-      return { ok: true, tier: "pro_ai", idempotent: true };
-    }
-    decision.license.tier = "pro_ai";
-    return { ok: true, tier: "pro_ai", idempotent: false };
   }
 
   async recordUserFeedback(input: {
@@ -337,6 +395,7 @@ export class MemoryStorage implements Storage {
         row.region === "cn" &&
         row.tier === "pro" &&
         row.activatedAtMs === null &&
+        (row.revokedAtMs ?? null) === null &&
         !usedKeys.has(row.licenseKey),
     );
     if (!available) {
@@ -350,6 +409,187 @@ export class MemoryStorage implements Storage {
       redeemedAtMs: input.nowMs,
     });
     return { ok: true, licenseKey: available.licenseKey, idempotent: false };
+  }
+
+  async claimCreemWebhookEvent(input: {
+    eventId: string;
+    eventType: string;
+    nowMs: number;
+  }): Promise<boolean> {
+    if (this.creemEvents.has(input.eventId)) return false;
+    this.creemEvents.set(input.eventId, {
+      eventType: input.eventType,
+      processedAtMs: input.nowMs,
+    });
+    return true;
+  }
+
+  async upsertCreemCheckout(input: {
+    orderId: string;
+    checkoutId: string;
+    subscriptionId: string | null;
+    productId: string;
+    planCode: LicensePlanCode;
+    offer: LicenseOffer;
+    licenseKeys: readonly string[];
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<{ keysSynced: number }> {
+    let keysSynced = 0;
+    for (let idx = 0; idx < input.licenseKeys.length; idx += 1) {
+      const licenseKey = input.licenseKeys[idx];
+      if (!licenseKey) continue;
+      const existingLicense = this.licenses.get(licenseKey);
+      if (!existingLicense) {
+        this.licenses.set(licenseKey, {
+          licenseKey,
+          tier: "pro",
+          region: "global",
+          offer: input.offer,
+          activatedAtMs: null,
+          planCode: input.planCode,
+          expiresAtMs: input.expiresAtMs,
+          revokedAtMs: null,
+          source: "creem",
+        });
+      } else if ((existingLicense.revokedAtMs ?? null) === null) {
+        const nextExpires =
+          input.expiresAtMs === null
+            ? null
+            : existingLicense.expiresAtMs === null || existingLicense.expiresAtMs === undefined
+              ? input.expiresAtMs
+              : Math.max(existingLicense.expiresAtMs, input.expiresAtMs);
+        this.licenses.set(licenseKey, {
+          ...existingLicense,
+          tier: existingLicense.tier === "free" ? "pro" : existingLicense.tier,
+          offer: input.offer,
+          planCode: input.planCode,
+          expiresAtMs: nextExpires,
+          source: "creem",
+        });
+      }
+
+      const orderRowId = idx === 0 ? input.orderId : `${input.orderId}:${idx}`;
+      const existingOrder = this.creemOrders.get(orderRowId);
+      if (!existingOrder) {
+        this.creemOrders.set(orderRowId, {
+          orderId: orderRowId,
+          checkoutId: input.checkoutId,
+          subscriptionId: input.subscriptionId,
+          productId: input.productId,
+          planCode: input.planCode,
+          licenseKey,
+          status: "active",
+          createdAtMs: input.nowMs,
+          updatedAtMs: input.nowMs,
+        });
+      } else {
+        this.creemOrders.set(orderRowId, {
+          ...existingOrder,
+          subscriptionId: input.subscriptionId ?? existingOrder.subscriptionId,
+          updatedAtMs: input.nowMs,
+        });
+      }
+      keysSynced += 1;
+    }
+    return { keysSynced };
+  }
+
+  async updateCreemSubscription(input: {
+    subscriptionId: string;
+    action: "paid" | "canceled" | "expired";
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<{ updated: number }> {
+    let updated = 0;
+    const affectedKeys = new Set<string>();
+    for (const [orderId, order] of this.creemOrders) {
+      if (order.subscriptionId !== input.subscriptionId) continue;
+      affectedKeys.add(order.licenseKey);
+      if (order.status !== "revoked") {
+        const nextStatus =
+          input.action === "paid"
+            ? "active"
+            : input.action === "expired"
+              ? "expired"
+              : order.status;
+        this.creemOrders.set(orderId, {
+          ...order,
+          status: nextStatus,
+          updatedAtMs: input.nowMs,
+        });
+      }
+    }
+
+    for (const licenseKey of affectedKeys) {
+      const license = this.licenses.get(licenseKey);
+      if (!license || (license.revokedAtMs ?? null) !== null) continue;
+      let nextExpires = license.expiresAtMs ?? null;
+      if (input.action === "paid" && input.expiresAtMs !== null) {
+        nextExpires =
+          nextExpires === null ? input.expiresAtMs : Math.max(nextExpires, input.expiresAtMs);
+      } else if (input.action === "canceled" && input.expiresAtMs !== null) {
+        nextExpires = input.expiresAtMs;
+      } else if (input.action === "expired") {
+        nextExpires =
+          nextExpires === null ? input.nowMs : Math.min(nextExpires, input.nowMs);
+      }
+      this.licenses.set(licenseKey, {
+        ...license,
+        expiresAtMs: nextExpires,
+      });
+      updated += 1;
+    }
+    return { updated };
+  }
+
+  async revokeCreemOrder(input: {
+    orderId: string | null;
+    checkoutId: string | null;
+    subscriptionId: string | null;
+    nowMs: number;
+  }): Promise<{ revoked: number }> {
+    const matchedKeys = new Set<string>();
+    const baseOrderPrefix = input.orderId ? `${input.orderId}:` : null;
+    for (const [orderId, order] of this.creemOrders) {
+      const matchOrder =
+        input.orderId !== null &&
+        (order.orderId === input.orderId ||
+          (baseOrderPrefix !== null && order.orderId.startsWith(baseOrderPrefix)));
+      const matchCheckout = input.checkoutId !== null && order.checkoutId === input.checkoutId;
+      const matchSub =
+        input.subscriptionId !== null && order.subscriptionId === input.subscriptionId;
+      if (matchOrder || matchCheckout || matchSub) {
+        matchedKeys.add(order.licenseKey);
+        this.creemOrders.set(orderId, {
+          ...order,
+          status: "revoked",
+          updatedAtMs: input.nowMs,
+        });
+      }
+    }
+
+    let revoked = 0;
+    for (const licenseKey of matchedKeys) {
+      const license = this.licenses.get(licenseKey);
+      if (!license) continue;
+      if ((license.revokedAtMs ?? null) === null) {
+        this.licenses.set(licenseKey, {
+          ...license,
+          revokedAtMs: input.nowMs,
+        });
+      }
+      revoked += 1;
+    }
+    return { revoked };
+  }
+
+  async findCreemOrdersByCheckout(checkoutId: string): Promise<readonly CreemOrderRecord[]> {
+    const matches: CreemOrderRecord[] = [];
+    for (const order of this.creemOrders.values()) {
+      if (order.checkoutId === checkoutId) matches.push({ ...order });
+    }
+    return matches;
   }
 
   /** Test view. Omits device hashes, domains, URLs, and webhook payloads. */
@@ -366,6 +606,9 @@ export class MemoryStorage implements Storage {
         licenseKey: row.licenseKey,
         tier: row.tier,
         region: row.region,
+        planCode: row.planCode ?? "pro_lifetime_early",
+        expiresAtMs: row.expiresAtMs ?? null,
+        revoked: (row.revokedAtMs ?? null) !== null,
         activated: row.activatedAtMs !== null,
       })),
       topUps: [...this.topUps.values()].map((row) => ({
@@ -382,6 +625,8 @@ export class MemoryStorage implements Storage {
       feedbackVoteCount: this.feedbackVotes.size,
       feedbackReports: [...this.feedbackReports],
       mianbaoduoOrders: [...this.mianbaoduoOrders.values()].map((row) => ({ ...row })),
+      creemOrders: [...this.creemOrders.values()].map((row) => ({ ...row })),
+      creemEventIds: [...this.creemEvents.keys()],
     };
   }
 

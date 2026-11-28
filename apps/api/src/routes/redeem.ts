@@ -1,7 +1,9 @@
 import type { Hono } from "hono";
 import type { AppEnv } from "../context";
+import { parseCreemCheckoutApiPayload, resolveCreemProduct } from "../domain/creem";
+import { DAY_MS } from "../domain/time";
 import { json, LICENSE_JSON_HEADERS, preflight, readJson, rejectPayload } from "../http";
-import { mianbaoduoRedeemSchema } from "../schemas";
+import { creemRedeemSchema, mianbaoduoRedeemSchema } from "../schemas";
 
 const MIANBAODUO_ORDER_DETAIL_URL = "https://mbd.pub/api/order-detail";
 const redeemHeaders = { ...LICENSE_JSON_HEADERS };
@@ -9,7 +11,7 @@ const redeemHeaders = { ...LICENSE_JSON_HEADERS };
 function redeemJson(
   c: Parameters<typeof json>[0],
   body: unknown,
-  status: 200 | 400 | 404 | 409 | 502 | 503,
+  status: 200 | 400 | 403 | 404 | 409 | 502 | 503,
 ): Response {
   return json(c, body, status, redeemHeaders);
 }
@@ -80,11 +82,12 @@ function matchesProduct(detail: MianbaoduoOrderDetail, match: string): boolean {
 }
 
 /**
- * Verifies a paid Mianbaoduo order via `mbd.pub/api/order-detail` and atomically
- * assigns one unused CN Pro buyout license key in storage.
+ * Verifies paid Mianbaoduo orders and provides a checkout_id fallback lookup
+ * for Creem orders if a webhook arrives slightly later than user activation.
  */
 export function registerRedeemRoutes(app: Hono<AppEnv>): void {
   app.options("/v1/redeem/mianbaoduo", (c) => preflight(c, "POST, OPTIONS", redeemHeaders));
+  app.options("/v1/redeem/creem", (c) => preflight(c, "POST, OPTIONS", redeemHeaders));
 
   app.post("/v1/redeem/mianbaoduo", async (c) => {
     const parsed = mianbaoduoRedeemSchema.safeParse(await readJson(c));
@@ -146,6 +149,109 @@ export function registerRedeemRoutes(app: Hono<AppEnv>): void {
         licenseKey: redeemed.licenseKey,
         region: "cn",
         idempotent: redeemed.idempotent,
+      },
+      200,
+    );
+  });
+
+  app.post("/v1/redeem/creem", async (c) => {
+    const parsed = creemRedeemSchema.safeParse(await readJson(c));
+    if (!parsed.success) return rejectPayload(c, redeemHeaders);
+
+    const checkoutId = parsed.data.checkoutId;
+    const storage = c.get("storage");
+    const existing = await storage.findCreemOrdersByCheckout(checkoutId);
+    if (existing.length > 0) {
+      const first = existing[0]!;
+      const license = await storage.getLicense(first.licenseKey);
+      if (first.status === "revoked" || (license?.revokedAtMs ?? null) !== null) {
+        return redeemJson(c, { ok: false, errorCode: "LICENSE_REVOKED" }, 403);
+      }
+      return redeemJson(
+        c,
+        {
+          ok: true,
+          licenseKey: first.licenseKey,
+          licenseKeys: existing.map((row) => row.licenseKey),
+          planCode: first.planCode,
+          expiresAtMs: license?.expiresAtMs ?? null,
+          region: "global",
+          idempotent: true,
+        },
+        200,
+      );
+    }
+
+    const apiKey = c.get("creemApiKey").trim();
+    if (apiKey.length === 0) {
+      return redeemJson(c, { ok: false, errorCode: "REDEEM_NOT_CONFIGURED" }, 503);
+    }
+
+    const creemFetch = c.get("creemFetch");
+    const apiBase = c.get("creemApiBaseUrl");
+    let upstreamRes: Response;
+    let payload: unknown;
+    try {
+      const url = `${apiBase}/v1/checkouts?checkout_id=${encodeURIComponent(checkoutId)}`;
+      upstreamRes = await creemFetch(url, {
+        method: "GET",
+        headers: { "x-api-key": apiKey },
+      });
+      if (upstreamRes.status === 404) {
+        return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_FOUND" }, 404);
+      }
+      if (upstreamRes.status >= 500 || upstreamRes.status === 401 || upstreamRes.status === 403) {
+        return redeemJson(c, { ok: false, errorCode: "UPSTREAM_UNAVAILABLE" }, 502);
+      }
+      payload = await upstreamRes.json();
+    } catch {
+      return redeemJson(c, { ok: false, errorCode: "UPSTREAM_UNAVAILABLE" }, 502);
+    }
+
+    const detail = parseCreemCheckoutApiPayload(payload);
+    if (!detail) {
+      return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_FOUND" }, 404);
+    }
+    if (detail.refunded) {
+      return redeemJson(c, { ok: false, errorCode: "LICENSE_REVOKED" }, 403);
+    }
+    if (!detail.paid) {
+      return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_PAID" }, 409);
+    }
+
+    const spec = resolveCreemProduct(detail.productId, c.get("creemProducts"));
+    if (!spec || detail.licenseKeys.length === 0) {
+      return redeemJson(c, { ok: false, errorCode: "ORDER_MISMATCH" }, 409);
+    }
+
+    const nowMs = c.get("now")();
+    const expiresAtMs =
+      spec.fallbackDurationDays === null
+        ? null
+        : detail.periodEndMs ?? nowMs + spec.fallbackDurationDays * DAY_MS;
+
+    await storage.upsertCreemCheckout({
+      orderId: detail.orderId,
+      checkoutId: detail.checkoutId,
+      subscriptionId: detail.subscriptionId,
+      productId: detail.productId!,
+      planCode: spec.planCode,
+      offer: spec.offer,
+      licenseKeys: detail.licenseKeys,
+      expiresAtMs,
+      nowMs,
+    });
+
+    return redeemJson(
+      c,
+      {
+        ok: true,
+        licenseKey: detail.licenseKeys[0],
+        licenseKeys: detail.licenseKeys,
+        planCode: spec.planCode,
+        expiresAtMs,
+        region: "global",
+        idempotent: false,
       },
       200,
     );

@@ -1,7 +1,13 @@
-import type { LicenseRegion, LicenseTier, RulesManifest } from "@aegis/core";
-import type { CnUpgradeErrorCode, GlobalUpgradeErrorCode } from "../domain/upgrade";
+import type {
+  LicensePlanCode,
+  LicenseRegion,
+  LicenseTier,
+  RulesManifest,
+} from "@aegis/core";
+import type { CnUpgradeErrorCode } from "../domain/upgrade";
 
 export type LicenseOffer = "none" | "early_bird" | "regular" | "v25";
+export type LicenseSource = "manual" | "mianbaoduo" | "creem";
 
 export interface LicenseRecord {
   licenseKey: string;
@@ -10,6 +16,22 @@ export interface LicenseRecord {
   offer: LicenseOffer;
   /** Set on the first successful device activation. Null until then. */
   activatedAtMs: number | null;
+  planCode?: LicensePlanCode;
+  expiresAtMs?: number | null;
+  revokedAtMs?: number | null;
+  source?: LicenseSource;
+}
+
+export interface CreemOrderRecord {
+  orderId: string;
+  checkoutId: string;
+  subscriptionId: string | null;
+  productId: string;
+  planCode: LicensePlanCode;
+  licenseKey: string;
+  status: "active" | "expired" | "revoked";
+  createdAtMs: number;
+  updatedAtMs: number;
 }
 
 export interface TopUpRecord {
@@ -62,7 +84,22 @@ export type RecordUserFeedbackResult =
 export type ActivateDeviceResult =
   | { ok: true; device: MaskedDeviceRecord }
   | { ok: false; errorCode: "DEVICE_LIMIT_REACHED"; devices: readonly MaskedDeviceRecord[] }
-  | { ok: false; errorCode: "INVALID_LICENSE" };
+  | { ok: false; errorCode: "INVALID_LICENSE" }
+  | { ok: false; errorCode: "LICENSE_REVOKED" }
+  | { ok: false; errorCode: "LICENSE_EXPIRED" };
+
+export type LicenseStatusResult =
+  | {
+      ok: true;
+      valid: boolean;
+      tier: LicenseTier;
+      region: LicenseRegion;
+      planCode: LicensePlanCode;
+      expiresAtMs: number | null;
+      revoked: boolean;
+      deviceActive: boolean;
+    }
+  | { ok: false; errorCode: "INVALID_LICENSE" | "REGION_MISMATCH" };
 
 export type UnbindDeviceResult =
   | { ok: true; unbindsRemaining: number }
@@ -72,10 +109,6 @@ export type UnbindDeviceResult =
 export type CnUpgradeResult =
   | { ok: true; tier: "pro_ai" }
   | { ok: false; errorCode: CnUpgradeErrorCode };
-
-export type GlobalUpgradeResult =
-  | { ok: true; tier: "pro_ai"; idempotent: boolean }
-  | { ok: false; errorCode: GlobalUpgradeErrorCode };
 
 export interface MianbaoduoOrderRecord {
   orderId: string;
@@ -122,6 +155,13 @@ export interface Storage {
     nowMs: number;
   }): Promise<ActivateDeviceResult>;
 
+  getLicenseStatus(input: {
+    licenseKey: string;
+    anonymousDeviceHash: string;
+    region: LicenseRegion;
+    nowMs: number;
+  }): Promise<LicenseStatusResult>;
+
   unbindDevice(input: {
     licenseKey: string;
     deviceId: string;
@@ -133,8 +173,6 @@ export interface Storage {
     topUpCode: string;
     nowMs: number;
   }): Promise<CnUpgradeResult>;
-
-  upgradeGlobalLicense(licenseKey: string): Promise<GlobalUpgradeResult>;
 
   recordUserFeedback(input: {
     kind: UserFeedbackRecord["kind"];
@@ -153,4 +191,38 @@ export interface Storage {
     productName: string;
     nowMs: number;
   }): Promise<RedeemMianbaoduoResult>;
+
+  claimCreemWebhookEvent(input: {
+    eventId: string;
+    eventType: string;
+    nowMs: number;
+  }): Promise<boolean>;
+
+  upsertCreemCheckout(input: {
+    orderId: string;
+    checkoutId: string;
+    subscriptionId: string | null;
+    productId: string;
+    planCode: LicensePlanCode;
+    offer: LicenseOffer;
+    licenseKeys: readonly string[];
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<{ keysSynced: number }>;
+
+  updateCreemSubscription(input: {
+    subscriptionId: string;
+    action: "paid" | "canceled" | "expired";
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<{ updated: number }>;
+
+  revokeCreemOrder(input: {
+    orderId: string | null;
+    checkoutId: string | null;
+    subscriptionId: string | null;
+    nowMs: number;
+  }): Promise<{ revoked: number }>;
+
+  findCreemOrdersByCheckout(checkoutId: string): Promise<readonly CreemOrderRecord[]>;
 }

@@ -211,6 +211,17 @@ export type LicenseTier = "free" | "pro" | "pro_ai";
 
 export type LicenseRegion = "global" | "cn";
 
+export type LicensePlanCode =
+  | "pro_quarterly"
+  | "pro_annual"
+  | "pro_lifetime_early"
+  | "pro_lifetime_regular";
+
+export type LicenseLifecycleState = "active" | "grace_period" | "expired" | "revoked";
+
+export const LICENSE_OFFLINE_GRACE_DAYS = 3;
+export const LICENSE_OFFLINE_GRACE_MS = LICENSE_OFFLINE_GRACE_DAYS * 24 * 60 * 60 * 1000;
+
 /**
  * Wire body for `POST /v1/license/activate`.
  * `deviceLabel` is optional on the server and always sent by the extension.
@@ -224,6 +235,13 @@ export const LICENSE_ACTIVATE_REQUEST_KEYS = [
 
 /** Wire body for `POST /v1/license/unbind`. */
 export const LICENSE_UNBIND_REQUEST_KEYS = ["licenseKey", "deviceId", "region"] as const;
+
+/** Wire body for `POST /v1/license/status`. */
+export const LICENSE_STATUS_REQUEST_KEYS = [
+  "licenseKey",
+  "anonymousDeviceHash",
+  "region",
+] as const;
 
 export interface LicenseActivateRequest {
   licenseKey: string;
@@ -245,12 +263,16 @@ export type LicenseActivateErrorCode =
   | "PAYLOAD_REJECTED"
   | "INVALID_LICENSE"
   | "REGION_MISMATCH"
-  | "DEVICE_LIMIT_REACHED";
+  | "DEVICE_LIMIT_REACHED"
+  | "LICENSE_REVOKED"
+  | "LICENSE_EXPIRED";
 
 export interface LicenseActivateResponse {
   ok: boolean;
   tier?: LicenseTier;
   region?: LicenseRegion;
+  planCode?: LicensePlanCode;
+  expiresAtMs?: number | null;
   /**
    * True for every valid `pro` or `pro_ai` buyout.
    * Those codes keep the Pro+ lifetime half-price.
@@ -267,6 +289,54 @@ export interface LicenseActivateResponse {
   unbindsRemaining?: number;
   /** HTTP 503 while billing is dormant. Not an `errorCode`. */
   code?: "BILLING_NOT_ACTIVE";
+}
+
+export interface LicenseStatusRequest {
+  licenseKey: string;
+  anonymousDeviceHash: string;
+  region: LicenseRegion;
+}
+
+export interface LicenseStatusResponse {
+  ok: boolean;
+  valid?: boolean;
+  tier?: LicenseTier;
+  region?: LicenseRegion;
+  planCode?: LicensePlanCode;
+  expiresAtMs?: number | null;
+  revoked?: boolean;
+  deviceActive?: boolean;
+  errorCode?: LicenseActivateErrorCode;
+  code?: "BILLING_NOT_ACTIVE";
+}
+
+export function resolveLicenseLifecycle(
+  input: {
+    readonly tier: LicenseTier;
+    readonly expiresAtMs?: number | null;
+    readonly revoked?: boolean;
+  },
+  nowMs: number,
+): LicenseLifecycleState {
+  if (input.revoked === true) return "revoked";
+  if (input.tier === "free") return "expired";
+  if (input.expiresAtMs === null || input.expiresAtMs === undefined) return "active";
+  if (nowMs < input.expiresAtMs) return "active";
+  if (nowMs < input.expiresAtMs + LICENSE_OFFLINE_GRACE_MS) return "grace_period";
+  return "expired";
+}
+
+export function isPaidLicenseEntitled(
+  input: {
+    readonly tier: LicenseTier;
+    readonly expiresAtMs?: number | null;
+    readonly revoked?: boolean;
+  },
+  nowMs: number,
+): boolean {
+  if (input.tier === "free" || input.revoked === true) return false;
+  const state = resolveLicenseLifecycle(input, nowMs);
+  return state === "active" || state === "grace_period";
 }
 
 export interface LicenseUnbindRequest {

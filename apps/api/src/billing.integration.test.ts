@@ -9,7 +9,7 @@ describe("public beta billing gate", () => {
     expect(billingEnabledFromEnv("true")).toBe(true);
   });
 
-  it("closes license and webhook routes with BILLING_NOT_ACTIVE", async () => {
+  it("closes license, redeem, and webhook routes with BILLING_NOT_ACTIVE", async () => {
     const { app, storage } = harness("test-webhook-secret", false);
     await seedCatalog(storage);
     const activate = await postJson(app, "/v1/license/activate", {
@@ -22,6 +22,14 @@ describe("public beta billing gate", () => {
     expect(activate.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
     expect(storage.inspect().licenses.find((row) => row.licenseKey === KEYS.cnPro)?.activated).toBe(false);
 
+    const status = await postJson(app, "/v1/license/status", {
+      licenseKey: KEYS.cnPro,
+      anonymousDeviceHash: deviceHash(1),
+      region: "cn",
+    });
+    expect(status.status).toBe(503);
+    expect(status.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
     const unbind = await postJson(app, "/v1/license/unbind", {
       licenseKey: KEYS.cnPro,
       deviceId: "dev_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -33,7 +41,13 @@ describe("public beta billing gate", () => {
     const eligibility = await send(app, `/v1/license/pro-plus-eligibility?licenseKey=${KEYS.cnPro}`);
     expect(eligibility.status).toBe(503);
 
-    const webhook = await app.request("/v1/webhooks/lemonsqueezy", {
+    const redeemCreem = await postJson(app, "/v1/redeem/creem", {
+      checkoutId: "chk_1234567890",
+    });
+    expect(redeemCreem.status).toBe(503);
+    expect(redeemCreem.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
+    const webhook = await app.request("/v1/webhooks/creem", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
@@ -66,7 +80,7 @@ describe("public beta billing gate", () => {
     expect(closed.headers.get("access-control-allow-origin")).toBe("*");
     expect(closed.headers.get("cache-control")).toBe("no-store");
 
-    const webhookPreflight = await app.request("/v1/webhooks/lemonsqueezy", { method: "OPTIONS" });
+    const webhookPreflight = await app.request("/v1/webhooks/creem", { method: "OPTIONS" });
     expect(webhookPreflight.status).toBe(503);
   });
 

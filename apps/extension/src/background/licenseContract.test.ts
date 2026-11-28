@@ -1,10 +1,18 @@
 import {
   LICENSE_ACTIVATE_REQUEST_KEYS,
+  LICENSE_OFFLINE_GRACE_MS,
+  LICENSE_STATUS_REQUEST_KEYS,
   LICENSE_UNBIND_REQUEST_KEYS,
 } from "@aegis/core";
 import { describe, expect, it } from "vitest";
 import { handleCommand, browserDeviceLabel } from "./commands";
-import { createPersisted, type Persisted } from "../shared/model";
+import {
+  createPersisted,
+  effectiveTierForState,
+  licenseLifecycleForState,
+  mirrorFromState,
+  type Persisted,
+} from "../shared/model";
 import type { ExtRequest } from "../shared/messages";
 
 const NOW = Date.parse("2026-11-24T03:00:00.000Z");
@@ -173,5 +181,145 @@ describe("license request contract", () => {
     expect(browserDeviceLabel("win", "Mozilla/5.0 Chrome/120.0.0.0")).toBe("Chrome · Windows");
     expect(browserDeviceLabel("mac", "Mozilla/5.0 Edg/120.0.0.0 Chrome/120.0.0.0")).toBe("Edge · macOS");
     expect(browserDeviceLabel(undefined, "Mozilla/5.0")).toBe("Browser · Device");
+  });
+
+  it("maps LICENSE_REVOKED and LICENSE_EXPIRED on activation without unlocking pro", async () => {
+    const revoked = await run(
+      stateWith({ licenseKey: "" }),
+      { type: "activate-license", code: "CREEM-REV-001", region: "global" },
+      { ok: false, errorCode: "LICENSE_REVOKED" },
+    );
+    expect(revoked.outcome.error).toContain("停用");
+    expect(revoked.outcome.state.license.tier).toBe("free");
+
+    const expired = await run(
+      stateWith({ licenseKey: "" }),
+      { type: "activate-license", code: "CREEM-EXP-001", region: "global" },
+      { ok: false, errorCode: "LICENSE_EXPIRED" },
+    );
+    expect(expired.outcome.error).toContain("已到期");
+    expect(expired.outcome.state.license.tier).toBe("free");
+  });
+
+  it("stores planCode and expiresAtMs, enforces 3-day grace and monotonic clock, and refreshes cleanly", async () => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const exp = NOW + 30 * dayMs;
+    const activated = await run(
+      stateWith(),
+      { type: "activate-license", code: "CREEM-SUB-001", region: "global" },
+      {
+        ok: true,
+        tier: "pro",
+        region: "global",
+        planCode: "pro_annual",
+        expiresAtMs: exp,
+        proPlusDiscountEligible: true,
+        deviceId: DEVICE_ID,
+        label: "Chrome · Windows",
+        lastActiveDate: "2026-11-24",
+        unbindsRemaining: 3,
+      },
+    );
+    const activeState = activated.outcome.state;
+    expect(activeState.license.planCode).toBe("pro_annual");
+    expect(activeState.license.expiresAtMs).toBe(exp);
+    expect(licenseLifecycleForState(activeState, NOW)).toBe("active");
+    expect(effectiveTierForState(activeState, NOW, "ga")).toBe("pro");
+
+    // Inside 3-day offline grace period: still Pro
+    expect(licenseLifecycleForState(activeState, exp + 1000)).toBe("grace_period");
+    expect(effectiveTierForState(activeState, exp + 1000, "ga")).toBe("pro");
+
+    // Past 3-day grace period + past 7-day trial: downgrades to free while keeping settings & ledger
+    const expiredAt = exp + LICENSE_OFFLINE_GRACE_MS + 1;
+    const expiredState = { ...activeState, trialEndsAtMs: NOW - 1 };
+    expect(licenseLifecycleForState(expiredState, expiredAt)).toBe("expired");
+    expect(effectiveTierForState(expiredState, expiredAt, "ga")).toBe("free");
+    expect(mirrorFromState(expiredState, expiredAt).enabledSites).toHaveLength(2);
+    expect(expiredState.settings.enabledSites).toHaveLength(6);
+
+    // Monotonic clock guard prevents turning system clock back after seeing a later timestamp
+    const seenLater: Persisted = {
+      ...expiredState,
+      license: { ...expiredState.license, lastSeenNowMs: expiredAt },
+    };
+    expect(effectiveTierForState(seenLater, NOW, "ga")).toBe("free");
+
+    // Network failure on refresh never downgrades
+    const offlineState: Persisted = {
+      ...activeState,
+      trialEndsAtMs: NOW - 1,
+    };
+    const networkFail = await handleCommand(
+      offlineState,
+      { type: "refresh-license" },
+      {
+        nowMs: NOW + 1000,
+        online: false,
+        fetchImpl: async () => {
+          throw new Error("offline");
+        },
+      },
+    );
+    expect(networkFail.state.license.tier).toBe("pro");
+
+    // Renewal extends expiresAtMs via refresh-license with strict request keys
+    const extendedExp = exp + 365 * dayMs;
+    const renewed = await run(
+      offlineState,
+      { type: "refresh-license" },
+      {
+        ok: true,
+        valid: true,
+        tier: "pro",
+        region: "global",
+        planCode: "pro_annual",
+        expiresAtMs: extendedExp,
+        revoked: false,
+        deviceActive: true,
+      },
+    );
+    expect(Object.keys(renewed.calls[0]?.body ?? {}).sort()).toEqual(
+      [...LICENSE_STATUS_REQUEST_KEYS].sort(),
+    );
+    expect(renewed.outcome.state.license.expiresAtMs).toBe(extendedExp);
+    expect(renewed.outcome.state.license.tier).toBe("pro");
+
+    // Revocation downgrades immediately
+    const revoked = await run(
+      offlineState,
+      { type: "refresh-license" },
+      {
+        ok: true,
+        valid: false,
+        tier: "pro",
+        region: "global",
+        planCode: "pro_annual",
+        expiresAtMs: exp,
+        revoked: true,
+        deviceActive: true,
+      },
+    );
+    expect(revoked.outcome.state.license.tier).toBe("free");
+    expect(revoked.outcome.state.license.revoked).toBe(true);
+    expect(effectiveTierForState(revoked.outcome.state, NOW, "ga")).toBe("free");
+
+    // Remote unbind downgrades and clears local device list
+    const unbound = await run(
+      offlineState,
+      { type: "refresh-license" },
+      {
+        ok: true,
+        valid: true,
+        tier: "pro",
+        region: "global",
+        planCode: "pro_annual",
+        expiresAtMs: exp,
+        revoked: false,
+        deviceActive: false,
+      },
+    );
+    expect(unbound.outcome.state.license.tier).toBe("free");
+    expect(unbound.outcome.state.license.devices).toEqual([]);
   });
 });

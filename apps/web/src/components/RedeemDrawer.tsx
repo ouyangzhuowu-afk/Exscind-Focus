@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import type { LandingCopy } from "../copy/landing";
+import { cx } from "../lib/cx";
 import {
+  isValidCreemCheckoutId,
   isValidMianbaoduoOrderId,
+  submitCreemRedeem,
   submitMianbaoduoRedeem,
   type RedeemErrorCode,
 } from "../lib/redeem";
 import { apiBase } from "../lib/unbind";
 import { ModalShell } from "./ModalShell";
 
+export type RedeemChannel = "mbd" | "creem";
+
 interface RedeemDrawerProps {
   readonly open: boolean;
   readonly copy: LandingCopy;
   readonly initialOrderId?: string;
+  readonly initialCheckoutId?: string;
+  readonly defaultChannel?: RedeemChannel;
   readonly onClose: () => void;
 }
 
@@ -19,7 +26,7 @@ type Status =
   | { kind: "idle" }
   | { kind: "invalid" }
   | { kind: "offline" }
-  | { kind: "ok"; licenseKey: string; idempotent: boolean }
+  | { kind: "ok"; licenseKey: string; idempotent: boolean; channel: RedeemChannel }
   | { kind: "rejected"; errorCode: RedeemErrorCode }
   | { kind: "unavailable" };
 
@@ -27,9 +34,15 @@ export function RedeemDrawer({
   open,
   copy,
   initialOrderId = "",
+  initialCheckoutId = "",
+  defaultChannel = "mbd",
   onClose,
 }: RedeemDrawerProps) {
+  const [channel, setChannel] = useState<RedeemChannel>(
+    initialCheckoutId.trim().length > 0 ? "creem" : initialOrderId.trim().length > 0 ? "mbd" : defaultChannel,
+  );
   const [orderId, setOrderId] = useState(initialOrderId);
+  const [checkoutId, setCheckoutId] = useState(initialCheckoutId);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -51,16 +64,24 @@ export function RedeemDrawer({
     return () => window.clearTimeout(timer);
   }, [copied]);
 
-  const runRedeem = (rawOrderId: string) => {
-    const trimmed = rawOrderId.trim();
-    if (!isValidMianbaoduoOrderId(trimmed)) {
+  const runRedeem = (targetChannel: RedeemChannel, rawValue: string) => {
+    const trimmed = rawValue.trim();
+    const valid =
+      targetChannel === "mbd"
+        ? isValidMianbaoduoOrderId(trimmed)
+        : isValidCreemCheckoutId(trimmed);
+    if (!valid) {
       setStatus({ kind: "invalid" });
       return;
     }
     setPending(true);
     setCopied(false);
     setCopyFailed(false);
-    void submitMianbaoduoRedeem(trimmed, base).then((outcome) => {
+    const req =
+      targetChannel === "mbd"
+        ? submitMianbaoduoRedeem(trimmed, base)
+        : submitCreemRedeem(trimmed, base);
+    void req.then((outcome) => {
       if (!live.current) return;
       setPending(false);
       switch (outcome.kind) {
@@ -72,6 +93,7 @@ export function RedeemDrawer({
             kind: "ok",
             licenseKey: outcome.licenseKey,
             idempotent: outcome.idempotent,
+            channel: targetChannel,
           });
           return;
         case "rejected":
@@ -89,14 +111,24 @@ export function RedeemDrawer({
   };
 
   useEffect(() => {
-    if (!open) return;
-    const trimmed = initialOrderId.trim();
-    if (trimmed.length === 0 || base === null) return;
-    if (!isValidMianbaoduoOrderId(trimmed)) return;
-    if (autoRedeemed.current === trimmed) return;
-    autoRedeemed.current = trimmed;
-    setOrderId(trimmed);
-    runRedeem(trimmed);
+    if (!open || base === null) return;
+    const trimmedOrder = initialOrderId.trim();
+    if (trimmedOrder.length > 0 && isValidMianbaoduoOrderId(trimmedOrder)) {
+      if (autoRedeemed.current === `mbd:${trimmedOrder}`) return;
+      autoRedeemed.current = `mbd:${trimmedOrder}`;
+      setChannel("mbd");
+      setOrderId(trimmedOrder);
+      runRedeem("mbd", trimmedOrder);
+      return;
+    }
+    const trimmedCheckout = initialCheckoutId.trim();
+    if (trimmedCheckout.length > 0 && isValidCreemCheckoutId(trimmedCheckout)) {
+      if (autoRedeemed.current === `creem:${trimmedCheckout}`) return;
+      autoRedeemed.current = `creem:${trimmedCheckout}`;
+      setChannel("creem");
+      setCheckoutId(trimmedCheckout);
+      runRedeem("creem", trimmedCheckout);
+    }
   });
 
   const handleCopy = (key: string) => {
@@ -116,7 +148,7 @@ export function RedeemDrawer({
     );
   };
 
-  const errorText = errorMessage(status, copy);
+  const errorText = errorMessage(status, channel, copy);
 
   return (
     <ModalShell
@@ -127,7 +159,46 @@ export function RedeemDrawer({
       backdropLabel={copy.redeem.backdrop}
       onClose={onClose}
     >
-      <p className="mt-3 text-[13px] leading-6 text-zinc-400">{copy.redeem.lead}</p>
+      <div
+        role="tablist"
+        aria-label={copy.redeem.title}
+        className="mt-4 inline-flex rounded-full border border-white/10 bg-[#050506] p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={channel === "mbd"}
+          onClick={() => {
+            setChannel("mbd");
+            setStatus({ kind: "idle" });
+          }}
+          className={cx(
+            "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
+            channel === "mbd" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+          )}
+        >
+          {copy.redeem.mbdTab}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={channel === "creem"}
+          onClick={() => {
+            setChannel("creem");
+            setStatus({ kind: "idle" });
+          }}
+          className={cx(
+            "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
+            channel === "creem" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+          )}
+        >
+          {copy.redeem.creemTab}
+        </button>
+      </div>
+
+      <p className="mt-3 text-[13px] leading-6 text-zinc-400">
+        {channel === "mbd" ? copy.redeem.lead : copy.redeem.creemLead}
+      </p>
       {base === null ? (
         <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.redeem.offlineNote}</p>
       ) : null}
@@ -136,28 +207,48 @@ export function RedeemDrawer({
         className="mt-5 space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
-          runRedeem(orderId);
+          runRedeem(channel, channel === "mbd" ? orderId : checkoutId);
         }}
       >
-        <label className="block">
-          <span className="mb-1 block text-[12px] text-zinc-400">
-            {copy.redeem.orderIdLabel}
-          </span>
-          <input
-            name="orderId"
-            value={orderId}
-            placeholder={copy.redeem.orderIdPlaceholder}
-            autoComplete="off"
-            onChange={(event) => setOrderId(event.target.value)}
-            className="h-10 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
-          />
-        </label>
+        {channel === "mbd" ? (
+          <label className="block">
+            <span className="mb-1 block text-[12px] text-zinc-400">
+              {copy.redeem.orderIdLabel}
+            </span>
+            <input
+              name="orderId"
+              value={orderId}
+              placeholder={copy.redeem.orderIdPlaceholder}
+              autoComplete="off"
+              onChange={(event) => setOrderId(event.target.value)}
+              className="h-10 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+            />
+          </label>
+        ) : (
+          <label className="block">
+            <span className="mb-1 block text-[12px] text-zinc-400">
+              {copy.redeem.checkoutIdLabel}
+            </span>
+            <input
+              name="checkoutId"
+              value={checkoutId}
+              placeholder={copy.redeem.checkoutIdPlaceholder}
+              autoComplete="off"
+              onChange={(event) => setCheckoutId(event.target.value)}
+              className="h-10 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+            />
+          </label>
+        )}
         <button
           type="submit"
           disabled={pending}
           className="btn-tactile h-11 w-full rounded-full bg-white text-[14px] font-medium text-black hover:bg-zinc-200 disabled:opacity-60"
         >
-          {pending ? copy.redeem.submitting : copy.redeem.submit}
+          {pending
+            ? copy.redeem.submitting
+            : channel === "mbd"
+              ? copy.redeem.submit
+              : copy.redeem.creemSubmit}
         </button>
       </form>
 
@@ -188,7 +279,10 @@ export function RedeemDrawer({
             <p className="mt-2 text-[12px] text-zinc-400">{copy.redeem.copyFailed}</p>
           ) : null}
           <ol className="mt-3 space-y-1 text-[12.5px] leading-6 text-zinc-300">
-            {copy.redeem.activateSteps.map((step) => (
+            {(status.channel === "mbd"
+              ? copy.redeem.activateSteps
+              : copy.redeem.creemActivateSteps
+            ).map((step) => (
               <li key={step}>{step}</li>
             ))}
           </ol>
@@ -204,13 +298,13 @@ export function RedeemDrawer({
   );
 }
 
-function errorMessage(status: Status, copy: LandingCopy): string | null {
+function errorMessage(status: Status, channel: RedeemChannel, copy: LandingCopy): string | null {
   switch (status.kind) {
     case "idle":
     case "ok":
       return null;
     case "invalid":
-      return copy.redeem.invalidOrderId;
+      return channel === "mbd" ? copy.redeem.invalidOrderId : copy.redeem.invalidCheckoutId;
     case "offline":
       return copy.redeem.offlineResult;
     case "unavailable":

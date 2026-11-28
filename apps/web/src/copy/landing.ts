@@ -238,16 +238,23 @@ export interface LandingCopy {
   };
   readonly redeem: {
     readonly title: string;
+    readonly mbdTab: string;
+    readonly creemTab: string;
     readonly lead: string;
+    readonly creemLead: string;
     readonly orderIdLabel: string;
     readonly orderIdPlaceholder: string;
+    readonly checkoutIdLabel: string;
+    readonly checkoutIdPlaceholder: string;
     readonly submit: string;
+    readonly creemSubmit: string;
     readonly submitting: string;
     readonly close: string;
     readonly backdrop: string;
     readonly offlineNote: string;
     readonly offlineResult: string;
     readonly invalidOrderId: string;
+    readonly invalidCheckoutId: string;
     readonly unavailable: string;
     readonly successHeading: string;
     readonly idempotentHeading: string;
@@ -255,6 +262,7 @@ export interface LandingCopy {
     readonly copied: string;
     readonly copyFailed: string;
     readonly activateSteps: readonly [string, string, string];
+    readonly creemActivateSteps: readonly [string, string, string];
     readonly rejected: Record<
       | "PAYLOAD_REJECTED"
       | "BILLING_NOT_ACTIVE"
@@ -263,7 +271,8 @@ export interface LandingCopy {
       | "ORDER_NOT_FOUND"
       | "ORDER_NOT_PAID"
       | "ORDER_MISMATCH"
-      | "OUT_OF_STOCK",
+      | "OUT_OF_STOCK"
+      | "LICENSE_REVOKED",
       string
     >;
   };
@@ -914,16 +923,24 @@ const zhCN = {
   },
   redeem: {
     title: "面包多订单自助领激活码",
+    mbdTab: "中国大陆 · 面包多",
+    creemTab: "Global · Creem",
     lead: "在面包多完成付款后，输入 32 位面包多订单号即可立即核验并领取你的专属 3 设备 Pro 激活码。",
+    creemLead:
+      "通过 Creem 付款后，激活码会直接显示在支付确认页与官方收据邮件中。如未收到邮件或需立即补同步，可输入 Creem Checkout ID（chk_...）查回激活码。",
     orderIdLabel: "面包多订单号（32 位字母数字）",
     orderIdPlaceholder: "例如：3faa1cfd5a364d29a5d2aec8606a2fxa",
+    checkoutIdLabel: "Creem Checkout ID（可选补查）",
+    checkoutIdPlaceholder: "例如：chk_1234567890abcdef",
     submit: "核验并领取激活码",
+    creemSubmit: "查询 Creem 激活码",
     submitting: "正在核验订单…",
     close: "关闭",
     backdrop: "关闭订单领码弹窗背景",
-    offlineNote: "未配置服务地址，当前无法在线核验面包多订单。",
+    offlineNote: "未配置服务地址，当前无法在线核验订单。",
     offlineResult: "未配置服务地址，请稍后在正式站点重试。",
     invalidOrderId: "请输入完整的 32 位面包多订单号（不含空格）。",
+    invalidCheckoutId: "请输入有效的 Creem Checkout ID（通常以 chk_ 开头）。",
     unavailable: "领码服务暂时不可用，请稍后重试或联系 support@exscind.app。",
     successHeading: "核验成功，已为你发放专属 Pro 激活码（限 3 台设备）",
     idempotentHeading: "该订单已核验过，以下为你绑定的同一枚 Pro 激活码",
@@ -935,15 +952,21 @@ const zhCN = {
       "2. 地区选择「中国大陆」，粘贴上方激活码并点击「激活」。",
       "3. 如需换机，可直接在扩展设置或页脚「自助解绑旧设备」迁移。",
     ],
+    creemActivateSteps: [
+      "1. 点击浏览器工具栏 Exscind 图标 → 打开「设置」→「授权与设备」。",
+      "2. 地区选择「Global」，粘贴上方激活码并点击「激活」。",
+      "3. 如需换机，可直接在扩展设置或页脚「自助解绑旧设备」迁移。",
+    ],
     rejected: {
-      PAYLOAD_REJECTED: "订单号格式不正确，请检查是否为 32 位字符。",
+      PAYLOAD_REJECTED: "单号格式不正确，请核对后重试。",
       BILLING_NOT_ACTIVE: "发码服务暂未开放，请稍后再试。",
-      REDEEM_NOT_CONFIGURED: "管理员尚未完成面包多发码密钥配置，请联系 support@exscind.app。",
-      UPSTREAM_UNAVAILABLE: "面包多订单接口暂时波动，请几秒后重新点击领取。",
-      ORDER_NOT_FOUND: "未查询到这笔面包多订单，请确认订单号是否复制完整。",
+      REDEEM_NOT_CONFIGURED: "管理员尚未完成密钥配置，请联系 support@exscind.app。",
+      UPSTREAM_UNAVAILABLE: "订单核验接口暂时波动，请几秒后重新点击查询。",
+      ORDER_NOT_FOUND: "未查询到这笔订单，请确认单号是否复制完整。",
       ORDER_NOT_PAID: "该订单当前未支付成功或已退款，无法领取激活码。",
-      ORDER_MISMATCH: "该订单金额或商品与 Exscind Pro 买断不匹配，请联系 support@exscind.app。",
+      ORDER_MISMATCH: "该订单金额或商品与 Exscind Pro 不匹配，请联系 support@exscind.app。",
       OUT_OF_STOCK: "当前批次卡密已发完，请联系 support@exscind.app 立即补充库存。",
+      LICENSE_REVOKED: "该订单关联的激活码因退款或争议已被停用。",
     },
   },
 } as const satisfies LandingCopy;
@@ -1597,16 +1620,24 @@ const enUS = {
   },
   redeem: {
     title: "Redeem Mianbaoduo Order",
+    mbdTab: "Mainland China · Mianbaoduo",
+    creemTab: "Global · Creem",
     lead: "Paste your 32-character Mianbaoduo order ID after checkout to claim your unique 3-device Pro license key.",
+    creemLead:
+      "After paying through Creem, your license key is shown on the confirmation page and sent in your receipt email. Need to look it up or force-sync? Enter your Creem Checkout ID (chk_...).",
     orderIdLabel: "Mianbaoduo order ID (32 alphanumeric characters)",
     orderIdPlaceholder: "e.g. 3faa1cfd5a364d29a5d2aec8606a2fxa",
+    checkoutIdLabel: "Creem Checkout ID",
+    checkoutIdPlaceholder: "e.g. chk_1234567890abcdef",
     submit: "Verify & Claim License Key",
+    creemSubmit: "Look Up Creem License Key",
     submitting: "Verifying order...",
     close: "Close",
     backdrop: "Close order redemption dialog backdrop",
     offlineNote: "No service URL is configured. Order verification is offline.",
     offlineResult: "Service URL missing. Please try again on the live website.",
     invalidOrderId: "Enter the full 32-character Mianbaoduo order ID.",
+    invalidCheckoutId: "Enter a valid Creem Checkout ID (for example chk_...).",
     unavailable: "The redemption service is temporarily unavailable. Contact support@exscind.app.",
     successHeading: "Verified. Here is your unique 3-device Pro license key:",
     idempotentHeading: "This order was already redeemed. Your bound Pro license key:",
@@ -1618,15 +1649,21 @@ const enUS = {
       "2. Select Mainland China, paste the license key above, and click Activate.",
       "3. Moving to a new computer? Unbind an old slot directly in Settings or the site footer.",
     ],
+    creemActivateSteps: [
+      "1. Open the Exscind extension toolbar icon -> Settings -> Edition & Bound Devices.",
+      "2. Select Global, paste the license key above, and click Activate.",
+      "3. Moving to a new computer? Unbind an old slot directly in Settings or the site footer.",
+    ],
     rejected: {
-      PAYLOAD_REJECTED: "Invalid order ID format. Check that all 32 characters were pasted.",
+      PAYLOAD_REJECTED: "Invalid ID format. Check your entry and try again.",
       BILLING_NOT_ACTIVE: "Redemption is not active right now. Please try again shortly.",
-      REDEEM_NOT_CONFIGURED: "Mianbaoduo key verification is not configured yet. Contact support@exscind.app.",
-      UPSTREAM_UNAVAILABLE: "Could not reach Mianbaoduo order verification. Retry in a few seconds.",
-      ORDER_NOT_FOUND: "That Mianbaoduo order ID was not found. Double-check the ID and retry.",
+      REDEEM_NOT_CONFIGURED: "Order verification is not configured yet. Contact support@exscind.app.",
+      UPSTREAM_UNAVAILABLE: "Could not reach order verification. Retry in a few seconds.",
+      ORDER_NOT_FOUND: "That order ID was not found. Double-check the ID and retry.",
       ORDER_NOT_PAID: "This order is unpaid or refunded and cannot be redeemed.",
       ORDER_MISMATCH: "Order amount or product does not match Exscind Pro. Contact support@exscind.app.",
       OUT_OF_STOCK: "License key stock is temporarily exhausted. Contact support@exscind.app.",
+      LICENSE_REVOKED: "This order's license key has been disabled following a refund or dispute.",
     },
   },
 } as const satisfies LandingCopy;

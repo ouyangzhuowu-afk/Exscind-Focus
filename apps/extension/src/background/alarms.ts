@@ -22,10 +22,18 @@ export async function scheduleAlarms(state: Persisted, nowMs: number): Promise<v
     state.settings.tonightLock && !isProTier(effectiveTierForState(state, nowMs))
       ? nextClockMs(nowMs, zone, 23, 0)
       : null;
+  const paidRefreshMs =
+    state.license.tier !== "free" && state.license.licenseKey.trim().length > 0
+      ? nowMs +
+        (state.license.expiresAtMs !== null && state.license.expiresAtMs !== undefined
+          ? 24 * 60 * 60 * 1000
+          : 14 * 24 * 60 * 60 * 1000)
+      : null;
   await at("lock-until", state.focus.lock.lockUntilMs, nowMs);
   await at("release-until", state.focus.lock.releaseUntilMs, nowMs);
   await at("schedule-edge", nextScheduleEdgeMs(state.focus.lock.schedules, nowMs, zone), nowMs);
   await at("tonight", tonight, nowMs);
   await at("pause", nextPause, nowMs);
   await at("rules-refresh", nowMs + 6 * 60 * 60 * 1000, nowMs);
+  await at("license-refresh", paidRefreshMs, nowMs);
 }

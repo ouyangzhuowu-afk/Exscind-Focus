@@ -4,7 +4,10 @@ import type {
   LicenseActivateErrorCode,
   LicenseActivateRequest,
   LicenseActivateResponse,
+  LicensePlanCode,
   LicenseRegion,
+  LicenseStatusRequest,
+  LicenseStatusResponse,
   LicenseTier,
   LicenseUnbindErrorCode,
   LicenseUnbindRequest,
@@ -47,7 +50,7 @@ import {
 } from "../shared/model";
 import { ALL_SITES, categoriesFrom, normalizeSiteCategories } from "../shared/mirror";
 import { buildTempPauseFeedback, normalizePage } from "../shared/feedback";
-import { ACTIVATE_URL, FEEDBACK_URL, UNBIND_URL } from "../shared/endpoints";
+import { ACTIVATE_URL, FEEDBACK_URL, LICENSE_STATUS_URL, UNBIND_URL } from "../shared/endpoints";
 import { dayBucket } from "../shared/hash";
 import { TONIGHT_SCHEDULE_ID, tonightSchedule } from "../shared/scheduleTime";
 
@@ -86,6 +89,7 @@ function cmdText(locale: CopyLocale) {
         byokOkOllama: "Connected. Local Ollama responded.",
         byokOkRemote: "Connected. Remote endpoint responded.",
         exportNeedPro: "Lifetime export is included in Pro.",
+        deviceUnboundNote: "This device was unbound from your license. Re-activate here to restore Pro.",
         unknownCommand: "Unknown command",
       }
     : {
@@ -99,6 +103,7 @@ function cmdText(locale: CopyLocale) {
         byokOkOllama: "连接正常，本地 Ollama 可以响应。",
         byokOkRemote: "连接正常，远程端点可以响应。",
         exportNeedPro: "终身导出属于 Pro。",
+        deviceUnboundNote: "这台设备已被解绑，请重新激活授权以恢复 Pro。",
         unknownCommand: "未知指令",
       };
 }
@@ -261,6 +266,18 @@ function readTier(value: unknown): LicenseTier | null {
   return null;
 }
 
+function readPlanCode(value: unknown): LicensePlanCode | null {
+  if (
+    value === "pro_quarterly" ||
+    value === "pro_annual" ||
+    value === "pro_lifetime_early" ||
+    value === "pro_lifetime_regular"
+  ) {
+    return value;
+  }
+  return null;
+}
+
 function readRegion(value: unknown, fallback: LicenseRegion): LicenseRegion {
   if (value === "cn" || value === "global") return value;
   return fallback;
@@ -347,12 +364,26 @@ export function licenseUnbindBody(input: {
   };
 }
 
+export function licenseStatusBody(input: {
+  licenseKey: string;
+  anonymousDeviceHash: string;
+  region: LicenseRegion;
+}): LicenseStatusRequest {
+  return {
+    licenseKey: input.licenseKey,
+    anonymousDeviceHash: input.anonymousDeviceHash,
+    region: input.region,
+  };
+}
+
 function isActivateError(value: unknown): value is LicenseActivateErrorCode {
   return (
     value === "PAYLOAD_REJECTED" ||
     value === "INVALID_LICENSE" ||
     value === "REGION_MISMATCH" ||
-    value === "DEVICE_LIMIT_REACHED"
+    value === "DEVICE_LIMIT_REACHED" ||
+    value === "LICENSE_REVOKED" ||
+    value === "LICENSE_EXPIRED"
   );
 }
 
@@ -374,6 +405,14 @@ function activateErrorMessage(
       return en
         ? "License key not found. Check it and try again."
         : "没有找到这枚授权码，请核对后重试。";
+    case "LICENSE_REVOKED":
+      return en
+        ? "This license key has been disabled following a refund or dispute."
+        : "该激活码因退款或争议已被停用，如需继续使用请重新获取授权。";
+    case "LICENSE_EXPIRED":
+      return en
+        ? "This subscription has ended. Your local preferences and ledger are preserved — renew to restore Pro."
+        : "该订阅已到期，你的规则偏好与专注账本已完整保留，续费后即可恢复 Pro。";
     case "PAYLOAD_REJECTED":
       return en
         ? "Invalid license key format. Check for extra spaces."
@@ -845,6 +884,12 @@ export async function handleCommand(
         );
       }
       const tier = readTier(response.tier) ?? state.license.tier;
+      const planCode = readPlanCode(response.planCode) ?? state.license.planCode ?? null;
+      const expiresAtMs =
+        response.expiresAtMs === null || typeof response.expiresAtMs === "number"
+          ? response.expiresAtMs
+          : null;
+      const seenNow = Math.max(nowMs, state.license.lastSeenNowMs ?? 0);
       const eligible = response.proPlusDiscountEligible === true || isProTier(tier);
       const machine = createFocusMachine({
         tier,
@@ -875,6 +920,11 @@ export async function handleCommand(
           tier,
           region: readRegion(response.region, command.region),
           licenseKey,
+          planCode,
+          expiresAtMs,
+          revoked: false,
+          lastValidatedAtMs: nowMs,
+          lastSeenNowMs: seenNow,
           proPlusDiscountEligible: eligible,
           proPlusSyncEnabled: state.license.proPlusSyncEnabled,
           devices: [{ deviceId, label, lastActiveDate, current: true }],
@@ -882,6 +932,71 @@ export async function handleCommand(
           lastError: "",
         },
       });
+    }
+    case "refresh-license": {
+      const seenNow = Math.max(nowMs, state.license.lastSeenNowMs ?? 0);
+      if (state.license.tier === "free" || state.license.licenseKey.trim().length === 0) {
+        return ok({
+          ...state,
+          license: { ...state.license, lastSeenNowMs: seenNow },
+        });
+      }
+      const json = await postJson(
+        ctx.fetchImpl,
+        LICENSE_STATUS_URL,
+        licenseStatusBody({
+          licenseKey: state.license.licenseKey,
+          anonymousDeviceHash: state.deviceHash,
+          region: state.license.region,
+        }),
+      );
+      if (!isRecord(json) || json.code === "BILLING_NOT_ACTIVE" || json.ok !== true) {
+        return ok(
+          withLocalCapabilities(
+            {
+              ...state,
+              license: { ...state.license, lastSeenNowMs: seenNow },
+            },
+            undefined,
+            nowMs,
+          ),
+        );
+      }
+      const resp = json as Partial<LicenseStatusResponse>;
+      const revoked = resp.revoked === true;
+      const deviceActive = resp.deviceActive !== false;
+      const nextPlan = readPlanCode(resp.planCode) ?? state.license.planCode ?? null;
+      const nextExpires =
+        resp.expiresAtMs === null || typeof resp.expiresAtMs === "number"
+          ? resp.expiresAtMs
+          : (state.license.expiresAtMs ?? null);
+      const nextTier =
+        revoked || !deviceActive ? "free" : (readTier(resp.tier) ?? state.license.tier);
+      const nextError = revoked
+        ? activateErrorMessage("LICENSE_REVOKED", locale)
+        : !deviceActive
+          ? msg.deviceUnboundNote
+          : "";
+      const nextDevices = deviceActive ? state.license.devices : [];
+      const updated = withLocalCapabilities(
+        {
+          ...state,
+          license: {
+            ...state.license,
+            tier: nextTier,
+            planCode: nextPlan,
+            expiresAtMs: nextExpires,
+            revoked,
+            devices: nextDevices,
+            lastValidatedAtMs: nowMs,
+            lastSeenNowMs: seenNow,
+            lastError: nextError,
+          },
+        },
+        undefined,
+        nowMs,
+      );
+      return ok(updated);
     }
     case "unbind-device": {
       const json = await postJson(

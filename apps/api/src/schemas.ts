@@ -106,53 +106,19 @@ export const mianbaoduoRedeemSchema = z
   })
   .strict();
 
-const customDataSchema = z
+export const licenseStatusSchema = z
   .object({
-    license_key: licenseKeySchema,
-    upgrade: z.literal("pro_ai"),
+    licenseKey: licenseKeySchema,
+    anonymousDeviceHash: z.string().regex(/^[0-9a-fA-F]{64}$/),
+    region: regionSchema,
   })
-  .passthrough();
+  .strict();
 
-/**
- * Signed Lemon Squeezy order. Extra fields (email, name) are ignored and
- * never persisted. Only a paid $10 USD `pro_ai` upgrade is applied.
- */
-export const lemonOrderSchema = z
+export const creemRedeemSchema = z
   .object({
-    meta: z
-      .object({
-        event_name: z.string(),
-        custom_data: customDataSchema,
-      })
-      .passthrough(),
-    data: z
-      .object({
-        attributes: z
-          .object({
-            status: z.string(),
-            total: z.number(),
-            currency: z.string(),
-            refunded: z.boolean().optional(),
-          })
-          .passthrough(),
-      })
-      .passthrough(),
+    checkoutId: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{8,80}$/),
   })
-  .passthrough();
-
-export type LemonOrder = z.infer<typeof lemonOrderSchema>;
-
-/** $10 in Lemon Squeezy cents. */
-export const GLOBAL_UPGRADE_TOTAL_CENTS = 1000;
-
-export function isGlobalUpgradeOrder(order: LemonOrder): boolean {
-  const attributes = order.data.attributes;
-  return (
-    order.meta.event_name === "order_created" &&
-    order.meta.custom_data.upgrade === "pro_ai" &&
-    attributes.status === "paid" &&
-    attributes.refunded !== true &&
-    attributes.currency === "USD" &&
-    attributes.total === GLOBAL_UPGRADE_TOTAL_CENTS
-  );
-}
+  .strict();

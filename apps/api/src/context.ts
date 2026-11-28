@@ -1,10 +1,17 @@
+import type { CreemProductMap } from "./domain/creem";
 import type { Storage } from "./storage/types";
 
 export type AppEnv = {
   Variables: {
     storage: Storage;
     now: () => number;
-    webhookSecret: string;
+    environment: string;
+    creemWebhookSecret: string;
+    creemApiKey: string;
+    creemApiBaseUrl: string;
+    creemAllowTestEvents: boolean;
+    creemProducts: CreemProductMap;
+    creemFetch: typeof fetch;
     feedbackWebhookUrl: string;
     mianbaoduoDeveloperKey: string;
     mianbaoduoMinAmountYuan: number;

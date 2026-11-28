@@ -289,6 +289,9 @@ async function onAlarm(name: string): Promise<void> {
       }
     },
   });
+  if (name === "license-refresh" || name === "startup") {
+    void applySerializedCommand(extensionStore, { type: "refresh-license" }, liveContext());
+  }
   if (name === "rules-refresh" || name === "startup") {
     void refreshRemoteRulesInBackground(extensionStore, fetch, (prevCss, nextCss) =>
       paintRemote(

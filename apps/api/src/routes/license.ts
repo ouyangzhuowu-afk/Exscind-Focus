@@ -8,7 +8,13 @@ import {
 } from "../domain/pricing";
 import type { CnUpgradeErrorCode } from "../domain/upgrade";
 import { json, LICENSE_JSON_HEADERS, preflight, readJson, rejectPayload } from "../http";
-import { activateSchema, eligibilityKeySchema, unbindSchema, upgradeCnSchema } from "../schemas";
+import {
+  activateSchema,
+  eligibilityKeySchema,
+  licenseStatusSchema,
+  unbindSchema,
+  upgradeCnSchema,
+} from "../schemas";
 
 function cnStatus(code: CnUpgradeErrorCode): 404 | 409 {
   switch (code) {
@@ -33,13 +39,14 @@ const licenseHeaders = { ...LICENSE_JSON_HEADERS };
 function licenseJson(
   c: Parameters<typeof json>[0],
   body: unknown,
-  status: 200 | 400 | 404 | 409 | 429,
+  status: 200 | 400 | 403 | 404 | 409 | 429,
 ): Response {
   return json(c, body, status, licenseHeaders);
 }
 
 export function registerLicenseRoutes(app: Hono<AppEnv>): void {
   app.options("/v1/license/activate", (c) => preflight(c, "POST, OPTIONS", licenseHeaders));
+  app.options("/v1/license/status", (c) => preflight(c, "POST, OPTIONS", licenseHeaders));
   app.options("/v1/license/unbind", (c) => preflight(c, "POST, OPTIONS", licenseHeaders));
   app.options("/v1/license/upgrade-cn", (c) => preflight(c, "POST, OPTIONS", licenseHeaders));
   app.options("/v1/license/pro-plus-eligibility", (c) => preflight(c, "GET, OPTIONS", licenseHeaders));
@@ -51,6 +58,7 @@ export function registerLicenseRoutes(app: Hono<AppEnv>): void {
     const label = parsed.data.deviceLabel ?? "Device";
     if (label.toLowerCase() === hash) return rejectPayload(c, licenseHeaders);
 
+    const nowMs = c.get("now")();
     const storage = c.get("storage");
     const license = await storage.getLicense(parsed.data.licenseKey);
     if (!license || license.tier === "free") {
@@ -59,37 +67,74 @@ export function registerLicenseRoutes(app: Hono<AppEnv>): void {
     if (license.region !== parsed.data.region) {
       return licenseJson(c, { ok: false, errorCode: "REGION_MISMATCH" }, 409);
     }
+    if ((license.revokedAtMs ?? null) !== null) {
+      return licenseJson(c, { ok: false, errorCode: "LICENSE_REVOKED" }, 403);
+    }
+    if (
+      license.expiresAtMs !== undefined &&
+      license.expiresAtMs !== null &&
+      nowMs >= license.expiresAtMs
+    ) {
+      return licenseJson(c, { ok: false, errorCode: "LICENSE_EXPIRED" }, 403);
+    }
 
     const result = await storage.activateDevice({
       licenseKey: parsed.data.licenseKey,
       anonymousDeviceHash: hash,
       label,
-      nowMs: c.get("now")(),
+      nowMs,
     });
-    if (!result.ok && result.errorCode === "INVALID_LICENSE") {
-      return licenseJson(c, { ok: false, errorCode: "INVALID_LICENSE" }, 404);
-    }
-    if (!result.ok && result.errorCode === "DEVICE_LIMIT_REACHED") {
-      return licenseJson(c, {
-        ok: false,
-        errorCode: "DEVICE_LIMIT_REACHED",
-        devices: result.devices,
-      }, 409);
-    }
     if (!result.ok) {
-      const exhaustive: never = result;
-      return exhaustive;
+      switch (result.errorCode) {
+        case "INVALID_LICENSE":
+          return licenseJson(c, { ok: false, errorCode: "INVALID_LICENSE" }, 404);
+        case "LICENSE_REVOKED":
+        case "LICENSE_EXPIRED":
+          return licenseJson(c, { ok: false, errorCode: result.errorCode }, 403);
+        case "DEVICE_LIMIT_REACHED":
+          return licenseJson(c, {
+            ok: false,
+            errorCode: "DEVICE_LIMIT_REACHED",
+            devices: result.devices,
+          }, 409);
+        default: {
+          const exhaustive: never = result;
+          return exhaustive;
+        }
+      }
     }
     const tier: LicenseTier = license.tier;
     return licenseJson(c, {
       ok: true,
       tier,
       region: license.region,
+      planCode: license.planCode ?? "pro_lifetime_early",
+      expiresAtMs: license.expiresAtMs ?? null,
       proPlusDiscountEligible: isProPlusDiscountEligible(tier),
       deviceId: result.device.deviceId,
       label: result.device.label,
       lastActiveDate: result.device.lastActiveDate,
     }, 200);
+  });
+
+  app.post("/v1/license/status", async (c) => {
+    const parsed = licenseStatusSchema.safeParse(await readJson(c));
+    if (!parsed.success) return rejectPayload(c, licenseHeaders);
+
+    const status = await c.get("storage").getLicenseStatus({
+      licenseKey: parsed.data.licenseKey,
+      anonymousDeviceHash: parsed.data.anonymousDeviceHash.toLowerCase(),
+      region: parsed.data.region,
+      nowMs: c.get("now")(),
+    });
+    if (!status.ok) {
+      return licenseJson(
+        c,
+        { ok: false, errorCode: status.errorCode },
+        status.errorCode === "INVALID_LICENSE" ? 404 : 409,
+      );
+    }
+    return licenseJson(c, status, 200);
   });
 
   app.post("/v1/license/unbind", async (c) => {

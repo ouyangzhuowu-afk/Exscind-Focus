@@ -60,6 +60,9 @@ function loadSchema(sqlite: DatabaseSync): void {
   const dir = new URL("../../migrations/", import.meta.url);
   sqlite.exec(readFileSync(new URL("0001_init.sql", dir), "utf8"));
   sqlite.exec(readFileSync(new URL("0002_feedback_guard.sql", dir), "utf8"));
+  sqlite.exec(readFileSync(new URL("0003_user_feedback.sql", dir), "utf8"));
+  sqlite.exec(readFileSync(new URL("0004_mianbaoduo_orders.sql", dir), "utf8"));
+  sqlite.exec(readFileSync(new URL("0005_creem_and_license_lifecycle.sql", dir), "utf8"));
 }
 
 function createSqliteApi(): { storage: Storage; sqlite: DatabaseSync; dump: () => string } {
