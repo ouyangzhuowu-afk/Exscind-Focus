@@ -47,7 +47,7 @@ describe("Exscind landing", () => {
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "YouTube" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("搜索视频或频道")).toBeInTheDocument();
-    expect(screen.getByText("订阅内容")).toBeInTheDocument();
+    expect(await screen.findByText("订阅内容")).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "X" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "x");
