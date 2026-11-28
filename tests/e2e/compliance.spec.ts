@@ -44,7 +44,7 @@ test.describe("MV3 store compliance", () => {
     expect([...zhMessages.extName.message].length).toBeLessThanOrEqual(45);
     expect([...zhMessages.extDescription.message].length).toBeLessThanOrEqual(132);
 
-    const storeZip = path.resolve("release/exscind-store-v1.4.0.zip");
+    const storeZip = path.resolve("release/exscind-store-v1.5.0.zip");
     if (existsSync(storeZip)) {
       const checked = verifyExtensionZip(storeZip, { allowPlaceholder: true });
       expect(checked.entries.some((entry) => entry.includes("\\"))).toBe(false);

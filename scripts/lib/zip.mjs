@@ -259,8 +259,8 @@ export function verifyExtensionZip(zipPath, { allowPlaceholder = false } = {}) {
   if (manifest.default_locale !== "en") {
     throw new Error(`Expected default_locale "en", got ${manifest.default_locale}`);
   }
-  if (manifest.version !== "1.4.0") {
-    throw new Error(`Expected version "1.4.0", got ${manifest.version}`);
+  if (manifest.version !== "1.5.0") {
+    throw new Error(`Expected version "1.5.0", got ${manifest.version}`);
   }
 
   for (const loc of ["en", "zh_CN"]) {

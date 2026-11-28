@@ -7,6 +7,7 @@ import { PRESET_SITE_HOSTS } from "../src/shared/hosts";
 import { bladePng } from "./png";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const pkg = JSON.parse(readFileSync(resolve(here, "../package.json"), "utf8")) as { version: string };
 const dist = resolve(here, "../dist");
 const icons = resolve(dist, "icons");
 mkdirSync(icons, { recursive: true });
@@ -74,7 +75,7 @@ const manifest = {
   default_locale: "en",
   name: "__MSG_extName__",
   short_name: "__MSG_extShortName__",
-  version: "1.4.0",
+  version: pkg.version,
   description: "__MSG_extDescription__",
   action: {
     default_title: "__MSG_extName__",
