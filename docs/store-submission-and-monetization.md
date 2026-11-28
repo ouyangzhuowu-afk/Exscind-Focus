@@ -1,6 +1,8 @@
 # Exscind 上架材料包与审核清单（v1.4.0）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
+>
+> **线上商店状态**：Microsoft Edge Add-ons 已过审上架：[Exscind 剔刃 - Microsoft Edge Addons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)
 
 ## 打包命令与提审压缩包
 

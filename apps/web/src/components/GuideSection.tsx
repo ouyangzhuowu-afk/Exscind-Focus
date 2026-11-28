@@ -22,9 +22,9 @@ const GUIDE_CONTENT = {
       {
         index: "01",
         tag: "INSTALL & SETUP",
-        title: "1 分钟加载并固定到工具栏",
-        body: "点击下方按钮下载最新 v1.4.0 安装包并解压（保留文件夹勿删），在 chrome://extensions 或 edge://extensions 开启右上角「开发者模式」后加载，建议在详情页开启「允许在无痕模式下运行」。",
-        highlights: ["开发者模式一键加载", "固定工具栏图标", "开启无痕模式防绕过"],
+        title: "Edge 商店一键直装，或 Chrome 手动加载",
+        body: "Microsoft Edge 用户可直接从官方商店一键安装并自动更新；Chrome 商店筹备中，点击下方打开指引下载 v1.4.0 安装包，在 chrome://extensions 开启「开发者模式」加载并建议允许无痕模式运行。",
+        highlights: ["Edge 商店一键直装", "固定工具栏图标", "开启无痕模式防绕过"],
       },
       {
         index: "02",
@@ -61,9 +61,9 @@ const GUIDE_CONTENT = {
       {
         index: "01",
         tag: "INSTALL & SETUP",
-        title: "Load unpacked & pin in 60 seconds",
-        body: "Download and unzip the v1.4.0 package into a permanent folder, open chrome://extensions or edge://extensions, enable Developer mode, load the folder, and allow Incognito access so Focus Lock cannot be bypassed.",
-        highlights: ["Load unpacked folder", "Pin toolbar icon", "Allow in Incognito"],
+        title: "1-click Edge Add-ons or manual Chrome install",
+        body: "On Microsoft Edge, install in one click from Edge Add-ons with automatic updates. Chrome Web Store is coming soon — unzip the v1.4.0 package into a permanent folder, enable Developer mode on chrome://extensions, load unpacked, and allow Incognito access.",
+        highlights: ["Edge Add-ons 1-click", "Pin toolbar icon", "Allow in Incognito"],
       },
       {
         index: "02",

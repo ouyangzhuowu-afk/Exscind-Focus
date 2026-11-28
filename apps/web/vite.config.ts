@@ -3,20 +3,22 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-function privacyFallback(): Plugin {
+function routeFallbacks(): Plugin {
   return {
-    name: "exscind-privacy-fallback",
+    name: "exscind-route-fallbacks",
     apply: "build",
     closeBundle() {
       const dist = resolve("dist");
-      mkdirSync(resolve(dist, "privacy"), { recursive: true });
-      copyFileSync(resolve(dist, "index.html"), resolve(dist, "privacy", "index.html"));
+      for (const route of ["privacy", "terms"]) {
+        mkdirSync(resolve(dist, route), { recursive: true });
+        copyFileSync(resolve(dist, "index.html"), resolve(dist, route, "index.html"));
+      }
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), privacyFallback()],
+  plugins: [react(), routeFallbacks()],
   build: {
     outDir: "dist",
     emptyOutDir: true,

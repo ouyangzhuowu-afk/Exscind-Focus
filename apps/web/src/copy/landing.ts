@@ -77,6 +77,7 @@ export interface LandingCopy {
     readonly install: string;
     readonly focus: string;
     readonly statusSites: string;
+    readonly edgeLiveBadge: string;
   };
   readonly sandbox: {
     readonly label: string;
@@ -169,13 +170,29 @@ export interface LandingCopy {
   readonly footer: {
     readonly guide: string;
     readonly privacy: string;
+    readonly terms: string;
     readonly unbind: string;
     readonly github: string;
     readonly contact: string;
+    readonly disclaimer: string;
+  };
+  readonly terms: {
+    readonly title: string;
+    readonly close: string;
+    readonly backdrop: string;
+    readonly updated: string;
+    readonly sections: readonly { readonly heading: string; readonly body: string }[];
+    readonly supportLabel: string;
+    readonly supportFallback: string;
   };
   readonly installGuide: {
     readonly title: string;
     readonly lead: string;
+    readonly edgeStoreBadge: string;
+    readonly edgeStoreTitle: string;
+    readonly edgeStoreBody: string;
+    readonly edgeStoreCta: string;
+    readonly manualSectionLabel: string;
     readonly close: string;
     readonly backdrop: string;
     readonly steps: readonly [
@@ -222,7 +239,7 @@ export interface LandingCopy {
 
 const zhCN = {
   beta: {
-    label: "V1.0 · 全部本地能力免费使用",
+    label: "V1.4 · 全部本地能力免费使用",
   },
   nav: {
     sandbox: "交互沙盒",
@@ -244,6 +261,7 @@ const zhCN = {
     install: "一键免费安装（Chrome / Edge）",
     focus: "体验深夜高摩擦专注锁",
     statusSites: "六大平台就绪",
+    edgeLiveBadge: "Edge 商店已上架",
   },
   sandbox: {
     label: "交互沙盒",
@@ -754,20 +772,54 @@ const zhCN = {
       "六站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
       "完整多时段专注排期（工作日 / 深夜自动锁）",
       "50/150 字阶梯高摩擦解锁 + 60 秒冷静期 + 每月 2 张通行证",
-      "无限次 L1 意图防火墙 + BYOK 与自定义规则",
+      "无限次 L1 意图防火墙 + 自备 AI（BYOK）与离线账本导出",
       "终身本地注意力账本与 3 台设备自助迁移",
     ],
   },
   footer: {
     guide: "使用指南",
     privacy: "隐私白皮书",
+    terms: "服务条款",
     unbind: "自助解绑旧设备",
     github: "GitHub / 更新日志",
     contact: "联系反馈",
+    disclaimer:
+      "Exscind 为独立效率工具，与 B 站、YouTube、知乎、X、小红书、抖音均无隶属或官方合作关系。",
+  },
+  terms: {
+    title: "服务条款与退款说明",
+    close: "关闭",
+    backdrop: "关闭服务条款弹窗背景",
+    updated: "最后更新：2026-11-28",
+    sections: [
+      {
+        heading: "1. 授权与设备范围",
+        body: "Exscind 剔刃提供免费基础版与 Pro 付费方案（季卡 90 天、年付 365 天及早鸟/标准买断）。单枚 Pro 授权码最多同时绑定 3 台活跃桌面浏览器，每 30 天最多自助解绑旧设备 3 次。",
+      },
+      {
+        heading: "2. 隐私与本地运行边界",
+        body: "所有核心净化规则、专注锁、本地 L1 意图识别及注意力账本均在设备本地运行，不采集浏览历史、Cookie 或账户凭据。仅在主动校验授权或自愿提交脱敏反馈时发起最小化请求。",
+      },
+      {
+        heading: "3. 退款政策",
+        body: "付费订单自购买日起 7 天内，如激活码尚未激活使用，或遇到已核实且无法在当前支持浏览器中解决的技术故障，可申请全额退款。周期订阅到期后自动停止 Pro 权益，不执行免密自动扣款，本地历史数据完整保留。",
+      },
+      {
+        heading: "4. 第三方平台声明",
+        body: "Exscind 为独立开发的浏览器效率扩展，与 Bilibili、YouTube、知乎、X、小红书及抖音之间不存在任何隶属、赞助或官方背书关系。网页结构更新可能导致部分选择器临时失效，我们将持续通过规则更新维护兼容性。",
+      },
+    ],
+    supportLabel: "客服支持邮箱：",
+    supportFallback: "反馈与支持请通过 GitHub Issues 或页内反馈入口联系。",
   },
   installGuide: {
     title: "安装 Exscind 剔刃（V1.4 六站版）",
-    lead: "Chrome 与 Edge 商店审核前，通过开发者模式 1 分钟即可安装，全部本地功能免费使用。",
+    lead: "Microsoft Edge 官方商店已正式上架，可一键安装并自动更新；Chrome 商店筹备中，可按下方 1 分钟步骤加载安装包。",
+    edgeStoreBadge: "Microsoft Edge 官方商店 · 已上架",
+    edgeStoreTitle: "Edge 用户推荐：官方商店一键直装",
+    edgeStoreBody: "无需解压与开发者模式，支持商店自动更新，当前全部本地能力免费使用。",
+    edgeStoreCta: "前往微软 Edge 商店一键安装",
+    manualSectionLabel: "Chrome 商店筹备中 · 1 分钟手动加载安装包",
     close: "关闭",
     backdrop: "关闭安装指引",
     steps: [
@@ -831,7 +883,7 @@ const zhCN = {
 
 const enUS = {
   beta: {
-    label: "V1.0 · All local capabilities are free to use",
+    label: "V1.4 · All local capabilities are free to use",
   },
   nav: {
     sandbox: "Sandbox",
@@ -853,6 +905,7 @@ const enUS = {
     install: "Install free (Chrome / Edge)",
     focus: "Try the late-night high-friction focus lock",
     statusSites: "6 Sites Ready",
+    edgeLiveBadge: "Live on Edge Add-ons",
   },
   sandbox: {
     label: "Sandbox",
@@ -1363,20 +1416,55 @@ const enUS = {
       "Full-route cleanup across 6 sites (home / sections / sidebar / search / nav)",
       "Full multi-window focus schedules (workdays / late-night lock)",
       "50/150-word stepped unlock + 60s cooldown + 2 passes/month",
-      "Unlimited L1 intent firewall + BYOK & custom rules",
+      "Unlimited L1 intent firewall + BYOK AI & local ledger export",
       "Lifetime local attention ledger & 3-device self-unbind",
     ],
   },
   footer: {
     guide: "User Guide",
     privacy: "Privacy notes",
+    terms: "Terms",
     unbind: "Unbind an old device",
     github: "GitHub / changelog",
     contact: "Feedback",
+    disclaimer:
+      "Exscind is an independent productivity tool and is not affiliated with or endorsed by Bilibili, YouTube, Zhihu, X, Xiaohongshu, or Douyin.",
+  },
+  terms: {
+    title: "Terms of Service & Refund Policy",
+    close: "Close",
+    backdrop: "Close terms of service dialog backdrop",
+    updated: "Last updated: 2026-11-28",
+    sections: [
+      {
+        heading: "1. License & Device Scope",
+        body: "Exscind offers a Free tier and paid Pro plans (90-day Quarterly, 365-day Annual, and Lifetime buyout). Each Pro license activates up to 3 desktop browsers simultaneously, with up to 3 self-service device unbinds every 30 days.",
+      },
+      {
+        heading: "2. Local-First Operation",
+        body: "All feed cleanup rules, focus locks, L1 intent checks, and attention ledger data run locally inside your browser. Exscind never collects browsing history, cookies, or account credentials.",
+      },
+      {
+        heading: "3. Refund Policy",
+        body: "Full refunds are available within 7 days of purchase if the license key has not been activated, or if a verified technical issue cannot be resolved on a supported desktop browser. Time-limited passes do not auto-renew, and local history remains intact upon expiry.",
+      },
+      {
+        heading: "4. Non-Affiliation Disclaimer",
+        body: "Exscind is an independent productivity extension and has no affiliation, sponsorship, or official partnership with Bilibili, YouTube, Zhihu, X, Xiaohongshu, or Douyin. Site layout changes may occasionally require rule updates.",
+      },
+    ],
+    supportLabel: "Customer support: ",
+    supportFallback: "Reach support via GitHub Issues or the in-page feedback form.",
   },
   installGuide: {
     title: "Install Exscind (V1.4 Six-Site)",
-    lead: "Before Chrome and Edge store review completes, install in about a minute. Every local feature is free to use.",
+    lead: "Microsoft Edge Add-ons is live for one-click install with automatic updates. Chrome Web Store is coming soon — load the package manually in about a minute below.",
+    edgeStoreBadge: "Microsoft Edge Add-ons · Live",
+    edgeStoreTitle: "Using Edge? Install in 1 click from the official store",
+    edgeStoreBody:
+      "No zip or Developer mode required, with automatic updates. All local capabilities are free right now.",
+    edgeStoreCta: "Install on Microsoft Edge Add-ons",
+    manualSectionLabel: "Chrome Web Store coming soon · 1-min manual install",
     close: "Close",
     backdrop: "Close the install guide",
     steps: [

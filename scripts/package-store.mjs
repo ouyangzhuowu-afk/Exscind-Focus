@@ -17,8 +17,8 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const WEB_ZIP = "exscind-v1.0.0-beta.zip";
-const WEB_SHA = "exscind-v1.0.0-beta.sha256.txt";
+const WEB_ZIP = "exscind-v1.4.0-beta.zip";
+const WEB_SHA = "exscind-v1.4.0-beta.sha256.txt";
 
 function fail(message) {
   console.error(message);

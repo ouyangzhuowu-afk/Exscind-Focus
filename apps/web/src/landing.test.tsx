@@ -237,8 +237,11 @@ describe("public beta install guide", () => {
     await user.click(screen.getByRole("link", { name: "下载安装包（v1.4.0 .zip）" }));
     expect(screen.getByRole("link", { name: "下载安装包（v1.4.0 .zip）" })).toHaveAttribute(
       "href",
-      "/downloads/exscind-v1.0.0-beta.zip",
+      "/downloads/exscind-v1.4.0-beta.zip",
     );
+    expect(
+      screen.getByRole("link", { name: "前往微软 Edge 商店一键安装" }),
+    ).toHaveAttribute("href", release.EDGE_STORE_DEFAULT_URL);
     expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步加载文件夹");
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveAttribute(
       "href",
@@ -446,6 +449,7 @@ describe("public beta install guide", () => {
     try {
       render(<App />);
       expect(document.documentElement.lang).toBe("en-US");
+      expect(screen.getByTestId("price-free")).toHaveTextContent("$0");
       const langZhButton = screen.getByRole("button", { name: /^中$/ });
       const textWithoutSwitch = (document.body.textContent ?? "").replace(
         langZhButton.textContent ?? "中",
@@ -453,6 +457,51 @@ describe("public beta install guide", () => {
       );
       expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
       expect(screen.getByRole("heading", { name: "The data stays on this device." })).toBeInTheDocument();
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
+  });
+
+  it("routes Edge desktop users directly to Microsoft Edge Add-ons in public beta", () => {
+    vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
+    const originalUa = navigator.userAgent;
+    Object.defineProperty(navigator, "userAgent", {
+      configurable: true,
+      value:
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+    });
+    try {
+      render(<App />);
+      expect(screen.getByRole("link", { name: "一键免费安装（Chrome / Edge）" })).toHaveAttribute(
+        "href",
+        release.EDGE_STORE_DEFAULT_URL,
+      );
+      expect(screen.getByRole("link", { name: (name: string) => name === "免费安装" })).toHaveAttribute(
+        "href",
+        release.EDGE_STORE_DEFAULT_URL,
+      );
+    } finally {
+      vi.restoreAllMocks();
+      Object.defineProperty(navigator, "userAgent", {
+        configurable: true,
+        value: originalUa,
+      });
+    }
+  });
+
+  it("opens TermsDrawer directly at /terms and stays Chinese-free in ?lang=en", () => {
+    window.history.pushState({}, "", "/terms?lang=en");
+    try {
+      render(<App />);
+      expect(
+        screen.getByRole("dialog", { name: "Terms of Service & Refund Policy" }),
+      ).toBeInTheDocument();
+      const langZhButton = screen.getByRole("button", { name: /^中$/ });
+      const textWithoutSwitch = (document.body.textContent ?? "").replace(
+        langZhButton.textContent ?? "中",
+        "",
+      );
+      expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
     } finally {
       window.history.pushState({}, "", "/");
     }
