@@ -25,6 +25,7 @@ import type {
   PauseRecord,
   RecordTempPauseResult,
   RecordUserFeedbackResult,
+  RedeemMianbaoduoResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
@@ -561,7 +562,65 @@ export function createCloudflareStorage(env: Env): Storage {
         .run();
       return { ok: true, id };
     },
+
+    async redeemMianbaoduoOrder(input): Promise<RedeemMianbaoduoResult> {
+      const existing = await findMianbaoduoLicense(db, input.orderId);
+      if (existing !== null) {
+        return { ok: true, licenseKey: existing, idempotent: true };
+      }
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const candidate = await db
+          .prepare(
+            `SELECT license_key FROM licenses
+             WHERE region = 'cn' AND tier = 'pro' AND activated_at_ms IS NULL
+               AND NOT EXISTS (
+                 SELECT 1 FROM mianbaoduo_orders
+                 WHERE mianbaoduo_orders.license_key = licenses.license_key
+               )
+             ORDER BY rowid ASC
+             LIMIT 1`,
+          )
+          .first<{ license_key: string }>();
+        if (!candidate) {
+          return { ok: false, errorCode: "OUT_OF_STOCK" };
+        }
+        try {
+          const inserted = await db
+            .prepare(
+              `INSERT INTO mianbaoduo_orders
+                 (order_id, license_key, amount_fen, product_name, redeemed_at_ms)
+               VALUES (?, ?, ?, ?, ?)`,
+            )
+            .bind(
+              input.orderId,
+              candidate.license_key,
+              input.amountFen,
+              input.productName,
+              input.nowMs,
+            )
+            .run();
+          if ((inserted.meta.changes ?? 0) === 1) {
+            return { ok: true, licenseKey: candidate.license_key, idempotent: false };
+          }
+        } catch {
+          const raced = await findMianbaoduoLicense(db, input.orderId);
+          if (raced !== null) {
+            return { ok: true, licenseKey: raced, idempotent: true };
+          }
+        }
+      }
+      return { ok: false, errorCode: "OUT_OF_STOCK" };
+    },
   };
+}
+
+async function findMianbaoduoLicense(db: D1Database, orderId: string): Promise<string | null> {
+  const row = await db
+    .prepare(`SELECT license_key FROM mianbaoduo_orders WHERE order_id = ?`)
+    .bind(orderId)
+    .first<{ license_key: string }>();
+  return row?.license_key ?? null;
 }
 
 async function listActiveDevices(

@@ -21,9 +21,11 @@ import type {
   GlobalUpgradeResult,
   LicenseRecord,
   MaskedDeviceRecord,
+  MianbaoduoOrderRecord,
   PauseRecord,
   RecordTempPauseResult,
   RecordUserFeedbackResult,
+  RedeemMianbaoduoResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
@@ -65,6 +67,7 @@ export interface MemoryInspection {
   unbindCount: number;
   feedbackVoteCount: number;
   feedbackReports: readonly UserFeedbackRecord[];
+  mianbaoduoOrders: readonly MianbaoduoOrderRecord[];
 }
 
 function mask(device: DeviceRow): MaskedDeviceRecord {
@@ -94,6 +97,7 @@ export class MemoryStorage implements Storage {
   private readonly feedbackIpWindows = new Map<string, number>();
   private readonly feedbackReports: UserFeedbackRecord[] = [];
   private readonly feedbackReportWindows = new Map<string, number[]>();
+  private readonly mianbaoduoOrders = new Map<string, MianbaoduoOrderRecord>();
 
   async getManifest(): Promise<RulesManifest> {
     return cloneManifest(this.manifest);
@@ -316,6 +320,38 @@ export class MemoryStorage implements Storage {
     return { ok: true, id };
   }
 
+  async redeemMianbaoduoOrder(input: {
+    orderId: string;
+    amountFen: number;
+    productName: string;
+    nowMs: number;
+  }): Promise<RedeemMianbaoduoResult> {
+    const existing = this.mianbaoduoOrders.get(input.orderId);
+    if (existing) {
+      return { ok: true, licenseKey: existing.licenseKey, idempotent: true };
+    }
+    const usedKeys = new Set<string>();
+    for (const order of this.mianbaoduoOrders.values()) usedKeys.add(order.licenseKey);
+    const available = [...this.licenses.values()].find(
+      (row) =>
+        row.region === "cn" &&
+        row.tier === "pro" &&
+        row.activatedAtMs === null &&
+        !usedKeys.has(row.licenseKey),
+    );
+    if (!available) {
+      return { ok: false, errorCode: "OUT_OF_STOCK" };
+    }
+    this.mianbaoduoOrders.set(input.orderId, {
+      orderId: input.orderId,
+      licenseKey: available.licenseKey,
+      amountFen: input.amountFen,
+      productName: input.productName,
+      redeemedAtMs: input.nowMs,
+    });
+    return { ok: true, licenseKey: available.licenseKey, idempotent: false };
+  }
+
   /** Test view. Omits device hashes, domains, URLs, and webhook payloads. */
   inspect(): MemoryInspection {
     const pauses: PauseRecord[] = [];
@@ -345,6 +381,7 @@ export class MemoryStorage implements Storage {
       unbindCount: this.unbinds.length,
       feedbackVoteCount: this.feedbackVotes.size,
       feedbackReports: [...this.feedbackReports],
+      mianbaoduoOrders: [...this.mianbaoduoOrders.values()].map((row) => ({ ...row })),
     };
   }
 

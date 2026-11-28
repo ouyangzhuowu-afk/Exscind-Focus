@@ -7,6 +7,7 @@ interface FooterProps {
   readonly copy: LandingCopy;
   readonly locale?: CopyLocale;
   readonly onUnbind: () => void;
+  readonly onRedeem?: () => void;
   readonly onFeedback?: () => void;
   readonly onOpenTerms?: () => void;
   readonly showUnbind?: boolean;
@@ -16,6 +17,7 @@ export function Footer({
   copy,
   locale = "zh-CN",
   onUnbind,
+  onRedeem,
   onFeedback,
   onOpenTerms,
   showUnbind = !isPublicBeta(),
@@ -60,13 +62,31 @@ export function Footer({
               </a>
             )}
             {showUnbind ? (
-              <button
-                type="button"
-                onClick={onUnbind}
-                className="text-[13px] text-zinc-500 transition-colors hover:text-white"
-              >
-                {copy.footer.unbind}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onUnbind}
+                  className="text-[13px] text-zinc-500 transition-colors hover:text-white"
+                >
+                  {copy.footer.unbind}
+                </button>
+                {onRedeem ? (
+                  <a
+                    href="/#redeem"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onRedeem();
+                    }}
+                    className="text-[13px] text-zinc-500 transition-colors hover:text-white"
+                  >
+                    {copy.footer.redeem}
+                  </a>
+                ) : (
+                  <a href="/#redeem" className="text-[13px] text-zinc-500 transition-colors hover:text-white">
+                    {copy.footer.redeem}
+                  </a>
+                )}
+              </>
             ) : null}
             <a href={REPO_URL} className="text-[13px] text-zinc-500 transition-colors hover:text-white">
               {copy.footer.github}

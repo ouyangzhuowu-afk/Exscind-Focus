@@ -193,12 +193,10 @@ function assertBetaLabel() {
 }
 
 function assertPrivacyFallback() {
-  const redirects = readFileSync(path.join(root, "apps/web/dist/_redirects"), "utf8");
-  if (!redirects.includes("/privacy") || !redirects.includes("/terms") || !redirects.includes("200")) {
-    fail("apps/web/dist/_redirects is missing the /privacy or /terms SPA fallback");
+  statSync(path.join(root, "apps/web/dist/index.html"));
+  if (statSync(path.join(root, "apps/web/dist/404.html"), { throwIfNoEntry: false })) {
+    fail("apps/web/dist/404.html disables Cloudflare Pages SPA fallback for /privacy, /terms, and /redeem");
   }
-  statSync(path.join(root, "apps/web/dist/privacy/index.html"));
-  statSync(path.join(root, "apps/web/dist/terms/index.html"));
 }
 
 const extensionEnv = assertPublicEnv(path.join(root, "apps/extension/.env.production"));

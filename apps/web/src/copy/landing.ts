@@ -172,6 +172,7 @@ export interface LandingCopy {
     readonly privacy: string;
     readonly terms: string;
     readonly unbind: string;
+    readonly redeem: string;
     readonly github: string;
     readonly contact: string;
     readonly disclaimer: string;
@@ -234,6 +235,37 @@ export interface LandingCopy {
     readonly ok: (remaining: number) => string;
     readonly unavailable: string;
     readonly rejected: Record<LicenseUnbindErrorCode, string>;
+  };
+  readonly redeem: {
+    readonly title: string;
+    readonly lead: string;
+    readonly orderIdLabel: string;
+    readonly orderIdPlaceholder: string;
+    readonly submit: string;
+    readonly submitting: string;
+    readonly close: string;
+    readonly backdrop: string;
+    readonly offlineNote: string;
+    readonly offlineResult: string;
+    readonly invalidOrderId: string;
+    readonly unavailable: string;
+    readonly successHeading: string;
+    readonly idempotentHeading: string;
+    readonly copyKey: string;
+    readonly copied: string;
+    readonly copyFailed: string;
+    readonly activateSteps: readonly [string, string, string];
+    readonly rejected: Record<
+      | "PAYLOAD_REJECTED"
+      | "BILLING_NOT_ACTIVE"
+      | "REDEEM_NOT_CONFIGURED"
+      | "UPSTREAM_UNAVAILABLE"
+      | "ORDER_NOT_FOUND"
+      | "ORDER_NOT_PAID"
+      | "ORDER_MISMATCH"
+      | "OUT_OF_STOCK",
+      string
+    >;
   };
 }
 
@@ -781,6 +813,7 @@ const zhCN = {
     privacy: "隐私白皮书",
     terms: "服务条款",
     unbind: "自助解绑旧设备",
+    redeem: "订单领激活码",
     github: "GitHub / 更新日志",
     contact: "联系反馈",
     disclaimer:
@@ -877,6 +910,40 @@ const zhCN = {
       REGION_MISMATCH: "授权码地区与当前选择不一致，请切换后重试。",
       UNKNOWN_DEVICE: "没有找到这台已绑定设备，可能已被解绑。",
       UNBIND_QUOTA_EXCEEDED: "30 天内最多自助解绑 3 次，本月额度已用完。",
+    },
+  },
+  redeem: {
+    title: "面包多订单自助领激活码",
+    lead: "在面包多完成付款后，输入 32 位面包多订单号即可立即核验并领取你的专属 3 设备 Pro 激活码。",
+    orderIdLabel: "面包多订单号（32 位字母数字）",
+    orderIdPlaceholder: "例如：3faa1cfd5a364d29a5d2aec8606a2fxa",
+    submit: "核验并领取激活码",
+    submitting: "正在核验订单…",
+    close: "关闭",
+    backdrop: "关闭订单领码弹窗背景",
+    offlineNote: "未配置服务地址，当前无法在线核验面包多订单。",
+    offlineResult: "未配置服务地址，请稍后在正式站点重试。",
+    invalidOrderId: "请输入完整的 32 位面包多订单号（不含空格）。",
+    unavailable: "领码服务暂时不可用，请稍后重试或联系 support@exscind.app。",
+    successHeading: "核验成功，已为你发放专属 Pro 激活码（限 3 台设备）",
+    idempotentHeading: "该订单已核验过，以下为你绑定的同一枚 Pro 激活码",
+    copyKey: "复制激活码",
+    copied: "已复制",
+    copyFailed: "复制失败，请长按或选中上方激活码手动复制。",
+    activateSteps: [
+      "1. 点击浏览器工具栏 Exscind 图标 → 打开「设置」→「授权与设备」。",
+      "2. 地区选择「中国大陆」，粘贴上方激活码并点击「激活」。",
+      "3. 如需换机，可直接在扩展设置或页脚「自助解绑旧设备」迁移。",
+    ],
+    rejected: {
+      PAYLOAD_REJECTED: "订单号格式不正确，请检查是否为 32 位字符。",
+      BILLING_NOT_ACTIVE: "发码服务暂未开放，请稍后再试。",
+      REDEEM_NOT_CONFIGURED: "管理员尚未完成面包多发码密钥配置，请联系 support@exscind.app。",
+      UPSTREAM_UNAVAILABLE: "面包多订单接口暂时波动，请几秒后重新点击领取。",
+      ORDER_NOT_FOUND: "未查询到这笔面包多订单，请确认订单号是否复制完整。",
+      ORDER_NOT_PAID: "该订单当前未支付成功或已退款，无法领取激活码。",
+      ORDER_MISMATCH: "该订单金额或商品与 Exscind Pro 买断不匹配，请联系 support@exscind.app。",
+      OUT_OF_STOCK: "当前批次卡密已发完，请联系 support@exscind.app 立即补充库存。",
     },
   },
 } as const satisfies LandingCopy;
@@ -1425,6 +1492,7 @@ const enUS = {
     privacy: "Privacy notes",
     terms: "Terms",
     unbind: "Unbind an old device",
+    redeem: "Redeem order",
     github: "GitHub / changelog",
     contact: "Feedback",
     disclaimer:
@@ -1525,6 +1593,40 @@ const enUS = {
       REGION_MISMATCH: "This key does not match the selected region. Switch region and try again.",
       UNKNOWN_DEVICE: "That bound device was not found. It may already be unbound.",
       UNBIND_QUOTA_EXCEEDED: "This key has used all 3 self-service unbinds in 30 days.",
+    },
+  },
+  redeem: {
+    title: "Redeem Mianbaoduo Order",
+    lead: "Paste your 32-character Mianbaoduo order ID after checkout to claim your unique 3-device Pro license key.",
+    orderIdLabel: "Mianbaoduo order ID (32 alphanumeric characters)",
+    orderIdPlaceholder: "e.g. 3faa1cfd5a364d29a5d2aec8606a2fxa",
+    submit: "Verify & Claim License Key",
+    submitting: "Verifying order...",
+    close: "Close",
+    backdrop: "Close order redemption dialog backdrop",
+    offlineNote: "No service URL is configured. Order verification is offline.",
+    offlineResult: "Service URL missing. Please try again on the live website.",
+    invalidOrderId: "Enter the full 32-character Mianbaoduo order ID.",
+    unavailable: "The redemption service is temporarily unavailable. Contact support@exscind.app.",
+    successHeading: "Verified. Here is your unique 3-device Pro license key:",
+    idempotentHeading: "This order was already redeemed. Your bound Pro license key:",
+    copyKey: "Copy key",
+    copied: "Copied",
+    copyFailed: "Copy failed. Select the license key above and copy it manually.",
+    activateSteps: [
+      "1. Open the Exscind extension toolbar icon -> Settings -> Edition & Bound Devices.",
+      "2. Select Mainland China, paste the license key above, and click Activate.",
+      "3. Moving to a new computer? Unbind an old slot directly in Settings or the site footer.",
+    ],
+    rejected: {
+      PAYLOAD_REJECTED: "Invalid order ID format. Check that all 32 characters were pasted.",
+      BILLING_NOT_ACTIVE: "Redemption is not active right now. Please try again shortly.",
+      REDEEM_NOT_CONFIGURED: "Mianbaoduo key verification is not configured yet. Contact support@exscind.app.",
+      UPSTREAM_UNAVAILABLE: "Could not reach Mianbaoduo order verification. Retry in a few seconds.",
+      ORDER_NOT_FOUND: "That Mianbaoduo order ID was not found. Double-check the ID and retry.",
+      ORDER_NOT_PAID: "This order is unpaid or refunded and cannot be redeemed.",
+      ORDER_MISMATCH: "Order amount or product does not match Exscind Pro. Contact support@exscind.app.",
+      OUT_OF_STOCK: "License key stock is temporarily exhausted. Contact support@exscind.app.",
     },
   },
 } as const satisfies LandingCopy;

@@ -6,6 +6,7 @@ import { App } from "./App";
 import { PricingSection } from "./components/PricingSection";
 import { landingFor } from "./copy/landing";
 import * as release from "./lib/release";
+import * as unbind from "./lib/unbind";
 
 describe("Exscind landing", () => {
   it("switches three sites and dissolves the noisy feed", async () => {
@@ -506,6 +507,66 @@ describe("public beta install guide", () => {
         "",
       );
       expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
+  });
+
+  it("opens RedeemDrawer at /redeem, verifies orderId, and stays Chinese-free in ?lang=en", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(unbind, "apiBase").mockReturnValue("https://api.exscind.app");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          licenseKey: "EXSCIND-CN-ABCD-EFGH-JKLM",
+          region: "cn",
+          idempotent: false,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    window.history.pushState({}, "", "/redeem?lang=en");
+    try {
+      render(<App />);
+      const dialog = screen.getByRole("dialog", { name: "Redeem Mianbaoduo Order" });
+      expect(dialog).toBeInTheDocument();
+      const langZhButton = screen.getByRole("button", { name: /^中$/ });
+      const textWithoutSwitch = (document.body.textContent ?? "").replace(
+        langZhButton.textContent ?? "中",
+        "",
+      );
+      expect(textWithoutSwitch).not.toMatch(/[\u4e00-\u9fff]/);
+
+      await user.type(
+        within(dialog).getByLabelText("Mianbaoduo order ID (32 alphanumeric characters)"),
+        "3faa1cfd5a364d29a5d2aec8606a2fxa",
+      );
+      await user.click(within(dialog).getByRole("button", { name: "Verify & Claim License Key" }));
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://api.exscind.app/v1/redeem/mianbaoduo",
+        expect.objectContaining({ method: "POST" }),
+      );
+      expect(await within(dialog).findByTestId("redeemed-license-key")).toHaveTextContent(
+        "EXSCIND-CN-ABCD-EFGH-JKLM",
+      );
+    } finally {
+      vi.restoreAllMocks();
+      window.history.pushState({}, "", "/");
+    }
+  });
+
+  it("opens RedeemDrawer from #redeem hash fragment and ?redeem=1 query", () => {
+    window.history.pushState({}, "", "/#redeem");
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.getByRole("dialog", { name: "面包多订单自助领激活码" })).toBeInTheDocument();
+      unmount();
+
+      window.history.pushState({}, "", "/?redeem=1");
+      render(<App />);
+      expect(screen.getByRole("dialog", { name: "面包多订单自助领激活码" })).toBeInTheDocument();
     } finally {
       window.history.pushState({}, "", "/");
     }

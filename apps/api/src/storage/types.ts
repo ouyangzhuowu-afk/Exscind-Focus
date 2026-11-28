@@ -77,6 +77,18 @@ export type GlobalUpgradeResult =
   | { ok: true; tier: "pro_ai"; idempotent: boolean }
   | { ok: false; errorCode: GlobalUpgradeErrorCode };
 
+export interface MianbaoduoOrderRecord {
+  orderId: string;
+  licenseKey: string;
+  amountFen: number;
+  productName: string;
+  redeemedAtMs: number;
+}
+
+export type RedeemMianbaoduoResult =
+  | { ok: true; licenseKey: string; idempotent: boolean }
+  | { ok: false; errorCode: "OUT_OF_STOCK" };
+
 /**
  * Persistence port. HTTP handlers depend on this, not on KV or D1.
  * Pause rows store rule identity and the anonymous day bucket only.
@@ -134,4 +146,11 @@ export interface Storage {
     ipHash: string;
     nowMs: number;
   }): Promise<RecordUserFeedbackResult>;
+
+  redeemMianbaoduoOrder(input: {
+    orderId: string;
+    amountFen: number;
+    productName: string;
+    nowMs: number;
+  }): Promise<RedeemMianbaoduoResult>;
 }
