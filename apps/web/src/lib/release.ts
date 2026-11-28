@@ -1,8 +1,8 @@
 import type { LicenseRegion } from "@aegis/core";
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.8.1";
 export const APP_VERSION_TAG = `v${APP_VERSION}`;
-export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.8.0.zip";
+export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.8.1.zip";
 export const BETA_BACKUP_FALLBACK = "https://github.com/ouyangzhuowu-afk/Exscind/releases/latest";
 export const EDGE_STORE_DEFAULT_URL =
   "https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim";
