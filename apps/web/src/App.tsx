@@ -50,8 +50,10 @@ export function App() {
     readInitialLocale() === "en-US" ? "global" : "cn",
   );
   const [unbindOpen, setUnbindOpen] = useState(false);
-  const [redeemOpen, setRedeemOpen] = useState(() => isRedeemPath(window.location.pathname));
   const [initialOrderId] = useState<string>(readInitialOrderId);
+  const [redeemOpen, setRedeemOpen] = useState(
+    () => isRedeemPath(window.location.pathname) || readInitialOrderId().length > 0,
+  );
   const [installOpen, setInstallOpen] = useState(false);
   const [installContextNote, setInstallContextNote] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);

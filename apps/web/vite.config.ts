@@ -12,6 +12,7 @@ function routeFallbacks(): Plugin {
       for (const route of ["privacy", "terms", "redeem"]) {
         mkdirSync(resolve(dist, route), { recursive: true });
         copyFileSync(resolve(dist, "index.html"), resolve(dist, route, "index.html"));
+        copyFileSync(resolve(dist, "index.html"), resolve(dist, `${route}.html`));
       }
     },
   };
