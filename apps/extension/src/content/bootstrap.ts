@@ -27,6 +27,7 @@ function browser(): typeof chrome | null {
 }
 
 export function startBootstrap(win: Window): void {
+  (win as Window & { __exscindBootstrap?: boolean }).__exscindBootstrap = true;
   let href = "";
   const sync = () => {
     const plan = planNavigation(win.location.href, {
@@ -76,6 +77,8 @@ function report(win: Window, countView: boolean): void {
     win.document.getElementById("aegis-l1-host")?.remove();
     return;
   }
+  if (countView) api.sendMessage({ type: "purified-view", route: plan.route });
+  if (win.document.readyState === "loading") return;
   const page = facts(win.document, win.location.href);
   api.sendMessage(
     { type: "intent-check", ...page },
@@ -85,7 +88,6 @@ function report(win: Window, countView: boolean): void {
       }
     },
   );
-  if (countView) api.sendMessage({ type: "purified-view", route: plan.route });
 }
 
 if (typeof window !== "undefined" && import.meta.env.MODE !== "test") {

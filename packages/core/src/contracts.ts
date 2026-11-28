@@ -148,8 +148,8 @@ export interface IntentSession {
   id: string;
   goal: string;
   startedAtMs: number;
-  /** Free sessions end at most 45 minutes after `startedAtMs`. */
-  endsAtMs: number;
+  /** Free sessions end at most 45 minutes after `startedAtMs`. `null` means manual end. */
+  endsAtMs: number | null;
   engine: IntentEngine;
 }
 

@@ -90,6 +90,7 @@ export interface ExtensionCopy {
     readonly trialBadge: (days: number) => string;
     readonly customizeScenes: string;
     readonly platformGroupAria: string;
+    readonly lockedControlHint: string;
     readonly lockKicker: string;
     readonly lockHeading: string;
     readonly durationAria: string;
@@ -97,6 +98,7 @@ export interface ExtensionCopy {
     readonly intentKicker: string;
     readonly intentHeading: string;
     readonly intentMinutes: (mins: number) => string;
+    readonly intentOngoingHint: string;
     readonly intentEnd: string;
     readonly intentStartAria: string;
     readonly footerFeedbackAria: string;
@@ -161,6 +163,7 @@ export interface ExtensionCopy {
     readonly sitesTitle: string;
     readonly sitesDesc: string;
     readonly sitesFreeNote: (max: number) => string;
+    readonly sitesLockedNote: string;
     readonly sitesTabsAria: string;
     readonly siteMasterTitle: (site: string) => string;
     readonly siteMasterDesc: (site: string) => string;
@@ -317,6 +320,7 @@ export interface ExtensionCopy {
     readonly searchButton: string;
     readonly pauseDefault: string;
     readonly pausePage: string;
+    readonly pauseLocked: string;
     readonly scrollToastLive: string;
     readonly scrollToastVideo: string;
     readonly sites: Record<
@@ -375,6 +379,7 @@ const zhExtensionCopy: ExtensionCopy = {
     trialBadge: (days) => `Pro 体验 ${days} 天`,
     customizeScenes: "场景细调 →",
     platformGroupAria: "平台净化开关",
+    lockedControlHint: "专注锁生效期间不可关闭净化",
     lockKicker: "防沉迷拦截",
     lockHeading: "专注锁",
     durationAria: "专注时长",
@@ -382,6 +387,7 @@ const zhExtensionCopy: ExtensionCopy = {
     intentKicker: "当前意图",
     intentHeading: "意图会话",
     intentMinutes: (mins) => `${mins} 分钟`,
+    intentOngoingHint: "持续守护中 · 手动结束",
     intentEnd: "结束会话",
     intentStartAria: "开始意图会话",
     footerFeedbackAria: "体验反馈",
@@ -493,6 +499,7 @@ const zhExtensionCopy: ExtensionCopy = {
     sitesDesc: "为 6 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。",
     sitesFreeNote: (max) =>
       `免费版支持自选任意 ${max} 个平台（无限次首页净化），专题/侧栏/搜索/导航与抖音防滑切属于 Pro。`,
+    sitesLockedNote: "专注锁生效中：不可关闭已启用的平台或净化场景，如需调整请先完成临时解锁。",
     sitesTabsAria: "选择平台",
     siteMasterTitle: (site) => `${site} 净化总开关`,
     siteMasterDesc: (site) => `关闭后，${site} 全站将保持原始页面，不再注入任何净化规则。`,
@@ -699,6 +706,7 @@ const zhExtensionCopy: ExtensionCopy = {
     searchButton: "聚焦站内搜索框",
     pauseDefault: "临时查看原首页 15 分钟",
     pausePage: "临时查看这一页 15 分钟",
+    pauseLocked: "专注锁生效中 · 不可暂停",
     scrollToastLive: "已锁定当前直播间 · 净化开启期间禁止滑切其他直播间",
     scrollToastVideo: "已锁定当前视频 · 净化开启期间禁止上下滑切换（可正常滚动评论区）",
     sites: {
@@ -806,6 +814,7 @@ const enExtensionCopy: ExtensionCopy = {
     trialBadge: (days) => `Pro trial · ${days}d`,
     customizeScenes: "Customize →",
     platformGroupAria: "Platform purification switches",
+    lockedControlHint: "Cannot turn off while focus lock is active",
     lockKicker: "IMPULSE SHIELD",
     lockHeading: "Focus Lock",
     durationAria: "Focus duration",
@@ -813,6 +822,7 @@ const enExtensionCopy: ExtensionCopy = {
     intentKicker: "ACTIVE GOAL",
     intentHeading: "Intent Session",
     intentMinutes: (mins) => `${mins} min`,
+    intentOngoingHint: "Ongoing session · manual end",
     intentEnd: "End Session",
     intentStartAria: "Start intent session",
     footerFeedbackAria: "Feedback",
@@ -927,6 +937,8 @@ const enExtensionCopy: ExtensionCopy = {
       "Control master switches and 5 page surfaces across all 6 platforms. Changes take effect immediately.",
     sitesFreeNote: (max) =>
       `Free keeps unlimited home-feed cleanup on any ${max} platforms. Deep scenes and Douyin scroll-lock belong to Pro.`,
+    sitesLockedNote:
+      "Focus lock is active: enabled platforms and scenes cannot be turned off until unlocked.",
     sitesTabsAria: "Select platform",
     siteMasterTitle: (site) => `${site} Master Switch`,
     siteMasterDesc: (site) =>
@@ -1144,6 +1156,7 @@ const enExtensionCopy: ExtensionCopy = {
     searchButton: "Focus Search Bar",
     pauseDefault: "Pause home feed for 15 min",
     pausePage: "Pause this page for 15 min",
+    pauseLocked: "Focus lock active · pause blocked",
     scrollToastLive: "Live room locked · swipe switching disabled during purification",
     scrollToastVideo: "Video locked · vertical wheel & arrow advance blocked (comments still scroll)",
     sites: {

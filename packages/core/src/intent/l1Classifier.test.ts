@@ -5,7 +5,9 @@ import {
   classifyL1,
   hostAllowed,
   isIntentSessionActive,
+  normalizeIntentSession,
   scoreIntent,
+  sessionRemainingMs,
   startIntentSession,
   toIntentPageInput,
 } from "./l1Classifier";
@@ -118,7 +120,8 @@ describe("L1 intent firewall", () => {
     });
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    expect(first.session.endsAtMs - first.session.startedAtMs).toBe(45 * 60 * 1000);
+    expect(first.session.endsAtMs).toBe(now + 45 * 60 * 1000);
+    expect(sessionRemainingMs(first.session, now + 5 * 60 * 1000)).toBe(40 * 60 * 1000);
     expect(isIntentSessionActive(first.session, now + 45 * 60 * 1000 - 1)).toBe(true);
     expect(isIntentSessionActive(first.session, now + 45 * 60 * 1000)).toBe(false);
 
@@ -152,7 +155,19 @@ describe("L1 intent firewall", () => {
     });
     expect(pro.ok).toBe(true);
     if (!pro.ok) return;
-    expect(isIntentSessionActive(pro.session, now + 2 * 60 * 60 * 1000)).toBe(true);
+    expect(pro.session.endsAtMs).toBeNull();
+    expect(sessionRemainingMs(pro.session, now)).toBeNull();
+    expect(isIntentSessionActive(pro.session, now + 100 * 60 * 60 * 1000)).toBe(true);
+
+    const legacy = normalizeIntentSession({
+      id: "legacy",
+      goal: "数据库",
+      startedAtMs: now,
+      endsAtMs: now + 10 * 365 * 24 * 60 * 60 * 1000,
+      engine: "l1",
+    });
+    expect(legacy?.endsAtMs).toBeNull();
+    expect(normalizeIntentSession(first.session)).toEqual(first.session);
   });
 
   it("strips query strings and every sensitive field from the BYOK payload", () => {

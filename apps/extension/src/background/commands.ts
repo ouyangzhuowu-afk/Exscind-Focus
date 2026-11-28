@@ -22,10 +22,13 @@ import {
   classifyL1,
   copyFor,
   createFocusMachine,
+  effectiveCategoriesForTier,
+  effectiveSitesForTier,
   exportLedgerCsv,
   exportLedgerJson,
   formatLocalDate,
   isFocusLocked,
+  isIntentSessionActive,
   isProIntent,
   isProTier,
   monthlyPassAllowance,
@@ -90,6 +93,8 @@ function cmdText(locale: CopyLocale) {
         byokOkRemote: "Connected. Remote endpoint responded.",
         exportNeedPro: "Lifetime export is included in Pro.",
         deviceUnboundNote: "This device was unbound from your license. Re-activate here to restore Pro.",
+        focusLockProtected:
+          "Focus lock is active. Disabling purification, sites, scenes, or pausing pages is blocked until you unlock.",
         unknownCommand: "Unknown command",
       }
     : {
@@ -104,6 +109,7 @@ function cmdText(locale: CopyLocale) {
         byokOkRemote: "连接正常，远程端点可以响应。",
         exportNeedPro: "终身导出属于 Pro。",
         deviceUnboundNote: "这台设备已被解绑，请重新激活授权以恢复 Pro。",
+        focusLockProtected: "专注锁生效中，不可关闭净化、停用平台或临时放行。如需调整请先完成临时解锁。",
         unknownCommand: "未知指令",
       };
 }
@@ -230,7 +236,7 @@ function project(state: Persisted, ctx: CommandContext): Persisted {
     }
     next = { ...next, focusAccrualFromMs: null };
   }
-  if (next.intentSession && ctx.nowMs >= next.intentSession.endsAtMs) {
+  if (next.intentSession && !isIntentSessionActive(next.intentSession, ctx.nowMs)) {
     next = { ...next, intentSession: null };
   }
   return {
@@ -507,11 +513,13 @@ export async function handleCommand(
   const effectiveTier = effectiveTierForState(state, nowMs);
   const locale = resolveLocale(state.settings.locale);
   const msg = cmdText(locale);
+  const locked = isFocusLocked(state.focus.lock, nowMs);
 
   switch (command.type) {
     case "get-snapshot":
       return ok(state);
     case "set-purification":
+      if (locked && !command.enabled) return fail(state, msg.focusLockProtected);
       return ok({
         ...state,
         settings: { ...state.settings, purificationEnabled: command.enabled },
@@ -528,6 +536,12 @@ export async function handleCommand(
       });
     case "save-sites": {
       const nextSites = Array.from(new Set(command.sites.filter((site) => ALL_SITES.includes(site))));
+      const currentSites = isProTier(effectiveTier)
+        ? state.settings.enabledSites
+        : effectiveSitesForTier(state.settings.enabledSites, effectiveTier);
+      if (locked && currentSites.some((site) => !nextSites.includes(site))) {
+        return fail(state, msg.focusLockProtected);
+      }
       if (!isProTier(effectiveTier) && nextSites.length > FREE_MAX_SITES) {
         return fail(state, msg.freeSiteLimit);
       }
@@ -541,6 +555,13 @@ export async function handleCommand(
         return fail(state, msg.invalidCategories);
       }
       const normalizedCats = categoriesFrom(command.categories);
+      const rawCurrentCats = normalizeSiteCategories(state.settings.siteCategories)[command.site];
+      const currentCats = isProTier(effectiveTier)
+        ? rawCurrentCats
+        : effectiveCategoriesForTier(rawCurrentCats, effectiveTier);
+      if (locked && currentCats.some((category) => !normalizedCats.includes(category))) {
+        return fail(state, msg.focusLockProtected);
+      }
       if (!isProTier(effectiveTier) && normalizedCats.some((category) => category !== "home")) {
         return fail(state, msg.freeSceneLimit);
       }
@@ -576,6 +597,7 @@ export async function handleCommand(
       return ok({ ...applyEffects(state, reduced, nowMs), focusAccrualFromMs: nowMs });
     }
     case "pause-page": {
+      if (locked) return fail(state, msg.focusLockProtected);
       const page = normalizePage(command.url);
       if (!page) return fail(state, msg.unrecognizedPage);
       const pauses = [
@@ -625,7 +647,7 @@ export async function handleCommand(
     }
     case "intent-check": {
       const session = state.intentSession;
-      if (!session || nowMs >= session.endsAtMs) return ok(state);
+      if (!session || !isIntentSessionActive(session, nowMs)) return ok(state);
       const page = toIntentPageInput({
         goal: session.goal,
         url: command.url,

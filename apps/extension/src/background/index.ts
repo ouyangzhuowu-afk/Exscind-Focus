@@ -1,5 +1,6 @@
 import {
   FREE_MAX_LOCK_MS,
+  hostAllowed,
   isProTier,
   reduceFocus,
   type FocusLockState,
@@ -386,12 +387,42 @@ function install(): void {
           await ensurePortalInjected(sender.tab?.id, portalRoute);
         }
         if (message.type === "intent-check" && outcome.banner && sender.tab?.id !== undefined) {
+          const target =
+            sender.frameId !== undefined
+              ? { tabId: sender.tab.id, frameIds: [sender.frameId] }
+              : { tabId: sender.tab.id };
           await chrome.scripting
-            .executeScript({ target: { tabId: sender.tab.id }, files: ["intent-host.js"] })
+            .executeScript({ target, files: ["intent-host.js"] })
             .catch(() => undefined);
+          const bannerPayload = { type: "intent-banner", banner: outcome.banner };
+          const sendBanner =
+            sender.frameId !== undefined
+              ? chrome.tabs.sendMessage(sender.tab.id, bannerPayload, { frameId: sender.frameId })
+              : chrome.tabs.sendMessage(sender.tab.id, bannerPayload);
+          await sendBanner.catch(() => undefined);
+        }
+        if (message.type === "intent-action" && (message.action === "end" || message.action === "allow")) {
+          const openTabs = await chrome.tabs.query({}).catch(() => []);
+          await Promise.all(
+            openTabs.map(async (tab) => {
+              if (tab.id === undefined) return;
+              if (message.action === "allow") {
+                let host = "";
+                try {
+                  host = tab.url ? new URL(tab.url).hostname : "";
+                } catch {
+                  host = "";
+                }
+                if (!host || !hostAllowed(host, [message.host])) return;
+              }
+              await chrome.tabs
+                .sendMessage(tab.id, { type: "intent-banner", banner: null })
+                .catch(() => undefined);
+            }),
+          );
         }
         if (outcome.closeTab && sender.tab?.id !== undefined) {
-          await chrome.tabs.remove(sender.tab.id);
+          await chrome.tabs.remove(sender.tab.id).catch(() => undefined);
         }
         if (
           (message.type === "guard-confirm" || message.type === "guard-pass") &&

@@ -7,7 +7,14 @@ import type {
   SiteId,
   Weekday,
 } from "@aegis/core";
-import { FREE_MAX_SITES, RULE_CATEGORIES, copyFor, isProTier, shiftLedgerDate } from "@aegis/core";
+import {
+  FREE_MAX_SITES,
+  RULE_CATEGORIES,
+  copyFor,
+  isFocusLocked,
+  isProTier,
+  shiftLedgerDate,
+} from "@aegis/core";
 import { presetSiteOrder } from "@aegis/rules";
 import {
   BarChart3,
@@ -203,6 +210,7 @@ function SitesPanel({
 }) {
   const [activeSite, setActiveSite] = useState<SiteId>("bilibili");
   const pro = localPro(snapshot.effectiveTier);
+  const locked = isFocusLocked(snapshot.focus.lock, snapshot.nowMs);
   const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
   const siteEnabled = activeSites.includes(activeSite);
   const rawCategories = snapshot.settings.siteCategories?.[activeSite] ?? RULE_CATEGORIES;
@@ -234,6 +242,11 @@ function SitesPanel({
         <h1 className="panel-title">{t.sitesTitle}</h1>
         <p className="panel-desc">{t.sitesDesc}</p>
         {!pro ? <p className="ochre" style={{ marginTop: 8 }}>{t.sitesFreeNote(FREE_MAX_SITES)}</p> : null}
+        {locked ? (
+          <p className="alert" role="status" style={{ marginTop: 10 }}>
+            {t.sitesLockedNote}
+          </p>
+        ) : null}
       </div>
 
       <div className="site-tabs" role="tablist" aria-label={t.sitesTabsAria} style={{ marginTop: 16 }}>
@@ -273,6 +286,7 @@ function SitesPanel({
           <ExscindToggle
             pressed={siteEnabled}
             label={t.siteMasterAria(meta.name)}
+            disabled={locked && siteEnabled}
             onChange={toggleSiteMaster}
           />
         </div>
@@ -302,6 +316,7 @@ function SitesPanel({
                 <ExscindToggle
                   pressed={on}
                   label={`${meta.name}${info.title}`}
+                  disabled={locked && on}
                   onChange={() => toggleCategory(category)}
                 />
               </div>

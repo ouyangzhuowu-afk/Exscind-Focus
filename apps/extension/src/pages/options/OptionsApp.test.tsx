@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Weekday } from "@aegis/core";
+import { createFocusMachine, reduceFocus, type Weekday } from "@aegis/core";
 import { createPersisted, toSnapshot, type ByokProvider } from "../../shared/model";
 import type { ExtRequest } from "../../shared/messages";
 import { OptionsApp, type OptionsDispatch } from "./OptionsApp";
@@ -173,5 +173,23 @@ describe("options app", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it("disables turning off enabled sites and scenes on SitesPanel while focus lock is active", () => {
+    const lockedFocus = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    ).state;
+    window.location.hash = "#sites";
+    render(
+      <OptionsApp
+        snapshot={{ ...baseSnapshot(), focus: lockedFocus }}
+        error=""
+        dispatch={mockDispatch()}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toContain("专注锁生效中");
+    expect((screen.getByRole("switch", { name: "B站净化总开关" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "B站首页信息流" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

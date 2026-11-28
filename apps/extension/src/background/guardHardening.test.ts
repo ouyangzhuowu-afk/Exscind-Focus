@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FREE_COUNTDOWN_MS, TEMP_RELEASE_MS } from "@aegis/core";
+import { FREE_COUNTDOWN_MS, TEMP_RELEASE_MS, reduceFocus } from "@aegis/core";
 import { handleCommand } from "./commands";
 import type { CommandContext } from "./commands";
 import { createPersisted, type Persisted } from "../shared/model";
@@ -148,5 +148,116 @@ describe("extensions tamper pass", () => {
     expect(outcome.error).toBe("");
     expect(outcome.state.focus.lock.passesRemaining).toBe(1);
     expect(outcome.state.focus.lock.releaseUntilMs).toBe(NOW + TEMP_RELEASE_MS);
+  });
+});
+
+describe("focus lock enforcement against bypass commands", () => {
+  function lockedPersisted(nowMs: number = NOW): Persisted {
+    const state = createPersisted(nowMs, "UTC");
+    const lockedFocus = reduceFocus(
+      { ...state.focus, tier: "pro" },
+      { type: "start_ad_hoc", nowMs, durationMs: 25 * 60_000 },
+    ).state;
+    return {
+      ...state,
+      license: { ...state.license, tier: "pro" },
+      focus: {
+        ...lockedFocus,
+        lock: {
+          ...lockedFocus.lock,
+          passesRemaining: 2,
+        },
+      },
+    };
+  }
+
+  it("blocks disabling purification, removing sites/scenes, and pausing pages while locked", async () => {
+    const locked = lockedPersisted();
+
+    const offPurify = await handleCommand(
+      locked,
+      { type: "set-purification", enabled: false },
+      ctx(NOW),
+    );
+    expect(offPurify.error).toContain("专注锁");
+    expect(offPurify.state.settings.purificationEnabled).toBe(true);
+
+    const dropSite = await handleCommand(
+      locked,
+      { type: "save-sites", sites: ["bilibili"] },
+      ctx(NOW),
+    );
+    expect(dropSite.error).toContain("专注锁");
+    expect(dropSite.state.settings.enabledSites).toEqual(locked.settings.enabledSites);
+
+    const dropScene = await handleCommand(
+      locked,
+      { type: "save-site-categories", site: "zhihu", categories: ["search"] },
+      ctx(NOW),
+    );
+    expect(dropScene.error).toContain("专注锁");
+    expect(dropScene.state.settings.siteCategories.zhihu).toEqual(
+      locked.settings.siteCategories.zhihu,
+    );
+
+    const pause = await handleCommand(
+      locked,
+      { type: "pause-page", feedback: false, url: "https://www.zhihu.com/", tabId: 1 },
+      ctx(NOW),
+    );
+    expect(pause.error).toContain("专注锁");
+    expect(pause.state.pauses).toEqual([]);
+  });
+
+  it("allows strengthening protection while locked and restores controls during temporary release", async () => {
+    const base = lockedPersisted();
+    const partial: Persisted = {
+      ...base,
+      settings: {
+        ...base.settings,
+        purificationEnabled: false,
+        enabledSites: ["bilibili"],
+        siteCategories: { ...base.settings.siteCategories, zhihu: ["home"] },
+      },
+    };
+
+    const enablePurify = await handleCommand(
+      partial,
+      { type: "set-purification", enabled: true },
+      ctx(NOW),
+    );
+    expect(enablePurify.error).toBe("");
+    expect(enablePurify.state.settings.purificationEnabled).toBe(true);
+
+    const addSite = await handleCommand(
+      enablePurify.state,
+      { type: "save-sites", sites: ["bilibili", "zhihu"] },
+      ctx(NOW),
+    );
+    expect(addSite.error).toBe("");
+    expect(addSite.state.settings.enabledSites).toEqual(["bilibili", "zhihu"]);
+
+    const addScene = await handleCommand(
+      addSite.state,
+      { type: "save-site-categories", site: "zhihu", categories: ["home", "sidebar"] },
+      ctx(NOW),
+    );
+    expect(addScene.error).toBe("");
+    expect(addScene.state.settings.siteCategories.zhihu).toEqual(["home", "sidebar"]);
+
+    const released: Persisted = {
+      ...base,
+      focus: {
+        ...base.focus,
+        lock: { ...base.focus.lock, releaseUntilMs: NOW + 60_000 },
+      },
+    };
+    const pauseDuringRelease = await handleCommand(
+      released,
+      { type: "pause-page", feedback: false, url: "https://www.zhihu.com/", tabId: 1 },
+      ctx(NOW),
+    );
+    expect(pauseDuringRelease.error).toBe("");
+    expect(pauseDuringRelease.state.pauses).toHaveLength(1);
   });
 });
