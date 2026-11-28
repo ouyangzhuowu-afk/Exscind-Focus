@@ -9,7 +9,7 @@ export function apiBaseUrl(configured: string | undefined = import.meta.env.VITE
   return "https://api.exscind.app";
 }
 
-export const DEFAULT_WEB_URL = "https://exscind.pages.dev";
+export const DEFAULT_WEB_URL = "https://exscind.app";
 
 export function webBaseUrl(configured: string | undefined = import.meta.env.VITE_WEB_BASE_URL): string {
   return trimBase(configured);

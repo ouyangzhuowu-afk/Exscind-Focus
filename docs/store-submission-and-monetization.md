@@ -14,8 +14,10 @@ VITE_API_BASE_URL=https://aegis-api.<your-subdomain>.workers.dev pnpm --filter @
 - 校验摘要：`release/exscind-store-v1.4.0.sha256.txt`
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
-- 官网首页：`https://exscind.pages.dev/`（英文版加 `?lang=en`）
-- 隐私说明页：`https://exscind.pages.dev/privacy`（英文审核表填 `https://exscind.pages.dev/privacy?lang=en`）
+- 官网首页：`https://exscind.app/`（英文版加 `?lang=en`；备用 Pages 地址 `https://exscind.pages.dev/`）
+- 隐私说明页：`https://exscind.app/privacy`（英文审核表填 `https://exscind.app/privacy?lang=en`）
+- 服务条款与退款说明：`https://exscind.app/terms`（英文版 `https://exscind.app/terms?lang=en`）
+- 客服支持邮箱：`support@exscind.app`
 - 技术支持与反馈：`https://github.com/ouyangzhuowu-afk/Exscind/issues`
 
 ---

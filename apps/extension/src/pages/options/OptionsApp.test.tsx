@@ -119,7 +119,7 @@ describe("options app", () => {
     const dispatch = mockDispatch();
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={dispatch} />);
     const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
-    expect(brandLink.getAttribute("href")).toBe("https://exscind.pages.dev");
+    expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
 
     fireEvent.click(screen.getByRole("button", { name: "站点净化" }));
     fireEvent.click(screen.getByRole("tab", { name: "知乎" }));

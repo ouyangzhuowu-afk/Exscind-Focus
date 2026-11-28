@@ -15,7 +15,7 @@ import { ModalShell } from "./ModalShell";
 
 const CHROME_EXTENSIONS = "chrome://extensions";
 const EDGE_EXTENSIONS = "edge://extensions";
-const OFFICIAL_SITE_URL = "https://exscind.pages.dev/";
+const OFFICIAL_SITE_URL = "https://exscind.app/";
 
 interface InstallDrawerProps {
   readonly open: boolean;

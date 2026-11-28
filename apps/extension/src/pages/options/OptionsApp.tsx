@@ -333,7 +333,7 @@ function LedgerPanel({
   const totalHidden = days.reduce((sum, day) => sum + day.elementsHidden, 0);
   const pro = localPro(snapshot.license.tier);
   const [reportCopied, setReportCopied] = useState(false);
-  const base = webBaseUrl() || "https://exscind.pages.dev";
+  const base = webBaseUrl() || "https://exscind.app";
 
   const copyWeeklyReport = () => {
     const summary = t.ledgerShareText(
