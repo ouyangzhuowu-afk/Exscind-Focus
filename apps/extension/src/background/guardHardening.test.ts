@@ -137,7 +137,7 @@ describe("extensions tamper pass", () => {
 
   it("rejects an emergency pass while the extensions tamper flow is active", async () => {
     const outcome = await handleCommand(proState(true), { type: "guard-pass" }, ctx(NOW));
-    expect(outcome.error).toBe("防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期");
+    expect(outcome.error).toBe("扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。");
     expect(outcome.state.focus.lock.passesRemaining).toBe(2);
     expect(outcome.state.focus.lock.releaseUntilMs).toBeNull();
     expect(outcome.state.focus.extensionsTamper).toBe(true);

@@ -103,7 +103,7 @@ describe("license request contract", () => {
       { type: "activate-license", code: "AEGIS-NO-SUCH-01", region: "cn" },
       { ok: false, errorCode: "INVALID_LICENSE" },
     );
-    expect(kept.outcome.error).toBe("没有找到这枚授权码，请核对后重试。");
+    expect(kept.outcome.error).toBe("没有找到这个激活码，请核对有没有输错。");
     expect(kept.outcome.state.license.licenseKey).toBe("");
     expect(kept.outcome.state.license.tier).toBe("free");
 
@@ -117,7 +117,7 @@ describe("license request contract", () => {
         unbindsRemaining: 1,
       },
     );
-    expect(blocked.outcome.error).toBe("这枚授权码已绑定 3 台设备，请先解绑一台旧设备再激活。");
+    expect(blocked.outcome.error).toBe("这个激活码已经绑定 3 台设备了，请先移出一台旧设备再激活。");
     expect(blocked.outcome.state.license.licenseKey).toBe("AEGIS-CN-PRO-0001");
     expect(blocked.outcome.state.license.unbindsRemaining).toBe(1);
     expect(blocked.outcome.state.license.devices.map((device) => device.deviceId)).toContain(OTHER_ID);
@@ -148,10 +148,10 @@ describe("license request contract", () => {
     expect(ok.outcome.state.license.unbindsRemaining).toBe(2);
 
     const cases = [
-      ["INVALID_LICENSE", "没有找到这枚授权码，请检查是否输入正确。"],
-      ["REGION_MISMATCH", "授权码地区与当前选择不一致，请切换后重试。"],
-      ["UNKNOWN_DEVICE", "没有找到这台已绑定设备，可能已被解绑。"],
-      ["UNBIND_QUOTA_EXCEEDED", "30 天内最多自助解绑 3 次，本月额度已用完。"],
+      ["INVALID_LICENSE", "没有找到这个激活码，请检查有没有输错。"],
+      ["REGION_MISMATCH", "这个激活码与所选地区不一致，请切换地区后再试。"],
+      ["UNKNOWN_DEVICE", "没有找到这台已绑定设备，可能之前已经解绑过了。"],
+      ["UNBIND_QUOTA_EXCEEDED", "每 30 天最多可以换绑 3 台设备，本月次数已经用完了。"],
     ] as const;
     for (const [errorCode, message] of cases) {
       const result = await run(ready, { type: "unbind-device", deviceId: OTHER_ID }, {

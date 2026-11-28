@@ -51,7 +51,7 @@ const LOCALES_EN = {
   extShortName: { message: "Exscind" },
   extDescription: {
     message:
-      "Hide algorithmic feeds, trends & autoplay across 6 sites with zero flicker. Keep search, following & a calm focus lock.",
+      "Hide distracting feeds, trends & autoplay across 6 sites right as they load. Keep search, following & a calm focus lock.",
   },
 };
 
@@ -59,7 +59,7 @@ const LOCALES_ZH = {
   extName: { message: "Exscind 剔刃" },
   extShortName: { message: "Exscind" },
   extDescription: {
-    message: "不封死网站，隐藏 6 大平台推荐流、热榜与连播，保留搜索与关注，搭配本地专注锁。",
+    message: "不封死网站，隐藏 6 大平台首页推荐、热榜与连播，只留搜索与关注，搭配冷静专注锁。",
   },
 };
 

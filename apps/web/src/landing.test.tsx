@@ -38,7 +38,7 @@ describe("Exscind landing", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("不封网站，只切掉推荐算法。");
-    expect(screen.getByText(/新装赠 7 天完整 Pro 体验/)).toBeInTheDocument();
+    expect(screen.getByText(/新装免费送 7 天完整 Pro 试用/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "B站" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-denoised", "false");
 
@@ -53,14 +53,14 @@ describe("Exscind landing", () => {
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "x");
     expect(screen.getByText("正在关注")).toBeInTheDocument();
     expect(screen.getByLabelText("搜索帖子")).toBeInTheDocument();
-    expect(screen.getByText(/当前页面包含 11 处算法诱饵/)).toBeInTheDocument();
+    expect(screen.getByText(/当前页面有 11 处让人刷停不下来的推荐内容/)).toBeInTheDocument();
     expect(screen.getByTestId("noise-layer")).toHaveAttribute("data-state", "exposed");
 
     await user.click(screen.getByRole("switch", { name: "开启剔刃净化" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-denoised", "true");
     expect(screen.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
-    expect(screen.getByText(/已剔除 11 处算法诱饵 · 首帧 0ms 零闪烁/)).toBeInTheDocument();
-    const calm = screen.getByText("搜索框与你的订阅都在，其余噪声已移出视野。");
+    expect(screen.getByText(/已藏起 11 处推荐与热榜 · 一打开就干净 · 数据未离开本机/)).toBeInTheDocument();
+    const calm = screen.getByText("搜索框与你的订阅都在，乱七八糟的推荐已经看不到了。");
     expect(calm).toHaveAttribute("data-state", "on");
     expect(calm).toHaveAttribute("aria-hidden", "false");
 
@@ -78,11 +78,11 @@ describe("Exscind landing", () => {
   it("counts with the core essay validator and blocks paste", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const sheet = screen.getByRole("textbox", { name: "50 字反思" });
+    const sheet = screen.getByRole("textbox", { name: "解锁说明（50 字）" });
 
     await user.type(sheet, "啊啊啊啊");
     expect(await screen.findByTestId("friction-hint")).toHaveTextContent(
-      "检测到较多重复内容，请补充具体的解锁原因。",
+      "重复字太多啦，请补充具体的解锁原因。",
     );
     expect(screen.getByTestId("word-count")).toHaveTextContent(
       `${validateEssay("啊啊啊啊", 50).effectiveCount} / 50`,
@@ -93,7 +93,7 @@ describe("Exscind landing", () => {
     await user.click(sheet);
     await user.paste("这段文字不该被贴进来");
     expect(sheet).toHaveValue("测试测试测试");
-    expect(screen.getByText("已禁用复制粘贴，请亲手输入思考过程")).toBeInTheDocument();
+    expect(screen.getByText("不能复制粘贴，请亲手输入思考过程")).toBeInTheDocument();
   });
 
   it("switches currency in ZH, hides CN currency in EN, and removes banned scarcity/Pro+ claims", async () => {
@@ -130,7 +130,7 @@ describe("Exscind landing", () => {
     expect(enTabs[1]).toHaveTextContent("X");
     expect(
       within(sandbox).getByRole("button", {
-        name: "Building Zero-Latency Browser Extensions in 2026",
+        name: "How We Organized Our Digital Notes for Calm Deep Work",
       }),
     ).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
@@ -178,7 +178,7 @@ describe("Exscind landing", () => {
         showBeta={false}
       />,
     );
-    expect(screen.getByTestId("cn-checkout-coming-soon")).toHaveTextContent("中国大陆（微信 / 支付宝）在线支付即将开放");
+    expect(screen.getByTestId("cn-checkout-coming-soon")).toHaveTextContent("中国大陆（微信 / 支付宝）即将开放");
     const cnBtns = screen.getAllByRole("button", { name: "国内支付即将开放" });
     expect(cnBtns).toHaveLength(2);
     for (const btn of cnBtns) {
@@ -213,7 +213,7 @@ describe("Exscind landing", () => {
   it("keeps device unbind local when no API URL is configured", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const unbindBtn = screen.queryByRole("button", { name: "自助解绑旧设备" });
+    const unbindBtn = screen.queryByRole("button", { name: "换电脑解绑" });
     if (!unbindBtn) {
       expect(release.isPublicBeta()).toBe(true);
       return;
@@ -221,11 +221,11 @@ describe("Exscind landing", () => {
     await user.click(unbindBtn);
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toBeInTheDocument();
-    expect(screen.getByText("同一授权码每 30 天最多自助解绑 3 次。")).toBeInTheDocument();
-    await user.type(screen.getByRole("textbox", { name: "授权码" }), "PRO-KEY");
-    await user.type(screen.getByRole("textbox", { name: "设备标识" }), "desk-01");
-    await user.click(screen.getByRole("button", { name: "解绑此设备" }));
-    expect(screen.getByRole("status")).toHaveTextContent("未发送。演示模式把这次填写留在本地。");
+    expect(screen.getByText("同一个激活码，每 30 天最多可以从旧电脑解绑 3 次。")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "激活码" }), "PRO-KEY");
+    await user.type(screen.getByRole("textbox", { name: "旧设备编号（可在旧电脑设置里看到）" }), "desk-01");
+    await user.click(screen.getByRole("button", { name: "解绑这台旧电脑" }));
+    expect(screen.getByRole("status")).toHaveTextContent("未发送。本地演示把这次填写留在了本机。");
   });
 
   it("routes Edge desktop users directly to Edge Add-ons and shows Chrome/Mobile CTAs honestly", async () => {
@@ -250,14 +250,14 @@ describe("Exscind landing", () => {
     );
     const chromeRender = render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
-    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.6 六站版）" });
+    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.2）" });
     expect(within(chromeDialog).getByText("chrome://extensions")).toBeInTheDocument();
     chromeRender.unmount();
 
     setUa("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "把链接发到电脑安装" }));
-    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（V1.6 六站版）" });
+    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.2）" });
     expect(within(mobileDialog).getByRole("button", { name: "复制官网链接发给电脑" })).toBeInTheDocument();
   });
 
@@ -282,20 +282,20 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: (name: string) => name === "下载 Chrome 版" }));
     await screen.findByRole("dialog");
 
-    await user.click(screen.getByRole("button", { name: "复制 Chrome 的扩展页地址" }));
+    await user.click(screen.getByRole("button", { name: "复制 Chrome 扩展页地址" }));
     expect(writeText).toHaveBeenCalledWith("chrome://extensions");
     await user.click(screen.getByRole("button", { name: "复制校验码" }));
     expect(writeText).toHaveBeenCalledWith(SHA);
 
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.1 .zip）" }));
-    expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步加载文件夹");
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.2 .zip）" }));
+    expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步选中该文件夹即可");
     unmount();
 
     vi.spyOn(release, "betaZipUrl").mockReturnValue("notaurl");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
     await screen.findByRole("dialog");
-    expect(screen.getByRole("button", { name: "下载安装包（v1.6.1 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.6.2 .zip）" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 
@@ -304,20 +304,20 @@ describe("Exscind landing", () => {
     render(<App />);
     expect(screen.getByRole("region", { name: "装之前你可能想确认的事。" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "5 秒反馈漏网 / 误杀" }));
-    const dialog = await screen.findByRole("dialog", { name: "5 秒脱敏体验反馈" });
-    await user.click(within(dialog).getByRole("button", { name: "提交脱敏反馈" }));
-    expect(within(dialog).getByRole("status")).toHaveTextContent("请至少输入 2 个字的具体描述。");
+    await user.click(screen.getByRole("button", { name: "5 秒快速反馈" }));
+    const dialog = await screen.findByRole("dialog", { name: "5 秒快速反馈（不传隐私）" });
+    await user.click(within(dialog).getByRole("button", { name: "提交反馈" }));
+    expect(within(dialog).getByRole("status")).toHaveTextContent("请至少输入 2 个字，让我们知道具体情况。");
     await user.click(within(dialog).getByRole("button", { name: "关闭" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    const sheet = screen.getByRole("textbox", { name: "50 字反思" });
+    const sheet = screen.getByRole("textbox", { name: "解锁说明（50 字）" });
     const essay = Array.from({ length: 50 }, (_, i) => String.fromCharCode(0x4e00 + i)).join(" ");
     await user.type(sheet, essay);
-    const enterCooldownBtn = screen.getByRole("button", { name: "进入 60 秒冷静期" });
+    const enterCooldownBtn = screen.getByRole("button", { name: "开始 60 秒冷静倒计时" });
     await vi.waitFor(() => expect(enterCooldownBtn).toBeEnabled());
     await user.click(enterCooldownBtn);
-    expect(screen.getByRole("button", { name: "预览 60 秒冷静期" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "先试试 60 秒倒计时" })).toBeDisabled();
   });
 
   it("renders standalone /privacy and /terms pages in ZH and EN with support@exscind.app", async () => {
@@ -358,7 +358,7 @@ describe("Exscind landing", () => {
     assertNoHanOutsideLangSwitch();
 
     await user.click(screen.getByRole("button", { name: /^Following\s+Locked$/ }));
-    expect(await screen.findByText(/Wheel & arrow video switching locked/)).toBeInTheDocument();
+    expect(await screen.findByText(/Swipe switching disabled on Following\/Friends/)).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
 
     const searchInput = within(sandbox).getByRole("textbox", {
@@ -366,7 +366,7 @@ describe("Exscind landing", () => {
     });
     await user.type(searchInput, "TypeScript{Enter}");
     expect(await within(sandbox).findByRole("status")).toHaveTextContent(
-      'Direct jump to "TypeScript" — zero feed detours',
+      'Clean results for "TypeScript" — no feed detours',
     );
 
     await user.click(screen.getByRole("button", { name: "Download for Chrome · 1-min setup" }));
@@ -396,12 +396,12 @@ describe("Exscind landing", () => {
 
     window.history.pushState({}, "", "/redeem");
     const zhView = render(<App />);
-    const zhDialog = await screen.findByRole("dialog", { name: "订单自助领激活码" });
+    const zhDialog = await screen.findByRole("dialog", { name: "凭订单号找回激活码" });
     await user.type(
       within(zhDialog).getByLabelText("面包多订单号（32 位字母数字）"),
       "3faa1cfd5a364d29a5d2aec8606a2fxa",
     );
-    await user.click(within(zhDialog).getByRole("button", { name: "核验并领取激活码" }));
+    await user.click(within(zhDialog).getByRole("button", { name: "验证订单并领激活码" }));
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.exscind.app/v1/redeem/mianbaoduo",
       expect.objectContaining({ method: "POST" }),
@@ -424,12 +424,12 @@ describe("Exscind landing", () => {
     );
     window.history.pushState({}, "", "/redeem?lang=en");
     render(<App initialLocale="en-US" initialCopy={enUS} />);
-    const enDialog = await screen.findByRole("dialog", { name: "Look Up Creem License Key" });
+    const enDialog = await screen.findByRole("dialog", { name: "Find Your Activation Code" });
     expect(within(enDialog).queryByText(/Mianbaoduo/i)).not.toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
 
     await user.type(within(enDialog).getByLabelText("Creem Checkout ID"), "chk_test_12345");
-    await user.click(within(enDialog).getByRole("button", { name: "Look Up Creem License Key" }));
+    await user.click(within(enDialog).getByRole("button", { name: "Find My Activation Code" }));
     expect(fetchMock).toHaveBeenLastCalledWith(
       "https://api.exscind.app/v1/redeem/creem",
       expect.objectContaining({ method: "POST" }),

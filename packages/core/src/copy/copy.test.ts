@@ -19,7 +19,7 @@ describe("copy catalogs", () => {
     expect(zhCN.deviation.secondary).toBe("与任务相关，放行本域 15 分钟");
     expect(zhCN.deviation.dismiss).toBe("结束本次意图会话");
     expect(zhCN.unlock.midnightTitle("00:42")).toBe(
-      "现在是凌晨 00:42，大脑前额叶处于低电量状态。",
+      "现在是凌晨 00:42，夜深人静时很容易不知不觉多刷一会儿。",
     );
     expect(zhCN.unlock.midnightEssay).toBe(
       "如果确实需要临时解除防御，请用 150 字向明早的自己说明原因。",

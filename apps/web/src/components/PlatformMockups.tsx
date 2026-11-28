@@ -27,13 +27,13 @@ const FEATURED_UI_COPY = {
   zh: {
     biliHeader: "推荐流",
     biliChips: ["番剧", "直播", "热门"],
-    biliTag: "算法瀑布流",
+    biliTag: "猜你喜欢",
     ytChips: ["全部", "Shorts", "音乐", "游戏", "播客", "最新推荐"],
   },
   en: {
     biliHeader: "For You",
     biliChips: ["Anime", "Live", "Popular"],
-    biliTag: "Algorithmic Grid",
+    biliTag: "For you feed",
     ytChips: ["All", "Shorts", "Music", "Gaming", "Podcasts", "Recently uploaded"],
   },
 } as const;

@@ -77,26 +77,26 @@ export const OLLAMA_DEFAULT_ENDPOINT = ollamaDefaultEndpoint();
 function byokErrors(locale: CopyLocale) {
   return locale === "en-US"
     ? {
-        pickProvider: "Select an endpoint provider first.",
-        fillEndpoint: "Enter the endpoint URL first.",
-        probeGoal: "Connection probe",
-        ollamaUnreachable: "Cannot reach local Ollama. Make sure it is running with a valid address and model.",
-        endpointBadStatus: "The endpoint returned an error. Check the URL, API key, and model permissions.",
-        ollamaBadFormat: "Ollama responded, but the output format was unrecognized. Check the chat model.",
-        endpointBadFormat: "Endpoint responded, but the output format was unrecognized. Use an OpenAI-compatible chat endpoint.",
-        ollamaTimeout: "Cannot reach local Ollama. Make sure it is running on port 11434.",
-        endpointTimeout: "Connection timed out or failed. Check network access and try again.",
+        pickProvider: "Choose an AI service first.",
+        fillEndpoint: "Enter the AI service address first.",
+        probeGoal: "Connection test",
+        ollamaUnreachable: "Cannot reach Ollama on your computer. Make sure it is running and check the address and model name.",
+        endpointBadStatus: "Your AI service returned an error. Check the address, API key, and model permissions.",
+        ollamaBadFormat: "Ollama responded, but the reply format didn't match. Make sure a chat model is selected.",
+        endpointBadFormat: "The AI service responded, but in an unfamiliar format. Use an OpenAI-compatible chat address.",
+        ollamaTimeout: "Cannot reach local Ollama. Make sure it is running (default port is 11434).",
+        endpointTimeout: "Connection timed out or couldn't go through. Check your network and try again.",
       }
     : {
-        pickProvider: "先选择端点类型。",
-        fillEndpoint: "先填写端点地址。",
-        probeGoal: "连接探测",
-        ollamaUnreachable: "当前连不上本地 Ollama。请确认它已启动，地址与模型名称正确。",
-        endpointBadStatus: "端点没有正常响应。请检查地址、密钥与模型权限。",
-        ollamaBadFormat: "Ollama 已响应，但返回格式无法识别。请确认已加载兼容的聊天模型。",
-        endpointBadFormat: "端点已响应，但返回格式无法识别。请确认模型与接口兼容 OpenAI Chat。",
-        ollamaTimeout: "当前连不上本地 Ollama。请确认它已启动，默认地址为本机 11434 端口。",
-        endpointTimeout: "连接超时或网络中断。请稍后重试，或先确认本机可以访问该地址。",
+        pickProvider: "请先选择一种 AI 服务。",
+        fillEndpoint: "请先填写 AI 接口地址。",
+        probeGoal: "连接测试",
+        ollamaUnreachable: "连不上电脑上的 Ollama，请确认它已启动，并核对地址和模型名称。",
+        endpointBadStatus: "AI 接口返回了错误，请检查地址、密钥或模型权限是否正确。",
+        ollamaBadFormat: "Ollama 有回应，但返回格式识别不了，请确认选用的是对话模型。",
+        endpointBadFormat: "接口有回应，但格式看不懂，请确认使用的是支持 OpenAI 对话格式的接口。",
+        ollamaTimeout: "连不上本机 Ollama，请确认它已启动（默认在本机 11434 端口）。",
+        endpointTimeout: "连接超时或网络不通，请稍后再试或检查网络。",
       };
 }
 

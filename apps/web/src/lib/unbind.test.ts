@@ -62,10 +62,10 @@ describe("submitUnbind", () => {
 
   it("shows the four unbind results in plain language", () => {
     expect(zhModals.unbind.rejected).toEqual({
-      INVALID_LICENSE: "没有找到这枚授权码，请检查是否输入正确。",
-      REGION_MISMATCH: "授权码地区与当前选择不一致，请切换后重试。",
-      UNKNOWN_DEVICE: "没有找到这台已绑定设备，可能已被解绑。",
-      UNBIND_QUOTA_EXCEEDED: "30 天内最多自助解绑 3 次，本月额度已用完。",
+      INVALID_LICENSE: "没找到这个激活码，请检查有没有写错或多了空格。",
+      REGION_MISMATCH: "激活码的购买地区和你选的不一样，切换一下地区再试。",
+      UNKNOWN_DEVICE: "没找到这台旧设备，可能之前已经解绑过了。",
+      UNBIND_QUOTA_EXCEEDED: "每 30 天最多自助解绑 3 次，本月次数已经用完了。",
     });
   });
 });

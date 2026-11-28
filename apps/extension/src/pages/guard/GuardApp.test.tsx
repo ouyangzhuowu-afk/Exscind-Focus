@@ -6,7 +6,7 @@ import { createPersisted, toSnapshot } from "../../shared/model";
 import { GuardApp } from "./GuardApp";
 
 const NOW = 1_700_000_000_000;
-const TAMPER_PASS_HINT = "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+const TAMPER_PASS_HINT = "为了防误关，扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。";
 
 afterEach(() => {
   cleanup();
@@ -77,13 +77,13 @@ describe("guard app", () => {
     expect(machine.lock.releaseUntilMs).toBe(NOW + TEMP_RELEASE_MS);
     render(<GuardApp snapshot={snapshot} tamper={false} dispatch={vi.fn(async () => reply())} />);
     expect(screen.getByText("已临时放行 10 分钟")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "关闭此页" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "关闭这一页" })).toBeTruthy();
   });
 
   it("shows backend errors inline", async () => {
     const dispatch = vi.fn(async () => ({
       ok: false,
-      error: "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期",
+      error: "为了防误关，扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。",
       snapshot: baseSnapshot(),
       exportText: "",
       banner: null,

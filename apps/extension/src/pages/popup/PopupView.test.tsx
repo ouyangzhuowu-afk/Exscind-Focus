@@ -56,7 +56,7 @@ describe("popup view", () => {
     );
     expect(screen.getByText("写完季度总结")).toBeTruthy();
     expect(screen.getByText("40 分钟")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "结束会话" }));
+    fireEvent.click(screen.getByRole("button", { name: "结束任务" }));
     expect(dispatch).toHaveBeenCalledWith({
       type: "intent-action",
       action: "end",
@@ -87,7 +87,7 @@ describe("popup view", () => {
     );
     expect(screen.getByText("数据库")).toBeTruthy();
     expect(screen.getByText("00:02:05")).toBeTruthy();
-    expect(screen.getByText("持续守护中 · 手动结束")).toBeTruthy();
+    expect(screen.getByText("护航中 · 随时可结束")).toBeTruthy();
     expect(screen.queryByText(/525\d+/)).toBeNull();
   });
 
@@ -113,9 +113,9 @@ describe("popup view", () => {
         onUnlock={() => undefined}
       />,
     );
-    expect((screen.getByRole("switch", { name: "剔刃净化" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "推荐清理" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("switch", { name: "知乎" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.queryByRole("button", { name: "暂停本页 15 分钟" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "临时看这一页 15 分钟" })).toBeNull();
   });
 
   it("toggles a site directly from the always-visible six-site pills and links wordmark to official site", () => {
@@ -141,7 +141,7 @@ describe("popup view", () => {
     expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
     expect(brandLink.getAttribute("target")).toBe("_blank");
 
-    expect(screen.getByText(/bilibili\.section/)).toBeTruthy();
+    expect(screen.getByText(/B站 · 频道页/)).toBeTruthy();
     for (const label of ["B站", "YouTube", "知乎", "X", "小红书", "抖音"]) {
       expect(screen.getByRole("switch", { name: label })).toBeTruthy();
     }
@@ -152,9 +152,9 @@ describe("popup view", () => {
         sites: expect.not.arrayContaining(["bilibili"]),
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: /场景细调/ }));
+    fireEvent.click(screen.getByRole("button", { name: /细致设置/ }));
     expect(onSites).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "体验反馈" }));
+    fireEvent.click(screen.getByRole("button", { name: "快速反馈" }));
     expect(onFeedback).toHaveBeenCalled();
   });
 
