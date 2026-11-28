@@ -23,7 +23,7 @@ const GUIDE_CONTENT = {
         index: "01",
         tag: "INSTALL & SETUP",
         title: "Edge 商店一键直装，或 Chrome 手动加载",
-        body: "Microsoft Edge 用户可直接从官方商店一键安装并自动更新；Chrome 商店筹备中，点击下方打开指引下载 v1.4.0 安装包，在 chrome://extensions 开启「开发者模式」加载并建议允许无痕模式运行。",
+        body: "Microsoft Edge 用户可直接从官方商店一键安装并自动更新；Chrome 商店筹备中，点击下方打开指引下载 v1.5.0 安装包，在 chrome://extensions 开启「开发者模式」加载并建议允许无痕模式运行。",
         highlights: ["Edge 商店一键直装", "固定工具栏图标", "开启无痕模式防绕过"],
       },
       {
@@ -62,7 +62,7 @@ const GUIDE_CONTENT = {
         index: "01",
         tag: "INSTALL & SETUP",
         title: "1-click Edge Add-ons or manual Chrome install",
-        body: "On Microsoft Edge, install in one click from Edge Add-ons with automatic updates. Chrome Web Store is coming soon — unzip the v1.4.0 package into a permanent folder, enable Developer mode on chrome://extensions, load unpacked, and allow Incognito access.",
+        body: "On Microsoft Edge, install in one click from Edge Add-ons with automatic updates. Chrome Web Store is coming soon — unzip the v1.5.0 package into a permanent folder, enable Developer mode on chrome://extensions, load unpacked, and allow Incognito access.",
         highlights: ["Edge Add-ons 1-click", "Pin toolbar icon", "Allow in Incognito"],
       },
       {

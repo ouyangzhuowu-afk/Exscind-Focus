@@ -1,6 +1,5 @@
-import type { Persisted } from "../shared/model";
+import { effectiveTierForState, type Persisted } from "../shared/model";
 import { isProTier } from "@aegis/core";
-import { capabilityTier } from "../shared/release";
 import { nextClockMs, nextScheduleEdgeMs } from "../shared/scheduleTime";
 
 async function at(name: string, when: number | null, nowMs: number): Promise<void> {
@@ -20,7 +19,7 @@ export async function scheduleAlarms(state: Persisted, nowMs: number): Promise<v
     }
   }
   const tonight =
-    state.settings.tonightLock && !isProTier(capabilityTier(state.license.tier))
+    state.settings.tonightLock && !isProTier(effectiveTierForState(state, nowMs))
       ? nextClockMs(nowMs, zone, 23, 0)
       : null;
   await at("lock-until", state.focus.lock.lockUntilMs, nowMs);

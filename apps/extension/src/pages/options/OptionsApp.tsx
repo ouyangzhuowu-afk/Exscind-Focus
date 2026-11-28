@@ -7,7 +7,7 @@ import type {
   SiteId,
   Weekday,
 } from "@aegis/core";
-import { RULE_CATEGORIES, copyFor, isProTier, shiftLedgerDate } from "@aegis/core";
+import { FREE_MAX_SITES, RULE_CATEGORIES, copyFor, isProTier, shiftLedgerDate } from "@aegis/core";
 import { presetSiteOrder } from "@aegis/rules";
 import {
   BarChart3,
@@ -59,8 +59,8 @@ const NAV_ICON: Record<SectionId, typeof Globe> = {
   guide: BookOpen,
 };
 
-function localPro(tier: PublicSnapshot["license"]["tier"]): boolean {
-  return isPublicBeta() || isProTier(tier);
+function localPro(effectiveTier: PublicSnapshot["effectiveTier"]): boolean {
+  return isPublicBeta() || isProTier(effectiveTier);
 }
 
 function barDateLabel(date: string, today: string, t: OptionsCopy): string {
@@ -202,14 +202,17 @@ function SitesPanel({
   t: OptionsCopy;
 }) {
   const [activeSite, setActiveSite] = useState<SiteId>("bilibili");
-  const siteEnabled = snapshot.settings.enabledSites.includes(activeSite);
-  const categories = snapshot.settings.siteCategories?.[activeSite] ?? RULE_CATEGORIES;
+  const pro = localPro(snapshot.effectiveTier);
+  const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
+  const siteEnabled = activeSites.includes(activeSite);
+  const rawCategories = snapshot.settings.siteCategories?.[activeSite] ?? RULE_CATEGORIES;
+  const categories = pro ? rawCategories : rawCategories.filter((c) => c === "home");
   const meta = t.siteLabels[activeSite];
 
   function toggleSiteMaster(enabled: boolean) {
     const next = enabled
-      ? Array.from(new Set([...snapshot.settings.enabledSites, activeSite]))
-      : snapshot.settings.enabledSites.filter((item) => item !== activeSite);
+      ? Array.from(new Set([...activeSites, activeSite]))
+      : activeSites.filter((item) => item !== activeSite);
     void dispatch({ type: "save-sites", sites: next });
   }
 
@@ -230,11 +233,12 @@ function SitesPanel({
       <div className="panel-header">
         <h1 className="panel-title">{t.sitesTitle}</h1>
         <p className="panel-desc">{t.sitesDesc}</p>
+        {!pro ? <p className="ochre" style={{ marginTop: 8 }}>{t.sitesFreeNote(FREE_MAX_SITES)}</p> : null}
       </div>
 
       <div className="site-tabs" role="tablist" aria-label={t.sitesTabsAria} style={{ marginTop: 16 }}>
         {presetSiteOrder.map((site) => {
-          const on = snapshot.settings.enabledSites.includes(site);
+          const on = activeSites.includes(site);
           return (
             <button
               key={site}
@@ -283,7 +287,12 @@ function SitesPanel({
                 className={on && siteEnabled ? "scene-card is-on" : "scene-card"}
               >
                 <div className="scene-meta">
-                  <span className="scene-name">{info.title}</span>
+                  <span className="scene-name">
+                    {info.title}
+                    {!pro && category !== "home" ? (
+                      <span className="badge" style={{ marginLeft: 8 }}>Pro</span>
+                    ) : null}
+                  </span>
                   <span className="scene-desc">{info.desc}</span>
                   <div className="scene-tags">
                     <span className="scene-tag-hide">{info.hides}</span>
@@ -331,7 +340,7 @@ function LedgerPanel({
   const max = Math.max(1, ...days.map((day) => day.focusMinutes));
   const avgMinutes = Math.round(snapshot.totals.focusMinutes / 7);
   const totalHidden = days.reduce((sum, day) => sum + day.elementsHidden, 0);
-  const pro = localPro(snapshot.license.tier);
+  const pro = localPro(snapshot.effectiveTier);
   const [reportCopied, setReportCopied] = useState(false);
   const base = webBaseUrl() || "https://exscind.app";
 
@@ -490,7 +499,7 @@ function SchedulePanel({
   locale: CopyLocale;
   t: OptionsCopy;
 }) {
-  const pro = localPro(snapshot.license.tier);
+  const pro = localPro(snapshot.effectiveTier);
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
   const [start, setStart] = useState("09:30");
   const [end, setEnd] = useState("12:00");
@@ -897,6 +906,15 @@ function PaidLicensePanel({
   return (
     <section>
       <h1>{t.licenseTitle}</h1>
+      {snapshot.license.tier === "free" ? (
+        <p style={{ marginBottom: 14 }}>
+          {snapshot.trialActive ? (
+            <span className="badge">{t.licenseTrialBadge(snapshot.trialDaysRemaining)}</span>
+          ) : (
+            <span className="ochre">{t.licenseTrialEnded}</span>
+          )}
+        </p>
+      ) : null}
       <div className="durations">
         <button type="button" className="chip" aria-pressed={region === "cn"} onClick={() => setRegion("cn")}>
           {t.licenseRegionCn}
@@ -968,7 +986,7 @@ function PrivacyPanel({
   dispatch: OptionsProps["dispatch"];
   t: OptionsCopy;
 }) {
-  const pro = localPro(snapshot.license.tier);
+  const pro = localPro(snapshot.effectiveTier);
   const site = webBaseUrl();
   const localePref: LocalePreference = snapshot.settings.locale ?? "auto";
   return (

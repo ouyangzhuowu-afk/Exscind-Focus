@@ -185,7 +185,7 @@ function assertBetaLabel() {
     .filter((file) => file.endsWith(".js") || file.endsWith(".html"))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const label = "V1.4 · 全部本地能力免费使用";
+  const label = "V1.5 · 全部本地能力免费使用";
   if (!extension.includes(label)) fail("extension bundle is missing the release label");
   if (!web.includes(label)) fail("web bundle is missing the release label");
   if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");

@@ -15,6 +15,7 @@ import {
   classifyUrl,
 } from "@aegis/rules";
 import {
+  FREE_MAX_SITES,
   classifyL1,
   copyFor,
   createFocusMachine,
@@ -38,9 +39,13 @@ import {
 import { askByok, testByokConnection } from "./byok";
 import type { DeviationBanner, ExtRequest } from "../shared/messages";
 import { normalizeLocalePreference, resolveLocale } from "../shared/locale";
-import { withLocalCapabilities, type LicenseDevice, type Persisted } from "../shared/model";
+import {
+  effectiveTierForState,
+  withLocalCapabilities,
+  type LicenseDevice,
+  type Persisted,
+} from "../shared/model";
 import { ALL_SITES, categoriesFrom, normalizeSiteCategories } from "../shared/mirror";
-import { capabilityTier } from "../shared/release";
 import { buildTempPauseFeedback, normalizePage } from "../shared/feedback";
 import { ACTIVATE_URL, FEEDBACK_URL, UNBIND_URL } from "../shared/endpoints";
 import { dayBucket } from "../shared/hash";
@@ -71,6 +76,9 @@ function cmdText(locale: CopyLocale) {
   return locale === "en-US"
     ? {
         invalidCategories: "Could not save rule categories for this site.",
+        freeSiteLimit: `Free allows up to ${FREE_MAX_SITES} platforms with unlimited home cleanup. Upgrade to Pro for all 6.`,
+        freeSceneLimit:
+          "Deep scenes and Douyin scroll-lock belong to Pro. Free keeps unlimited home-feed cleanup.",
         unrecognizedPage: "Could not identify the current page.",
         emptyGoal: "Write down one thing you want to finish first.",
         byokNeedConsent: "Confirm what fields are sent out before enabling remote BYOK.",
@@ -82,6 +90,8 @@ function cmdText(locale: CopyLocale) {
       }
     : {
         invalidCategories: "无法保存这个站点的净化项。",
+        freeSiteLimit: `免费版支持自选 ${FREE_MAX_SITES} 个平台（无限次首页净化），升级 Pro 解锁全部 6 站。`,
+        freeSceneLimit: "专题/侧栏/搜索/导航深度净化与抖音防滑切属于 Pro，免费版永久保留首页净化。",
         unrecognizedPage: "无法识别当前页面",
         emptyGoal: "先写下一件要完成的事。",
         byokNeedConsent: "开启远程 BYOK 前，需要确认外发字段边界。",
@@ -453,8 +463,9 @@ export async function handleCommand(
   command: ExtRequest,
   ctx: CommandContext,
 ): Promise<CommandOutcome> {
-  const state = project(withLocalCapabilities(incoming), ctx);
   const nowMs = ctx.nowMs;
+  const state = project(withLocalCapabilities(incoming, undefined, nowMs), ctx);
+  const effectiveTier = effectiveTierForState(state, nowMs);
   const locale = resolveLocale(state.settings.locale);
   const msg = cmdText(locale);
 
@@ -476,14 +487,23 @@ export async function handleCommand(
         ...state,
         settings: { ...state.settings, locale: normalizeLocalePreference(command.locale) },
       });
-    case "save-sites":
+    case "save-sites": {
+      const nextSites = Array.from(new Set(command.sites.filter((site) => ALL_SITES.includes(site))));
+      if (!isProTier(effectiveTier) && nextSites.length > FREE_MAX_SITES) {
+        return fail(state, msg.freeSiteLimit);
+      }
       return ok({
         ...state,
-        settings: { ...state.settings, enabledSites: [...command.sites] },
+        settings: { ...state.settings, enabledSites: nextSites },
       });
+    }
     case "save-site-categories": {
       if (!ALL_SITES.includes(command.site) || !Array.isArray(command.categories)) {
         return fail(state, msg.invalidCategories);
+      }
+      const normalizedCats = categoriesFrom(command.categories);
+      if (!isProTier(effectiveTier) && normalizedCats.some((category) => category !== "home")) {
+        return fail(state, msg.freeSceneLimit);
       }
       return ok({
         ...state,
@@ -491,7 +511,7 @@ export async function handleCommand(
           ...state.settings,
           siteCategories: {
             ...normalizeSiteCategories(state.settings.siteCategories),
-            [command.site]: categoriesFrom(command.categories),
+            [command.site]: normalizedCats,
           },
         },
       });
@@ -554,7 +574,7 @@ export async function handleCommand(
       const goal = command.goal.trim();
       if (!goal) return fail(state, msg.emptyGoal);
       const plan = startIntentSession({
-        tier: capabilityTier(state.license.tier),
+        tier: effectiveTier,
         goal,
         nowMs,
         today: todayOf(state, nowMs),
@@ -685,7 +705,7 @@ export async function handleCommand(
         ...state,
         settings: { ...state.settings, tonightLock: command.enabled },
       };
-      if (isProTier(capabilityTier(next.license.tier))) {
+      if (isProTier(effectiveTier)) {
         const exists = next.focus.lock.schedules.some((item) => item.id === TONIGHT_SCHEDULE_ID);
         if (command.enabled && !exists) {
           const reduced = reduceFocus(next.focus, {
@@ -740,7 +760,7 @@ export async function handleCommand(
       if (command.enabled && !localOllama && !command.consent) {
         return fail(state, msg.byokNeedConsent);
       }
-      if (command.enabled && !isProIntent(capabilityTier(state.license.tier))) {
+      if (command.enabled && !isProIntent(effectiveTier)) {
         return fail(state, msg.byokNeedPro);
       }
       return ok({
@@ -911,10 +931,9 @@ export async function handleCommand(
       });
     }
     case "export-ledger": {
-      const exportTier = capabilityTier(state.license.tier);
-      if (!isProTier(exportTier)) return fail(state, msg.exportNeedPro);
+      if (!isProTier(effectiveTier)) return fail(state, msg.exportNeedPro);
       const snap = snapshotLedger(state.ledger, {
-        retention: retentionForTier(exportTier),
+        retention: retentionForTier(effectiveTier),
         today: todayOf(state, nowMs),
       });
       const text = command.format === "json" ? exportLedgerJson(snap) : exportLedgerCsv(snap);

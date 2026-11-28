@@ -770,7 +770,7 @@ function douyinLockMode(
   if (!active || site !== "douyin" || hallMounted) return "off";
   if (isDouyinLiveRoom(href) && catSection) return "live";
   if (route === "douyin.video" && catSidebar) return "video";
-  if (route === "douyin.home" && hasDouyinModal(href) && catHome) return "video";
+  if (route === "douyin.home" && hasDouyinModal(href) && catSidebar) return "video";
   if (route === "douyin.section" && catSection && isDouyinFollowOrFriend(href)) return "video";
   if ((route === "douyin.search" || route === "douyin.section") && hasDouyinModal(href) && catSection) {
     return "video";
