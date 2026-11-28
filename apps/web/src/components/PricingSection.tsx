@@ -176,7 +176,7 @@ export function PricingSection({
                 {billingCycle === "annual" ? prices.annual : prices.quarterly}
               </p>
               <p className="mt-2.5 text-[12.5px] text-zinc-400">
-                {billingCycle === "annual" ? copy.pricing.annualNote : copy.pricing.quarterlyNote}
+                {billingCycle === "annual" ? prices.annualNote : copy.pricing.quarterlyNote}
               </p>
               <FeatureList items={copy.pricing.proFeatures} />
             </div>

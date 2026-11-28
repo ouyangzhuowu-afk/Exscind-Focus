@@ -76,6 +76,6 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ## 三、定价与收款配置速查
 
-- **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $6.9` ｜ Pro 年度 `¥59 / $19` ｜ 早鸟终身买断 `¥99 / $29`（3 台设备 · 公开测试期全部本地专业能力免费开放）。
-- **收款渠道**：国内推荐使用 **面包多（工具软件类，个人实名支持微信/支付宝自动发码）** 或爱发电；海外使用 Lemon Squeezy / Creem。
+- **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $9.9` ｜ Pro 年度 `¥59 / $24` ｜ 早鸟 V1.x 买断 `¥99 / $39`（限前 200 席，原价 `¥149 / $59`，3 台设备 · 公开测试期全部本地专业能力免费开放）。
+- **收款渠道**：国内使用 **面包多 Pay（工具软件类，个人实名支持微信/支付宝自动发码）**；海外使用 **Creem（Merchant of Record，官网 `https://exscind.app`）**。
 - **构建切换**：部署阶段通过环境变量配置 `VITE_CHECKOUT_CN_ANNUAL_URL`、`VITE_CHECKOUT_CN_LIFETIME_URL`、`VITE_CHECKOUT_GLOBAL_ANNUAL_URL`、`VITE_CHECKOUT_GLOBAL_LIFETIME_URL`，并将 `VITE_RELEASE_MODE` 切换为 `ga` 即可开放激活。
