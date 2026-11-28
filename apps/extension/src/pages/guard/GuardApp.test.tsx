@@ -93,4 +93,35 @@ describe("guard app", () => {
     await fireEvent.click(screen.getByRole("button", { name: "确认放行" }));
     expect((await screen.findByRole("alert")).textContent).toContain(TAMPER_PASS_HINT);
   });
+
+  it("requires holding confirmRelease for 800ms before dispatching guard-confirm", () => {
+    vi.useFakeTimers();
+    try {
+      const dispatch = vi.fn(async () => reply());
+      const started = reduceFocus(
+        createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+        { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+      ).state;
+      const confirmSnapshot = {
+        ...baseSnapshot(),
+        focus: {
+          ...started,
+          phase: { kind: "confirm" as const },
+        },
+      };
+      render(<GuardApp snapshot={confirmSnapshot} tamper={false} dispatch={dispatch} />);
+      const holdBtn = screen.getByRole("button", { name: zhCN.unlock.confirmRelease });
+
+      fireEvent.pointerDown(holdBtn);
+      vi.advanceTimersByTime(400);
+      fireEvent.pointerUp(holdBtn);
+      expect(dispatch).not.toHaveBeenCalledWith({ type: "guard-confirm" });
+
+      fireEvent.pointerDown(holdBtn);
+      vi.advanceTimersByTime(820);
+      expect(dispatch).toHaveBeenCalledWith({ type: "guard-confirm" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -20,7 +20,7 @@ export function FocusRing({ remainingMs, totalMs, paused, locale = "zh-CN" }: Fo
     <div className="ring-wrap">
       <div className="ring">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-          <circle cx="68" cy="68" r={radius} fill="none" stroke="#2B3038" strokeWidth={stroke} />
+          <circle cx="68" cy="68" r={radius} fill="none" stroke="var(--aegis-border)" strokeWidth={stroke} />
           <circle
             cx="68"
             cy="68"

@@ -997,11 +997,6 @@ function PaidLicensePanel({
           <span className="subline">{validityLabel}</span>
         </div>
       ) : null}
-      {paidActive ? (
-        <p style={{ marginTop: 12 }}>
-          <span className="badge">{t.licenseProPlusTag}</span>
-        </p>
-      ) : null}
       <div style={{ marginTop: 8 }}>
         {snapshot.license.devices.map((device) => (
           <div key={`${device.deviceId}:${device.label}:${device.lastActiveDate}`} className="row-line">

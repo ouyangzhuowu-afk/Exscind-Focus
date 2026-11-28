@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { copyFor, type CopyLocale } from "@aegis/core";
 import type { LandingCopy } from "../copy/landing";
 
 const DURATION_MS = 60_000;
@@ -10,7 +9,6 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 interface FocusRingProps {
   readonly copy: LandingCopy;
-  readonly locale: CopyLocale;
   readonly externalStartSignal?: number;
 }
 
@@ -21,8 +19,7 @@ export function formatFocusClock(ms: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-export function FocusRing({ copy, locale, externalStartSignal = 0 }: FocusRingProps) {
-  const core = copyFor(locale);
+export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
   const [remaining, setRemaining] = useState(DURATION_MS);
@@ -132,7 +129,7 @@ export function FocusRing({ copy, locale, externalStartSignal = 0 }: FocusRingPr
           </p>
         </div>
         {running && paused ? (
-          <p className="text-center text-[13px] leading-6 text-ochre">{core.unlock.focusPaused}</p>
+          <p className="text-center text-[13px] leading-6 text-ochre">{copy.focus.focusPaused}</p>
         ) : null}
         {finished ? (
           <div className="flex w-full flex-col gap-2">
@@ -146,7 +143,7 @@ export function FocusRing({ copy, locale, externalStartSignal = 0 }: FocusRingPr
               }}
               className="btn-tactile h-[38px] rounded-full bg-sage px-4 text-[13.5px] font-medium text-white"
             >
-              {core.unlock.backToFocus}
+              {copy.focus.backToFocus}
             </button>
             <button
               type="button"

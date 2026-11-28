@@ -1,24 +1,31 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { CopyLocale } from "@aegis/core";
 import {
-  ArrowLeft,
   Bookmark,
-  CheckCircle2,
   Clock,
   EyeOff,
   FolderHeart,
   Layers,
   Lock,
   MoveHorizontal,
-  Radio,
   Search,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
-import type { LandingCopy, SandboxItemCopy } from "../copy/landing";
+import {
+  loadExtraSites,
+  type ExtraSitesCopy,
+  type LandingCopy,
+  type SandboxItemCopy,
+  type SiteCopy,
+} from "../copy/landing";
 import { cx } from "../lib/cx";
 import { SiteLogo } from "./MotionPrimitives";
 import { PlatformNoiseView, type SandboxSiteId } from "./PlatformMockups";
+import type { SandboxActiveView } from "./SandboxDestinationView";
+
+const SandboxDestinationView = lazy(() =>
+  import("./SandboxDestinationView").then((m) => ({ default: m.SandboxDestinationView })),
+);
 
 const SITE_ORDER = [
   "bilibili",
@@ -49,20 +56,6 @@ const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
 
 const NAV_ICONS = [UserCheck, FolderHeart, Clock, Layers] as const;
 
-type SandboxActiveView =
-  | { readonly kind: "home" }
-  | {
-      readonly kind: "section";
-      readonly id: string;
-      readonly title: string;
-      readonly items: readonly SandboxItemCopy[];
-    }
-  | {
-      readonly kind: "search";
-      readonly query: string;
-      readonly items: readonly SandboxItemCopy[];
-    };
-
 interface DenoiseSandboxProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
@@ -75,11 +68,21 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<SandboxActiveView>({ kind: "home" });
   const [dragging, setDragging] = useState(false);
+  const [extraCache, setExtraCache] = useState<Partial<Record<CopyLocale, ExtraSitesCopy>>>({});
   const stageRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const interactedRef = useRef(false);
 
   const on = split >= 50;
-  const current = copy.sandbox[site];
+  const currentMeta = copy.sandbox[site];
+  const current: SiteCopy =
+    site === "bilibili"
+      ? copy.sandbox.bilibili
+      : extraCache[locale]?.[site] ?? copy.sandbox.bilibili;
+  const extraReady = site === "bilibili" || extraCache[locale] !== undefined;
+  const baitCount =
+    current.cards.length + current.trending.length + (current.mutedEntries?.length ?? 0);
 
   useEffect(() => {
     setFeedback(null);
@@ -87,15 +90,55 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
   }, [site, locale]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      }
+    if (extraCache[locale]) return;
+    let active = true;
+    void loadExtraSites(locale).then((loaded) => {
+      if (!active) return;
+      setExtraCache((prev) => ({ ...prev, [locale]: loaded }));
+    });
+    return () => {
+      active = false;
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [locale, extraCache]);
+
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined" ||
+      (typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) {
+      return;
+    }
+    const stage = stageRef.current;
+    if (!stage) return;
+    let demoTimer = 0;
+    let demoBackTimer = 0;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || interactedRef.current) return;
+        observer.disconnect();
+        demoTimer = window.setTimeout(() => {
+          if (interactedRef.current) return;
+          setSplit(28);
+          demoBackTimer = window.setTimeout(() => {
+            if (!interactedRef.current) setSplit(0);
+          }, 700);
+        }, 280);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(demoTimer);
+      window.clearTimeout(demoBackTimer);
+    };
   }, []);
+
+  const markInteracted = () => {
+    interactedRef.current = true;
+  };
 
   const updateSplitFromPointer = (clientX: number) => {
     const stage = stageRef.current;
@@ -106,9 +149,17 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
   };
 
   const openSection = (id: string, title: string, items: readonly SandboxItemCopy[]) => {
+    markInteracted();
     setSplit(100);
     setActiveView({ kind: "section", id, title, items });
     setFeedback(copy.sandbox.quickJumpFeedback(title));
+  };
+
+  const selectSiteByIndex = (index: number) => {
+    const next = SITE_ORDER[(index + SITE_ORDER.length) % SITE_ORDER.length]!;
+    markInteracted();
+    setSite(next);
+    tabRefs.current[next]?.focus();
   };
 
   return (
@@ -121,58 +172,109 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
       data-denoised={on ? "true" : "false"}
       className="geist-surface notranslate relative mx-auto w-full overflow-hidden rounded-[14px]"
     >
-      {/* Top Browser Chrome */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] bg-[#0A0A0C] px-4 py-2.5">
-        <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+      {/* Top Browser Bar: 6-Site Tabs + Primary Purify Switch */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0A0A0C] px-4 py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          </div>
+
+          <div
+            role="tablist"
+            aria-label={copy.sandbox.sitesLabel}
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden py-0.5"
+          >
+            {SITE_ORDER.map((id, idx) => {
+              const item = copy.sandbox[id];
+              const selected = id === site;
+              return (
+                <button
+                  key={id}
+                  ref={(node) => {
+                    tabRefs.current[id] = node;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`site-tab-${id}`}
+                  aria-selected={selected}
+                  aria-controls="sandbox-stage"
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => {
+                    markInteracted();
+                    setSite(id);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight") {
+                      event.preventDefault();
+                      selectSiteByIndex(idx + 1);
+                    } else if (event.key === "ArrowLeft") {
+                      event.preventDefault();
+                      selectSiteByIndex(idx - 1);
+                    } else if (event.key === "Home") {
+                      event.preventDefault();
+                      selectSiteByIndex(0);
+                    } else if (event.key === "End") {
+                      event.preventDefault();
+                      selectSiteByIndex(SITE_ORDER.length - 1);
+                    }
+                  }}
+                  className={cx(
+                    "relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
+                    selected
+                      ? "border-white/15 bg-white/[0.08] text-white"
+                      : "border-transparent text-zinc-400 hover:text-zinc-100",
+                  )}
+                >
+                  <SiteLogo
+                    site={id}
+                    locale={locale}
+                    className={cx("h-3.5 w-3.5", selected ? SITE_BRAND_COLOR[id] : "")}
+                  />
+                  <span>{item.tab}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div
-          role="tablist"
-          aria-label={copy.sandbox.sitesLabel}
-          className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden py-0.5"
-        >
-          {SITE_ORDER.map((id) => {
-            const item = copy.sandbox[id];
-            const selected = id === site;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`site-tab-${id}`}
-                aria-selected={selected}
-                aria-controls="sandbox-stage"
-                onClick={() => setSite(id)}
-                className={cx(
-                  "relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium transition-colors",
-                  selected
-                    ? "border-white/15 bg-white/[0.08] text-white"
-                    : "border-transparent text-zinc-400 hover:text-zinc-100",
-                )}
-              >
-                <SiteLogo
-                  site={id}
-                  locale={locale}
-                  className={cx("h-3.5 w-3.5", selected ? SITE_BRAND_COLOR[id] : "")}
-                />
-                <span>{item.tab}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className="hidden shrink-0 items-center gap-2 font-mono text-[11px] sm:flex">
+        <div className="flex shrink-0 items-center gap-3">
           <span
-            className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-amber-400/90")}
-            aria-hidden="true"
-          />
-          <span className={on ? "font-medium text-emerald-300" : "font-medium text-amber-300/90"}>
+            className={cx(
+              "hidden font-mono text-[12px] md:inline",
+              on ? "text-emerald-300" : "text-amber-300",
+            )}
+          >
             {on ? copy.sandbox.active : copy.sandbox.exposed}
           </span>
-        </p>
+          <div className="flex items-center gap-2 rounded-full border border-white/12 bg-[#050506] py-1 pl-3 pr-1.5">
+            <span className="text-[12.5px] font-medium text-zinc-100">{copy.sandbox.toggle}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-label={copy.sandbox.toggle}
+              aria-checked={on}
+              onClick={() => {
+                markInteracted();
+                const nextOn = !on;
+                setSplit(nextOn ? 100 : 0);
+                if (!nextOn) setActiveView({ kind: "home" });
+              }}
+              className={cx(
+                "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors",
+                on ? "border-emerald-400 bg-emerald-400" : "border-white/20 bg-zinc-800",
+              )}
+            >
+              <span
+                className={cx(
+                  "block h-4 w-4 rounded-full shadow-sm transition-transform",
+                  on ? "translate-x-5 bg-[#050506]" : "translate-x-0 bg-white",
+                )}
+              />
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Browser Stage */}
@@ -181,6 +283,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            markInteracted();
             const q = query.trim();
             if (!q) {
               searchInputRef.current?.focus();
@@ -202,7 +305,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
           }}
           className="flex flex-wrap items-center gap-3 border-b border-white/[0.06] bg-[#0B0B0E] px-4 py-2.5"
         >
-          <div className="hidden items-center gap-2 rounded-md border border-white/[0.08] bg-[#050506] px-2.5 py-1.5 font-mono text-[11px] text-zinc-400 md:flex">
+          <div className="hidden items-center gap-2 rounded-md border border-white/[0.08] bg-[#050506] px-2.5 py-1.5 font-mono text-[12px] text-zinc-400 md:flex">
             <span
               className={cx("h-1.5 w-1.5 rounded-full", on ? "bg-emerald-400" : "bg-amber-400/90")}
               aria-hidden="true"
@@ -210,32 +313,30 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
             <span>{SITE_HOST[site]}</span>
           </div>
           <div className="flex h-9 min-w-[200px] flex-1 items-center gap-2.5 rounded-lg border border-white/10 bg-[#050506] px-3 transition-colors focus-within:border-white/35">
-            <Search className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
+            <Search className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
             <input
               ref={searchInputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-transparent text-[13px] text-zinc-100 outline-none placeholder:text-zinc-500"
-              placeholder={current.search}
-              aria-label={current.search}
+              className="w-full bg-transparent text-[13px] text-zinc-100 outline-none placeholder:text-zinc-400"
+              placeholder={currentMeta.search}
+              aria-label={currentMeta.search}
             />
-            <button
-              type="button"
-              aria-label={copy.sandbox.searchShortcut}
-              onClick={() => searchInputRef.current?.focus()}
-              className="hidden rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 transition-colors hover:border-white/25 hover:text-zinc-200 sm:inline"
-            >
-              ⌘K
-            </button>
           </div>
         </form>
 
+        {/* Mobile Kept Strip (replaces 268px sidebar on 390px viewports) */}
+        <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] bg-[#08080A] px-4 py-2 text-[12px] text-zinc-300 md:hidden">
+          <span className="truncate">{copy.sandbox.mobileKeptStrip}</span>
+          <span className="shrink-0 font-mono text-zinc-400">{SITE_HOST[site]}</span>
+        </div>
+
         <div className="relative grid min-h-[380px] md:grid-cols-[268px_minmax(0,1fr)]">
-          {/* Preserved Left Subscriptions & Direct Navigation Sidebar */}
-          <aside className="flex flex-col justify-between border-b border-white/[0.06] bg-[#08080A] p-3.5 text-left md:absolute md:inset-y-0 md:left-0 md:z-[1] md:w-[268px] md:overflow-hidden md:border-b-0 md:border-r">
+          {/* Desktop Preserved Left Subscriptions & Direct Navigation Sidebar */}
+          <aside className="hidden flex-col justify-between border-r border-white/[0.06] bg-[#08080A] p-3.5 text-left md:absolute md:inset-y-0 md:left-0 md:z-[1] md:flex md:w-[268px] md:overflow-hidden">
             <div className="library-scroll min-h-0 flex-1 overflow-y-auto pr-1">
               <div className="flex items-center justify-between gap-2 px-1">
-                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+                <p className="font-mono text-[12px] font-medium text-zinc-400">
                   {current.subsTitle}
                 </p>
                 {activeView.kind !== "home" ? (
@@ -245,7 +346,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                       setActiveView({ kind: "home" });
                       setFeedback(null);
                     }}
-                    className="font-mono text-[10px] text-zinc-400 transition-colors hover:text-white"
+                    className="font-mono text-[12px] text-zinc-400 transition-colors hover:text-white"
                   >
                     {copy.sandbox.homeNav}
                   </button>
@@ -272,7 +373,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                           <Icon className="h-3.5 w-3.5 shrink-0 text-zinc-400" aria-hidden="true" />
                           <span className="truncate">{item.label}</span>
                         </span>
-                        <span className="shrink-0 rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                        <span className="shrink-0 rounded bg-white/[0.05] px-1.5 py-0.5 font-mono text-[12px] text-zinc-400">
                           {item.count}
                         </span>
                       </button>
@@ -285,7 +386,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                               onClick={() => openSection(item.id, item.label, item.items)}
                               className="flex w-full min-w-0 items-baseline gap-1.5 rounded-md px-2.5 py-0.5 text-left transition-colors hover:bg-white/[0.05]"
                             >
-                              <span className="min-w-0 flex-1 truncate text-[11px] leading-[1.35] text-zinc-200">
+                              <span className="min-w-0 flex-1 truncate text-[12px] leading-[1.35] text-zinc-300">
                                 {entry.title}
                               </span>
                             </button>
@@ -317,13 +418,12 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                   <Bookmark className="h-3.5 w-3.5 text-zinc-300" aria-hidden="true" />
                   <span>{current.bookmarks}</span>
                 </span>
-                <span className="font-mono text-[10px] text-zinc-500">→</span>
+                <span className="font-mono text-[12px] text-zinc-400">→</span>
               </button>
             </div>
 
-            {/* Creators or Douyin Shield Status Footer */}
             <div className="mt-3 shrink-0 border-t border-white/[0.06] pt-3">
-              <p className="px-1 font-mono text-[10px] uppercase tracking-[0.11em] text-zinc-500">
+              <p className="px-1 font-mono text-[12px] text-zinc-400">
                 {current.creatorsTitle}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -340,14 +440,14 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                       }
                       className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-white/[0.05]"
                     >
-                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[9px] font-semibold text-zinc-200">
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[10px] font-semibold text-zinc-200">
                         {creator.handle}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[11.5px] font-medium text-zinc-200">
+                        <span className="block truncate text-[12px] font-medium text-zinc-200">
                           {creator.name}
                         </span>
-                        <span className="block truncate text-[10px] text-zinc-500">
+                        <span className="block truncate text-[12px] text-zinc-400">
                           {creator.note}
                         </span>
                       </span>
@@ -358,7 +458,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
 
               {current.mutedEntries ? (
                 <div className="mt-3 rounded-lg border border-white/[0.07] bg-[#050506] p-2">
-                  <p className="font-mono text-[9.5px] uppercase tracking-[0.08em] text-zinc-500">
+                  <p className="font-mono text-[12px] text-zinc-400">
                     {copy.sandbox.hiddenEntriesLabel}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1">
@@ -366,9 +466,9 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                       <span
                         key={entry}
                         className={cx(
-                          "rounded px-1.5 py-0.5 text-[10px]",
+                          "rounded px-1.5 py-0.5 text-[12px]",
                           on
-                            ? "border border-white/[0.05] bg-white/[0.02] text-zinc-600 line-through"
+                            ? "border border-white/[0.05] bg-white/[0.02] text-zinc-500 line-through"
                             : "border border-[#2EECE6]/25 bg-[#2EECE6]/10 text-[#2EECE6]",
                         )}
                       >
@@ -394,7 +494,6 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
           >
             {activeView.kind === "home" ? (
               <>
-                {/* Layer A: Platform Noisy Feed */}
                 <div
                   className="noise-layer relative z-[1]"
                   data-testid="noise-layer"
@@ -406,10 +505,13 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                       : undefined
                   }
                 >
-                  <PlatformNoiseView site={site} locale={locale} current={current} />
+                  {extraReady ? (
+                    <PlatformNoiseView site={site} locale={locale} current={current} />
+                  ) : (
+                    <div className="min-h-[300px]" />
+                  )}
                 </div>
 
-                {/* Layer B: Purified Monochrome Calm Sanctuary */}
                 <div
                   className={cx(
                     "absolute inset-0 z-[2] flex items-center justify-center bg-[#070709] p-6 transition-opacity duration-200",
@@ -422,14 +524,14 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                   }
                 >
                   <div className="w-full max-w-lg rounded-xl border border-white/12 bg-[#0D0D10] p-6 text-center shadow-[0_24px_64px_-24px_rgba(0,0,0,0.9)]">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[11px] font-medium text-zinc-300">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 font-mono text-[12px] font-medium text-zinc-300">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                       {copy.sandbox.sanctuaryBadge}
                     </span>
                     <p
                       data-state={on ? "on" : "off"}
                       aria-hidden={!on}
-                      className="calm-line mt-3 font-editorial text-[19px] leading-[1.6] text-zinc-100"
+                      className="calm-line mt-3 text-[18px] font-medium leading-[1.6] text-zinc-100"
                     >
                       {copy.sandbox.calm}
                     </p>
@@ -439,39 +541,65 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                           key={item.id}
                           type="button"
                           onClick={() => openSection(item.id, item.label, item.items)}
-                          className="btn-tactile rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-zinc-300 hover:border-white/30 hover:text-white"
+                          className="btn-tactile rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12px] text-zinc-300 hover:border-white/30 hover:text-white"
                         >
                           {item.label} →
                         </button>
                       ))}
                     </div>
                     {site === "douyin" ? (
-                      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#2EECE6]/25 bg-[#2EECE6]/10 px-3 py-1 text-[11px] text-[#2EECE6]">
+                      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#2EECE6]/25 bg-[#2EECE6]/10 px-3 py-1 text-[12px] text-[#2EECE6]">
                         <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
                         <span>{copy.sandbox.douyinScrollLocked}</span>
                       </p>
                     ) : null}
                     {feedback ? (
-                      <p role="status" className="mt-3 font-mono text-[11.5px] text-emerald-400">
+                      <p role="status" className="mt-3 font-mono text-[12px] text-emerald-400">
                         {feedback}
                       </p>
                     ) : null}
                   </div>
                 </div>
 
-                {/* Always-Discoverable Optical Blade Handle */}
+                {/* Single Interactive Optical Blade (Pointer Drag + Keyboard Slider) */}
                 <div
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={copy.sandbox.dragLabel}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={split}
                   onPointerDown={(e) => {
                     e.preventDefault();
+                    markInteracted();
                     e.currentTarget.setPointerCapture(e.pointerId);
                     setDragging(true);
                     updateSplitFromPointer(e.clientX);
                   }}
-                  aria-hidden="true"
-                  className="blade-line group absolute inset-y-0 z-[3] w-px cursor-ew-resize touch-none"
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      markInteracted();
+                      setSplit((prev) => Math.min(100, prev + 10));
+                    } else if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      markInteracted();
+                      setSplit((prev) => Math.max(0, prev - 10));
+                    } else if (e.key === "Home") {
+                      e.preventDefault();
+                      markInteracted();
+                      setSplit(0);
+                    } else if (e.key === "End") {
+                      e.preventDefault();
+                      markInteracted();
+                      setSplit(100);
+                    }
+                  }}
+                  className="blade-line group absolute inset-y-0 z-[3] w-px cursor-ew-resize touch-none outline-none focus-visible:ring-2 focus-visible:ring-white"
                   style={{ left: split === 0 ? "0px" : split === 100 ? "calc(100% - 1px)" : `${split}%` }}
                 >
                   <span
+                    aria-hidden="true"
                     className={cx(
                       "absolute top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-[#0A0A0C] text-white shadow-lg transition-transform group-hover:scale-110",
                       split === 0 ? "-left-3" : split === 100 ? "right-1" : "left-1/2 -translate-x-1/2",
@@ -482,142 +610,48 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                 </div>
               </>
             ) : (
-              /* Chronological Destination Content Panel when User Clicks Sidebar or Searches */
-              <div className="flex h-full flex-col justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#09090C] p-5">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
-                    <div>
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-emerald-400">
-                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{copy.sandbox.chronologicalBadge}</span>
-                      </span>
-                      <h3 className="mt-1 text-[16px] font-medium text-white">
-                        {activeView.kind === "search"
-                          ? copy.sandbox.searchResultsTitle(activeView.query)
-                          : activeView.title}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveView({ kind: "home" });
-                        setFeedback(null);
-                      }}
-                      className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11.5px] font-medium text-zinc-200 hover:border-white/35 hover:text-white"
-                    >
-                      <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                      <span>{copy.sandbox.backToHome}</span>
-                    </button>
-                  </div>
-
-                  <ul className="mt-4 space-y-2.5">
-                    {activeView.items.map((item) => (
-                      <li
-                        key={item.title}
-                        className="rounded-lg border border-white/[0.08] bg-[#0D0D11] p-3.5 transition-colors hover:border-white/20"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
-                            <Radio className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-                            <span>{item.author}</span>
-                          </span>
-                          <span className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-zinc-300">
-                            {item.tag}
-                          </span>
-                        </div>
-                        <p className="mt-1.5 text-[13.5px] font-medium leading-[1.45] text-white">
-                          {item.title}
-                        </p>
-                        <p className="mt-1 font-mono text-[11px] text-zinc-500">{item.meta}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
-                  {feedback ? (
-                    <p role="status" className="font-mono text-[11.5px] text-emerald-400">
-                      {feedback}
-                    </p>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
-                      <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                      <span>{current.notices}</span>
-                    </span>
-                  )}
-                  {site === "douyin" ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#2EECE6]">
-                      <Lock className="h-3 w-3" aria-hidden="true" />
-                      <span>{copy.sandbox.douyinScrollLocked}</span>
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+              <Suspense fallback={<div className="min-h-[300px]" />}>
+                <SandboxDestinationView
+                  activeView={activeView}
+                  chronologicalBadge={copy.sandbox.chronologicalBadge}
+                  searchResultsTitle={copy.sandbox.searchResultsTitle}
+                  backToHomeLabel={copy.sandbox.backToHome}
+                  feedback={feedback}
+                  notices={current.notices}
+                  showDouyinLock={site === "douyin"}
+                  douyinScrollLocked={copy.sandbox.douyinScrollLocked}
+                  onBackHome={() => {
+                    setActiveView({ kind: "home" });
+                    setFeedback(null);
+                  }}
+                />
+              </Suspense>
             )}
           </div>
         </div>
       </div>
 
-      {/* Live Shield Summary Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] bg-[#070709] px-5 py-2 font-mono text-[10.5px] text-zinc-400">
-        <span className="truncate text-zinc-400">{current.shieldSummary}</span>
-        <span className={on ? "shrink-0 text-emerald-400" : "shrink-0 text-zinc-500"}>
-          {on ? copy.sandbox.activeLabel : copy.sandbox.standbyLabel}
-        </span>
-      </div>
-
-      {/* Surgical Control Dock with Hairline Range Scrubber */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] bg-[#0A0A0C] px-5 py-3.5">
-        <div className="flex flex-wrap items-center gap-2.5 text-[12.5px]">
+      {/* Bottom Status + 5-Scene Scope Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#0A0A0C] px-5 py-3">
+        <div className="flex items-center gap-2 text-[12.5px]">
           <EyeOff
-            className={cx("h-4 w-4", on ? "text-emerald-400" : "text-amber-400/90")}
+            className={cx("h-4 w-4 shrink-0", on ? "text-emerald-400" : "text-amber-400")}
             aria-hidden="true"
           />
-          <span className={on ? "font-medium text-zinc-200" : "font-medium text-amber-300/90"}>
-            {on ? copy.sandbox.trapsOn : copy.sandbox.trapsOff}
+          <span className={on ? "font-medium text-zinc-200" : "font-medium text-amber-300"}>
+            {on ? copy.sandbox.trapsOn(baitCount) : copy.sandbox.trapsOff(baitCount)}
           </span>
-          <label className="flex items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10.5px] text-zinc-400">
-            <span>{copy.sandbox.dragHint}</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={split}
-              aria-label={copy.sandbox.dragLabel}
-              onChange={(e) => {
-                const next = Number(e.target.value);
-                setSplit(next);
-                if (next < 50) setActiveView({ kind: "home" });
-              }}
-              className="h-1 w-20 cursor-ew-resize accent-white sm:w-24"
-            />
-          </label>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-[13px] font-medium text-zinc-100">{copy.sandbox.toggle}</span>
-          <button
-            type="button"
-            role="switch"
-            aria-label={copy.sandbox.toggle}
-            aria-checked={on}
-            onClick={() => {
-              const nextOn = !on;
-              setSplit(nextOn ? 100 : 0);
-              if (!nextOn) setActiveView({ kind: "home" });
-            }}
-            className={cx(
-              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors",
-              on ? "border-white bg-white" : "border-white/15 bg-zinc-800",
-            )}
-          >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {copy.sandbox.scenesStrip.map((sceneLabel) => (
             <span
-              className={cx(
-                "block h-4 w-4 rounded-full shadow-sm transition-transform",
-                on ? "translate-x-5 bg-black" : "translate-x-0 bg-white",
-              )}
-            />
-          </button>
+              key={sceneLabel}
+              className="rounded-md border border-white/10 bg-[#050506] px-2 py-0.5 text-[12px] text-zinc-400"
+            >
+              {sceneLabel}
+            </span>
+          ))}
         </div>
       </div>
     </section>

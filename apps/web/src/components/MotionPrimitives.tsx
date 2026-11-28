@@ -2,109 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
 import { cx } from "../lib/cx";
 
-export function BlueprintHeroCanvas({
-  children,
-  className,
-}: {
-  readonly children: ReactNode;
-  readonly className?: string;
-}) {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const rafRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  return (
-    <section
-      ref={sectionRef}
-      onMouseMove={(e) => {
-        const el = sectionRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const x = Math.round(e.clientX - rect.left);
-        const y = Math.round(e.clientY - rect.top);
-        const px = Math.round((((x / Math.max(1, rect.width)) - 0.5) * 16) * 10) / 10;
-        if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-        rafRef.current = requestAnimationFrame(() => {
-          el.style.setProperty("--mx", `${x}px`);
-          el.style.setProperty("--my", `${y}px`);
-          el.style.setProperty("--px", `${px}px`);
-        });
-      }}
-      className={cx("relative overflow-hidden border-b border-white/[0.08] bg-[#050506]", className)}
-    >
-      <div className="geist-grid pointer-events-none absolute inset-0" />
-      <svg
-        aria-hidden="true"
-        className="hero-blueprint-svg pointer-events-none absolute left-1/2 top-0 h-[420px] w-[1120px] opacity-40"
-        viewBox="0 0 1120 420"
-        fill="none"
-      >
-        <circle cx="560" cy="40" r="320" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-        <circle cx="560" cy="40" r="210" stroke="rgba(255,255,255,0.05)" strokeDasharray="3 6" strokeWidth="1" />
-        <line x1="180" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-        <line x1="940" y1="0" x2="560" y2="290" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-      </svg>
-      <div aria-hidden="true" className="hero-spotlight pointer-events-none absolute inset-0" />
-      {children}
-    </section>
-  );
-}
-
-export function SpecularCell({
-  children,
-  className,
-}: {
-  readonly children: ReactNode;
-  readonly className?: string;
-}) {
-  return (
-    <div
-      onMouseMove={(e) => {
-        const el = e.currentTarget;
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${Math.round(e.clientX - rect.left)}px`);
-        el.style.setProperty("--my", `${Math.round(e.clientY - rect.top)}px`);
-      }}
-      className={cx(
-        "group relative overflow-hidden border-b border-r border-white/[0.08] bg-[#09090B] transition-colors duration-200 hover:bg-[#0C0C0F]",
-        className,
-      )}
-    >
-      <div
-        aria-hidden="true"
-        className="specular-glow pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-      />
-      <div className="relative z-[1] h-full">{children}</div>
-    </div>
-  );
-}
-
-export function KineticMaskLine({
-  children,
-  delay = 0,
-  className,
-}: {
-  readonly children: ReactNode;
-  readonly delay?: number;
-  readonly className?: string;
-}) {
-  return (
-    <span className={cx("inline-block overflow-hidden align-bottom", className)}>
-      <span
-        className="kinetic-mask-inner inline-block"
-        style={delay > 0 ? { animationDelay: `${delay}s` } : undefined}
-      >
-        {children}
-      </span>
-    </span>
-  );
-}
-
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,25 +47,6 @@ export function FadeUp({
     >
       {children}
     </div>
-  );
-}
-
-export function CrosshairCorners() {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[5px] -left-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-600"
-      >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-[5px] -right-[5px] z-10 flex h-[9px] w-[9px] items-center justify-center font-mono text-[11px] leading-none text-zinc-600"
-      >
-        +
-      </span>
-    </>
   );
 }
 

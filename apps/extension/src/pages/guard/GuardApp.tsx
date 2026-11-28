@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicSnapshot } from "../../shared/model";
 import type { CommandReply, ExtRequest } from "../../shared/messages";
 import {
@@ -18,10 +18,30 @@ import { FocusRing } from "./FocusRing";
 import { createGuardRunner, runGuardFrame } from "./clock";
 import type { GuardClock } from "./clock";
 
+const HOLD_CONFIRM_MS = 800;
+
 interface GuardAppProps {
   snapshot: PublicSnapshot | null;
   tamper: boolean;
   dispatch: (command: ExtRequest) => Promise<CommandReply | null>;
+}
+
+function readTargetSiteFromSearch(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const site = params.get("site")?.trim();
+    if (site) return site.slice(0, 40);
+    const from = params.get("from")?.trim();
+    if (!from) return null;
+    try {
+      return new URL(from).hostname.slice(0, 40);
+    } catch {
+      return from.slice(0, 40);
+    }
+  } catch {
+    return null;
+  }
 }
 
 function formatReleaseUntil(untilMs: number, timeZone: string): string {
@@ -34,7 +54,10 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
   const [clock, setClock] = useState<GuardClock | null>(null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
   const [confirmingPass, setConfirmingPass] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
   const [error, setError] = useState("");
+  const holdTimerRef = useRef<number | null>(null);
+  const holdStartedAtRef = useRef<number | null>(null);
   const locale = resolveLocale(snapshot?.settings.locale);
   const core = copyFor(locale);
   const t = extensionCopyFor(locale).guard;
@@ -122,11 +145,38 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
     return () => window.clearInterval(timer);
   }, [dispatch, freeElapsed, phaseKind]);
 
+  const stopHold = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearInterval(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    holdStartedAtRef.current = null;
+    setHoldProgress(0);
+  }, []);
+
+  useEffect(() => stopHold, [stopHold]);
+
   async function runCommand(command: ExtRequest) {
     const reply = await dispatch(command);
     if (!reply) return reply;
     setError(reply.ok ? "" : reply.error || t.fallbackError);
     return reply;
+  }
+
+  function startHoldConfirm() {
+    if (holdTimerRef.current !== null) return;
+    const startMs = Date.now();
+    holdStartedAtRef.current = startMs;
+    setHoldProgress(5);
+    holdTimerRef.current = window.setInterval(() => {
+      const elapsed = Date.now() - startMs;
+      const pct = Math.min(100, Math.round((elapsed / HOLD_CONFIRM_MS) * 100));
+      setHoldProgress(pct);
+      if (elapsed >= HOLD_CONFIRM_MS) {
+        stopHold();
+        void runCommand({ type: "guard-confirm" });
+      }
+    }, 40);
   }
 
   if (!snapshot) return <main className="guard" />;
@@ -170,9 +220,11 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
     snapshot.focus.lock.lockUntilMs === null
       ? 0
       : Math.max(0, snapshot.focus.lock.lockUntilMs - snapshot.nowMs);
+  const targetSite = readTargetSiteFromSearch();
   const meta = [clockLabel];
   if (tamper) meta.push(core.unlock.tamperBadge);
   else if (night) meta.push(core.unlock.nightBadge);
+  if (targetSite) meta.push(t.targetSiteLabel(targetSite));
   if (remainingLock > 0) meta.push(t.remainingFocus(formatHms(remainingLock)));
   const phase = snapshot.focus.phase;
   const tier = phase.kind === "writing" ? phase.essayTier : night || tamper ? 150 : 50;
@@ -228,12 +280,44 @@ export function GuardApp({ snapshot, tamper, dispatch }: GuardAppProps) {
           />
         ) : null}
         {cooldownDone ? (
-          <div className="actions">
+          <div className="actions confirm-split">
             <button type="button" className="btn-primary" onClick={() => void runCommand({ type: "guard-return" })}>
               {core.unlock.backToFocus}
             </button>
-            <button type="button" className="btn-ochre" onClick={() => void runCommand({ type: "guard-confirm" })}>
-              {core.unlock.confirmRelease}
+            <button
+              type="button"
+              className="hold-unlock"
+              aria-label={core.unlock.confirmRelease}
+              aria-describedby="hold-unlock-hint"
+              onPointerDown={() => startHoldConfirm()}
+              onPointerUp={() => stopHold()}
+              onPointerLeave={() => stopHold()}
+              onPointerCancel={() => stopHold()}
+              onKeyDown={(event) => {
+                if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+                  event.preventDefault();
+                  startHoldConfirm();
+                }
+              }}
+              onKeyUp={(event) => {
+                if (event.key === " " || event.key === "Enter") {
+                  event.preventDefault();
+                  stopHold();
+                }
+              }}
+              onBlur={() => stopHold()}
+            >
+              <span
+                aria-hidden="true"
+                className="hold-unlock-fill"
+                style={{ width: `${holdProgress}%` }}
+              />
+              <span className="hold-unlock-label">
+                <span>{core.unlock.confirmRelease}</span>
+                <span id="hold-unlock-hint" className="hold-unlock-hint">
+                  · {t.holdHint}
+                </span>
+              </span>
             </button>
           </div>
         ) : null}

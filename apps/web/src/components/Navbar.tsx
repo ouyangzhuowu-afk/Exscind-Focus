@@ -3,40 +3,46 @@ import type { CopyLocale } from "@aegis/core";
 import { Menu, X } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
+import type { ClientDevice } from "../lib/device";
 import { BladeMark } from "./BladeMark";
-import { InstallAction } from "./InstallDrawer";
+import { InstallAction, installCtaLabel } from "./InstallAction";
 
 interface NavbarProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
+  readonly device: ClientDevice;
   readonly onLocale: (locale: CopyLocale) => void;
   readonly onOpenInstall: () => void;
   readonly onOpenFeedback?: () => void;
+  readonly minimal?: boolean;
+  readonly onGoHome?: () => void;
 }
 
-const SECTION_IDS = ["sandbox", "features", "method", "guide", "privacy", "pricing"] as const;
+const SECTION_IDS = ["sandbox", "method", "privacy", "pricing", "faq"] as const;
 
 export function Navbar({
   copy,
   locale,
+  device,
   onLocale,
   onOpenInstall,
   onOpenFeedback,
+  minimal = false,
+  onGoHome,
 }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>("sandbox");
   const [menuOpen, setMenuOpen] = useState(false);
 
   const links = [
     { id: "sandbox", href: "#sandbox", label: copy.nav.sandbox },
-    { id: "features", href: "#features", label: copy.nav.architecture },
     { id: "method", href: "#method", label: copy.nav.method },
-    { id: "guide", href: "#guide", label: copy.nav.guide },
     { id: "privacy", href: "#privacy", label: copy.nav.privacy },
     { id: "pricing", href: "#pricing", label: copy.nav.pricing },
+    { id: "faq", href: "#faq", label: copy.nav.faq },
   ] as const;
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
+    if (minimal || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
@@ -52,54 +58,67 @@ export function Navbar({
       if (node) observer.observe(node);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [minimal]);
+
+  const homeHref = locale === "en-US" ? "/en/" : "/";
+  const installLabel = installCtaLabel(copy, device, true);
 
   return (
     <header translate="no" className="geist-nav notranslate sticky top-0 z-40">
       <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-5 sm:gap-4 sm:px-7">
-        <a href="/" className="flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-85">
+        <a
+          href={homeHref}
+          onClick={(event) => {
+            if (!onGoHome) return;
+            event.preventDefault();
+            onGoHome();
+          }}
+          className="flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-85"
+        >
           <BladeMark size={20} className="text-white" />
-          <span className="font-mono text-[11.5px] font-semibold tracking-[0.18em] text-white">
+          <span className="font-mono text-[12px] font-semibold tracking-[0.18em] text-white">
             EXSCIND
           </span>
           {locale === "zh-CN" ? (
-            <span className="font-editorial hidden text-[14px] italic text-zinc-400 sm:inline">
+            <span className="hidden text-[14px] font-medium text-zinc-400 sm:inline">
               剔刃
             </span>
           ) : null}
         </a>
 
-        <nav
-          key={locale}
-          translate="no"
-          className="notranslate hidden min-w-0 items-center gap-5 lg:flex"
-          aria-label={copy.nav.sandbox}
-        >
-          {links.map((link) => {
-            const active = activeId === link.id;
-            return (
-              <a
-                key={`${locale}:${link.href}`}
-                href={link.href}
-                translate="no"
-                aria-current={active ? "true" : undefined}
-                onClick={() => setActiveId(link.id)}
-                className={cx(
-                  "notranslate shrink-0 text-[13px] transition-colors",
-                  active ? "font-medium text-white" : "text-zinc-400 hover:text-white",
-                )}
-              >
-                {link.label}
-              </a>
-            );
-          })}
-        </nav>
+        {!minimal ? (
+          <nav
+            key={locale}
+            translate="no"
+            className="notranslate hidden min-w-0 items-center gap-6 lg:flex"
+            aria-label={copy.nav.sandbox}
+          >
+            {links.map((link) => {
+              const active = activeId === link.id;
+              return (
+                <a
+                  key={`${locale}:${link.href}`}
+                  href={link.href}
+                  translate="no"
+                  aria-current={active ? "true" : undefined}
+                  onClick={() => setActiveId(link.id)}
+                  className={cx(
+                    "notranslate shrink-0 text-[13px] transition-colors",
+                    active ? "font-medium text-white" : "text-zinc-400 hover:text-white",
+                  )}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </nav>
+        ) : null}
 
         <div className="flex shrink-0 items-center gap-2">
           <div
             role="group"
             aria-label={copy.nav.langGroup}
-            className="inline-flex items-center rounded-full border border-white/10 bg-[#0B0B0D] p-0.5 font-mono text-[11px]"
+            className="inline-flex items-center rounded-full border border-white/10 bg-[#0B0B0D] p-0.5 font-mono text-[12px]"
           >
             <button
               type="button"
@@ -129,23 +148,26 @@ export function Navbar({
             </button>
           </div>
           <InstallAction
-            label={copy.nav.install}
+            label={installLabel}
+            device={device}
             onOpen={onOpenInstall}
             className="btn-tactile inline-flex h-8 items-center rounded-full bg-white px-4 text-[12.5px] font-medium text-black hover:bg-zinc-200"
           />
-          <button
-            type="button"
-            aria-label={menuOpen ? copy.nav.menuClose : copy.nav.menuOpen}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0B0B0D] text-zinc-300 hover:border-white/35 hover:text-white lg:hidden"
-          >
-            {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-          </button>
+          {!minimal ? (
+            <button
+              type="button"
+              aria-label={menuOpen ? copy.nav.menuClose : copy.nav.menuOpen}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#0B0B0D] text-zinc-300 hover:border-white/35 hover:text-white lg:hidden"
+            >
+              {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {menuOpen ? (
+      {!minimal && menuOpen ? (
         <nav
           key={`mobile-${locale}`}
           translate="no"

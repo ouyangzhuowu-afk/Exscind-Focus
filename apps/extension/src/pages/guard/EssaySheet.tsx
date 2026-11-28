@@ -30,6 +30,8 @@ export function EssaySheet({
   const [toast, setToast] = useState(false);
   const timer = useRef(0);
 
+  const progressPct = Math.min(100, (preview.effectiveCount / preview.requiredCount) * 100);
+
   function block(event: { preventDefault: () => void }) {
     event.preventDefault();
     setToast(true);
@@ -40,6 +42,9 @@ export function EssaySheet({
   return (
     <div>
       <div className="paper">
+        <div className="paper-progress" aria-hidden="true">
+          <div className="paper-progress-bar" style={{ width: `${progressPct}%` }} />
+        </div>
         <textarea
           aria-label={t.essayAria}
           value={text}

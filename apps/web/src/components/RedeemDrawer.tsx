@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { LandingCopy } from "../copy/landing";
+import type { CopyLocale } from "@aegis/core";
+import type { ModalsCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
 import {
   isValidCreemCheckoutId,
@@ -15,7 +16,8 @@ export type RedeemChannel = "mbd" | "creem";
 
 interface RedeemDrawerProps {
   readonly open: boolean;
-  readonly copy: LandingCopy;
+  readonly copy: ModalsCopy;
+  readonly locale?: CopyLocale;
   readonly initialOrderId?: string;
   readonly initialCheckoutId?: string;
   readonly defaultChannel?: RedeemChannel;
@@ -33,13 +35,21 @@ type Status =
 export function RedeemDrawer({
   open,
   copy,
+  locale = "zh-CN",
   initialOrderId = "",
   initialCheckoutId = "",
   defaultChannel = "mbd",
   onClose,
 }: RedeemDrawerProps) {
+  const allowMbd = locale === "zh-CN";
   const [channel, setChannel] = useState<RedeemChannel>(
-    initialCheckoutId.trim().length > 0 ? "creem" : initialOrderId.trim().length > 0 ? "mbd" : defaultChannel,
+    !allowMbd
+      ? "creem"
+      : initialCheckoutId.trim().length > 0
+        ? "creem"
+        : initialOrderId.trim().length > 0
+          ? "mbd"
+          : defaultChannel,
   );
   const [orderId, setOrderId] = useState(initialOrderId);
   const [checkoutId, setCheckoutId] = useState(initialCheckoutId);
@@ -50,6 +60,10 @@ export function RedeemDrawer({
   const live = useRef(true);
   const autoRedeemed = useRef<string | null>(null);
   const base = apiBase();
+
+  useEffect(() => {
+    if (!allowMbd) setChannel("creem");
+  }, [allowMbd]);
 
   useEffect(() => {
     live.current = true;
@@ -113,7 +127,7 @@ export function RedeemDrawer({
   useEffect(() => {
     if (!open || base === null) return;
     const trimmedOrder = initialOrderId.trim();
-    if (trimmedOrder.length > 0 && isValidMianbaoduoOrderId(trimmedOrder)) {
+    if (allowMbd && trimmedOrder.length > 0 && isValidMianbaoduoOrderId(trimmedOrder)) {
       if (autoRedeemed.current === `mbd:${trimmedOrder}`) return;
       autoRedeemed.current = `mbd:${trimmedOrder}`;
       setChannel("mbd");
@@ -148,7 +162,8 @@ export function RedeemDrawer({
     );
   };
 
-  const errorText = errorMessage(status, channel, copy);
+  const activeChannel: RedeemChannel = allowMbd ? channel : "creem";
+  const errorText = errorMessage(status, activeChannel, copy);
 
   return (
     <ModalShell
@@ -159,45 +174,63 @@ export function RedeemDrawer({
       backdropLabel={copy.redeem.backdrop}
       onClose={onClose}
     >
-      <div
-        role="tablist"
-        aria-label={copy.redeem.title}
-        className="mt-4 inline-flex rounded-full border border-white/10 bg-[#050506] p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={channel === "mbd"}
-          onClick={() => {
-            setChannel("mbd");
-            setStatus({ kind: "idle" });
-          }}
-          className={cx(
-            "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-            channel === "mbd" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
-          )}
+      {allowMbd ? (
+        <div
+          role="tablist"
+          aria-label={copy.redeem.title}
+          className="mt-4 inline-flex rounded-full border border-white/10 bg-[#050506] p-1"
         >
-          {copy.redeem.mbdTab}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={channel === "creem"}
-          onClick={() => {
-            setChannel("creem");
-            setStatus({ kind: "idle" });
-          }}
-          className={cx(
-            "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-            channel === "creem" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
-          )}
-        >
-          {copy.redeem.creemTab}
-        </button>
-      </div>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeChannel === "mbd"}
+            tabIndex={activeChannel === "mbd" ? 0 : -1}
+            onClick={() => {
+              setChannel("mbd");
+              setStatus({ kind: "idle" });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                setChannel("creem");
+                setStatus({ kind: "idle" });
+              }
+            }}
+            className={cx(
+              "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
+              activeChannel === "mbd" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+            )}
+          >
+            {copy.redeem.mbdTab}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeChannel === "creem"}
+            tabIndex={activeChannel === "creem" ? 0 : -1}
+            onClick={() => {
+              setChannel("creem");
+              setStatus({ kind: "idle" });
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                e.preventDefault();
+                setChannel("mbd");
+                setStatus({ kind: "idle" });
+              }
+            }}
+            className={cx(
+              "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
+              activeChannel === "creem" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+            )}
+          >
+            {copy.redeem.creemTab}
+          </button>
+        </div>
+      ) : null}
 
       <p className="mt-3 text-[13px] leading-6 text-zinc-400">
-        {channel === "mbd" ? copy.redeem.lead : copy.redeem.creemLead}
+        {activeChannel === "mbd" ? copy.redeem.lead : copy.redeem.creemLead}
       </p>
       {base === null ? (
         <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.redeem.offlineNote}</p>
@@ -207,10 +240,10 @@ export function RedeemDrawer({
         className="mt-5 space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
-          runRedeem(channel, channel === "mbd" ? orderId : checkoutId);
+          runRedeem(activeChannel, activeChannel === "mbd" ? orderId : checkoutId);
         }}
       >
-        {channel === "mbd" ? (
+        {activeChannel === "mbd" ? (
           <label className="block">
             <span className="mb-1 block text-[12px] text-zinc-400">
               {copy.redeem.orderIdLabel}
@@ -246,7 +279,7 @@ export function RedeemDrawer({
         >
           {pending
             ? copy.redeem.submitting
-            : channel === "mbd"
+            : activeChannel === "mbd"
               ? copy.redeem.submit
               : copy.redeem.creemSubmit}
         </button>
@@ -298,7 +331,7 @@ export function RedeemDrawer({
   );
 }
 
-function errorMessage(status: Status, channel: RedeemChannel, copy: LandingCopy): string | null {
+function errorMessage(status: Status, channel: RedeemChannel, copy: ModalsCopy): string | null {
   switch (status.kind) {
     case "idle":
     case "ok":
