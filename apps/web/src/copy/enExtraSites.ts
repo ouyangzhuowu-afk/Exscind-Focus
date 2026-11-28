@@ -12,8 +12,8 @@ export const enExtraSites: ExtraSitesCopy = {
         count: "6 new",
         items: [
           { title: "Async Rust Runtime Walkthrough: Wakers to Schedulers", author: "@systems_lab", meta: "18m ago · 42:10", tag: "Following" },
-          { title: "Day 90 Solo Dev: Zero-Flicker CSS Extension Tuning", author: "@lin_eng", meta: "1h ago · 19:24", tag: "Series" },
-          { title: "Practical Guide to CSS Containment & Zero Reflow", author: "@frontend_digest", meta: "3h ago · 27:05", tag: "Deep dive" },
+          { title: "Comparing dark-room study lighting & focus playlists after 30 days distraction-free.", author: "@lin_notes", meta: "1h ago · 19:24", tag: "Series" },
+          { title: "Clean Typographic Notes & Minimal Desk Workflow Guide", author: "@craft_digest", meta: "3h ago · 27:05", tag: "Deep dive" },
         ],
       },
       {
@@ -77,9 +77,9 @@ export const enExtraSites: ExtraSitesCopy = {
         label: "Following",
         count: "Live",
         items: [
-          { title: "Published CSS injection benchmarks: sub-0.4ms first-frame hiding with zero layout shift.", author: "@kyle_systems", meta: "12m ago", tag: "Following" },
-          { title: "Reading primary specs and documentation directly beats refreshing algorithmic feeds every single day.", author: "@lin_arch", meta: "48m ago", tag: "Following" },
-          { title: "Open-sourcing our Chromium MV3 declarative stylesheet checklist — feedback welcome.", author: "@webperf_lab", meta: "2h ago", tag: "Open source" },
+          { title: "30 days without autoplay or trending shelves: doubled how many long courses I actually finish.", author: "@kyle_notes", meta: "12m ago", tag: "Following" },
+          { title: "Reading primary books and full guides directly beats refreshing feeds every single day.", author: "@lin_reading", meta: "48m ago", tag: "Following" },
+          { title: "Sharing our lightweight checklist for turning noisy websites back into calm search tools.", author: "@calm_tools", meta: "2h ago", tag: "Open source" },
         ],
       },
       {
@@ -109,7 +109,7 @@ export const enExtraSites: ExtraSitesCopy = {
         items: [
           { title: "Stopping the 'For You' tab cut my daily X time from 70 minutes to 8 — and I miss nothing important.", author: "@chen_indie", meta: "3h ago", tag: "Following" },
           { title: "Sorted six months of Bookmarks into topic folders this weekend. Way better than doomscrolling.", author: "@yuri_notes", meta: "5h ago", tag: "Following" },
-          { title: "Exscind v1.6.1 checksums and bilingual MV3 bundles are live on GitHub Releases.", author: "@exscind_app", meta: "Yesterday", tag: "Release" },
+          { title: "Exscind v1.6.2 is live with plain-English wording and a friendlier setup flow.", author: "@exscind_app", meta: "Yesterday", tag: "Release" },
         ],
       },
     ],
@@ -311,9 +311,9 @@ export const enExtraSites: ExtraSitesCopy = {
         label: "Direct Search",
         count: "Clean",
         items: [
-          { title: "Search returns direct topic matches without trending sidebars or hot challenges", author: "Search shield", meta: "Clean results", tag: "Search" },
-          { title: "On watch/follow/live pages: vertical wheel & arrow advance is blocked; comments scroll normally", author: "Scroll lock", meta: "Active guard", tag: "Locked" },
-          { title: "Featured, Recommend, AI Douyin, Playlets, Minigames & App promos hidden and muted", author: "Sidebar prune", meta: "Calm mode", tag: "Muted" },
+          { title: "Search returns exact topic matches without trending sidebars or hot tags", author: "Direct search", meta: "Clean results", tag: "Search" },
+          { title: "On watch/follow/live pages: mouse wheel & arrow keys won't skip to the next video (comments still scroll)", author: "Swipe guard", meta: "No accidental swipes", tag: "Locked" },
+          { title: "Featured, Recommend, AI Douyin, Playlets, Minigames & App promos are hidden and muted", author: "Clean view", meta: "Calm mode", tag: "Muted" },
         ],
       },
     ],
@@ -335,7 +335,7 @@ export const enExtraSites: ExtraSitesCopy = {
     ],
     trendingTitle: "Douyin Hot",
     trending: ["Trending challenge mix", "Live Hot Rank #1", "Live Square Hall", "Suggested creators", "Infinite scroll next clip"],
-    notices: "Feed silenced & wheel/key switching locked",
-    shieldSummary: "Muted: Featured / For You / AI Douyin / Playlets / Minigames · Scroll & arrow switch locked",
+    notices: "Distracting feeds hidden · accidental swipe switching locked",
+    shieldSummary: "Hidden: Featured / For You / AI Douyin / Playlets / Minigames · Swipe switching locked",
   },
 };

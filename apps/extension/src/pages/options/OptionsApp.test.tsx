@@ -32,7 +32,7 @@ describe("options app", () => {
     render(
       <OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "隐私边界" }));
+    fireEvent.click(screen.getByRole("button", { name: "隐私设置" }));
     expect(screen.queryByText("Pro+ 端到端同步")).toBeNull();
   });
 
@@ -41,7 +41,7 @@ describe("options app", () => {
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
     expect(screen.queryByText("终身热力图")).toBeNull();
     expect(screen.queryByText("瑞士风周报海报 PNG")).toBeNull();
-    expect(screen.getByText("JSON · CSV 导出")).toBeTruthy();
+    expect(screen.getByText("导出数据备份 (CSV · JSON)")).toBeTruthy();
   });
 
   it("shows schedule weekday labels and quick presets when empty", () => {
@@ -58,10 +58,10 @@ describe("options app", () => {
       },
     };
     render(<OptionsApp snapshot={snapshot} error="" dispatch={mockDispatch()} />);
-    fireEvent.click(screen.getByRole("button", { name: "专注排期" }));
+    fireEvent.click(screen.getByRole("button", { name: "每日定时" }));
     expect(screen.getByRole("button", { name: "工作日 09:30–12:00" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "工作日 09:30–12:00" }));
-    expect(screen.getByRole("button", { name: "添加排期" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "添加定时" })).toBeTruthy();
   });
 
   it("lists schedules with weekday tag and edit control", () => {
@@ -86,9 +86,9 @@ describe("options app", () => {
       },
     };
     render(<OptionsApp snapshot={snapshot} error="" dispatch={mockDispatch()} />);
-    fireEvent.click(screen.getByRole("button", { name: "专注排期" }));
+    fireEvent.click(screen.getByRole("button", { name: "每日定时" }));
     expect(screen.getByText("工作日")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "编辑" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "修改" })).toBeTruthy();
   });
 
   it("prefills Ollama guidance and saves with success tip", async () => {
@@ -103,10 +103,10 @@ describe("options app", () => {
       },
     };
     render(<OptionsApp snapshot={snapshot} error="" dispatch={dispatch} />);
-    fireEvent.click(screen.getByRole("button", { name: "意图防火墙" }));
-    fireEvent.change(screen.getByLabelText("端点"), { target: { value: "ollama" } });
-    expect(screen.getByText("本地运行，内容不离开这台电脑。")).toBeTruthy();
-    expect((screen.getByLabelText("地址") as HTMLInputElement).value).toBe(
+    fireEvent.click(screen.getByRole("button", { name: "防走神提醒" }));
+    fireEvent.change(screen.getByLabelText("AI 服务类型"), { target: { value: "ollama" } });
+    expect(screen.getByText("在你的电脑本机运行，网页内容绝不会发给外部服务器。")).toBeTruthy();
+    expect((screen.getByLabelText("接口地址") as HTMLInputElement).value).toBe(
       "http://localhost:11434/v1/chat/completions",
     );
     fireEvent.click(screen.getByRole("button", { name: "保存边界" }));
@@ -121,9 +121,9 @@ describe("options app", () => {
     const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
     expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
 
-    fireEvent.click(screen.getByRole("button", { name: "站点净化" }));
+    fireEvent.click(screen.getByRole("button", { name: "网站清理" }));
     fireEvent.click(screen.getByRole("tab", { name: "知乎" }));
-    fireEvent.click(screen.getByRole("switch", { name: "知乎专题与频道页" }));
+    fireEvent.click(screen.getByRole("switch", { name: "知乎频道与分类页" }));
     expect(dispatch).toHaveBeenCalledWith({
       type: "save-site-categories",
       site: "zhihu",
@@ -131,7 +131,7 @@ describe("options app", () => {
     });
 
     fireEvent.click(screen.getByRole("tab", { name: "抖音" }));
-    fireEvent.click(screen.getByRole("switch", { name: "抖音侧边栏推荐" }));
+    fireEvent.click(screen.getByRole("switch", { name: "抖音右侧相关推荐" }));
     expect(dispatch).toHaveBeenCalledWith({
       type: "save-site-categories",
       site: "douyin",
@@ -143,9 +143,9 @@ describe("options app", () => {
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
     fireEvent.click(screen.getByRole("button", { name: "新手指南" }));
     expect(screen.getByRole("heading", { name: "新人使用指南" })).toBeTruthy();
-    expect(screen.getByText(/抖音整屏静默 & 防滑切/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /前往站点与场景细调/ }));
-    expect(screen.getByRole("heading", { name: "站点与场景净化" })).toBeTruthy();
+    expect(screen.getByText(/2\. 抖音防连续刷屏 & 防手滑切走/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /调整各网站清理开关/ }));
+    expect(screen.getByRole("heading", { name: "各网站精细开关" })).toBeTruthy();
   });
 
   it("submits anonymized user feedback report and displays confirmation id", async () => {
@@ -158,13 +158,13 @@ describe("options app", () => {
     vi.stubGlobal("fetch", fetchSpy);
     try {
       render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={mockDispatch()} />);
-      fireEvent.click(screen.getByRole("button", { name: "体验反馈" }));
-      expect(screen.getByRole("heading", { name: "5 秒脱敏体验反馈" })).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "快速反馈" }));
+      expect(screen.getByRole("heading", { name: "5 秒快速反馈（不传隐私）" })).toBeTruthy();
 
-      fireEvent.change(screen.getByLabelText("具体表现或建议"), {
+      fireEvent.change(screen.getByLabelText("具体问题或建议"), {
         target: { value: "抖音推荐卡片还在显示" },
       });
-      fireEvent.click(screen.getByRole("button", { name: "提交脱敏反馈" }));
+      fireEvent.click(screen.getByRole("button", { name: "提交反馈" }));
 
       await waitFor(() => {
         expect(screen.getByRole("status").textContent).toContain("fb_0123456789abcdef");
@@ -188,8 +188,8 @@ describe("options app", () => {
         dispatch={mockDispatch()}
       />,
     );
-    expect(screen.getByRole("status").textContent).toContain("专注锁生效中");
-    expect((screen.getByRole("switch", { name: "B站净化总开关" }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("switch", { name: "B站首页信息流" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("status").textContent).toContain("专注锁正在保护中");
+    expect((screen.getByRole("switch", { name: "B站清理总开关" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "B站首页推荐" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

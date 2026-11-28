@@ -22,7 +22,7 @@ test.describe("official landing page", () => {
     await expect(page).toHaveTitle("Exscind 剔刃 — 不封网站，只切掉推荐算法");
     await expect(page.getByText("剔刃", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("EXSCIND").first()).toBeVisible();
-    await expect(page.getByText(/新装赠 7 天完整 Pro 体验/)).toBeVisible();
+    await expect(page.getByText(/新装免费送 7 天完整 Pro 试用/)).toBeVisible();
 
     const sandbox = page.getByTestId("denoise-sandbox");
     await expect(sandbox).toHaveAttribute("data-denoised", "false");
@@ -35,16 +35,16 @@ test.describe("official landing page", () => {
     await page.getByRole("switch", { name: "开启剔刃净化" }).click();
     await expect(sandbox).toHaveAttribute("data-denoised", "true");
     await expect(page.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
-    await expect(page.getByText(/已剔除 11 处算法诱饵 · 首帧 0ms 零闪烁/)).toBeVisible();
+    await expect(page.getByText(/已藏起 11 处推荐与热榜 · 一打开就干净/)).toBeVisible();
     await expect(sandbox.locator("input")).toBeVisible();
     await expect(page.getByRole("button", { name: "书签 →" })).toBeVisible();
   });
 
   test("uses the core 50-word validator and blocks paste", async ({ page }) => {
-    const sheet = page.getByRole("textbox", { name: "50 字反思" });
+    const sheet = page.getByRole("textbox", { name: "解锁说明（50 字）" });
     await sheet.fill("啊啊啊啊");
     await expect(page.getByTestId("word-count")).toHaveText("2 / 50");
-    await expect(page.getByTestId("friction-hint")).toHaveText("检测到较多重复内容，请补充具体的解锁原因。");
+    await expect(page.getByTestId("friction-hint")).toHaveText("重复字太多啦，请补充具体的解锁原因。");
     await sheet.fill("测试测试测试");
     await expect(page.getByTestId("word-count")).toHaveText("2 / 50");
     await page.evaluate(() => {
@@ -55,8 +55,8 @@ test.describe("official landing page", () => {
       field.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
     });
     await expect(sheet).toHaveValue("测试测试测试");
-    await expect(page.getByText("已禁用复制粘贴，请亲手输入思考过程")).toBeVisible();
-    await expect(page.getByRole("button", { name: "进入 60 秒冷静期" })).toBeDisabled();
+    await expect(page.getByText("不能复制粘贴，请亲手输入思考过程")).toBeVisible();
+    await expect(page.getByRole("button", { name: "开始 60 秒冷静倒计时" })).toBeDisabled();
   });
 
   test("switches currency, language, FAQ, feedback drawer, and legal pages", async ({ page }) => {
@@ -86,11 +86,11 @@ test.describe("official landing page", () => {
       "href",
       /^https:\/\/www\.creem\.io\/product\//,
     );
-    await expect(page.getByRole("button", { name: "自助解绑旧设备" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "换电脑解绑" })).toBeVisible();
 
     await expect(page.getByRole("region", { name: "装之前你可能想确认的事。" })).toBeVisible();
-    await page.getByRole("button", { name: "5 秒反馈漏网 / 误杀" }).click();
-    const feedbackDialog = page.getByRole("dialog", { name: "5 秒脱敏体验反馈" });
+    await page.getByRole("button", { name: "5 秒快速反馈" }).click();
+    const feedbackDialog = page.getByRole("dialog", { name: "5 秒快速反馈（不传隐私）" });
     await expect(feedbackDialog).toBeVisible();
     await feedbackDialog.getByRole("button", { name: "关闭" }).click();
     await expect(feedbackDialog).toHaveCount(0);
@@ -101,7 +101,7 @@ test.describe("official landing page", () => {
     await page.getByRole("button", { name: "中", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("不封网站，只切掉推荐算法。");
 
-    await page.getByRole("link", { name: "隐私白皮书" }).click();
+    await page.getByRole("link", { name: "隐私说明" }).click();
     await expect(page).toHaveURL(/\/privacy/);
     await expect(page.getByRole("heading", { name: "数据留在这台设备上。" })).toBeVisible();
     await expect(page.getByText("support@exscind.app").first()).toBeVisible();
@@ -139,7 +139,7 @@ test.describe("official landing page", () => {
     await expect(sandbox).toHaveAttribute("data-site", "xiaohongshu");
     await expect(page.getByRole("textbox", { name: "Search notes, guides, or creators" })).toBeVisible();
     await page.getByRole("button", { name: /^Saved Notes\s+82$/ }).click();
-    await expect(sandbox.getByText("Chronological only · Zero algorithm")).toBeVisible();
+    await expect(sandbox.getByText("Chronological only · Zero recommendations")).toBeVisible();
   });
 
   test("opens /privacy and /terms directly", async ({ page }) => {

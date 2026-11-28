@@ -12,7 +12,7 @@ export const enUS = {
   },
   unlock: {
     midnightTitle: (time: string) =>
-      `It's ${time}. The prefrontal cortex is in a low-power state.`,
+      `It's ${time}. Late nights make impulse scrolling hard to resist.`,
     midnightEssay:
       "If you really need to lift the guard, explain why to tomorrow-morning you in 150 characters.",
     dayEssay: (count) =>
@@ -30,19 +30,19 @@ export const enUS = {
     emergencyPass: (remaining: number) =>
       `Need to step out? Use an emergency pass for 10 minutes (${remaining} left this month).`,
     nightBadge: "Night protection",
-    tamperBadge: "Sensitive settings page · extensions",
+    tamperBadge: "Protection active · Extensions page",
     wordCount: (effective: number, required: number) =>
       `${effective} / ${required}`,
-    guardActive: "High-friction guard is on",
+    guardActive: "Focus protection is on",
     temporaryUnlock: "Temporary unlock",
   },
   intent: {
     goalPlaceholder: "What are you here to finish?",
     freeQuota: (remaining: number) =>
-      `${remaining} free L1 session${remaining === 1 ? "" : "s"} left today (45 minutes max)`,
+      `${remaining} free focus check-in${remaining === 1 ? "" : "s"} left today (45 min max)`,
   },
   ledger: {
-    title: "Attention ledger",
+    title: "Focus history",
   },
   onboarding: {
     incognitoClosed: "Incognito bypass is closed",

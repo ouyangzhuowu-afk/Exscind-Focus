@@ -74,43 +74,43 @@ export const MAX_COOLDOWN_TICK_MS = 2_500;
 
 function tamperPassBlockedMessage(locale: CopyLocale): string {
   return locale === "en-US"
-    ? "Emergency passes cannot be used on the tamper guard page. Write 150 words and wait through the 60s cooldown."
-    : "防篡改保护页不支持使用通行证，请完成 150 字说明与 60 秒冷静期";
+    ? "Emergency passes are off on the browser extensions page. Write 150 characters and wait 60 seconds instead."
+    : "扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。";
 }
 
 function cmdText(locale: CopyLocale) {
   return locale === "en-US"
     ? {
-        invalidCategories: "Could not save rule categories for this site.",
-        freeSiteLimit: `Free allows up to ${FREE_MAX_SITES} platforms with unlimited home cleanup. Upgrade to Pro for all 6.`,
+        invalidCategories: "Could not save settings for this website.",
+        freeSiteLimit: `Free includes up to ${FREE_MAX_SITES} websites with unlimited home-feed cleanup. Upgrade to Pro for all 6.`,
         freeSceneLimit:
-          "Deep scenes and Douyin scroll-lock belong to Pro. Free keeps unlimited home-feed cleanup.",
+          "Extra page areas and Douyin scroll-lock belong to Pro. Free always keeps home-feed cleanup.",
         unrecognizedPage: "Could not identify the current page.",
-        emptyGoal: "Write down one thing you want to finish first.",
-        byokNeedConsent: "Confirm what fields are sent out before enabling remote BYOK.",
-        byokNeedPro: "Remote BYOK is included in Pro. Free keeps detection local (L1).",
-        byokOkOllama: "Connected. Local Ollama responded.",
-        byokOkRemote: "Connected. Remote endpoint responded.",
-        exportNeedPro: "Lifetime export is included in Pro.",
-        deviceUnboundNote: "This device was unbound from your license. Re-activate here to restore Pro.",
+        emptyGoal: "Write down what you plan to do first.",
+        byokNeedConsent: "Please check the consent box to confirm what gets sent before turning on your AI key.",
+        byokNeedPro: "Connecting your own AI requires Pro. Free includes the built-in offline check.",
+        byokOkOllama: "Connected! Local Ollama is working.",
+        byokOkRemote: "Connected! Your AI service responded normally.",
+        exportNeedPro: "Lifetime record export is included in Pro.",
+        deviceUnboundNote: "This computer was removed from your license. Enter your key again to restore Pro.",
         focusLockProtected:
-          "Focus lock is active. Disabling purification, sites, scenes, or pausing pages is blocked until you unlock.",
-        unknownCommand: "Unknown command",
+          "Focus Lock is on, so you can't turn off hiding, pause pages, or change websites until you unlock.",
+        unknownCommand: "Unknown action",
       }
     : {
-        invalidCategories: "无法保存这个站点的净化项。",
-        freeSiteLimit: `免费版支持自选 ${FREE_MAX_SITES} 个平台（无限次首页净化），升级 Pro 解锁全部 6 站。`,
-        freeSceneLimit: "专题/侧栏/搜索/导航深度净化与抖音防滑切属于 Pro，免费版永久保留首页净化。",
-        unrecognizedPage: "无法识别当前页面",
-        emptyGoal: "先写下一件要完成的事。",
-        byokNeedConsent: "开启远程 BYOK 前，需要确认外发字段边界。",
-        byokNeedPro: "远程 BYOK 属于 Pro。免费版只运行 L1。",
-        byokOkOllama: "连接正常，本地 Ollama 可以响应。",
-        byokOkRemote: "连接正常，远程端点可以响应。",
-        exportNeedPro: "终身导出属于 Pro。",
-        deviceUnboundNote: "这台设备已被解绑，请重新激活授权以恢复 Pro。",
-        focusLockProtected: "专注锁生效中，不可关闭净化、停用平台或临时放行。如需调整请先完成临时解锁。",
-        unknownCommand: "未知指令",
+        invalidCategories: "无法保存这个网站的清理设置。",
+        freeSiteLimit: `免费版可选任意 ${FREE_MAX_SITES} 个网站永久免费清理首页，升级 Pro 即可全部 6 个一起用。`,
+        freeSceneLimit: "侧边栏、热搜与抖音防连续下滑属于 Pro 功能，免费版永久保留首页清理。",
+        unrecognizedPage: "暂时认不出当前打开的页面",
+        emptyGoal: "先写下你现在打算做什么。",
+        byokNeedConsent: "开启云端 AI 帮手前，请先勾选下方确认只发送页面基础内容。",
+        byokNeedPro: "接入外部 AI 帮手属于 Pro 功能，免费版已自带本地防走神识别。",
+        byokOkOllama: "连接成功！本机 Ollama 可以正常回答。",
+        byokOkRemote: "连接成功！你的 AI 接口响应正常。",
+        exportNeedPro: "导出全部历史记录属于 Pro 功能。",
+        deviceUnboundNote: "这台电脑的授权已经被移除了，如需继续用 Pro 请重新激活。",
+        focusLockProtected: "专注锁正在保护中，暂时不能关掉清理、停用网站或临时暂停。需要先解锁才能调整。",
+        unknownCommand: "不支持的操作",
       };
 }
 
@@ -164,30 +164,30 @@ function explain(error: FocusRejection, locale: CopyLocale): string {
   switch (error.code) {
     case "pro_required":
       return en
-        ? "Recurring schedules are included in Pro. Free ad-hoc locks support up to 60 minutes."
-        : "周期排期属于 Pro。免费版单次专注锁最长 60 分钟。";
+        ? "Daily focus schedules are part of Pro. Free lets you lock for up to 60 minutes at a time."
+        : "定时自动专注属于 Pro 功能。免费版每次手动锁定最长 60 分钟。";
     case "schedule_active":
       return en
-        ? "This schedule is currently active and cannot be edited or deleted."
-        : "当前排期正在生效，不能直接修改或删除。";
+        ? "This schedule is running right now, so it can't be edited or deleted yet."
+        : "这条定时计划正在运行中，暂时不能修改或删除。";
     case "invalid_schedule":
-      return en ? "Schedule time range is invalid." : "排期时间无效。";
+      return en ? "Time range isn't valid." : "时间段填得不太对。";
     case "invalid_duration":
-      return en ? "Focus lock duration is invalid." : "专注时长无效。";
+      return en ? "Focus lock length isn't valid." : "锁定时长不太对。";
     case "not_found":
-      return en ? "Schedule not found." : "没有找到这条排期。";
+      return en ? "Could not find that schedule." : "没有找到这条定时计划。";
     case "duplicate_schedule":
-      return en ? "This schedule already exists." : "这条排期已经存在。";
+      return en ? "That schedule already exists." : "已经有相同的定时计划了。";
     case "pass_unavailable":
       if (error.reason === "offline_synced") return copyFor(locale).unlock.offlinePassDisabled;
       if (error.reason === "free_tier") {
-        return en ? "Emergency passes are included in Pro." : "紧急通行证属于 Pro。";
+        return en ? "Emergency passes are included in Pro." : "紧急通行证属于 Pro 功能。";
       }
       return en
         ? "You have used all emergency passes for this month."
-        : "本月紧急通行证已经用完。";
+        : "本月紧急通行证已经用完啦。";
     case "not_ready":
-      return en ? "No active focus lock right now." : "当前没有生效中的专注锁。";
+      return en ? "No focus lock is running right now." : "现在没有开启专注锁。";
     case "essay_rejected":
       return copyFor(locale).unlock.duplicateHint;
     default: {
@@ -401,34 +401,36 @@ function activateErrorMessage(
   switch (code) {
     case "DEVICE_LIMIT_REACHED":
       return en
-        ? "This license key already has 3 bound devices. Unbind one first to activate here."
-        : "这枚授权码已绑定 3 台设备，请先解绑一台旧设备再激活。";
+        ? "This activation code is already used on 3 devices. Remove one old device first."
+        : "这个激活码已经绑定 3 台设备了，请先移出一台旧设备再激活。";
     case "REGION_MISMATCH":
       return en
-        ? "This license key does not match the selected region. Switch region and retry."
-        : "这枚授权码与所选地区不一致，请切换地区后再试。";
+        ? "This code belongs to the other region. Please switch the region option and try again."
+        : "这个激活码和当前选择的地区不匹配，请切换地区后再试。";
     case "INVALID_LICENSE":
       return en
-        ? "License key not found. Check it and try again."
-        : "没有找到这枚授权码，请核对后重试。";
+        ? "We couldn't find that activation code. Please double-check and try again."
+        : "没有找到这个激活码，请核对有没有输错。";
     case "LICENSE_REVOKED":
       return en
-        ? "This license key has been disabled following a refund or dispute."
-        : "该激活码因退款或争议已被停用，如需继续使用请重新获取授权。";
+        ? "This activation code was turned off after a refund or dispute."
+        : "这个激活码因为退款或争议已停用，如需继续使用请重新购买。";
     case "LICENSE_EXPIRED":
       return en
-        ? "This subscription has ended. Your local preferences and ledger are preserved — renew to restore Pro."
-        : "该订阅已到期，你的规则偏好与专注账本已完整保留，续费后即可恢复 Pro。";
+        ? "Your pass has ended. Your settings and focus history are still saved — renew anytime to turn Pro back on."
+        : "会员已到期，你之前的设置和专注记录都完整保留着，续费后就会恢复 Pro。";
     case "PAYLOAD_REJECTED":
       return en
-        ? "Invalid license key format. Check for extra spaces."
-        : "授权码格式不对，请检查是否多复制了空格。";
+        ? "That code format doesn't look right. Check if any extra spaces got pasted in."
+        : "激活码格式不太对，看看是不是前后多粘了空格。";
     case "BILLING_NOT_ACTIVE":
       return en
-        ? "License activation is paused during public beta — all local features are already unlocked."
-        : "公开测试期间暂未开放激活，全部本地功能已免费开启。";
+        ? "Code activation isn't open during this public preview — all local features are already unlocked."
+        : "公测期间不需要输入激活码，所有本地功能都已为你免费开启。";
     case "unreachable":
-      return en ? "Activation service is temporarily unreachable." : "激活服务暂时不可达";
+      return en
+        ? "Can't reach the activation server right now. Please try again later."
+        : "暂时连不上激活服务器，请稍后再试。";
     default: {
       const unexpected: never = code;
       return unexpected;
@@ -450,22 +452,22 @@ function unbindErrorMessage(code: LicenseUnbindErrorCode | "unreachable", locale
   switch (code) {
     case "INVALID_LICENSE":
       return en
-        ? "License key not found. Check your entry and try again."
-        : "没有找到这枚授权码，请检查是否输入正确。";
+        ? "We couldn't find that activation code. Please double-check and try again."
+        : "没有找到这个激活码，请检查有没有输错。";
     case "UNKNOWN_DEVICE":
       return en
-        ? "That device binding was not found. It may already be unbound."
-        : "没有找到这台已绑定设备，可能已被解绑。";
+        ? "We couldn't find that device on your code. It may already be removed."
+        : "没有找到这台已绑定设备，可能之前已经解绑过了。";
     case "REGION_MISMATCH":
       return en
-        ? "Selected region does not match this license key. Switch region and retry."
-        : "授权码地区与当前选择不一致，请切换后重试。";
+        ? "This code belongs to the other region. Please switch the region option and try again."
+        : "这个激活码与所选地区不一致，请切换地区后再试。";
     case "UNBIND_QUOTA_EXCEEDED":
       return en
-        ? "All 3 self-service unbinds for this 30-day window have been used."
-        : "30 天内最多自助解绑 3 次，本月额度已用完。";
+        ? "You've used all 3 device switches allowed in a 30-day period."
+        : "每 30 天最多可以换绑 3 台设备，本月次数已经用完了。";
     case "unreachable":
-      return en ? "Unbind service is temporarily unreachable." : "解绑服务暂时不可达";
+      return en ? "Could not reach the server. Please try again shortly." : "暂时连不上服务器，请稍后再试。";
     default: {
       const unexpected: never = code;
       return unexpected;

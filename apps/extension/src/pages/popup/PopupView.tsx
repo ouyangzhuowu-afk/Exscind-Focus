@@ -100,6 +100,38 @@ interface PopupViewProps {
   onUnlock: () => void;
 }
 
+function popupRouteLabel(route: string, locale: CopyLocale): string {
+  const kind = route.includes(".") ? route.slice(route.indexOf(".") + 1) : route;
+  const zh: Record<string, string> = {
+    home: "首页",
+    explore: "发现页",
+    dynamic: "动态页",
+    section: "频道页",
+    video: "视频页",
+    watch: "观看页",
+    shorts: "短视频",
+    question: "问答页",
+    status: "动态详情",
+    note: "笔记页",
+    search: "搜索页",
+  };
+  const en: Record<string, string> = {
+    home: "Home",
+    explore: "Explore",
+    dynamic: "Following",
+    section: "Channel",
+    video: "Video",
+    watch: "Watch",
+    shorts: "Shorts",
+    question: "Question",
+    status: "Post",
+    note: "Post",
+    search: "Search",
+  };
+  const table = locale === "zh-CN" ? zh : en;
+  return table[kind] ?? (locale === "zh-CN" ? "当前页面" : "Current page");
+}
+
 export function PopupView({
   snapshot,
   tabUrl,
@@ -207,7 +239,7 @@ export function PopupView({
             <div>
               <span className="card-kicker">
                 {active ? <ShieldCheck className="icon-sm" /> : <ShieldOff className="icon-sm" />}
-                <span>{classified ? `${label} · ${classified.route}` : t.popup.statusReady}</span>
+                <span>{classified ? `${label} · ${popupRouteLabel(classified.route, locale)}` : t.popup.statusReady}</span>
               </span>
               <h2>{t.popup.purifyHeading}</h2>
               <p className="subline mono">{t.popup.purifySubline(today.elementsHidden)}</p>

@@ -38,9 +38,9 @@ describe("calm home portal", () => {
     syncPortal(document);
     const host = document.getElementById("exscind-calm-portal");
     expect(host).not.toBeNull();
-    expect(host?.shadowRoot?.textContent).toContain("B 站首页推荐已静默");
+    expect(host?.shadowRoot?.textContent).toContain("已为你收起 B 站首页推荐");
     expect(host?.shadowRoot?.textContent).toContain("关注动态");
-    expect(host?.shadowRoot?.textContent).toContain("临时查看原首页 15 分钟");
+    expect(host?.shadowRoot?.textContent).toContain("临时看原首页 15 分钟");
 
     root.setAttribute("data-aegis-cat-home", "0");
     syncPortal(document);
@@ -57,13 +57,13 @@ describe("calm home portal", () => {
 
     syncPortal(document);
     expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
-      "小红书 RED 推荐已静默",
+      "已收起小红书视频推荐流",
     );
 
     window.history.pushState({}, "", "/livelist");
     syncPortal(document);
     expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
-      "小红书直播广场已静默",
+      "已收起小红书直播广场",
     );
 
     window.history.pushState({}, "", "/user/profile/abc");
@@ -99,7 +99,7 @@ describe("calm home portal", () => {
     syncPortal(document);
     const host = document.getElementById("exscind-calm-portal");
     expect(host).not.toBeNull();
-    expect(host?.shadowRoot?.textContent).toContain("抖音推荐流已静默");
+    expect(host?.shadowRoot?.textContent).toContain("已为你收起抖音刷屏推荐");
 
     const badge = host?.shadowRoot?.querySelector("a.badge-link") as HTMLAnchorElement | null;
     expect(badge).not.toBeNull();
@@ -137,13 +137,13 @@ describe("calm home portal", () => {
     setTestUrl("https://www.douyin.com/channel/300201");
     syncPortal(document);
     expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
-      "抖音频道广场已静默",
+      "已收起抖音频道与放映厅",
     );
 
     setTestUrl("https://live.douyin.com/");
     syncPortal(document);
     expect(document.getElementById("exscind-calm-portal")?.shadowRoot?.textContent).toContain(
-      "抖音直播广场已静默",
+      "已收起抖音直播广场",
     );
 
     // Follow, user profile, live rooms, creator center do not mount calm card
@@ -186,7 +186,7 @@ describe("calm home portal", () => {
     document.body.dispatchEvent(canvasWheel);
     expect(canvasWheel.defaultPrevented).toBe(true);
     expect(document.getElementById("exscind-scroll-lock-toast")?.shadowRoot?.textContent).toContain(
-      "已锁定当前视频",
+      "已防止手滑切走当前视频",
     );
 
     // Scrollable comment sub-container with headroom passes through
@@ -223,7 +223,7 @@ describe("calm home portal", () => {
     document.body.dispatchEvent(liveWheel);
     expect(liveWheel.defaultPrevented).toBe(true);
     expect(document.getElementById("exscind-scroll-lock-toast")?.shadowRoot?.textContent).toContain(
-      "已锁定当前直播间",
+      "当前正在纯净看直播 · 暂不允许上下滑切直播间",
     );
     vi.useRealTimers();
 
@@ -298,10 +298,10 @@ describe("calm home portal", () => {
     `;
 
     for (const [url, expectText] of [
-      ["https://www.douyin.com/jingxuan", "抖音推荐流已静默"],
-      ["https://www.douyin.com/playlet", "抖音短剧板块已静默"],
-      ["https://www.douyin.com/minigame", "抖音小游戏板块已静默"],
-      ["https://www.douyin.com/ai", "AI 抖音娱乐流已静默"],
+      ["https://www.douyin.com/jingxuan", "已为你收起抖音刷屏推荐"],
+      ["https://www.douyin.com/playlet", "已收起抖音短剧板块"],
+      ["https://www.douyin.com/minigame", "已收起抖音小游戏板块"],
+      ["https://www.douyin.com/ai", "已收起 AI 抖音推荐流"],
     ] as const) {
       setTestUrl(url);
       syncPortal(document);
@@ -363,7 +363,7 @@ describe("calm home portal", () => {
         .getElementById("exscind-calm-portal")
         ?.shadowRoot?.querySelector<HTMLButtonElement>(".btn-ghost");
       expect(pauseBtn?.disabled).toBe(true);
-      expect(pauseBtn?.textContent).toBe("专注锁生效中 · 不可暂停");
+      expect(pauseBtn?.textContent).toBe("专注锁开启中 · 暂时不能暂停");
     } finally {
       globalThis.chrome = previous;
     }

@@ -104,7 +104,7 @@ describe("site scene switches", () => {
       { type: "save-site-categories", site: "bilibili", categories: "home" as unknown as never },
       { nowMs: NOW, online: true, fetchImpl: fetch },
     );
-    expect(rejected.error).toBe("无法保存这个站点的净化项。");
+    expect(rejected.error).toBe("无法保存这个网站的清理设置。");
     expect(rejected.state.settings.siteCategories.bilibili).toEqual([...RULE_CATEGORIES]);
   });
 
@@ -138,7 +138,7 @@ describe("site scene switches", () => {
       { type: "save-sites", sites: ["bilibili", "youtube", "zhihu"] },
       { nowMs: NOW, online: true, fetchImpl: fetch },
     );
-    expect(tooManySites.error).toContain("2 个平台");
+    expect(tooManySites.error).toContain("2 个网站");
 
     const twoSitesOk = await handleCommand(
       expired,

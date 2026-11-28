@@ -19,10 +19,10 @@ const EXTRA_UI_COPY = {
     zhihuTabs: ["关注", "推荐", "热榜", "视频"],
     zhihuUpvote: "赞同",
     zhihuComments: "评论",
-    xTabs: ["For you · 为你推荐", "Following · 正在关注"],
+    xTabs: ["为你推荐", "正在关注"],
     xhsChips: ["推荐", "穿搭", "数码", "美食", "职场", "好物"],
     douyinChips: ["精选", "推荐", "直播", "热点", "放映厅"],
-    douyinWheel: "↑↓ 滚轮切集连播",
+    douyinWheel: "↑↓ 上下滑动连播",
   },
   en: {
     zhihuTabs: ["Following", "Recommend", "Hot", "Video"],
@@ -31,7 +31,7 @@ const EXTRA_UI_COPY = {
     xTabs: ["For you", "Following"],
     xhsChips: ["For You", "Style", "Tech", "Food", "Career", "Deals"],
     douyinChips: ["Featured", "For You", "Live", "Hot", "Cinema"],
-    douyinWheel: "↑↓ Wheel auto-next",
+    douyinWheel: "↑↓ Swipe auto-next",
   },
 } as const;
 

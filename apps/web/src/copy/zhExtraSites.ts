@@ -77,9 +77,9 @@ export const zhExtraSites: ExtraSitesCopy = {
         label: "正在关注",
         count: "实时",
         items: [
-          { title: "刚发布了 DOM 零闪烁规则基准测试：首帧注入耗时低于 0.4ms，彻底消除页面抖动。", author: "@kyle_systems", meta: "12 分钟前", tag: "关注时间线" },
-          { title: "长期阅读技术一手论文与文档后最大的感受：信息密度永远比刷新频率更重要。", author: "@lin_arch", meta: "48 分钟前", tag: "关注作者" },
-          { title: "分享一份个人整理的 Chromium MV3 声明式样式注入清单，欢迎审阅。", author: "@webperf_lab", meta: "2 小时前", tag: "开源分享" },
+          { title: "精读外刊总结：为什么每天少刷 1 小时手机反而记事更牢", author: "@kyle_notes", meta: "12 分钟前", tag: "关注时间线" },
+          { title: "长期阅读一手论文与原版书后最大的感受：安静阅读比不停刷新更重要。", author: "@lin_reading", meta: "48 分钟前", tag: "关注作者" },
+          { title: "整理好了一份个人常用的网页静音与无干扰阅读清单，欢迎参考。", author: "@focus_craft", meta: "2 小时前", tag: "经验分享" },
         ],
       },
       {
@@ -109,7 +109,7 @@ export const zhExtraSites: ExtraSitesCopy = {
         items: [
           { title: "“关闭 ‘为你推荐’ 默认页之后，每天刷 X 的时间从 70 分钟降到了 8 分钟，但重要更新一条没漏。”", author: "@chen_indie", meta: "3 小时前", tag: "关注者" },
           { title: "周末整理完了过去半年的书签，按专题归档比盲目点赞有用太多。", author: "@yuri_notes", meta: "5 小时前", tag: "关注者" },
-          { title: "新版本发布说明已同步至 GitHub Release，含完整性校验摘要。", author: "@exscind_app", meta: "昨天", tag: "更新公告" },
+          { title: "新版本更新说明已同步到 GitHub，安装包可直接在官网下载。", author: "@exscind_app", meta: "昨天", tag: "更新公告" },
         ],
       },
     ],
@@ -269,17 +269,17 @@ export const zhExtraSites: ExtraSitesCopy = {
     trendingTitle: "猜你想搜",
     trending: ["效率神器推荐", "周末去哪儿玩", "平价好物合集", "极简桌面清单", "今日热门笔记"],
     notices: "4 处商品卡片与推广笔记已标记",
-    shieldSummary: "已屏蔽：发现瀑布流 · 短视频流 · 直播广场 · 商业推广 ｜ 保留：搜索与个人收藏",
+    shieldSummary: "已屏蔽：发现推荐流 · 短视频流 · 直播广场 · 商业推广 ｜ 保留：搜索与个人收藏",
   },
   douyin: {
     tab: "抖音",
     search: "搜索视频、直播或作者",
-    subsTitle: "保留入口与防滑切",
+    subsTitle: "保留常用入口 · 防止手滑连刷",
     navItems: [
       {
         id: "follow",
         label: "关注",
-        count: "锁翻页",
+        count: "禁连刷",
         items: [
           { title: "手绘动画原理拆解：关键帧与缓入缓出曲线实操（单条锁定 · 禁滑切）", author: "@动画工坊_Leo", meta: "20 分钟前 · 04:18", tag: "关注可见" },
           { title: "机械键盘消音棉与卫星轴润轴全过程细节演示", author: "@外设实验室", meta: "3 小时前 · 06:05", tag: "关注可见" },
@@ -311,9 +311,9 @@ export const zhExtraSites: ExtraSitesCopy = {
         label: "搜索直达",
         count: "无推荐",
         items: [
-          { title: "仅根据你输入的关键词返回精确教程视频，不展示热搜榜与猜你想搜", author: "搜索直达", meta: "纯净检索", tag: "搜索保留" },
-          { title: "点开单条视频或直播间后：滚轮和方向键切换已锁定，评论区仍可上下滑动", author: "防沉迷护航", meta: "滚轮锁定", tag: "防滑切" },
-          { title: "左上角精选、推荐、AI抖音、短剧、小游戏与下载 APP 按钮已隐藏并静音", author: "侧栏净化", meta: "整屏静默", tag: "净屏" },
+          { title: "只根据你输入的关键词显示教程视频，不展示热搜榜和猜你想搜", author: "直接搜索", meta: "只看想搜的", tag: "搜索保留" },
+          { title: "点开单条视频或直播间后，鼠标滚轮和上下键不会误滑到下一条，评论区依然可以正常翻", author: "专注保护", meta: "不滑走", tag: "防手滑" },
+          { title: "左上角的精选、推荐、短剧、小游戏和下载 APP 按钮已经全部收起并静音", author: "画面清理", meta: "纯净模式", tag: "净屏" },
         ],
       },
     ],
@@ -330,12 +330,12 @@ export const zhExtraSites: ExtraSitesCopy = {
       { title: "直播间福利秒杀最后 10 秒", meta: "live.douyin.com", badge: "直播导流" },
       { title: "24 小时全网爆款热点混剪", meta: "抖音热点榜", badge: "热榜 #1" },
       { title: "往下滑还有更多同类短视频", meta: "滚轮切换", badge: "连播诱饵" },
-      { title: "猜你想看 · 深夜情绪短片", meta: "算法瀑布流", badge: "为你推荐" },
+      { title: "猜你想看 · 深夜情绪短片", meta: "推荐视频", badge: "为你推荐" },
       { title: "赞助 · 直播间好物限时直降", meta: "商业推广", badge: "广告" },
     ],
     trendingTitle: "抖音热榜",
     trending: ["今日爆款挑战合集", "热搜榜实时第 1 名", "热门直播广场", "你可能认识的人", "无限下拉下一条"],
-    notices: "推荐瀑布流与滚轮切集连播已锁定",
-    shieldSummary: "已屏蔽：精选/推荐/AI抖音/短剧/小游戏 ｜ 关注与朋友页锁定滚轮/方向键翻页",
+    notices: "推荐刷屏已收起 · 滚轮/按键不会手滑切走",
+    shieldSummary: "已隐藏：精选 / 推荐 / AI 抖音 / 短剧 / 小游戏 · 关注页与视频页不手滑连刷",
   },
 };

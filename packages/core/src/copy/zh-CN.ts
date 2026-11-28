@@ -12,7 +12,7 @@ export const zhCN = {
   },
   unlock: {
     midnightTitle: (time: string) =>
-      `现在是凌晨 ${time}，大脑前额叶处于低电量状态。`,
+      `现在是凌晨 ${time}，夜深人静时很容易不知不觉多刷一会儿。`,
     midnightEssay: "如果确实需要临时解除防御，请用 150 字向明早的自己说明原因。",
     dayEssay: (count) =>
       `如果确实需要临时解除防御，请用 ${count} 字向自己说明原因。`,
@@ -27,23 +27,23 @@ export const zhCN = {
     emergencyPass: (remaining: number) =>
       `确有急事？使用紧急通行证直接放行 10 分钟（本月剩余 ${remaining} 张）`,
     nightBadge: "夜间保护期",
-    tamperBadge: "高危管理路径保护 · 扩展管理页",
+    tamperBadge: "防误关保护 · 扩展管理页",
     wordCount: (effective: number, required: number) =>
       `${effective} / ${required}`,
-    guardActive: "高摩擦保护生效中",
+    guardActive: "专注保护开启中",
     temporaryUnlock: "临时解锁",
   },
   intent: {
     goalPlaceholder: "此刻你要完成什么任务？",
     freeQuota: (remaining: number) =>
-      `今日免费 L1 体验剩余 ${remaining} 次（最长 45 分钟）`,
+      `今天还能免费用 ${remaining} 次任务提醒（每次最长 45 分钟）`,
   },
   ledger: {
-    title: "注意力账本",
+    title: "我的专注记录",
   },
   onboarding: {
-    incognitoClosed: "无痕逃逸路径已封堵",
-    incognitoAllow: "打开扩展详情页勾选「在无痕模式下允许」",
+    incognitoClosed: "无痕窗口也已受保护",
+    incognitoAllow: "去扩展详情页打开「在无痕模式下允许」",
     tonightLock: "今晚 23:00 自动开启专注锁（可随时调整）",
   },
   pause: {
