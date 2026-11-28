@@ -1596,6 +1596,62 @@ a:focus-visible {
   color: #0e7490;
 }
 
+.site-pill[data-site="reddit"][aria-checked="true"],
+.site-tab[data-site="reddit"][aria-selected="true"] {
+  border-color: rgba(255, 106, 61, 0.45);
+  background: rgba(255, 106, 61, 0.14);
+  color: #ff6a3d;
+}
+
+[data-theme="light"] .site-pill[data-site="reddit"][aria-checked="true"],
+[data-theme="light"] .site-tab[data-site="reddit"][aria-selected="true"] {
+  border-color: rgba(217, 57, 0, 0.35);
+  background: rgba(217, 57, 0, 0.10);
+  color: #d93900;
+}
+
+.site-pill[data-site="instagram"][aria-checked="true"],
+.site-tab[data-site="instagram"][aria-selected="true"] {
+  border-color: rgba(244, 92, 146, 0.45);
+  background: rgba(244, 92, 146, 0.14);
+  color: #f45c92;
+}
+
+[data-theme="light"] .site-pill[data-site="instagram"][aria-checked="true"],
+[data-theme="light"] .site-tab[data-site="instagram"][aria-selected="true"] {
+  border-color: rgba(193, 53, 132, 0.35);
+  background: rgba(193, 53, 132, 0.10);
+  color: #c13584;
+}
+
+.site-pill[data-site="linkedin"][aria-checked="true"],
+.site-tab[data-site="linkedin"][aria-selected="true"] {
+  border-color: rgba(59, 158, 232, 0.45);
+  background: rgba(59, 158, 232, 0.14);
+  color: #3b9ee8;
+}
+
+[data-theme="light"] .site-pill[data-site="linkedin"][aria-checked="true"],
+[data-theme="light"] .site-tab[data-site="linkedin"][aria-selected="true"] {
+  border-color: rgba(10, 102, 194, 0.35);
+  background: rgba(10, 102, 194, 0.10);
+  color: #0a66c2;
+}
+
+.site-pill[data-site="tiktok"][aria-checked="true"],
+.site-tab[data-site="tiktok"][aria-selected="true"] {
+  border-color: rgba(255, 77, 115, 0.45);
+  background: rgba(255, 77, 115, 0.14);
+  color: #ff4d73;
+}
+
+[data-theme="light"] .site-pill[data-site="tiktok"][aria-checked="true"],
+[data-theme="light"] .site-tab[data-site="tiktok"][aria-selected="true"] {
+  border-color: rgba(214, 31, 69, 0.35);
+  background: rgba(214, 31, 69, 0.10);
+  color: #d61f45;
+}
+
 .lockup-link {
   color: inherit;
   text-decoration: none;
