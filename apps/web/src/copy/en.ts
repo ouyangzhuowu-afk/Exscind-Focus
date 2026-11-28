@@ -13,7 +13,7 @@ export const enUS = {
       "Exscind licensing scope (3 devices, V1.x buyout), 7-day refund policy, and Creem Merchant of Record billing terms.",
   },
   beta: {
-    label: "V1.5 · All local capabilities free during public beta",
+    label: "V1.6 · All local capabilities free during public beta",
   },
   nav: {
     sandbox: "Sandbox",
@@ -193,6 +193,8 @@ export const enUS = {
     title: "The price is on the page.",
     betaLead: "All local capabilities are free to try in this public build. Full release pricing is listed below; online checkout opens at GA launch.",
     betaPaidCta: "Available at launch",
+    unavailablePaidCta: "Coming soon",
+    cnComingSoonLead: "Regional checkout is coming soon. Global checkout (USD via Creem) is live now.",
     regionLabel: "Currency region",
     cn: "Mainland China",
     global: "Global (USD $)",
@@ -247,7 +249,7 @@ export const enUS = {
       {
         question: "How do I install on Edge vs Chrome?",
         answer:
-          "Microsoft Edge Add-ons is live for one-click install and automatic updates. Chrome Web Store submission is in progress — download the v1.5.0 zip, unzip it into a permanent folder, turn on Developer mode on chrome://extensions, load unpacked, and optionally enable Incognito access.",
+          "Microsoft Edge Add-ons is live for one-click install and automatic updates. Chrome Web Store submission is in progress — download the v1.6.0 zip, unzip it into a permanent folder, turn on Developer mode on chrome://extensions, load unpacked, and optionally enable Incognito access.",
       },
       {
         question: "Which surfaces are hidden, and does anything break normal viewing?",

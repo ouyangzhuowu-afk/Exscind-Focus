@@ -1,4 +1,4 @@
-# Exscind 上架材料包与审核清单（v1.5.0）
+# Exscind 上架材料包与审核清单（v1.6.0）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
 >
@@ -10,8 +10,8 @@
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- 商店提审上传包：`release/exscind-store-v1.5.0.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
-- 校验摘要：`release/exscind-store-v1.5.0.sha256.txt`
+- 商店提审上传包：`release/exscind-store-v1.6.0.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
+- 校验摘要：`release/exscind-store-v1.6.0.sha256.txt`
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
 - 官网首页：`https://exscind.app/`（英文版加 `?lang=en`；备用 Pages 地址 `https://exscind.pages.dev/`）
@@ -76,7 +76,8 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ## 三、定价与收款配置速查
 
-- **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $9.9` ｜ Pro 年度 `¥59 / $24` ｜ 早鸟 V1.x 买断 `¥99 / $39`（限前 200 席，原价 `¥149 / $59`，3 台设备 · 公开测试期全部本地专业能力免费开放）。
+- **定价**：免费版 `¥0 / $0` ｜ Pro 季度 `¥19.9 / $9.9` ｜ Pro 年度 `¥59 / $24` ｜ 早鸟 V1.x 买断 `¥99 / $39`（原价 `¥149 / $59`，3 台设备 · 新装含 7 天免绑卡 Pro 体验）。
+- **上线状态**：海外（Global · Creem USD）已开启 GA 正式售卖；中国大陆（面包多）即将开放。
 - **收款渠道**：
   - 国内：**面包多 Pay（工具软件类，个人实名支持微信/支付宝自动发码）**，官网 `/redeem` 通过 `POST /v1/redeem/mianbaoduo` 核验订单并原子发码。
   - 海外：**Creem（Merchant of Record，官网 `https://exscind.app`）**，开启 Creem 原生 License Key 交付，Webhook 地址 `https://api.exscind.app/v1/webhooks/creem`，并支持 `/redeem` 凭 `checkout_id` 兜底查码。

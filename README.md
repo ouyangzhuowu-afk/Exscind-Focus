@@ -141,6 +141,6 @@ pnpm --filter @aegis/rules emit-css
 
 ## 项目状态
 
-V1.5。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
+V1.6。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
 
-`@aegis/extension` 的包版本，以及构建写出的扩展清单版本，都是 `1.5.0`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。
+`@aegis/extension` 的包版本，以及构建写出的扩展清单版本，都是 `1.6.0`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。

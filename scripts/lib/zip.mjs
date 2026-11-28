@@ -1,7 +1,13 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
+
+const EXTENSION_PKG_PATH = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../apps/extension/package.json",
+);
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -259,8 +265,9 @@ export function verifyExtensionZip(zipPath, { allowPlaceholder = false } = {}) {
   if (manifest.default_locale !== "en") {
     throw new Error(`Expected default_locale "en", got ${manifest.default_locale}`);
   }
-  if (manifest.version !== "1.5.0") {
-    throw new Error(`Expected version "1.5.0", got ${manifest.version}`);
+  const expectedVersion = JSON.parse(readFileSync(EXTENSION_PKG_PATH, "utf8")).version;
+  if (manifest.version !== expectedVersion) {
+    throw new Error(`Expected version "${expectedVersion}", got ${manifest.version}`);
   }
 
   for (const loc of ["en", "zh_CN"]) {

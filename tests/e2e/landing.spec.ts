@@ -79,8 +79,14 @@ test.describe("official landing page", () => {
 
     await expect(page.getByTestId("tier-annual")).toContainText("Pro 年付");
     await expect(page.getByTestId("tier-pro")).toContainText("Pro V1.x 买断");
-    await expect(page.getByTestId("public-beta-pricing")).toContainText("暂未开启在线支付");
-    await expect(page.getByRole("button", { name: "自助解绑旧设备" })).toHaveCount(0);
+    await expect(page.getByTestId("public-beta-pricing")).toHaveCount(0);
+    await expect(page.getByTestId("cn-checkout-coming-soon")).toBeVisible();
+    await page.getByRole("tab", { name: /Global/ }).click();
+    await expect(page.getByRole("link", { name: "订阅 Pro 年付" })).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.creem\.io\/product\//,
+    );
+    await expect(page.getByRole("button", { name: "自助解绑旧设备" })).toBeVisible();
 
     await expect(page.getByRole("region", { name: "装之前你可能想确认的事。" })).toBeVisible();
     await page.getByRole("button", { name: "5 秒反馈漏网 / 误杀" }).click();

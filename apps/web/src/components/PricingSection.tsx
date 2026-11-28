@@ -32,6 +32,8 @@ export function PricingSection({
   const [billingCycle, setBillingCycle] = useState<"annual" | "quarterly">("annual");
   const subCheckout = checkoutUrl(effectiveRegion, billingCycle);
   const lifetimeCheckout = checkoutUrl(effectiveRegion, "lifetime");
+  const showCnComingSoon =
+    !showBeta && effectiveRegion === "cn" && subCheckout === null && lifetimeCheckout === null;
 
   return (
     <section id="pricing" className="border-b border-white/[0.08] bg-[#050506]">
@@ -48,6 +50,14 @@ export function PricingSection({
                 {copy.beta.label}
               </span>
               <p className="mt-1">{copy.pricing.betaLead}</p>
+            </div>
+          ) : null}
+          {showCnComingSoon ? (
+            <div
+              data-testid="cn-checkout-coming-soon"
+              className="mt-4 max-w-[680px] rounded-lg border border-white/12 bg-[#09090B] px-4 py-3 text-[13.5px] leading-7 text-zinc-300"
+            >
+              <p>{copy.pricing.cnComingSoonLead}</p>
             </div>
           ) : null}
         </FadeUp>
@@ -164,8 +174,8 @@ export function PricingSection({
                 href={subCheckout}
                 label={billingCycle === "annual" ? copy.pricing.annualCta : copy.pricing.quarterlyCta}
                 betaLabel={copy.pricing.betaPaidCta}
+                unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                onFallback={onOpenInstall}
                 className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200"
                 disabledClassName="inline-flex h-10 w-full cursor-not-allowed items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium text-zinc-400"
               />
@@ -207,8 +217,8 @@ export function PricingSection({
                 href={lifetimeCheckout}
                 label={copy.pricing.proCta}
                 betaLabel={copy.pricing.betaPaidCta}
+                unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                onFallback={onOpenInstall}
                 className="btn-tactile inline-flex h-10 w-full items-center justify-center rounded-full border border-white/20 bg-white/[0.06] px-4 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.12]"
                 disabledClassName="inline-flex h-10 w-full cursor-not-allowed items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium text-zinc-400"
               />
@@ -224,36 +234,29 @@ function PlanAction({
   href,
   label,
   betaLabel,
+  unavailableLabel,
   showBeta,
   className,
   disabledClassName,
-  onFallback,
 }: {
   readonly href: string | null;
   readonly label: string;
   readonly betaLabel: string;
+  readonly unavailableLabel: string;
   readonly showBeta: boolean;
   readonly className: string;
   readonly disabledClassName: string;
-  readonly onFallback: () => void;
 }) {
   if (href !== null) {
     return (
-      <a href={href} target="_blank" rel="noreferrer" className={className}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {label}
       </a>
     );
   }
-  if (showBeta) {
-    return (
-      <button type="button" disabled className={disabledClassName}>
-        {betaLabel}
-      </button>
-    );
-  }
   return (
-    <button type="button" onClick={onFallback} className={className}>
-      {label}
+    <button type="button" disabled className={disabledClassName}>
+      {showBeta ? betaLabel : unavailableLabel}
     </button>
   );
 }

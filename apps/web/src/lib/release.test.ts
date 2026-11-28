@@ -46,11 +46,14 @@ describe("web release gate", () => {
     expect(apiBase("https://aegis-api.example.workers.dev/")).toBe("https://aegis-api.example.workers.dev");
   });
 
-  it("opens the install guide only for the public beta on this site", () => {
+  it("opens the install guide only for the public beta or ga on this site", () => {
     expect(opensInstallGuide(undefined, "#install", WEB)).toBe(false);
     expect(opensInstallGuide("public_beta", "#install", undefined)).toBe(true);
     expect(opensInstallGuide("public_beta", "  ", WEB)).toBe(true);
     expect(opensInstallGuide("public_beta", `${WEB}/#install`, `${WEB}/`)).toBe(true);
+    expect(opensInstallGuide("ga", "#install", undefined)).toBe(true);
+    expect(opensInstallGuide("ga", `${WEB}/#install`, `${WEB}/`)).toBe(true);
+    expect(opensInstallGuide("ga", "https://chromewebstore.google.com/detail/exscind", WEB)).toBe(false);
     expect(opensInstallGuide("public_beta", "https://chromewebstore.google.com/detail/exscind", WEB)).toBe(false);
     expect(opensInstallGuide("public_beta", "https://microsoftedge.microsoft.com/addons/detail/exscind", WEB)).toBe(false);
     expect(opensInstallGuide("public_beta", "https://exscind.pages.dev.evil.example/#install", WEB)).toBe(false);
@@ -65,8 +68,8 @@ describe("web release gate", () => {
     expect(betaSha256("not-a-hash")).toBeNull();
     expect(betaSha256(`  ${SHA.toUpperCase()}  `)).toBe(SHA);
     expect(isDownloadAddress(BETA_ZIP_FALLBACK)).toBe(true);
-    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.5.0-beta.zip");
-    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.5.0-beta.zip")).toBe(true);
+    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.6.0.zip");
+    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.6.0.zip")).toBe(true);
     expect(isDownloadAddress("notaurl")).toBe(false);
     expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
   });

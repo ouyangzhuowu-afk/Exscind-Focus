@@ -1,4 +1,4 @@
-import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { verifyExtensionZip, writeDeterministicZip } from "./lib/zip.mjs";
@@ -17,9 +17,6 @@ if (unknown.length > 0) {
   process.exit(1);
 }
 
-const WEB_ZIP = "exscind-v1.5.0-beta.zip";
-const WEB_SHA = "exscind-v1.5.0-beta.sha256.txt";
-
 function fail(message) {
   console.error(message);
   process.exit(1);
@@ -31,6 +28,8 @@ if (!statSync(manifestPath, { throwIfNoEntry: false })?.isFile()) {
 }
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const version = manifest.version;
+const WEB_ZIP = `exscind-v${version}.zip`;
+const WEB_SHA = `exscind-v${version}.sha256.txt`;
 const storeZipName = `exscind-store-v${version}.zip`;
 const storeShaName = `exscind-store-v${version}.sha256.txt`;
 
@@ -43,6 +42,11 @@ if (bootstrapBytes === 0 || bootstrapBytes > 8192) {
 rmSync(releaseDir, { recursive: true, force: true });
 mkdirSync(releaseDir, { recursive: true });
 mkdirSync(webDownloads, { recursive: true });
+for (const entry of readdirSync(webDownloads)) {
+  if (/^exscind-v.*\.(zip|sha256\.txt)$/.test(entry)) {
+    rmSync(path.join(webDownloads, entry), { force: true });
+  }
+}
 
 const storeZipPath = path.join(releaseDir, storeZipName);
 const storeShaPath = path.join(releaseDir, storeShaName);
