@@ -14,9 +14,9 @@ export const enUS = {
     midnightTitle: (time: string) =>
       `It's ${time}. The prefrontal cortex is in a low-power state.`,
     midnightEssay:
-      "If you really need to lift the guard, explain why to tomorrow-morning you in 150 words.",
+      "If you really need to lift the guard, explain why to tomorrow-morning you in 150 characters.",
     dayEssay: (count) =>
-      `If you really need to lift the guard, explain why to yourself in ${count} words.`,
+      `If you really need to lift the guard, explain why to yourself in ${count} characters.`,
     duplicateHint:
       "A lot of this repeats. Add the specific reason you need to unlock.",
     offlinePassDisabled:

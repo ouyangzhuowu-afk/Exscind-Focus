@@ -1,6 +1,6 @@
 import { LICENSE_UNBIND_REQUEST_KEYS } from "@aegis/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { landingFor } from "../copy/landing";
+import { zhModals } from "../copy/zhModals";
 import { submitUnbind, type WebUnbindRequest } from "./unbind";
 
 const body: WebUnbindRequest = {
@@ -61,7 +61,7 @@ describe("submitUnbind", () => {
   });
 
   it("shows the four unbind results in plain language", () => {
-    expect(landingFor("zh-CN").unbind.rejected).toEqual({
+    expect(zhModals.unbind.rejected).toEqual({
       INVALID_LICENSE: "没有找到这枚授权码，请检查是否输入正确。",
       REGION_MISMATCH: "授权码地区与当前选择不一致，请切换后重试。",
       UNKNOWN_DEVICE: "没有找到这台已绑定设备，可能已被解绑。",

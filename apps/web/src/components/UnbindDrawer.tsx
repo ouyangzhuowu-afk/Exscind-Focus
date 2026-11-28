@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { LicenseRegion, LicenseUnbindErrorCode } from "@aegis/core";
-import type { LandingCopy } from "../copy/landing";
+import type { ModalsCopy } from "../copy/landing";
 import { apiBase, submitUnbind } from "../lib/unbind";
 import { ModalShell } from "./ModalShell";
 
 interface UnbindDrawerProps {
   readonly open: boolean;
-  readonly copy: LandingCopy;
+  readonly copy: ModalsCopy;
   readonly region: LicenseRegion;
   readonly onClose: () => void;
 }
@@ -150,7 +150,7 @@ function Field({
   );
 }
 
-function statusMessage(status: Status, copy: LandingCopy): string | null {
+function statusMessage(status: Status, copy: ModalsCopy): string | null {
   switch (status.kind) {
     case "idle":
       return null;

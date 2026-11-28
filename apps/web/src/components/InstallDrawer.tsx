@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
-import type { LandingCopy } from "../copy/landing";
-import { detectClientDevice } from "../lib/device";
+import type { ModalsCopy } from "../copy/landing";
+import type { ClientDevice } from "../lib/device";
 import {
   APP_VERSION_TAG,
   betaBackupUrl,
   betaSha256,
   betaZipUrl,
   edgeStoreUrl,
-  installUrl,
   isDownloadAddress,
-  opensInstallGuide,
 } from "../lib/release";
 import { ModalShell } from "./ModalShell";
 
@@ -19,49 +17,14 @@ const OFFICIAL_SITE_URL = "https://exscind.app/";
 
 interface InstallDrawerProps {
   readonly open: boolean;
-  readonly copy: LandingCopy;
-  readonly contextNote?: string | null;
+  readonly copy: ModalsCopy;
+  readonly device: ClientDevice;
   readonly onClose: () => void;
 }
 
 type CopyTarget = "chrome" | "edge" | "sha" | "site";
 
-export function InstallAction({
-  label,
-  className,
-  onOpen,
-}: {
-  readonly label: string;
-  readonly className: string;
-  readonly onOpen: () => void;
-}) {
-  if (opensInstallGuide()) {
-    if (detectClientDevice() === "edge") {
-      return (
-        <a
-          href={edgeStoreUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={className}
-        >
-          {label}
-        </a>
-      );
-    }
-    return (
-      <button type="button" className={className} onClick={onOpen}>
-        {label}
-      </button>
-    );
-  }
-  return (
-    <a href={installUrl()} className={className}>
-      {label}
-    </a>
-  );
-}
-
-export function InstallDrawer({ open, copy, contextNote = null, onClose }: InstallDrawerProps) {
+export function InstallDrawer({ open, copy, device, onClose }: InstallDrawerProps) {
   const [copied, setCopied] = useState<CopyTarget | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
   const [started, setStarted] = useState(false);
@@ -71,7 +34,6 @@ export function InstallDrawer({ open, copy, contextNote = null, onClose }: Insta
   const sha = betaSha256();
   const zipReady = isDownloadAddress(zipUrl);
   const backupReady = isDownloadAddress(backupUrl);
-  const device = detectClientDevice();
 
   useEffect(() => {
     if (open) return;
@@ -136,61 +98,34 @@ export function InstallDrawer({ open, copy, contextNote = null, onClose }: Insta
           },
         ];
 
-  return (
-    <ModalShell
-      open={open}
-      titleId="install-title"
-      title={guide.title}
-      closeLabel={guide.close}
-      backdropLabel={guide.backdrop}
-      onClose={onClose}
-    >
-      {contextNote ? (
-        <p className="mt-3 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-emerald-300">
-          {contextNote}
-        </p>
-      ) : null}
+  const edgeCard = (
+    <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
+      <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[12px] font-medium text-emerald-300">
+        {guide.edgeStoreBadge}
+      </span>
+      <p className="mt-2 text-[14px] font-medium text-white">{guide.edgeStoreTitle}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-zinc-300">{guide.edgeStoreBody}</p>
+      <a
+        href={edgeStoreUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="btn-tactile mt-3 inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-center text-[13px] font-medium text-black hover:bg-zinc-200"
+      >
+        {guide.edgeStoreCta}
+      </a>
+    </div>
+  );
 
-      {device === "mobile" ? (
-        <div className="mt-3 rounded-lg border border-white/15 bg-[#050506] p-3.5">
-          <p className="text-[13px] font-medium text-white">{guide.mobileTitle}</p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-zinc-400">{guide.mobileBody}</p>
-          <button
-            type="button"
-            onClick={() => copyText("site", OFFICIAL_SITE_URL)}
-            className="mt-2.5 inline-flex h-8 items-center rounded-full border border-white/20 bg-white/[0.06] px-3.5 text-[12px] font-medium text-white hover:border-white/40"
-          >
-            {copied === "site" ? guide.copiedSiteUrl : guide.copySiteUrl}
-          </button>
-        </div>
-      ) : null}
-
-      <p className="mt-3 text-[13px] leading-6 text-zinc-400">{guide.lead}</p>
-
-      <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4">
-        <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-emerald-300">
-          {guide.edgeStoreBadge}
-        </span>
-        <p className="mt-2 text-[14px] font-medium text-white">{guide.edgeStoreTitle}</p>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-zinc-300">{guide.edgeStoreBody}</p>
-        <a
-          href={edgeStoreUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-tactile mt-3 inline-flex h-10 w-full items-center justify-center rounded-full bg-white px-4 text-center text-[13px] font-medium text-black hover:bg-zinc-200"
-        >
-          {guide.edgeStoreCta}
-        </a>
-      </div>
-
-      <p className="mt-5 border-t border-white/[0.08] pt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">
+  const manualStepsBlock = (
+    <div className="mt-4">
+      <p className="border-t border-white/[0.08] pt-4 font-mono text-[12px] uppercase tracking-[0.06em] text-zinc-400">
         {guide.manualSectionLabel}
       </p>
 
       <ol className="mt-3 space-y-4">
         {guide.steps.map((step) => (
           <li key={step.index} className="flex gap-3">
-            <span className="font-mono text-[12px] tabular-nums text-sage">{step.index}</span>
+            <span className="font-mono text-[12px] tabular-nums text-emerald-400">{step.index}</span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[14px] font-medium text-white">{step.title}</p>
@@ -237,7 +172,7 @@ export function InstallDrawer({ open, copy, contextNote = null, onClose }: Insta
           </button>
         )}
         {started && zipReady ? (
-          <p className="mt-2 text-[13px] leading-6 text-sage" role="status">
+          <p className="mt-2 text-[13px] leading-6 text-emerald-400" role="status">
             {guide.downloadHint}
           </p>
         ) : null}
@@ -267,13 +202,52 @@ export function InstallDrawer({ open, copy, contextNote = null, onClose }: Insta
             <button
               type="button"
               onClick={() => copyText("sha", sha)}
-              className={copied === "sha" ? "shrink-0 text-[12px] text-sage" : "shrink-0 text-[12px] text-zinc-200"}
+              className={copied === "sha" ? "shrink-0 text-[12px] text-emerald-400" : "shrink-0 text-[12px] text-zinc-200"}
             >
               {copied === "sha" ? guide.copied : guide.copySha}
             </button>
           </div>
         ) : null}
       </div>
+    </div>
+  );
+
+  return (
+    <ModalShell
+      open={open}
+      titleId="install-title"
+      title={guide.title}
+      closeLabel={guide.close}
+      backdropLabel={guide.backdrop}
+      onClose={onClose}
+    >
+      {device === "mobile" ? (
+        <div className="mt-3 rounded-lg border border-white/15 bg-[#050506] p-3.5">
+          <p className="text-[13.5px] font-medium text-white">{guide.mobileTitle}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-zinc-400">{guide.mobileBody}</p>
+          <button
+            type="button"
+            onClick={() => copyText("site", OFFICIAL_SITE_URL)}
+            className="mt-2.5 inline-flex h-9 items-center rounded-full bg-white px-4 text-[12.5px] font-medium text-black hover:bg-zinc-200"
+          >
+            {copied === "site" ? guide.copiedSiteUrl : guide.copySiteUrl}
+          </button>
+        </div>
+      ) : null}
+
+      <p className="mt-3 text-[13px] leading-6 text-zinc-400">{guide.lead}</p>
+
+      {device === "edge" ? (
+        <>
+          {edgeCard}
+          {manualStepsBlock}
+        </>
+      ) : (
+        <>
+          {manualStepsBlock}
+          {edgeCard}
+        </>
+      )}
     </ModalShell>
   );
 }
@@ -296,7 +270,7 @@ function CopyRow({
       <div className="flex min-w-0 items-center gap-2">
         <p className="break-all font-mono text-[12px] text-zinc-200">{address}</p>
         {badge ? (
-          <span className="shrink-0 rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+          <span className="shrink-0 rounded border border-white/15 bg-white/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-zinc-300">
             {badge}
           </span>
         ) : null}
@@ -304,7 +278,7 @@ function CopyRow({
       <button
         type="button"
         onClick={onCopy}
-        className={copied ? "shrink-0 text-left text-[12px] text-sage" : "shrink-0 text-left text-[12px] text-zinc-200 hover:text-white"}
+        className={copied ? "shrink-0 text-left text-[12px] text-emerald-400" : "shrink-0 text-left text-[12px] text-zinc-200 hover:text-white"}
       >
         {label}
       </button>

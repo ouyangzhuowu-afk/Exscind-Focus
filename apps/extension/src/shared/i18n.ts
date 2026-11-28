@@ -118,6 +118,8 @@ export interface ExtensionCopy {
     readonly passCancel: string;
     readonly passConfirmBtn: string;
     readonly essayAria: string;
+    readonly holdHint: string;
+    readonly targetSiteLabel: (site: string) => string;
   };
   readonly onboarding: {
     readonly documentTitle: string;
@@ -244,7 +246,6 @@ export interface ExtensionCopy {
     readonly licenseRefreshBtn: string;
     readonly licenseDevicesHeading: string;
     readonly licenseUnbindsHeading: string;
-    readonly licenseProPlusTag: string;
     readonly licenseCurrentDevice: string;
     readonly licenseUnbindBtn: string;
     readonly privacyTitle: string;
@@ -403,6 +404,8 @@ const zhExtensionCopy: ExtensionCopy = {
     passCancel: "取消",
     passConfirmBtn: "确认放行",
     essayAria: "解锁原因",
+    holdHint: "长按 0.8 秒确认",
+    targetSiteLabel: (site) => `目标站点：${site}`,
   },
   onboarding: {
     documentTitle: "Exscind 剔刃 — 初次启程引导",
@@ -597,7 +600,6 @@ const zhExtensionCopy: ExtensionCopy = {
     licenseRefreshBtn: "刷新授权状态",
     licenseDevicesHeading: "已绑定设备",
     licenseUnbindsHeading: "30 天可解绑",
-    licenseProPlusTag: "Pro+ 终身 5 折资格（$14.5/年）",
     licenseCurrentDevice: "本机",
     licenseUnbindBtn: "解绑旧设备",
     privacyTitle: "隐私边界",
@@ -834,6 +836,8 @@ const enExtensionCopy: ExtensionCopy = {
     passCancel: "Cancel",
     passConfirmBtn: "Confirm Unlock",
     essayAria: "Unlock reflection",
+    holdHint: "Hold 0.8s to confirm",
+    targetSiteLabel: (site) => `Target: ${site}`,
   },
   onboarding: {
     documentTitle: "Exscind — Quick Start",
@@ -1036,7 +1040,6 @@ const enExtensionCopy: ExtensionCopy = {
     licenseRefreshBtn: "Refresh status",
     licenseDevicesHeading: "Bound devices",
     licenseUnbindsHeading: "30-day unbinds left",
-    licenseProPlusTag: "Pro+ 50% off discount eligible ($14.5/yr)",
     licenseCurrentDevice: "This device",
     licenseUnbindBtn: "Unbind device",
     privacyTitle: "Privacy Boundaries",

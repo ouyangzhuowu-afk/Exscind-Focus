@@ -1,41 +1,77 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import type { CopyLocale, LicenseRegion } from "@aegis/core";
-import { landingFor } from "./copy/landing";
-import { FeatureBento } from "./components/FeatureBento";
-import { FeedbackDrawer } from "./components/FeedbackDrawer";
+import { FaqSection } from "./components/FaqSection";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
-import { GuideSection } from "./components/GuideSection";
 import { Hero } from "./components/Hero";
-import { InstallDrawer } from "./components/InstallDrawer";
 import { Navbar } from "./components/Navbar";
 import { PricingSection } from "./components/PricingSection";
 import { PrivacySection } from "./components/PrivacySection";
-import { RedeemDrawer } from "./components/RedeemDrawer";
-import { TermsDrawer } from "./components/TermsDrawer";
-import { UnbindDrawer } from "./components/UnbindDrawer";
+import { loadLandingCopy, loadModalsCopy, type LandingCopy, type ModalsCopy } from "./copy/landing";
+import { zhCN } from "./copy/zh";
+import { detectClientDevice, type ClientDevice } from "./lib/device";
 import { isPrivacyPath, isPublicBeta, isRedeemPath, isTermsPath } from "./lib/release";
+import type { LegalPageProps } from "./pages/LegalPage";
+
+const LazyLegalPage = lazy(() =>
+  import("./pages/LegalPage").then((m) => ({ default: m.LegalPage })),
+);
+
+const InstallDrawer = lazy(() =>
+  import("./components/InstallDrawer").then((m) => ({ default: m.InstallDrawer })),
+);
+const FeedbackDrawer = lazy(() =>
+  import("./components/FeedbackDrawer").then((m) => ({ default: m.FeedbackDrawer })),
+);
+const RedeemDrawer = lazy(() =>
+  import("./components/RedeemDrawer").then((m) => ({ default: m.RedeemDrawer })),
+);
+const UnbindDrawer = lazy(() =>
+  import("./components/UnbindDrawer").then((m) => ({ default: m.UnbindDrawer })),
+);
 
 const LOCALE_STORAGE_KEY = "exscind.web.locale";
 
-function readInitialLocale(): CopyLocale {
-  try {
-    const lang = new URLSearchParams(window.location.search).get("lang")?.trim().toLowerCase();
-    if (lang === "en" || lang === "en-us") return "en-US";
-    if (lang === "zh" || lang === "zh-cn") return "zh-CN";
-  } catch {
-    // Ignore invalid URLSearchParams in restricted test environments.
-  }
-  try {
-    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (saved === "zh-CN" || saved === "en-US") return saved;
-  } catch {
-    // Ignore storage access errors in restricted contexts.
+function normalizePathname(rawPath: string): string {
+  const cleaned = rawPath.replace(/\/+$/, "");
+  return cleaned.length === 0 ? "/" : cleaned;
+}
+
+function isEnRoute(pathname: string): boolean {
+  const norm = normalizePathname(pathname);
+  return norm === "/en" || norm.startsWith("/en/");
+}
+
+function stripEnPrefix(pathname: string): string {
+  const norm = normalizePathname(pathname);
+  if (norm === "/en") return "/";
+  if (norm.startsWith("/en/")) return norm.slice(3);
+  return norm;
+}
+
+function readInitialLocale(initialPathname?: string): CopyLocale {
+  if (initialPathname && isEnRoute(initialPathname)) return "en-US";
+  if (typeof window !== "undefined") {
+    if (isEnRoute(window.location.pathname)) return "en-US";
+    try {
+      const lang = new URLSearchParams(window.location.search).get("lang")?.trim().toLowerCase();
+      if (lang === "en" || lang === "en-us") return "en-US";
+      if (lang === "zh" || lang === "zh-cn") return "zh-CN";
+    } catch {
+      // Ignore invalid URLSearchParams in restricted test environments.
+    }
+    try {
+      const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (saved === "zh-CN" || saved === "en-US") return saved;
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
   }
   return "zh-CN";
 }
 
 function readInitialOrderId(): string {
+  if (typeof window === "undefined") return "";
   try {
     const params = new URLSearchParams(window.location.search);
     return (params.get("order_id") ?? params.get("out_trade_no") ?? "").trim();
@@ -45,6 +81,7 @@ function readInitialOrderId(): string {
 }
 
 function readInitialCheckoutId(): string {
+  if (typeof window === "undefined") return "";
   try {
     const params = new URLSearchParams(window.location.search);
     return (params.get("checkout_id") ?? "").trim();
@@ -54,8 +91,9 @@ function readInitialCheckoutId(): string {
 }
 
 function shouldOpenRedeemFromLocation(): boolean {
+  if (typeof window === "undefined") return false;
   try {
-    if (isRedeemPath(window.location.pathname)) return true;
+    if (isRedeemPath(stripEnPrefix(window.location.pathname))) return true;
     if (window.location.hash.trim().toLowerCase() === "#redeem") return true;
     const params = new URLSearchParams(window.location.search);
     if (params.get("redeem") === "1") return true;
@@ -65,44 +103,132 @@ function shouldOpenRedeemFromLocation(): boolean {
   }
 }
 
-export function App() {
-  const [locale, setLocale] = useState<CopyLocale>(readInitialLocale);
-  const [region, setRegion] = useState<LicenseRegion>(() =>
-    readInitialLocale() === "en-US" ? "global" : "cn",
+export interface AppProps {
+  readonly initialLocale?: CopyLocale | undefined;
+  readonly initialPathname?: string | undefined;
+  readonly initialCopy?: LandingCopy | undefined;
+  readonly initialModalsCopy?: ModalsCopy | undefined;
+  readonly legalPage?: ComponentType<LegalPageProps> | undefined;
+}
+
+export function App({
+  initialLocale,
+  initialPathname,
+  initialCopy,
+  initialModalsCopy,
+  legalPage,
+}: AppProps = {}) {
+  const resolvedInitialLocale = initialLocale ?? readInitialLocale(initialPathname);
+  const [pathname, setPathname] = useState<string>(() =>
+    initialPathname ?? (typeof window !== "undefined" ? window.location.pathname : "/"),
   );
+  const [locale, setLocaleState] = useState<CopyLocale>(resolvedInitialLocale);
+  const [region, setRegion] = useState<LicenseRegion>(() =>
+    resolvedInitialLocale === "en-US" ? "global" : "cn",
+  );
+  const [copyCache, setCopyCache] = useState<Partial<Record<CopyLocale, LandingCopy>>>(() => ({
+    "zh-CN": zhCN,
+    ...(initialCopy ? { [resolvedInitialLocale]: initialCopy } : {}),
+  }));
+  const [modalsCache, setModalsCache] = useState<Partial<Record<CopyLocale, ModalsCopy>>>(() =>
+    initialModalsCopy ? { [resolvedInitialLocale]: initialModalsCopy } : {},
+  );
+  const [device, setDevice] = useState<ClientDevice>("desktop");
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [initialOrderId] = useState<string>(readInitialOrderId);
   const [initialCheckoutId] = useState<string>(readInitialCheckoutId);
   const [redeemOpen, setRedeemOpen] = useState(shouldOpenRedeemFromLocation);
   const [installOpen, setInstallOpen] = useState(false);
-  const [installContextNote, setInstallContextNote] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(() => isTermsPath(window.location.pathname));
-  const copy = landingFor(locale);
-  const beta = isPublicBeta();
 
-  const openInstall = () => {
-    setInstallContextNote(null);
-    setInstallOpen(true);
-  };
-  const openInstallFromPricing = () => {
-    setInstallContextNote(beta ? copy.installGuide.pricingBetaNotice : null);
-    setInstallOpen(true);
-  };
-  const openFeedback = () => setFeedbackOpen(true);
+  const beta = isPublicBeta();
+  const copy = copyCache[locale] ?? zhCN;
+  const modals = modalsCache[locale];
+  const routePath = stripEnPrefix(pathname);
+  const legalKind: "privacy" | "terms" | null = isPrivacyPath(routePath)
+    ? "privacy"
+    : isTermsPath(routePath)
+      ? "terms"
+      : null;
+  const needsModalsCopy = legalKind !== null || installOpen || redeemOpen || (!beta && unbindOpen);
+
+  const initialLocaleRef = useRef(locale);
+  useEffect(() => {
+    setDevice(detectClientDevice());
+    try {
+      const lang = new URLSearchParams(window.location.search).get("lang")?.trim().toLowerCase();
+      if ((lang === "en" || lang === "en-us") && initialLocaleRef.current !== "en-US") {
+        setLocaleState("en-US");
+        setRegion("global");
+      } else if ((lang === "zh" || lang === "zh-cn") && initialLocaleRef.current !== "zh-CN") {
+        setLocaleState("zh-CN");
+        setRegion("cn");
+      }
+    } catch {
+      // Ignore invalid URLSearchParams in restricted test environments.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (copyCache[locale]) return;
+    let active = true;
+    void loadLandingCopy(locale).then((loaded) => {
+      if (!active) return;
+      setCopyCache((prev) => ({ ...prev, [locale]: loaded }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale, copyCache]);
+
+  useEffect(() => {
+    if (!needsModalsCopy || modalsCache[locale]) return;
+    let active = true;
+    void loadModalsCopy(locale).then((loaded) => {
+      if (!active) return;
+      setModalsCache((prev) => ({ ...prev, [locale]: loaded }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale, needsModalsCopy, modalsCache]);
+
+  const handleLocale = useCallback((next: CopyLocale) => {
+    setLocaleState(next);
+    setRegion(next === "en-US" ? "global" : "cn");
+  }, []);
+
+  const navigate = useCallback((nextPath: string) => {
+    setPathname(nextPath);
+    if (typeof window !== "undefined") {
+      window.history.pushState({}, "", nextPath);
+      window.scrollTo?.(0, 0);
+    }
+  }, []);
+
+  const openInstall = useCallback(() => setInstallOpen(true), []);
+  const closeInstall = useCallback(() => setInstallOpen(false), []);
+  const openFeedback = useCallback(() => setFeedbackOpen(true), []);
+  const closeFeedback = useCallback(() => setFeedbackOpen(false), []);
+  const openUnbind = useCallback(() => setUnbindOpen(true), []);
+  const closeUnbind = useCallback(() => setUnbindOpen(false), []);
+  const openRedeem = useCallback(() => setRedeemOpen(true), []);
+  const closeRedeem = useCallback(() => setRedeemOpen(false), []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title =
-      locale === "zh-CN"
-        ? "Exscind 剔刃 — 外科手术式信息流净化与注意力防御"
-        : "Exscind — Surgical Feed Purifier & Focus Lock";
+      legalKind === "privacy"
+        ? copy.meta.privacyTitle
+        : legalKind === "terms"
+          ? copy.meta.termsTitle
+          : copy.meta.homeTitle;
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     } catch {
       // Ignore storage access errors in restricted contexts.
     }
-  }, [locale]);
+  }, [locale, legalKind, copy.meta]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -110,15 +236,68 @@ export function App() {
         setRedeemOpen(true);
       }
     };
+    const onPopState = () => {
+      setPathname(window.location.pathname);
+    };
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("hashchange", onHashChange);
+      window.removeEventListener("popstate", onPopState);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!isPrivacyPath(window.location.pathname)) return;
-    const node = document.getElementById("privacy");
-    if (node && typeof node.scrollIntoView === "function") node.scrollIntoView();
-  }, []);
+  const drawers = (
+    <Suspense fallback={null}>
+      {installOpen && modals ? (
+        <InstallDrawer open={installOpen} copy={modals} device={device} onClose={closeInstall} />
+      ) : null}
+      {feedbackOpen ? (
+        <FeedbackDrawer open={feedbackOpen} locale={locale} onClose={closeFeedback} />
+      ) : null}
+      {redeemOpen && modals ? (
+        <RedeemDrawer
+          open={redeemOpen}
+          copy={modals}
+          locale={locale}
+          initialOrderId={initialOrderId}
+          initialCheckoutId={initialCheckoutId}
+          defaultChannel={locale === "en-US" || initialCheckoutId.length > 0 ? "creem" : "mbd"}
+          onClose={closeRedeem}
+        />
+      ) : null}
+      {!beta && unbindOpen && modals ? (
+        <UnbindDrawer open={unbindOpen} copy={modals} region={region} onClose={closeUnbind} />
+      ) : null}
+    </Suspense>
+  );
+
+  if (legalKind !== null) {
+    const LegalPageComponent = legalPage ?? LazyLegalPage;
+    return (
+      <>
+        <Suspense fallback={null}>
+          {modals ? (
+            <LegalPageComponent
+              kind={legalKind}
+              copy={copy}
+              modals={modals}
+              locale={locale}
+              device={device}
+              onLocale={handleLocale}
+              onOpenInstall={openInstall}
+              onOpenFeedback={openFeedback}
+              onUnbind={openUnbind}
+              onRedeem={openRedeem}
+              onNavigate={navigate}
+              showUnbind={!beta}
+            />
+          ) : null}
+        </Suspense>
+        {drawers}
+      </>
+    );
+  }
 
   return (
     <div
@@ -129,59 +308,40 @@ export function App() {
       <Navbar
         copy={copy}
         locale={locale}
-        onLocale={setLocale}
+        device={device}
+        onLocale={handleLocale}
         onOpenInstall={openInstall}
         onOpenFeedback={openFeedback}
       />
       <main>
-        <Hero copy={copy} locale={locale} onOpenInstall={openInstall} />
-        <FeatureBento locale={locale} />
-        <FocusShowcase copy={copy} locale={locale} />
-        <GuideSection locale={locale} onOpenInstall={openInstall} onOpenFeedback={openFeedback} />
-        <PrivacySection copy={copy} />
+        <Hero copy={copy} locale={locale} device={device} onOpenInstall={openInstall} />
+        <FocusShowcase copy={copy} />
+        <PrivacySection
+          copy={copy}
+          locale={locale}
+          onOpenPrivacyPage={() => navigate(locale === "en-US" ? "/en/privacy" : "/privacy")}
+        />
         <PricingSection
           copy={copy}
           locale={locale}
           region={region}
+          device={device}
           onRegion={setRegion}
           showBeta={beta}
           onOpenInstall={openInstall}
-          onOpenInstallFromPricing={openInstallFromPricing}
         />
+        <FaqSection copy={copy} onOpenInstall={openInstall} onOpenFeedback={openFeedback} />
       </main>
       <Footer
         copy={copy}
         locale={locale}
-        onUnbind={() => setUnbindOpen(true)}
-        onRedeem={() => setRedeemOpen(true)}
+        onUnbind={openUnbind}
+        onRedeem={openRedeem}
         onFeedback={openFeedback}
-        onOpenTerms={() => setTermsOpen(true)}
+        onNavigate={navigate}
         showUnbind={!beta}
       />
-      <InstallDrawer
-        open={installOpen}
-        copy={copy}
-        contextNote={installContextNote}
-        onClose={() => setInstallOpen(false)}
-      />
-      <FeedbackDrawer open={feedbackOpen} locale={locale} onClose={() => setFeedbackOpen(false)} />
-      <TermsDrawer open={termsOpen} copy={copy} onClose={() => setTermsOpen(false)} />
-      <RedeemDrawer
-        open={redeemOpen}
-        copy={copy}
-        initialOrderId={initialOrderId}
-        initialCheckoutId={initialCheckoutId}
-        defaultChannel={initialCheckoutId.length > 0 ? "creem" : "mbd"}
-        onClose={() => setRedeemOpen(false)}
-      />
-      {beta ? null : (
-        <UnbindDrawer
-          open={unbindOpen}
-          copy={copy}
-          region={region}
-          onClose={() => setUnbindOpen(false)}
-        />
-      )}
+      {drawers}
     </div>
   );
 }

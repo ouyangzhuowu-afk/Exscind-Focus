@@ -198,9 +198,66 @@ function assertBetaLabel(extensionMode, webMode) {
 }
 
 function assertPrivacyFallback() {
-  statSync(path.join(root, "apps/web/dist/index.html"));
-  if (statSync(path.join(root, "apps/web/dist/404.html"), { throwIfNoEntry: false })) {
+  const webDist = path.join(root, "apps/web/dist");
+  const indexHtml = readFileSync(path.join(webDist, "index.html"), "utf8");
+  if (statSync(path.join(webDist, "404.html"), { throwIfNoEntry: false })) {
     fail("apps/web/dist/404.html disables Cloudflare Pages SPA fallback for /privacy, /terms, and /redeem");
+  }
+
+  for (const rel of [
+    "en/index.html",
+    "privacy/index.html",
+    "terms/index.html",
+    "en/privacy/index.html",
+    "en/terms/index.html",
+  ]) {
+    const file = path.join(webDist, rel);
+    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      fail(`missing prerendered page: apps/web/dist/${rel}`);
+    }
+  }
+
+  for (const rel of [
+    "privacy/index.html",
+    "terms/index.html",
+    "en/privacy/index.html",
+    "en/terms/index.html",
+  ]) {
+    const html = readFileSync(path.join(webDist, rel), "utf8");
+    if (!html.includes("support@exscind.app")) {
+      fail(`apps/web/dist/${rel} is missing support@exscind.app in static HTML`);
+    }
+  }
+
+  const termsZh = readFileSync(path.join(webDist, "terms/index.html"), "utf8");
+  const termsEn = readFileSync(path.join(webDist, "en/terms/index.html"), "utf8");
+  if (!termsZh.includes("退款")) {
+    fail("apps/web/dist/terms/index.html is missing refund policy text");
+  }
+  if (!/refund/i.test(termsEn)) {
+    fail("apps/web/dist/en/terms/index.html is missing refund policy text");
+  }
+
+  const entryScripts = new Set();
+  for (const match of indexHtml.matchAll(/<(?:script[^>]+src|link[^>]+rel="modulepreload"[^>]+href)="(\/assets\/[^"]+\.js)"/g)) {
+    entryScripts.add(match[1]);
+  }
+  if (entryScripts.size === 0) {
+    fail("apps/web/dist/index.html has no module entry scripts");
+  }
+  let totalRaw = 0;
+  let totalGzip = 0;
+  for (const assetRel of entryScripts) {
+    const buf = readFileSync(path.join(webDist, assetRel.replace(/^\//, "")));
+    const gz = gzipSync(buf).length;
+    totalRaw += buf.length;
+    totalGzip += gz;
+    console.log(`web entry ${assetRel}: ${buf.length} B (${gz} B gzip)`);
+  }
+  const MAX_ENTRY_GZIP = 95 * 1024;
+  console.log(`web initial JS total: ${totalRaw} B (${totalGzip} B gzip), cap ${MAX_ENTRY_GZIP} B`);
+  if (totalGzip > MAX_ENTRY_GZIP) {
+    fail(`web initial JS gzip ${totalGzip} B exceeds ${MAX_ENTRY_GZIP} B budget`);
   }
 }
 

@@ -1,4 +1,6 @@
 @import "@aegis/tokens/tokens.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
 
 @tailwind base;
 @tailwind components;
@@ -8,7 +10,7 @@
   html {
     background-color: #050506;
     color: #f4f4f5;
-    font-family: var(--aegis-font-sans);
+    font-family: "Inter Variable", "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     scroll-behavior: smooth;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -19,6 +21,8 @@
     margin: 0;
     background-color: #050506;
     color: #f4f4f5;
+    font-size: 16px;
+    line-height: 1.7;
     overflow-x: hidden;
   }
 
@@ -34,78 +38,36 @@
 }
 
 .font-editorial {
-  font-family: "Instrument Serif", "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-family: "Instrument Serif", Georgia, serif;
   font-feature-settings: "kern" 1, "liga" 1;
 }
 
 .hero-title {
-  font-size: clamp(34px, 4.4vw, 60px);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  font-size: clamp(36px, 4.6vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   font-weight: 500;
 }
 
-.silver-ink {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 58%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-spotlight {
-  background: radial-gradient(
-    480px circle at var(--mx, -600px) var(--my, -600px),
-    rgba(255, 255, 255, 0.055),
-    transparent 68%
-  );
-}
-
-.hero-blueprint-svg {
-  transform: translate3d(calc(-50% + var(--px, 0px)), 0, 0);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.specular-glow {
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.065),
-    transparent 65%
-  );
-}
-
-@keyframes kinetic-rise {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0%);
-  }
-}
-
-.kinetic-mask-inner {
-  animation: kinetic-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+.section-title {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  color: #f4f4f5;
 }
 
 .reveal-up {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition:
-    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-up[data-visible="true"] {
   opacity: 1;
   transform: translateY(0);
-}
-
-.geist-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 64px 64px;
 }
 
 .library-scroll {
@@ -123,14 +85,14 @@
 }
 
 .geist-nav {
-  background: rgba(5, 5, 6, 0.78);
+  background: rgba(5, 5, 6, 0.84);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .geist-surface {
-  background: linear-gradient(180deg, rgba(16, 16, 19, 0.92), rgba(10, 10, 12, 0.98));
+  background: linear-gradient(180deg, rgba(16, 16, 19, 0.94), rgba(10, 10, 12, 0.98));
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.09),
     0 28px 70px -28px rgba(0, 0, 0, 0.95),
@@ -186,55 +148,7 @@
   pointer-events: none;
 }
 
-@keyframes playhead-sweep {
-  0% {
-    transform: translateX(0%);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-.playhead-sweep {
-  animation: playhead-sweep 4.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes pulse-orbit {
-  0% {
-    transform: translateX(0%);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-.pulse-orbit {
-  animation: pulse-orbit 2.8s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .playhead-sweep,
-  .pulse-orbit,
-  .kinetic-mask-inner {
-    animation: none;
-  }
-  .hero-blueprint-svg,
   .reveal-up,
   .btn-tactile:active,
   .calm-line,
