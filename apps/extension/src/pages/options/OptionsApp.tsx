@@ -1164,7 +1164,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
   const extVersion =
     typeof chrome !== "undefined" && chrome.runtime?.getManifest
       ? chrome.runtime.getManifest().version
-      : "1.4.0";
+      : "1.5.0";
 
   const previewPayload = {
     kind,
