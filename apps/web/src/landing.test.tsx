@@ -287,7 +287,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "复制校验码" }));
     expect(writeText).toHaveBeenCalledWith(SHA);
 
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.0 .zip）" }));
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.1 .zip）" }));
     expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步加载文件夹");
     unmount();
 
@@ -295,7 +295,7 @@ describe("Exscind landing", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
     await screen.findByRole("dialog");
-    expect(screen.getByRole("button", { name: "下载安装包（v1.6.0 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.6.1 .zip）" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 

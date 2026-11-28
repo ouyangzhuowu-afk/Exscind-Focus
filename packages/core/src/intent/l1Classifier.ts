@@ -10,6 +10,8 @@ import type {
 
 export const FREE_INTENT_DAILY_SESSIONS = 1;
 export const FREE_INTENT_SESSION_MS = 45 * 60 * 1000;
+/** Legacy Pro sessions used a 10-year sentinel; anything >= 365 days normalizes to manual-end (`null`). */
+export const LEGACY_UNLIMITED_INTENT_MS = 365 * 24 * 60 * 60 * 1000;
 export const EXCERPT_CHAR_LIMIT = 500;
 export const BYOK_PAYLOAD_KEYS = [
   "goal",
@@ -325,27 +327,37 @@ export function startIntentSession(input: {
   if (!isProIntent(input.tier) && quota.used >= FREE_INTENT_DAILY_SESSIONS) {
     return { ok: false, reason: "daily_limit", quota };
   }
-  const duration = isProIntent(input.tier)
-    ? 10 * 365 * 24 * 60 * 60 * 1000
-    : FREE_INTENT_SESSION_MS;
+  const endsAtMs = isProIntent(input.tier) ? null : input.nowMs + FREE_INTENT_SESSION_MS;
   return {
     ok: true,
     session: {
       id: input.id,
       goal: input.goal,
       startedAtMs: input.nowMs,
-      endsAtMs: input.nowMs + duration,
+      endsAtMs,
       engine: "l1",
     },
     quota: { date: input.today, used: quota.used + 1 },
   };
 }
 
-export function isIntentSessionActive(session: IntentSession, nowMs: number): boolean {
-  return nowMs < session.endsAtMs;
+export function normalizeIntentSession(session: IntentSession | null): IntentSession | null {
+  if (!session) return null;
+  if (
+    session.endsAtMs !== null &&
+    session.endsAtMs - session.startedAtMs >= LEGACY_UNLIMITED_INTENT_MS
+  ) {
+    return { ...session, endsAtMs: null };
+  }
+  return session;
 }
 
-export function sessionRemainingMs(session: IntentSession, nowMs: number): number {
+export function isIntentSessionActive(session: IntentSession, nowMs: number): boolean {
+  return session.endsAtMs === null || nowMs < session.endsAtMs;
+}
+
+export function sessionRemainingMs(session: IntentSession, nowMs: number): number | null {
+  if (session.endsAtMs === null) return null;
   return Math.max(0, session.endsAtMs - nowMs);
 }
 

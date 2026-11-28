@@ -1,4 +1,4 @@
-import type { CopyLocale, SiteId } from "@aegis/core";
+import { isFocusLocked, type CopyLocale, type SiteId } from "@aegis/core";
 import { officialSiteUrl } from "../shared/endpoints";
 import { extensionCopyFor } from "../shared/i18n";
 import { detectBrowserLocale } from "../shared/locale";
@@ -314,9 +314,13 @@ function portalCss(dark: boolean, fullOverlay = false): string {
       font-weight: 500;
       cursor: pointer;
     }
-    .btn-ghost:hover {
+    .btn-ghost:hover:not(:disabled) {
       color: ${text};
       border-color: ${muted};
+    }
+    .btn-ghost:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
   `;
 }
@@ -914,11 +918,16 @@ export function syncPortal(doc: Document): void {
   pauseBtn.className = "btn-ghost";
   pauseBtn.textContent = meta.pauseLabel;
   pauseBtn.addEventListener("click", () => {
-    void sendExtensionMessage({
+    void sendExtensionMessage<{ ok?: boolean; error?: string }>({
       type: "pause-page",
       feedback: false,
       url: doc.defaultView?.location.href ?? "",
       tabId: -1,
+    }).then((reply) => {
+      if (reply && reply.ok === false) {
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = reply.error || p.pauseLocked;
+      }
     });
   });
 
@@ -932,6 +941,10 @@ export function syncPortal(doc: Document): void {
     if (!snap) return;
     const today = todayEntry(snap.ledger, snap.today);
     stat.textContent = p.statToday(today.elementsHidden);
+    if (isFocusLocked(snap.focus.lock, snap.nowMs)) {
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = p.pauseLocked;
+    }
   });
 }
 

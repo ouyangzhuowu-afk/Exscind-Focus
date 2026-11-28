@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { createFocusMachine, reduceFocus } from "@aegis/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPersisted, toSnapshot } from "../../shared/model";
 import type { ExtRequest } from "../../shared/messages";
@@ -61,6 +62,60 @@ describe("popup view", () => {
       action: "end",
       host: "www.bilibili.com",
     });
+  });
+
+  it("renders elapsed timer and ongoing hint for unlimited Pro intent sessions", () => {
+    const snapshot = {
+      ...baseSnapshot(),
+      intentActive: true,
+      intentGoal: "数据库",
+      intentStartedAtMs: NOW - 125_000,
+      intentEndsAtMs: null,
+    };
+    render(
+      <PopupView
+        snapshot={snapshot}
+        tabUrl="https://www.zhihu.com/question/1"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.getByText("数据库")).toBeTruthy();
+    expect(screen.getByText("00:02:05")).toBeTruthy();
+    expect(screen.getByText("持续守护中 · 手动结束")).toBeTruthy();
+    expect(screen.queryByText(/525\d+/)).toBeNull();
+  });
+
+  it("disables purification switch and active site pills while focus lock is active", () => {
+    const lockedFocus = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    ).state;
+    const snapshot = {
+      ...baseSnapshot(),
+      focus: lockedFocus,
+    };
+    render(
+      <PopupView
+        snapshot={snapshot}
+        tabUrl="https://www.zhihu.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect((screen.getByRole("switch", { name: "剔刃净化" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("switch", { name: "知乎" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "暂停本页 15 分钟" })).toBeNull();
   });
 
   it("toggles a site directly from the always-visible six-site pills and links wordmark to official site", () => {

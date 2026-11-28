@@ -22,10 +22,12 @@ import {
   effectiveSitesForTier,
   emptyIntentQuota,
   formatLocalDate,
+  isIntentSessionActive,
   isPaidLicenseEntitled,
   isProIntent,
   isTrialActive,
   monthlyPassAllowance,
+  normalizeIntentSession,
   resolveLicenseLifecycle,
   retentionForTier,
   snapshotLedger,
@@ -134,6 +136,7 @@ export interface PublicSnapshot {
   effectiveSites: SiteId[];
   intentGoal: string;
   intentActive: boolean;
+  intentStartedAtMs: number | null;
   intentEndsAtMs: number | null;
   freeIntentRemaining: number;
   pauses: PagePause[];
@@ -345,10 +348,15 @@ export function withLocalCapabilities(
   nowMs: number = Date.now(),
 ): Persisted {
   const normalized = normalizePersistedLicense(state);
+  const normalizedIntent = normalizeIntentSession(normalized.intentSession);
+  const withIntent =
+    normalizedIntent === normalized.intentSession
+      ? normalized
+      : { ...normalized, intentSession: normalizedIntent };
   const trialEndsAtMs =
-    normalized.trialEndsAtMs === undefined ? nowMs + PRO_TRIAL_MS : normalized.trialEndsAtMs;
+    withIntent.trialEndsAtMs === undefined ? nowMs + PRO_TRIAL_MS : withIntent.trialEndsAtMs;
   const withTrial: Persisted =
-    trialEndsAtMs === normalized.trialEndsAtMs ? normalized : { ...normalized, trialEndsAtMs };
+    trialEndsAtMs === withIntent.trialEndsAtMs ? withIntent : { ...withIntent, trialEndsAtMs };
   const effective = effectiveTierForState(withTrial, nowMs, mode);
 
   if (effective !== "free" && withTrial.focus.tier === "free") {
@@ -412,7 +420,7 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
   const retention = retentionForTier(effectiveTier);
   const ledger = snapshotLedger(effectiveState.ledger, { retention, today });
   const session = effectiveState.intentSession;
-  const active = session !== null && nowMs < session.endsAtMs;
+  const active = session !== null && isIntentSessionActive(session, nowMs);
   return {
     nowMs,
     settings: effectiveState.settings,
@@ -428,6 +436,7 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
     effectiveSites: effectiveSitesForTier(effectiveState.settings.enabledSites, effectiveTier),
     intentGoal: active && session ? session.goal : "",
     intentActive: active,
+    intentStartedAtMs: active && session ? session.startedAtMs : null,
     intentEndsAtMs: active && session ? session.endsAtMs : null,
     freeIntentRemaining: freeIntentRemaining(effectiveState, today, nowMs),
     pauses: effectiveState.pauses,

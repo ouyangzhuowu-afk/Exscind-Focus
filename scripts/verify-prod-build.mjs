@@ -199,8 +199,8 @@ function assertBetaLabel(extensionMode, webMode) {
     if (zhIndex.includes("暂未开启在线支付")) {
       fail("apps/web/dist/index.html still contains public_beta payment banner in ga mode");
     }
-    if (!zhIndex.includes("v1.6.0")) {
-      fail("apps/web/dist/index.html is missing v1.6.0 version tag");
+    if (!zhIndex.includes("v1.6.1")) {
+      fail("apps/web/dist/index.html is missing v1.6.1 version tag");
     }
     if (
       !enIndex.includes("https://www.creem.io/product/prod_2IO0tMkHthCOE9iPzmQl3A") ||

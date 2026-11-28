@@ -1,4 +1,4 @@
-# Exscind 上架材料包与审核清单（v1.6.0）
+# Exscind 上架材料包与审核清单（v1.6.1）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
 >
@@ -10,8 +10,8 @@
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- 商店提审上传包：`release/exscind-store-v1.6.0.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
-- 校验摘要：`release/exscind-store-v1.6.0.sha256.txt`
+- 商店提审上传包：`release/exscind-store-v1.6.1.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
+- 校验摘要：`release/exscind-store-v1.6.1.sha256.txt`
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
 - 官网首页：`https://exscind.app/`（英文版加 `?lang=en`；备用 Pages 地址 `https://exscind.pages.dev/`）

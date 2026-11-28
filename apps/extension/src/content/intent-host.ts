@@ -19,26 +19,48 @@ function facts(doc: Document, href: string): PageFacts {
   };
 }
 
+function sendAction(
+  api: typeof chrome.runtime,
+  win: Window,
+  action: "return" | "allow" | "end",
+): void {
+  let host = "";
+  try {
+    host = new URL(win.location.href).hostname;
+  } catch {
+    host = "";
+  }
+  try {
+    api.sendMessage({ type: "intent-action", action, host }, () => {
+      void api.lastError;
+    });
+  } catch {
+    // Ignore disconnected extension context during page unload.
+  }
+}
+
+function applyBanner(
+  api: typeof chrome.runtime,
+  win: Window,
+  banner: DeviationBanner | null | undefined,
+): void {
+  if (banner) {
+    mountDeviationBanner(win.document, banner, (action) => sendAction(api, win, action));
+    return;
+  }
+  unmountDeviationBanner(win.document);
+}
+
 function report(win: Window): void {
+  if (win.document.readyState === "loading") return;
   const api = (globalThis as { chrome?: typeof chrome }).chrome?.runtime;
   if (!api?.sendMessage) return;
   const page = facts(win.document, win.location.href);
   api.sendMessage(
     { type: "intent-check", ...page },
     (response: { banner?: DeviationBanner | null } | undefined) => {
-      if (response?.banner) {
-        mountDeviationBanner(win.document, response.banner, (action) => {
-          let host = "";
-          try {
-            host = new URL(win.location.href).hostname;
-          } catch {
-            host = "";
-          }
-          api.sendMessage({ type: "intent-action", action, host });
-        });
-        return;
-      }
-      unmountDeviationBanner(win.document);
+      void api.lastError;
+      applyBanner(api, win, response?.banner);
     },
   );
 }
@@ -63,12 +85,28 @@ function watch(win: Window, onChange: () => void): void {
 
 /** L1 on hosts outside preset matches, or mounted on demand when L1 detects deviation. */
 export function startOptionalIntent(win: Window): void {
-  const flagged = win as Window & { __exscindIntentHost?: boolean };
-  if (flagged.__exscindIntentHost) {
-    report(win);
-    return;
-  }
+  const flagged = win as Window & {
+    __exscindIntentHost?: boolean;
+    __exscindBootstrap?: boolean;
+  };
+  if (flagged.__exscindIntentHost) return;
   flagged.__exscindIntentHost = true;
+
+  const api = (globalThis as { chrome?: typeof chrome }).chrome?.runtime;
+  api?.onMessage?.addListener(
+    (
+      message: { type?: string; banner?: DeviationBanner | null } | undefined,
+      _sender,
+      sendResponse,
+    ) => {
+      if (message?.type !== "intent-banner") return false;
+      applyBanner(api, win, message.banner);
+      sendResponse?.({ ok: true });
+      return false;
+    },
+  );
+
+  if (flagged.__exscindBootstrap) return;
 
   const run = () => {
     report(win);

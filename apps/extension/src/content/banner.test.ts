@@ -22,11 +22,32 @@ describe("deviation banner", () => {
     expect(style).toContain("flex-direction:column");
     expect(style).toContain("white-space:nowrap");
     expect(style).toContain("height:32px");
+    expect(style).toContain("cursor:pointer");
     expect(bar?.querySelector(".r .c")?.textContent).toBe("检测到当前页面与目标关联度较低。");
     expect(bar?.querySelectorAll(".a button")).toHaveLength(3);
     host?.shadowRoot?.querySelector<HTMLButtonElement>(".a [data-a=return]")?.click();
     expect(actions).toEqual(["return"]);
     unmountDeviationBanner(document);
+  });
+
+  it("reuses the existing banner node on identical re-mount without losing the latest callback", () => {
+    const first: string[] = [];
+    const second: string[] = [];
+    const sample = {
+      body: "检测到当前页面与目标关联度较低。",
+      primary: "回到刚才的思路",
+      secondary: "与任务相关，放行本域 15 分钟",
+      dismiss: "结束本次意图会话",
+    };
+    const noon = new Date(2026, 10, 20, 12, 0, 0);
+    mountDeviationBanner(document, sample, (action) => first.push(action), noon);
+    const host = document.getElementById("aegis-l1-host");
+    mountDeviationBanner(document, sample, (action) => second.push(action), noon);
+    expect(document.getElementById("aegis-l1-host")).toBe(host);
+    host?.shadowRoot?.querySelector<HTMLButtonElement>("[data-a=allow]")?.click();
+    expect(first).toEqual([]);
+    expect(second).toEqual(["allow"]);
+    expect(document.getElementById("aegis-l1-host")).toBeNull();
   });
 
   it("stays up until one of the three actions is chosen", () => {

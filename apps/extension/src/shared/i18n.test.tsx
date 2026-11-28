@@ -91,7 +91,8 @@ describe("extension EN i18n zero-Han guarantees", () => {
           focus: lockedMachine,
           intentActive: true,
           intentGoal: "Finish release notes",
-          intentEndsAtMs: NOW + 30 * 60_000,
+          intentStartedAtMs: NOW - 65_000,
+          intentEndsAtMs: null,
         })}
         tabUrl="https://www.douyin.com/follow"
         tabId={2}
@@ -103,7 +104,17 @@ describe("extension EN i18n zero-Han guarantees", () => {
         onUnlock={() => undefined}
       />,
     );
-    assertNoHanOutsideLocaleControls(container, "PopupView locked + intent");
+    assertNoHanOutsideLocaleControls(container, "PopupView locked + unlimited intent");
+
+    const lockedSnap = enSnapshot({ focus: lockedMachine });
+    const { container: optContainer } = render(
+      <OptionsApp
+        snapshot={lockedSnap}
+        error=""
+        dispatch={async () => ({ exportText: "", error: "" })}
+      />,
+    );
+    assertNoHanOutsideLocaleControls(optContainer, "OptionsApp locked sites");
   });
 
   it("renders all 8 OptionsApp panels in EN (beta and paid tiers) with zero Han", () => {

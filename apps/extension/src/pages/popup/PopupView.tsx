@@ -143,11 +143,16 @@ export function PopupView({
     snapshot.focus.lock.lockUntilMs === null
       ? 0
       : Math.max(0, snapshot.focus.lock.lockUntilMs - nowMs);
+  const intentTimed = snapshot.intentActive && snapshot.intentEndsAtMs !== null;
   const intentRemainMs =
-    snapshot.intentActive && snapshot.intentEndsAtMs !== null
+    intentTimed && snapshot.intentEndsAtMs !== null
       ? Math.max(0, snapshot.intentEndsAtMs - nowMs)
       : 0;
   const intentRemainMinutes = intentRemainMs > 0 ? Math.max(1, Math.ceil(intentRemainMs / 60_000)) : 0;
+  const intentElapsedMs =
+    snapshot.intentActive && !intentTimed
+      ? Math.max(0, nowMs - (snapshot.intentStartedAtMs ?? nowMs))
+      : 0;
 
   return (
     <div className="popup">
@@ -210,6 +215,8 @@ export function PopupView({
             <ExscindToggle
               pressed={snapshot.settings.purificationEnabled}
               label={t.popup.purifyHeading}
+              disabled={locked && snapshot.settings.purificationEnabled}
+              title={locked && snapshot.settings.purificationEnabled ? t.popup.lockedControlHint : undefined}
               onChange={(enabled) => dispatch({ type: "set-purification", enabled })}
             />
           </div>
@@ -248,6 +255,8 @@ export function PopupView({
                     data-site={site}
                     data-current={classified?.site === site ? "true" : undefined}
                     className="site-pill"
+                    disabled={locked && enabled}
+                    title={locked && enabled ? t.popup.lockedControlHint : undefined}
                     onClick={() =>
                       dispatch({
                         type: "save-sites",
@@ -318,7 +327,14 @@ export function PopupView({
               </span>
               <h2>{t.popup.intentHeading}</h2>
               <p className="intent-goal">{snapshot.intentGoal}</p>
-              <p className="countdown mono">{t.popup.intentMinutes(intentRemainMinutes)}</p>
+              {intentTimed ? (
+                <p className="countdown mono">{t.popup.intentMinutes(intentRemainMinutes)}</p>
+              ) : (
+                <>
+                  <p className="countdown mono">{formatHms(intentElapsedMs)}</p>
+                  <p className="subline">{t.popup.intentOngoingHint}</p>
+                </>
+              )}
               <button
                 type="button"
                 className="btn-line"

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { reduceFocus } from "@aegis/core";
+import { createPersisted, toSnapshot } from "../shared/model";
 import { syncDouyinChromePrune, syncPortal } from "./portal";
 
 function setTestUrl(url: string): void {
@@ -326,5 +328,44 @@ describe("calm home portal", () => {
     expect(document.getElementById("exscind-calm-portal")).toBeNull();
     expect((document.getElementById("pill-playlet") as HTMLElement).hasAttribute("data-exscind-pruned")).toBe(false);
     expect((document.getElementById("pill-playlet") as HTMLElement).style.display).toBe("");
+  });
+
+  it("disables the portal pause button while focus lock is active", async () => {
+    const now = 1_700_000_000_000;
+    const state = createPersisted(now, "Asia/Shanghai");
+    state.focus = reduceFocus(state.focus, {
+      type: "start_ad_hoc",
+      nowMs: now,
+      durationMs: 25 * 60_000,
+    }).state;
+    const snap = toSnapshot(state, now);
+    const previous = globalThis.chrome;
+    globalThis.chrome = {
+      runtime: {
+        sendMessage: (_msg: unknown, cb: (reply: unknown) => void) => {
+          cb({ snapshot: snap });
+        },
+      },
+    } as unknown as typeof chrome;
+
+    try {
+      const root = document.documentElement;
+      root.setAttribute("data-aegis-active", "1");
+      root.setAttribute("data-aegis-cat-home", "1");
+      root.setAttribute("data-aegis-site", "zhihu");
+      root.setAttribute("data-aegis-route", "zhihu.home");
+      setTestUrl("https://www.zhihu.com/");
+
+      syncPortal(document);
+      await Promise.resolve();
+
+      const pauseBtn = document
+        .getElementById("exscind-calm-portal")
+        ?.shadowRoot?.querySelector<HTMLButtonElement>(".btn-ghost");
+      expect(pauseBtn?.disabled).toBe(true);
+      expect(pauseBtn?.textContent).toBe("专注锁生效中 · 不可暂停");
+    } finally {
+      globalThis.chrome = previous;
+    }
   });
 });

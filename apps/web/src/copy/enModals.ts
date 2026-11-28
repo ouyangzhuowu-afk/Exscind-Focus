@@ -83,7 +83,7 @@ export const enModals: ModalsCopy = {
     copyEdge: "Copy the Edge extensions page",
     copied: "Copied",
     copyFailed: "Copy did not work. Select the address above and copy it yourself.",
-    download: "Download extension package (v1.6.0 .zip)",
+    download: "Download extension package (v1.6.1 .zip)",
     downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "Checksum",
