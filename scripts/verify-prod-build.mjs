@@ -208,6 +208,12 @@ function assertBetaLabel(extensionMode, webMode) {
     ) {
       fail("apps/web/dist/en/index.html is missing live Global Creem checkout links");
     }
+    if (!zhIndex.includes('data-site="bilibili"')) {
+      fail('apps/web/dist/index.html must default sandbox to data-site="bilibili"');
+    }
+    if (!enIndex.includes('data-site="youtube"') || !enIndex.includes("www.youtube.com")) {
+      fail('apps/web/dist/en/index.html must default sandbox to data-site="youtube"');
+    }
   }
   if (!web.includes("/privacy")) fail("web bundle does not link the direct privacy path");
   if (!web.includes("/terms")) fail("web bundle does not link the direct terms path");

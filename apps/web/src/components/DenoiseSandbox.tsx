@@ -27,15 +27,6 @@ const SandboxDestinationView = lazy(() =>
   import("./SandboxDestinationView").then((m) => ({ default: m.SandboxDestinationView })),
 );
 
-const SITE_ORDER = [
-  "bilibili",
-  "youtube",
-  "zhihu",
-  "x",
-  "xiaohongshu",
-  "douyin",
-] as const satisfies readonly SandboxSiteId[];
-
 const SITE_HOST: Record<SandboxSiteId, string> = {
   bilibili: "www.bilibili.com",
   youtube: "www.youtube.com",
@@ -62,7 +53,8 @@ interface DenoiseSandboxProps {
 }
 
 export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
-  const [site, setSite] = useState<SandboxSiteId>("bilibili");
+  const siteOrder = copy.sandbox.siteOrder;
+  const [site, setSite] = useState<SandboxSiteId>(() => copy.sandbox.defaultSite);
   const [split, setSplit] = useState<number>(0);
   const [query, setQuery] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -77,12 +69,17 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
   const on = split >= 50;
   const currentMeta = copy.sandbox[site];
   const current: SiteCopy =
-    site === "bilibili"
-      ? copy.sandbox.bilibili
-      : extraCache[locale]?.[site] ?? copy.sandbox.bilibili;
-  const extraReady = site === "bilibili" || extraCache[locale] !== undefined;
+    site === copy.sandbox.defaultSite
+      ? copy.sandbox.featured
+      : extraCache[locale]?.[site] ?? copy.sandbox.featured;
+  const extraReady =
+    site === copy.sandbox.defaultSite || extraCache[locale]?.[site] !== undefined;
   const baitCount =
     current.cards.length + current.trending.length + (current.mutedEntries?.length ?? 0);
+
+  useEffect(() => {
+    setSite(copy.sandbox.defaultSite);
+  }, [copy.sandbox.defaultSite]);
 
   useEffect(() => {
     setFeedback(null);
@@ -156,7 +153,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
   };
 
   const selectSiteByIndex = (index: number) => {
-    const next = SITE_ORDER[(index + SITE_ORDER.length) % SITE_ORDER.length]!;
+    const next = siteOrder[(index + siteOrder.length) % siteOrder.length]!;
     markInteracted();
     setSite(next);
     tabRefs.current[next]?.focus();
@@ -186,7 +183,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
             aria-label={copy.sandbox.sitesLabel}
             className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden py-0.5"
           >
-            {SITE_ORDER.map((id, idx) => {
+            {siteOrder.map((id, idx) => {
               const item = copy.sandbox[id];
               const selected = id === site;
               return (
@@ -217,7 +214,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                       selectSiteByIndex(0);
                     } else if (event.key === "End") {
                       event.preventDefault();
-                      selectSiteByIndex(SITE_ORDER.length - 1);
+                      selectSiteByIndex(siteOrder.length - 1);
                     }
                   }}
                   className={cx(
