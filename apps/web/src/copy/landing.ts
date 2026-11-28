@@ -239,7 +239,7 @@ export interface LandingCopy {
 
 const zhCN = {
   beta: {
-    label: "V1.4 · 全部本地能力免费使用",
+    label: "V1.5 · 全部本地能力免费使用",
   },
   nav: {
     sandbox: "交互沙盒",
@@ -747,10 +747,10 @@ const zhCN = {
     freeName: "免费",
     freeCta: "免费使用基础版",
     freeFeatures: [
-      "六站首页首帧 0ms 零闪烁净化",
+      "新装赠 7 天免绑卡 Pro 完整体验（到期无损保留记录）",
+      "自选任意 2 大平台首页 0ms 永久不限次数净化",
       "基础定时锁：单次最长 60 分钟，15 秒倒计时解锁",
-      "每日 1 次 L1 意图防火墙体验",
-      "近 7 天本地注意力账本",
+      "每日 1 次 L1 意图防火墙 + 近 7 天本地注意力账本",
     ],
     subName: "Pro 订阅",
     billingAnnual: "年付",
@@ -769,9 +769,9 @@ const zhCN = {
     buyoutNote: "一次买断 · 3 台设备 · 含 V1.x 全部更新",
     proCta: "锁定早鸟买断",
     proFeatures: [
-      "六站全场景深度净化（首页 / 专题分区 / 侧边栏 / 搜索 / 导航）",
-      "完整多时段专注排期（工作日 / 深夜自动锁）",
-      "50/150 字阶梯高摩擦解锁 + 60 秒冷静期 + 每月 2 张通行证",
+      "解锁全部 6 站 × 5 类全路由深度净化（含侧栏 / 连播 / 搜索 / 导航）",
+      "抖音视频与直播间防滚轮/方向键连刷锁（评论区独立滚动）",
+      "周期专注排期 + 50/150 字手写反思 + 扩展页防卸载拦截 + 每月 2 张通行证",
       "无限次 L1 意图防火墙 + 自备 AI（BYOK）与离线账本导出",
       "终身本地注意力账本与 3 台设备自助迁移",
     ],
@@ -813,7 +813,7 @@ const zhCN = {
     supportFallback: "反馈与支持请通过 GitHub Issues 或页内反馈入口联系。",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃（V1.4 六站版）",
+    title: "安装 Exscind 剔刃（V1.5 六站版）",
     lead: "Microsoft Edge 官方商店已正式上架，可一键安装并自动更新；Chrome 商店筹备中，可按下方 1 分钟步骤加载安装包。",
     edgeStoreBadge: "Microsoft Edge 官方商店 · 已上架",
     edgeStoreTitle: "Edge 用户推荐：官方商店一键直装",
@@ -843,7 +843,7 @@ const zhCN = {
     copyEdge: "复制 Edge 的扩展页地址",
     copied: "已复制",
     copyFailed: "没有复制成功，请选中上面的地址，手动复制。",
-    download: "下载安装包（v1.4.0 .zip）",
+    download: "下载安装包（v1.5.0 .zip）",
     downloadHint: "已开始下载，解压后按第 2 步加载文件夹",
     backup: "备用下载（GitHub Releases）",
     shaLabel: "校验码",
@@ -883,7 +883,7 @@ const zhCN = {
 
 const enUS = {
   beta: {
-    label: "V1.4 · All local capabilities are free to use",
+    label: "V1.5 · All local capabilities are free to use",
   },
   nav: {
     sandbox: "Sandbox",
@@ -1391,10 +1391,10 @@ const enUS = {
     freeName: "Free",
     freeCta: "Start with Free",
     freeFeatures: [
-      "0ms flicker-free home feed cleanup across six sites",
+      "7-day no-card full Pro trial on install (data preserved after)",
+      "Unlimited 0ms home-feed cleanup on any 2 chosen platforms",
       "Basic focus lock: up to 60 min with a 15-second cooldown",
-      "1 daily L1 intent firewall session",
-      "7-day local attention ledger",
+      "1 daily L1 intent session + 7-day local attention ledger",
     ],
     subName: "Pro Pass",
     billingAnnual: "Annual",
@@ -1413,9 +1413,9 @@ const enUS = {
     buyoutNote: "One-time buyout · 3 devices · all V1.x updates",
     proCta: "Lock in Early-Bird Buyout",
     proFeatures: [
-      "Full-route cleanup across 6 sites (home / sections / sidebar / search / nav)",
-      "Full multi-window focus schedules (workdays / late-night lock)",
-      "50/150-word stepped unlock + 60s cooldown + 2 passes/month",
+      "All 6 platforms × 5 full-route scenes (home / sections / sidebar / search / nav)",
+      "Douyin video & live wheel/arrow scroll-lock (comments scroll freely)",
+      "Recurring schedules + 50/150-word unlock + tamper guard + 2 passes/month",
       "Unlimited L1 intent firewall + BYOK AI & local ledger export",
       "Lifetime local attention ledger & 3-device self-unbind",
     ],
@@ -1457,7 +1457,7 @@ const enUS = {
     supportFallback: "Reach support via GitHub Issues or the in-page feedback form.",
   },
   installGuide: {
-    title: "Install Exscind (V1.4 Six-Site)",
+    title: "Install Exscind (V1.5 Six-Site)",
     lead: "Microsoft Edge Add-ons is live for one-click install with automatic updates. Chrome Web Store is coming soon — load the package manually in about a minute below.",
     edgeStoreBadge: "Microsoft Edge Add-ons · Live",
     edgeStoreTitle: "Using Edge? Install in 1 click from the official store",
@@ -1488,7 +1488,7 @@ const enUS = {
     copyEdge: "Copy the Edge extensions page",
     copied: "Copied",
     copyFailed: "Copy did not work. Select the address above and copy it yourself.",
-    download: "Download extension package (v1.4.0 .zip)",
+    download: "Download extension package (v1.5.0 .zip)",
     downloadHint: "The download has started. Unzip it, then load the folder in step 2.",
     backup: "Backup download (GitHub Releases)",
     shaLabel: "Checksum",

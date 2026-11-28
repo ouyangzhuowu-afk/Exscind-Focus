@@ -1,6 +1,6 @@
 import { monthlyPassAllowance } from "@aegis/core";
 import { describe, expect, it } from "vitest";
-import { createPersisted, withLocalCapabilities, type Persisted } from "./model";
+import { createPersisted, mirrorFromState, toSnapshot, withLocalCapabilities, type Persisted } from "./model";
 import { capabilityTier, isPublicBeta } from "./release";
 import { apiBaseUrl, webBaseUrl } from "./endpoints";
 
@@ -58,5 +58,32 @@ describe("public beta release gate", () => {
     expect(apiBaseUrl("https://aegis-api.example.workers.dev/")).toBe("https://aegis-api.example.workers.dev");
     expect(webBaseUrl(undefined)).toBe("");
     expect(webBaseUrl("https://exscind.pages.dev/")).toBe("https://exscind.pages.dev");
+  });
+
+  it("grants 7-day Pro trial on new installs and downgrades mirror gracefully on expiry", () => {
+    const start = Date.parse("2026-11-20T03:00:00.000Z");
+    const state = createPersisted(start, "UTC");
+    const activeSnap = toSnapshot(state, start);
+    expect(activeSnap.trialActive).toBe(true);
+    expect(activeSnap.trialDaysRemaining).toBe(7);
+    expect(activeSnap.effectiveTier).toBe("pro");
+    expect(activeSnap.effectiveSites).toHaveLength(6);
+
+    const activeMirror = mirrorFromState(state, start);
+    expect(activeMirror.enabledSites).toHaveLength(6);
+    expect(activeMirror.siteCategories.douyin).toHaveLength(5);
+
+    const afterExpiry = start + 8 * 24 * 60 * 60 * 1000;
+    const expiredSnap = toSnapshot(state, afterExpiry);
+    expect(expiredSnap.trialActive).toBe(false);
+    expect(expiredSnap.trialDaysRemaining).toBe(0);
+    expect(expiredSnap.effectiveTier).toBe("free");
+    expect(expiredSnap.effectiveSites).toEqual(["bilibili", "youtube"]);
+    expect(expiredSnap.settings.enabledSites).toHaveLength(6);
+
+    const expiredMirror = mirrorFromState(state, afterExpiry);
+    expect(expiredMirror.enabledSites).toEqual(["bilibili", "youtube"]);
+    expect(expiredMirror.siteCategories.bilibili).toEqual(["home"]);
+    expect(expiredMirror.siteCategories.douyin).toEqual(["home"]);
   });
 });

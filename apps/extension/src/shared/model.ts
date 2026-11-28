@@ -13,15 +13,20 @@ import type {
   SiteId,
 } from "@aegis/core";
 import {
+  PRO_TRIAL_MS,
   createFocusMachine,
   createLedger,
+  effectiveCategoriesForTier,
+  effectiveSitesForTier,
   emptyIntentQuota,
   formatLocalDate,
   isProIntent,
+  isTrialActive,
   monthlyPassAllowance,
   retentionForTier,
   snapshotLedger,
   summarizeLedger,
+  trialDaysRemaining,
   zonedParts,
 } from "@aegis/core";
 import type { SyncMirror } from "./mirror";
@@ -101,6 +106,8 @@ export interface Persisted {
   focusAccrualFromMs: number | null;
   /** Wall clock of the last cooldown `guard-tick` accepted by the service worker. */
   lastCooldownTickAtMs: number | null;
+  /** Epoch ms when the 7-day no-card Pro trial ends. */
+  trialEndsAtMs?: number | null;
 }
 
 export interface PublicSnapshot {
@@ -110,6 +117,11 @@ export interface PublicSnapshot {
   ledger: AttentionLedgerSnapshot;
   totals: LedgerTotals;
   license: LicenseState;
+  effectiveTier: LicenseTier;
+  trialActive: boolean;
+  trialEndsAtMs: number | null;
+  trialDaysRemaining: number;
+  effectiveSites: SiteId[];
   intentGoal: string;
   intentActive: boolean;
   intentEndsAtMs: number | null;
@@ -164,6 +176,7 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
     degradedRoutes: [],
     focusAccrualFromMs: null,
     lastCooldownTickAtMs: null,
+    trialEndsAtMs: nowMs + PRO_TRIAL_MS,
   };
 }
 
@@ -262,23 +275,54 @@ export function normalizeSettings(settings: Settings): Settings {
   };
 }
 
+export function effectiveTierForState(
+  state: Pick<Persisted, "license" | "trialEndsAtMs">,
+  nowMs: number = Date.now(),
+  mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
+): LicenseTier {
+  const trialOn = isTrialActive(state.trialEndsAtMs, nowMs);
+  return capabilityTier(state.license.tier, mode, trialOn);
+}
+
 export function withLocalCapabilities(
   state: Persisted,
   mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
+  nowMs: number = Date.now(),
 ): Persisted {
   const normalized = normalizePersistedLicense(state);
-  if (mode !== "public_beta" || normalized.focus.tier !== "free") return normalized;
-  return {
-    ...normalized,
-    focus: {
-      ...normalized.focus,
-      tier: "pro",
-      lock: {
-        ...normalized.focus.lock,
-        passesRemaining: monthlyPassAllowance("pro"),
+  const trialEndsAtMs =
+    normalized.trialEndsAtMs === undefined ? nowMs + PRO_TRIAL_MS : normalized.trialEndsAtMs;
+  const withTrial: Persisted =
+    trialEndsAtMs === normalized.trialEndsAtMs ? normalized : { ...normalized, trialEndsAtMs };
+  const effective = effectiveTierForState(withTrial, nowMs, mode);
+
+  if (effective !== "free" && withTrial.focus.tier === "free") {
+    return {
+      ...withTrial,
+      focus: {
+        ...withTrial.focus,
+        tier: effective,
+        lock: {
+          ...withTrial.focus.lock,
+          passesRemaining: monthlyPassAllowance(effective),
+        },
       },
-    },
-  };
+    };
+  }
+  if (effective === "free" && withTrial.focus.tier !== "free") {
+    return {
+      ...withTrial,
+      focus: {
+        ...withTrial.focus,
+        tier: "free",
+        lock: {
+          ...withTrial.focus.lock,
+          passesRemaining: 0,
+        },
+      },
+    };
+  }
+  return withTrial;
 }
 
 /** Paint the popup from local storage before the service worker answers. */
@@ -291,33 +335,46 @@ export function snapshotFromStored(raw: unknown, nowMs: number): PublicSnapshot 
   }
   if (!Array.isArray(state.pauses)) return null;
   return toSnapshot(
-    withLocalCapabilities({
-      ...state,
-      settings: normalizeSettings(state.settings),
-      degradedRoutes: Array.isArray(state.degradedRoutes) ? state.degradedRoutes : [],
-    }),
+    withLocalCapabilities(
+      {
+        ...state,
+        settings: normalizeSettings(state.settings),
+        degradedRoutes: Array.isArray(state.degradedRoutes) ? state.degradedRoutes : [],
+      },
+      undefined,
+      nowMs,
+    ),
     nowMs,
   );
 }
 
 export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
-  const today = formatLocalDate(zonedParts(nowMs, state.focus.timeZone));
-  const retention = retentionForTier(capabilityTier(state.license.tier));
-  const ledger = snapshotLedger(state.ledger, { retention, today });
-  const session = state.intentSession;
+  const effectiveState = withLocalCapabilities(state, undefined, nowMs);
+  const today = formatLocalDate(zonedParts(nowMs, effectiveState.focus.timeZone));
+  const effectiveTier = effectiveTierForState(effectiveState, nowMs);
+  const trialEndsAtMs = effectiveState.trialEndsAtMs ?? null;
+  const trialActive = isTrialActive(trialEndsAtMs, nowMs);
+  const retention = retentionForTier(effectiveTier);
+  const ledger = snapshotLedger(effectiveState.ledger, { retention, today });
+  const session = effectiveState.intentSession;
   const active = session !== null && nowMs < session.endsAtMs;
   return {
     nowMs,
-    settings: state.settings,
-    focus: state.focus,
+    settings: effectiveState.settings,
+    focus: effectiveState.focus,
     ledger,
     totals: summarizeLedger(ledger),
-    license: state.license,
+    license: effectiveState.license,
+    effectiveTier,
+    trialActive,
+    trialEndsAtMs,
+    trialDaysRemaining: trialDaysRemaining(trialEndsAtMs, nowMs),
+    effectiveSites: effectiveSitesForTier(effectiveState.settings.enabledSites, effectiveTier),
     intentGoal: active && session ? session.goal : "",
     intentActive: active,
     intentEndsAtMs: active && session ? session.endsAtMs : null,
-    freeIntentRemaining: freeIntentRemaining(state, today),
-    pauses: state.pauses,
+    freeIntentRemaining: freeIntentRemaining(effectiveState, today, nowMs),
+    pauses: effectiveState.pauses,
     today,
   };
 }
@@ -335,17 +392,27 @@ export function todayEntry(snapshot: AttentionLedgerSnapshot, today: string): Da
   };
 }
 
-export function freeIntentRemaining(state: Persisted, today: string): number {
-  if (isProIntent(capabilityTier(state.license.tier))) return -1;
+export function freeIntentRemaining(
+  state: Persisted,
+  today: string,
+  nowMs: number = Date.now(),
+): number {
+  if (isProIntent(effectiveTierForState(state, nowMs))) return -1;
   const quota = state.intentQuota.date === today ? state.intentQuota : emptyIntentQuota(today);
   return Math.max(0, 1 - quota.used);
 }
 
 export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
+  const effective = effectiveTierForState(state, nowMs);
+  const rawCategories = normalizeSiteCategories(state.settings.siteCategories);
+  const siteCategories = {} as SyncMirror["siteCategories"];
+  for (const site of ALL_SITES) {
+    siteCategories[site] = effectiveCategoriesForTier(rawCategories[site], effective);
+  }
   return {
     purificationEnabled: state.settings.purificationEnabled,
-    enabledSites: state.settings.enabledSites,
-    siteCategories: normalizeSiteCategories(state.settings.siteCategories),
+    enabledSites: effectiveSitesForTier(state.settings.enabledSites, effective),
+    siteCategories,
     pauses: state.pauses
       .filter((pause) => pause.untilMs > nowMs)
       .map((pause) => ({

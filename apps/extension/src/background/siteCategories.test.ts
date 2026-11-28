@@ -1,7 +1,7 @@
 import { RULE_CATEGORIES } from "@aegis/core";
 import { describe, expect, it } from "vitest";
 import { handleCommand } from "./commands";
-import { createPersisted, normalizeSettings, type Settings } from "../shared/model";
+import { createPersisted, normalizeSettings, withLocalCapabilities, type Settings } from "../shared/model";
 import {
   readMirror,
   SCENE_CATEGORIES,
@@ -68,7 +68,7 @@ describe("site scene switches", () => {
   });
 
   it("saves one site's scenes and leaves the schedule, ledger, and other sites", async () => {
-    const state = createPersisted(NOW, "UTC");
+    const state = withLocalCapabilities(createPersisted(NOW, "UTC"), undefined, NOW);
     const outcome = await handleCommand(
       state,
       { type: "save-site-categories", site: "bilibili", categories: ["nav", "home", "nav"] },
@@ -127,5 +127,39 @@ describe("site scene switches", () => {
     };
     const nextReload = normalizeSettings(turnedOffDouyin);
     expect(nextReload.enabledSites).not.toContain("douyin");
+  });
+
+  it("enforces Free 2-site and home-only limits after the 7-day trial expires", async () => {
+    const base = createPersisted(NOW, "UTC");
+    const expired = { ...base, trialEndsAtMs: NOW - 1 };
+
+    const tooManySites = await handleCommand(
+      expired,
+      { type: "save-sites", sites: ["bilibili", "youtube", "zhihu"] },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(tooManySites.error).toContain("2 个平台");
+
+    const twoSitesOk = await handleCommand(
+      expired,
+      { type: "save-sites", sites: ["douyin", "xiaohongshu"] },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(twoSitesOk.error).toBe("");
+    expect(twoSitesOk.state.settings.enabledSites).toEqual(["douyin", "xiaohongshu"]);
+
+    const deepSceneBlocked = await handleCommand(
+      expired,
+      { type: "save-site-categories", site: "douyin", categories: ["home", "sidebar"] },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(deepSceneBlocked.error).toContain("Pro");
+
+    const homeOnlyOk = await handleCommand(
+      expired,
+      { type: "save-site-categories", site: "douyin", categories: ["home"] },
+      { nowMs: NOW, online: true, fetchImpl: fetch },
+    );
+    expect(homeOnlyOk.error).toBe("");
   });
 });

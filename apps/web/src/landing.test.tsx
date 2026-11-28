@@ -184,7 +184,7 @@ describe("public beta install guide", () => {
 
     expect(screen.queryByRole("link", { name: "一键免费安装（Chrome / Edge）" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
-    const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.4 六站版）" });
+    const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.5 六站版）" });
     expect(dialog).toHaveClass("overflow-y-auto", "sm:max-w-[520px]");
     expect(dialog.parentElement).toHaveClass("items-end", "sm:items-center");
     const guide = within(dialog);
@@ -234,10 +234,10 @@ describe("public beta install guide", () => {
     expect(writeText).toHaveBeenCalledWith(SHA);
     expect(screen.getByText(SHA)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.4.0 .zip）" }));
-    expect(screen.getByRole("link", { name: "下载安装包（v1.4.0 .zip）" })).toHaveAttribute(
+    await user.click(screen.getByRole("link", { name: "下载安装包（v1.5.0 .zip）" }));
+    expect(screen.getByRole("link", { name: "下载安装包（v1.5.0 .zip）" })).toHaveAttribute(
       "href",
-      "/downloads/exscind-v1.4.0-beta.zip",
+      "/downloads/exscind-v1.5.0-beta.zip",
     );
     expect(
       screen.getByRole("link", { name: "前往微软 Edge 商店一键安装" }),
@@ -249,8 +249,8 @@ describe("public beta install guide", () => {
     );
 
     await user.click(screen.getByRole("button", { name: /^EN$/ }));
-    expect(screen.getByRole("dialog", { name: "Install Exscind (V1.4 Six-Site)" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Download extension package (v1.4.0 .zip)" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Install Exscind (V1.5 Six-Site)" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download extension package (v1.5.0 .zip)" })).toBeInTheDocument();
   });
 
   it("puts the copy label back after 2 seconds", async () => {
@@ -281,7 +281,7 @@ describe("public beta install guide", () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("button", { name: "一键免费安装（Chrome / Edge）" }));
-    expect(screen.getByRole("button", { name: "下载安装包（v1.4.0 .zip）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "下载安装包（v1.5.0 .zip）" })).toBeDisabled();
     expect(screen.getByText(/下载遇到问题/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
@@ -380,7 +380,7 @@ describe("public beta install guide", () => {
       const user = userEvent.setup();
       render(<App />);
       await user.click(screen.getByRole("button", { name: "锁定早鸟买断" }));
-      const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.4 六站版）" });
+      const dialog = screen.getByRole("dialog", { name: "安装 Exscind 剔刃（V1.5 六站版）" });
       expect(
         within(dialog).getByText("当前公开版已解锁全部本地 Pro 能力，暂不收费，直接安装即可体验。"),
       ).toBeInTheDocument();

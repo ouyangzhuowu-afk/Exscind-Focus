@@ -80,6 +80,8 @@ export interface ExtensionCopy {
     readonly purifyHeading: string;
     readonly purifySubline: (hiddenCount: number) => string;
     readonly platformMatrixLabel: (enabled: number, total: number) => string;
+    readonly freeMatrixLabel: (active: number, max: number) => string;
+    readonly trialBadge: (days: number) => string;
     readonly customizeScenes: string;
     readonly platformGroupAria: string;
     readonly lockKicker: string;
@@ -150,6 +152,7 @@ export interface ExtensionCopy {
     readonly sitesSectionAria: string;
     readonly sitesTitle: string;
     readonly sitesDesc: string;
+    readonly sitesFreeNote: (max: number) => string;
     readonly sitesTabsAria: string;
     readonly siteMasterTitle: (site: string) => string;
     readonly siteMasterDesc: (site: string) => string;
@@ -218,6 +221,8 @@ export interface ExtensionCopy {
     readonly licenseTitle: string;
     readonly licenseBetaBody: string;
     readonly licenseBetaPricingLink: string;
+    readonly licenseTrialBadge: (days: number) => string;
+    readonly licenseTrialEnded: string;
     readonly licenseRegionCn: string;
     readonly licenseRegionGlobal: string;
     readonly licenseCodeLabel: string;
@@ -352,6 +357,8 @@ const zhExtensionCopy: ExtensionCopy = {
     purifyHeading: "剔刃净化",
     purifySubline: (hiddenCount) => `今日已剔除 ${hiddenCount} 处诱饵 · 0ms 闪烁`,
     platformMatrixLabel: (enabled, total) => `${total} 平台快捷切换（${enabled}/${total}）`,
+    freeMatrixLabel: (active, max) => `免费版自选平台（${active}/${max}）`,
+    trialBadge: (days) => `Pro 体验 ${days} 天`,
     customizeScenes: "场景细调 →",
     platformGroupAria: "平台净化开关",
     lockKicker: "防沉迷拦截",
@@ -468,6 +475,8 @@ const zhExtensionCopy: ExtensionCopy = {
     sitesSectionAria: "站点净化",
     sitesTitle: "站点与场景净化",
     sitesDesc: "为 6 大平台独立管理总开关与 5 类页面场景（首页、专题/频道、侧边栏、搜索、导航），修改即时同步生效。",
+    sitesFreeNote: (max) =>
+      `免费版支持自选任意 ${max} 个平台（无限次首页净化），专题/侧栏/搜索/导航与抖音防滑切属于 Pro。`,
     sitesTabsAria: "选择平台",
     siteMasterTitle: (site) => `${site} 净化总开关`,
     siteMasterDesc: (site) => `关闭后，${site} 全站将保持原始页面，不再注入任何净化规则。`,
@@ -546,6 +555,8 @@ const zhExtensionCopy: ExtensionCopy = {
     licenseTitle: "授权与设备",
     licenseBetaBody: "当前全部本地能力均可免费使用。周期排期、无限次 L1、BYOK、终身账本和导出留在这台设备上。",
     licenseBetaPricingLink: "查看 Pro 早鸟买断与年付方案 →",
+    licenseTrialBadge: (days) => `7 天免绑卡 Pro 体验中 · 剩余 ${days} 天`,
+    licenseTrialEnded: "7 天体验已结束，你的偏好与历史账本已完整保留；升级 Pro 解锁全部 6 站深度净化与周期专注锁。",
     licenseRegionCn: "中国大陆",
     licenseRegionGlobal: "Global",
     licenseCodeLabel: "激活码",
@@ -757,6 +768,8 @@ const enExtensionCopy: ExtensionCopy = {
     purifyHeading: "Exscind Shield",
     purifySubline: (hiddenCount) => `${hiddenCount} distractions hidden today · 0ms flicker`,
     platformMatrixLabel: (enabled, total) => `${total} platforms (${enabled}/${total} active)`,
+    freeMatrixLabel: (active, max) => `Free picks (${active}/${max} active)`,
+    trialBadge: (days) => `Pro trial · ${days}d`,
     customizeScenes: "Customize →",
     platformGroupAria: "Platform purification switches",
     lockKicker: "IMPULSE SHIELD",
@@ -876,6 +889,8 @@ const enExtensionCopy: ExtensionCopy = {
     sitesTitle: "Sites & Scene Purification",
     sitesDesc:
       "Control master switches and 5 page surfaces across all 6 platforms. Changes take effect immediately.",
+    sitesFreeNote: (max) =>
+      `Free keeps unlimited home-feed cleanup on any ${max} platforms. Deep scenes and Douyin scroll-lock belong to Pro.`,
     sitesTabsAria: "Select platform",
     siteMasterTitle: (site) => `${site} Master Switch`,
     siteMasterDesc: (site) =>
@@ -958,6 +973,9 @@ const enExtensionCopy: ExtensionCopy = {
     licenseBetaBody:
       "All local Pro capabilities are unlocked free right now: schedules, unlimited L1, BYOK, lifetime ledger, and local exports.",
     licenseBetaPricingLink: "View Pro Early-Bird & Annual Plans →",
+    licenseTrialBadge: (days) => `7-day no-card Pro trial · ${days}d left`,
+    licenseTrialEnded:
+      "Your 7-day trial has ended with all settings and history intact. Upgrade to Pro for all 6 sites, deep scenes, and scheduled locks.",
     licenseRegionCn: "Mainland China",
     licenseRegionGlobal: "Global",
     licenseCodeLabel: "License key",

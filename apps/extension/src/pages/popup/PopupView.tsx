@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
-import { copyFor, isFocusLocked } from "@aegis/core";
+import { FREE_MAX_SITES, copyFor, isFocusLocked, isProTier } from "@aegis/core";
 import { classifyUrl, presetSiteOrder } from "@aegis/rules";
 import {
   AlertCircle,
@@ -23,6 +23,7 @@ import { normalizePage } from "../../shared/feedback";
 import { formatHms } from "../../shared/format";
 import { extensionCopyFor, siteName } from "../../shared/i18n";
 import { resolveLocale } from "../../shared/locale";
+import { isPublicBeta } from "../../shared/release";
 import { SiteIcon } from "../../ui/SiteIcons";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
@@ -119,8 +120,9 @@ export function PopupView({
   const core = copyFor(locale);
   const classified = classifyUrl(tabUrl);
   const locked = isFocusLocked(snapshot.focus.lock, nowMs);
-  const siteOn =
-    classified !== null && snapshot.settings.enabledSites.includes(classified.site);
+  const pro = isPublicBeta() || isProTier(snapshot.effectiveTier);
+  const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
+  const siteOn = classified !== null && activeSites.includes(classified.site);
   const page = normalizePage(tabUrl);
   const paused = page
     ? snapshot.pauses.some(
@@ -214,8 +216,15 @@ export function PopupView({
           <div className="site-matrix">
             <div className="site-matrix-head">
               <span className="site-matrix-label">
-                {t.popup.platformMatrixLabel(snapshot.settings.enabledSites.length, presetSiteOrder.length)}
+                {pro
+                  ? t.popup.platformMatrixLabel(activeSites.length, presetSiteOrder.length)
+                  : t.popup.freeMatrixLabel(activeSites.length, FREE_MAX_SITES)}
               </span>
+              {!isPublicBeta() && snapshot.trialActive && snapshot.license.tier === "free" ? (
+                <span className="capsule on" style={{ fontSize: 10.5, padding: "2px 7px" }}>
+                  {t.popup.trialBadge(snapshot.trialDaysRemaining)}
+                </span>
+              ) : null}
               <button
                 type="button"
                 className="link-subtle"
@@ -227,7 +236,7 @@ export function PopupView({
             </div>
             <div className="site-pills" role="group" aria-label={t.popup.platformGroupAria}>
               {presetSiteOrder.map((site) => {
-                const enabled = snapshot.settings.enabledSites.includes(site);
+                const enabled = activeSites.includes(site);
                 const labelText = siteName(site, locale);
                 return (
                   <button
@@ -242,7 +251,7 @@ export function PopupView({
                     onClick={() =>
                       dispatch({
                         type: "save-sites",
-                        sites: toggleSite(snapshot.settings.enabledSites, site),
+                        sites: toggleSite(activeSites, site),
                       })
                     }
                   >

@@ -299,3 +299,35 @@ export interface TempPauseFeedbackPayload {
 }
 
 export type CopyLocale = "zh-CN" | "en-US";
+
+/** Free tier allows choosing up to 2 preset sites with unlimited home-feed cleanup. */
+export const FREE_MAX_SITES = 2;
+
+/** Free tier cleans home feeds only; deep scenes belong to Pro. */
+export const FREE_ALLOWED_CATEGORIES: readonly RuleCategory[] = ["home"];
+
+/** New installs receive a 7-day no-card Pro trial before graceful downgrade. */
+export const PRO_TRIAL_DAYS = 7;
+export const PRO_TRIAL_MS = PRO_TRIAL_DAYS * 24 * 60 * 60 * 1000;
+
+export function isTrialActive(trialEndsAtMs: number | null | undefined, nowMs: number): boolean {
+  return typeof trialEndsAtMs === "number" && Number.isFinite(trialEndsAtMs) && nowMs < trialEndsAtMs;
+}
+
+export function trialDaysRemaining(trialEndsAtMs: number | null | undefined, nowMs: number): number {
+  if (!isTrialActive(trialEndsAtMs, nowMs)) return 0;
+  return Math.max(1, Math.ceil(((trialEndsAtMs as number) - nowMs) / (24 * 60 * 60 * 1000)));
+}
+
+export function effectiveSitesForTier(enabledSites: readonly SiteId[], tier: LicenseTier): SiteId[] {
+  if (tier !== "free") return [...enabledSites];
+  return enabledSites.slice(0, FREE_MAX_SITES);
+}
+
+export function effectiveCategoriesForTier(
+  categories: readonly RuleCategory[],
+  tier: LicenseTier,
+): readonly RuleCategory[] {
+  if (tier !== "free") return categories;
+  return categories.filter((category) => category === "home");
+}

@@ -1,6 +1,6 @@
 # Exscind（剔刃）开发规格与验收基线
 
-> **v1.4.0 状态对齐说明**：当前已扩展至**六站净化**（新增抖音 `douyin.com` 全路由净化与防滑切守卫，详见 `.specs/v1.4-douyin-purify.md`），Microsoft Edge Add-ons 已正式上架；当前定价与收款方案以 `docs/store-submission-and-monetization.md` 与 `.specs/v1.3-mbdpay-fulfillment.md` 为准。
+> **v1.5.0 状态对齐说明**：当前已扩展至**六站净化**（含抖音 `douyin.com` 全路由净化与防滑切守卫，详见 `.specs/v1.4-douyin-purify.md`），Microsoft Edge Add-ons 已正式上架；v1.5 新增 **7 天免绑卡 Pro 体验 → Free 自选 2 站首页无限净化 vs Pro 6 站全场景 + 抖音防滑切 + 高摩擦排期锁** 付费墙切分（详见 `.specs/v1.5-monetization-paywall.md`）；当前定价与收款方案以 `docs/store-submission-and-monetization.md` 与 `.specs/v1.3-mbdpay-fulfillment.md` 为准。
 
 本文件是 Exscind（剔刃）实现规格的唯一真源。产品正式名称为英文 Exscind、中文剔刃，曾用名 Aegis。V1.0 内部工作区作用域仍为 `@aegis/*`。第 8–29 行已确认的基线保持原口径。规划书第 30–102 行里，主计划第二节列出的未收口细则已经写入下文。生效顺序以本文件记录的最新确认决策为准。
 

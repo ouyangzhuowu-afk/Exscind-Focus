@@ -1,4 +1,4 @@
-import type { FocusLockState } from "@aegis/core";
+import type { FocusLockState, LicenseTier } from "@aegis/core";
 import { isFocusLocked } from "@aegis/core";
 
 export function extensionsTamperTarget(url: string): boolean {
@@ -11,7 +11,9 @@ export function tamperRedirect(input: {
   lock: FocusLockState;
   nowMs: number;
   guardUrl: string;
+  tier?: LicenseTier;
 }): string | null {
+  if (input.tier === "free") return null;
   if (!extensionsTamperTarget(input.url)) return null;
   if (!isFocusLocked(input.lock, input.nowMs)) return null;
   return input.guardUrl;
@@ -41,15 +43,23 @@ export interface TamperChrome {
  */
 export function registerTamperGuards(
   api: TamperChrome,
-  readLock: (nowMs: number) => Promise<FocusLockState>,
+  readLock: (nowMs: number) => Promise<FocusLockState | { lock: FocusLockState; tier?: LicenseTier }>,
   now: () => number = Date.now,
 ): void {
   const guardUrl = `${api.runtime.getURL("guard.html")}?reason=extensions_tamper`;
   const inspect = (tabId: number, url: string | undefined) => {
     if (!url) return;
     const at = now();
-    void readLock(at).then((lock) => {
-      const target = tamperRedirect({ url, lock, nowMs: at, guardUrl });
+    void readLock(at).then((resolved) => {
+      const lock = "lock" in resolved ? resolved.lock : resolved;
+      const tier = "lock" in resolved ? resolved.tier : undefined;
+      const target = tamperRedirect({
+        url,
+        lock,
+        nowMs: at,
+        guardUrl,
+        ...(tier !== undefined ? { tier } : {}),
+      });
       if (!target) return;
       void api.tabs.update(tabId, { url: target });
     });
@@ -79,6 +89,7 @@ export function extensionTabsToGuard(input: {
   lock: FocusLockState;
   nowMs: number;
   guardUrl: string;
+  tier?: LicenseTier;
 }): { tabId: number; url: string }[] {
   const updates: { tabId: number; url: string }[] = [];
   for (const tab of input.tabs) {
@@ -88,6 +99,7 @@ export function extensionTabsToGuard(input: {
       lock: input.lock,
       nowMs: input.nowMs,
       guardUrl: input.guardUrl,
+      ...(input.tier !== undefined ? { tier: input.tier } : {}),
     });
     if (!target) continue;
     updates.push({ tabId: tab.id, url: target });

@@ -17,13 +17,13 @@ import type { ExtRequest } from "../shared/messages";
 import type { Persisted } from "../shared/model";
 import {
   createPersisted,
+  effectiveTierForState,
   mirrorFromState,
   normalizeSettings,
   PERSIST_KEY,
   toSnapshot,
   withLocalCapabilities,
 } from "../shared/model";
-import { capabilityTier } from "../shared/release";
 import { extensionCopyFor } from "../shared/i18n";
 import { detectBrowserLocale } from "../shared/locale";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
@@ -31,13 +31,12 @@ import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { randomHex, sha256Hex } from "../shared/hash";
 import { localTimeZone } from "../shared/scheduleTime";
 
-async function readPersisted(): Promise<Persisted> {
+async function readPersisted(nowMs: number = Date.now()): Promise<Persisted> {
   const stored = await chrome.storage.local.get(PERSIST_KEY);
   const raw = stored[PERSIST_KEY];
-  const nowMs = Date.now();
   const timeZone = localTimeZone();
   if (typeof raw !== "object" || raw === null || (raw as { version?: number }).version !== 1) {
-    return withLocalCapabilities(createPersisted(nowMs, timeZone));
+    return withLocalCapabilities(createPersisted(nowMs, timeZone), undefined, nowMs);
   }
   const state = raw as Persisted;
   let next = state;
@@ -50,7 +49,7 @@ async function readPersisted(): Promise<Persisted> {
   if (typeof next.lastCooldownTickAtMs !== "number" || !Number.isFinite(next.lastCooldownTickAtMs)) {
     next = { ...next, lastCooldownTickAtMs: null };
   }
-  return withLocalCapabilities(next);
+  return withLocalCapabilities(next, undefined, nowMs);
 }
 
 async function writePersisted(state: Persisted, nowMs: number): Promise<void> {
@@ -166,6 +165,7 @@ export async function sweepOpenExtensionPages(
   },
   lock: FocusLockState,
   nowMs: number,
+  tier?: "free" | "pro" | "pro_ai",
 ): Promise<void> {
   let tabs: readonly { id?: number | undefined; url?: string | undefined }[] = [];
   try {
@@ -174,7 +174,13 @@ export async function sweepOpenExtensionPages(
     return;
   }
   const guardUrl = `${api.runtime.getURL("guard.html")}?reason=extensions_tamper`;
-  const updates = extensionTabsToGuard({ tabs, lock, nowMs, guardUrl });
+  const updates = extensionTabsToGuard({
+    tabs,
+    lock,
+    nowMs,
+    guardUrl,
+    ...(tier !== undefined ? { tier } : {}),
+  });
   await Promise.all(
     updates.map((item) => Promise.resolve(api.tabs.update(item.tabId, { url: item.url })).catch(() => undefined)),
   );
@@ -228,6 +234,7 @@ const extensionStore: StateIo = {
       },
       state.focus.lock,
       nowMs,
+      effectiveTierForState(state, nowMs),
     ),
 };
 
@@ -266,7 +273,7 @@ export async function refreshRemoteRulesInBackground(
 async function onAlarm(name: string): Promise<void> {
   await applySerializedCommand(extensionStore, { type: "get-snapshot" }, liveContext(), {
     prepare: async (state, nowMs) => {
-      if (name === "tonight" && state.settings.tonightLock && !isProTier(capabilityTier(state.license.tier))) {
+      if (name === "tonight" && state.settings.tonightLock && !isProTier(effectiveTierForState(state, nowMs))) {
         const reduced = reduceFocus(state.focus, {
           type: "start_ad_hoc",
           nowMs,
@@ -411,8 +418,11 @@ function install(): void {
 
   registerTamperGuards(chrome as unknown as TamperChrome, (nowMs) =>
     enqueueStateOp(async () => {
-      const state = await readPersisted();
-      return reduceFocus(state.focus, { type: "tick", nowMs }).state.lock;
+      const state = await readPersisted(nowMs);
+      return {
+        lock: reduceFocus(state.focus, { type: "tick", nowMs }).state.lock,
+        tier: effectiveTierForState(state, nowMs),
+      };
     }),
   );
 

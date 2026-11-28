@@ -1,7 +1,15 @@
 export {
+  FREE_ALLOWED_CATEGORIES,
+  FREE_MAX_SITES,
   LICENSE_ACTIVATE_REQUEST_KEYS,
   LICENSE_UNBIND_REQUEST_KEYS,
+  PRO_TRIAL_DAYS,
+  PRO_TRIAL_MS,
   RULE_CATEGORIES,
+  effectiveCategoriesForTier,
+  effectiveSitesForTier,
+  isTrialActive,
+  trialDaysRemaining,
 } from "./contracts";
 
 export type {
