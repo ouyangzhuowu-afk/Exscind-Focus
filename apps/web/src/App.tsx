@@ -44,6 +44,18 @@ function readInitialOrderId(): string {
   }
 }
 
+function shouldOpenRedeemFromLocation(): boolean {
+  try {
+    if (isRedeemPath(window.location.pathname)) return true;
+    if (window.location.hash.trim().toLowerCase() === "#redeem") return true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("redeem") === "1") return true;
+    return readInitialOrderId().length > 0;
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const [locale, setLocale] = useState<CopyLocale>(readInitialLocale);
   const [region, setRegion] = useState<LicenseRegion>(() =>
@@ -51,9 +63,7 @@ export function App() {
   );
   const [unbindOpen, setUnbindOpen] = useState(false);
   const [initialOrderId] = useState<string>(readInitialOrderId);
-  const [redeemOpen, setRedeemOpen] = useState(
-    () => isRedeemPath(window.location.pathname) || readInitialOrderId().length > 0,
-  );
+  const [redeemOpen, setRedeemOpen] = useState(shouldOpenRedeemFromLocation);
   const [installOpen, setInstallOpen] = useState(false);
   const [installContextNote, setInstallContextNote] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -83,6 +93,16 @@ export function App() {
       // Ignore storage access errors in restricted contexts.
     }
   }, [locale]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash.trim().toLowerCase() === "#redeem") {
+        setRedeemOpen(true);
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     if (!isPrivacyPath(window.location.pathname)) return;

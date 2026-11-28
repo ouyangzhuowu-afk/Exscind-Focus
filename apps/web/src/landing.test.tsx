@@ -556,4 +556,19 @@ describe("public beta install guide", () => {
       window.history.pushState({}, "", "/");
     }
   });
+
+  it("opens RedeemDrawer from #redeem hash fragment and ?redeem=1 query", () => {
+    window.history.pushState({}, "", "/#redeem");
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.getByRole("dialog", { name: "面包多订单自助领激活码" })).toBeInTheDocument();
+      unmount();
+
+      window.history.pushState({}, "", "/?redeem=1");
+      render(<App />);
+      expect(screen.getByRole("dialog", { name: "面包多订单自助领激活码" })).toBeInTheDocument();
+    } finally {
+      window.history.pushState({}, "", "/");
+    }
+  });
 });
