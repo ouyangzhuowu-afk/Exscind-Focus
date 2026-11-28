@@ -38,7 +38,7 @@ describe("Exscind landing", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("不封网站，只切掉推荐算法。");
-    expect(screen.getByText(/新装免费送 7 天完整 Pro 试用/)).toBeInTheDocument();
+    expect(screen.getByText(/新装免费送 7 天 Pro 试用/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "B站" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-denoised", "false");
 
@@ -151,7 +151,7 @@ describe("Exscind landing", () => {
       />,
     );
     expect(screen.getByTestId("public-beta-pricing")).toHaveTextContent(
-      "V1.6 · 全部本地能力免费使用",
+      "全部本地能力免费体验",
     );
     const launchBtns = screen.getAllByRole("button", { name: "正式版开放购买" });
     expect(launchBtns).toHaveLength(2);
@@ -228,7 +228,7 @@ describe("Exscind landing", () => {
     expect(screen.getByRole("status")).toHaveTextContent("未发送。本地演示把这次填写留在了本机。");
   });
 
-  it("routes Edge desktop users directly to Edge Add-ons and shows Chrome/Mobile CTAs honestly", async () => {
+  it("routes Edge desktop users directly to Edge Add-ons and shows Chrome-in-review/Mobile drawer without zip downloads", async () => {
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
     setUa(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
@@ -249,16 +249,26 @@ describe("Exscind landing", () => {
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     );
     const chromeRender = render(<App />);
-    await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
-    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.3）" });
-    expect(within(chromeDialog).getByText("chrome://extensions")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/v1\.7\.0|v1\.6\.\d/i);
+    await user.click(screen.getByRole("button", { name: "免费安装（Edge 商店）" }));
+    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
+    expect(within(chromeDialog).getByRole("link", { name: "去 Edge 官方商店安装" })).toHaveAttribute(
+      "href",
+      release.EDGE_STORE_DEFAULT_URL,
+    );
+    expect(within(chromeDialog).getByText("Chrome 商店 · 审核中")).toBeInTheDocument();
+    expect(within(chromeDialog).queryByText(/\.zip/i)).not.toBeInTheDocument();
+    expect(within(chromeDialog).queryByText(/chrome:\/\/extensions/i)).not.toBeInTheDocument();
     chromeRender.unmount();
 
     setUa("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     render(<App />);
     await user.click(screen.getByRole("button", { name: "把链接发到电脑安装" }));
-    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃（v1.6.3）" });
-    expect(within(mobileDialog).getByRole("button", { name: "复制官网链接发给电脑" })).toBeInTheDocument();
+    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
+    await user.click(within(mobileDialog).getByRole("button", { name: "复制官网链接" }));
+    expect(writeText).toHaveBeenCalledWith("https://exscind.app/");
   });
 
   it("keeps a store URL as a direct link when opensInstallGuide is false", () => {
@@ -268,35 +278,6 @@ describe("Exscind landing", () => {
     const store = "https://chromewebstore.google.com/detail/exscind";
     expect(screen.getByRole("link", { name: "添加到 Edge · 免费" })).toHaveAttribute("href", store);
     expect(screen.getByRole("link", { name: (name: string) => name === "免费安装" })).toHaveAttribute("href", store);
-  });
-
-  it("copies extensions pages, shows checksum, and handles unusable download URL", async () => {
-    const SHA = "ab".repeat(32);
-    vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
-    vi.spyOn(release, "betaSha256").mockReturnValue(SHA);
-    const user = userEvent.setup();
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-
-    const { unmount } = render(<App />);
-    await user.click(screen.getByRole("button", { name: (name: string) => name === "下载 Chrome 版" }));
-    await screen.findByRole("dialog");
-
-    await user.click(screen.getByRole("button", { name: "复制 Chrome 扩展页地址" }));
-    expect(writeText).toHaveBeenCalledWith("chrome://extensions");
-    await user.click(screen.getByRole("button", { name: "复制校验码" }));
-    expect(writeText).toHaveBeenCalledWith(SHA);
-
-    await user.click(screen.getByRole("link", { name: "下载安装包（v1.6.3 .zip）" }));
-    expect(screen.getByRole("status")).toHaveTextContent("已开始下载，解压后按第 2 步选中该文件夹即可");
-    unmount();
-
-    vi.spyOn(release, "betaZipUrl").mockReturnValue("notaurl");
-    render(<App />);
-    await user.click(screen.getByRole("button", { name: "下载 Chrome 版 · 1 分钟加载" }));
-    await screen.findByRole("dialog");
-    expect(screen.getByRole("button", { name: "下载安装包（v1.6.3 .zip）" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "备用下载（GitHub Releases）" })).toHaveClass("text-ochre");
   });
 
   it("renders FAQ, FeedbackDrawer, and FocusRing cooldown flow", async () => {
@@ -337,7 +318,7 @@ describe("Exscind landing", () => {
     assertNoHanOutsideLangSwitch();
   });
 
-  it("renders zero Chinese characters in EN mode across all 6 sandbox sites and modals", async () => {
+  it("renders zero Chinese characters in EN mode across all 7 sandbox sites and modals", async () => {
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
     const user = userEvent.setup();
     render(<App initialLocale="en-US" initialPathname="/en/" initialCopy={enUS} />);
@@ -345,8 +326,15 @@ describe("Exscind landing", () => {
     const sandbox = screen.getByTestId("denoise-sandbox");
     expect(sandbox).toHaveAttribute("data-site", "youtube");
 
-    for (const tabName of ["YouTube", "X", "Bilibili", "Zhihu", "Xiaohongshu", "Douyin"]) {
+    for (const tabName of ["YouTube", "X", "Reddit", "Bilibili", "Zhihu", "Xiaohongshu", "Douyin"]) {
       await user.click(screen.getByRole("tab", { name: new RegExp(`^${tabName}$`) }));
+      if (tabName === "Reddit") {
+        expect(
+          await within(sandbox).findByRole("button", {
+            name: /r\/rust · Pinning & Async Executors/,
+          }),
+        ).toBeInTheDocument();
+      }
       if (tabName === "Bilibili") {
         expect(
           await within(sandbox).findByRole("button", {
@@ -356,6 +344,8 @@ describe("Exscind landing", () => {
       }
     }
     assertNoHanOutsideLangSwitch();
+
+    await user.click(screen.getByRole("tab", { name: /^Douyin$/ }));
 
     await user.click(screen.getByRole("button", { name: /^Following\s+Locked$/ }));
     expect(await screen.findByText(/Swipe switching disabled on Following\/Friends/)).toBeInTheDocument();
@@ -369,7 +359,7 @@ describe("Exscind landing", () => {
       'Clean results for "TypeScript" — no feed detours',
     );
 
-    await user.click(screen.getByRole("button", { name: "Download for Chrome · 1-min setup" }));
+    await user.click(screen.getByRole("button", { name: "Install Free (Edge)" }));
     await screen.findByRole("dialog");
     assertNoHanOutsideLangSwitch();
     await user.keyboard("{Escape}");
@@ -377,6 +367,26 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("button", { name: "5s feedback" }));
     await screen.findByRole("dialog");
     assertNoHanOutsideLangSwitch();
+  });
+
+  it("renders English SEO platform landing pages (/en/youtube, /en/x, /en/reddit) with zero Han", async () => {
+    for (const [pathname, site, headingPattern] of [
+      ["/en/youtube/", "youtube", /Use YouTube for learning/i],
+      ["/en/x/", "x", /Keep X Search & Following/i],
+      ["/en/reddit/", "reddit", /Search Reddit answers/i],
+    ] as const) {
+      window.history.pushState({}, "", pathname);
+      const { unmount } = render(
+        <App initialLocale="en-US" initialPathname={pathname} initialCopy={enUS} />,
+      );
+      expect(
+        await screen.findByRole("heading", { level: 1 }),
+      ).toHaveTextContent(headingPattern);
+      expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", site);
+      expect(screen.getByRole("table")).toBeInTheDocument();
+      assertNoHanOutsideLangSwitch();
+      unmount();
+    }
   });
 
   it("opens RedeemDrawer at /redeem, hides Mianbaoduo in EN, and verifies both channels", async () => {

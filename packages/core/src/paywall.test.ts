@@ -29,7 +29,18 @@ describe("v1.5 paywall contracts", () => {
   });
 
   it("caps Free sites at 2 and Free scenes at home while preserving Pro access", () => {
-    const sites = ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"] as const;
+    const sites = [
+      "bilibili",
+      "youtube",
+      "zhihu",
+      "x",
+      "xiaohongshu",
+      "douyin",
+      "reddit",
+      "instagram",
+      "linkedin",
+      "tiktok",
+    ] as const;
     expect(FREE_MAX_SITES).toBe(2);
     expect(FREE_ALLOWED_CATEGORIES).toEqual(["home"]);
 

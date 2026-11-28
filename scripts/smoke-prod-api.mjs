@@ -65,8 +65,8 @@ const manifestBody = await manifest.json();
 if (manifestBody?.schemaVersion !== 1) {
   fail(`manifest schemaVersion ${JSON.stringify(manifestBody?.schemaVersion)}`);
 }
-if (!Array.isArray(manifestBody?.sites) || manifestBody.sites.length !== 6) {
-  fail(`manifest must list 6 sites, got ${manifestBody?.sites?.length ?? "missing"}`);
+if (!Array.isArray(manifestBody?.sites) || manifestBody.sites.length !== 10) {
+  fail(`manifest must list 10 sites, got ${manifestBody?.sites?.length ?? "missing"}`);
 }
 const pages = new Set();
 for (const site of manifestBody.sites) {

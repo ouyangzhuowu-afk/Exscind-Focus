@@ -1,0 +1,67 @@
+/* Aegis declarative rules for linkedin 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div.feed-shared-update-v2 {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] section[aria-label='LinkedIn News'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] aside.scaffold-layout__aside section.news-module {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] div.feed-follows-module {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"][data-aegis-route="linkedin.jobs"] div.jobs-home-upsell-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"][data-aegis-route="linkedin.jobs"] section.jobs-premium-upsell {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"][data-aegis-route="linkedin.jobs"] div[data-test-id='promoted-job-banner'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-search="1"][data-aegis-route="linkedin.search"] aside.scaffold-layout__aside section.ad-banner-container {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-search="1"][data-aegis-route="linkedin.search"] div.search-reusables__promoted-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-search="1"][data-aegis-route="linkedin.search"] div.search-global-typeahead__trending {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-section="1"][data-aegis-route="linkedin.section"] aside.scaffold-layout__aside section.news-module {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-section="1"][data-aegis-route="linkedin.section"] aside.scaffold-layout__aside section.ad-banner-container {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-section="1"][data-aegis-route="linkedin.section"] div.pv-profile-pymk {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-section="1"][data-aegis-route="linkedin.section"] section.browsemap-card {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-nav="1"] a.premium-upsell-link {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-nav="1"] li.global-nav__primary-item a[href*='/premium/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-nav="1"] span.notification-badge--show {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-nav="1"] a[href*='/games/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"] aside.scaffold-layout__aside section.news-module {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"] section.ad-banner-container {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-sidebar="1"] div.feed-follows-module {
+  display: none !important;
+}

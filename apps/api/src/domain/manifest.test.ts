@@ -40,6 +40,14 @@ describe("empty-KV seedManifest", () => {
       "douyin.video",
       "douyin.search",
       "douyin.section",
+      "reddit.home",
+      "reddit.section",
+      "instagram.home",
+      "instagram.section",
+      "linkedin.home",
+      "linkedin.section",
+      "tiktok.home",
+      "tiktok.section",
     ];
     for (const route of pauseRoutes) {
       expect(seedIds).toContain(route);

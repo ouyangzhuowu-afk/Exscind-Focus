@@ -57,7 +57,14 @@ export interface SiteCopy extends SiteMetaCopy {
   readonly shieldSummary: string;
 }
 
-export type SandboxSiteId = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin";
+export type SandboxSiteId =
+  | "bilibili"
+  | "youtube"
+  | "zhihu"
+  | "x"
+  | "xiaohongshu"
+  | "douyin"
+  | "reddit";
 
 export type ExtraSitesCopy = Partial<Record<SandboxSiteId, SiteCopy>>;
 
@@ -143,6 +150,7 @@ export interface LandingCopy {
     readonly x: SiteMetaCopy;
     readonly xiaohongshu: SiteMetaCopy;
     readonly douyin: SiteMetaCopy;
+    readonly reddit: SiteMetaCopy;
   };
   readonly focus: {
     readonly eyebrow: string;
@@ -253,30 +261,18 @@ export interface ModalsCopy {
     readonly edgeStoreTitle: string;
     readonly edgeStoreBody: string;
     readonly edgeStoreCta: string;
-    readonly manualSectionLabel: string;
+    readonly chromeReviewBadge: string;
+    readonly chromeReviewTitle: string;
+    readonly chromeReviewBody: string;
+    readonly chromeReviewTip: string;
     readonly close: string;
     readonly backdrop: string;
-    readonly steps: readonly [
-      { readonly index: string; readonly title: string; readonly body: string },
-      { readonly index: string; readonly title: string; readonly body: string },
-      { readonly index: string; readonly title: string; readonly body: string },
-    ];
-    readonly copyChrome: string;
-    readonly copyEdge: string;
-    readonly copied: string;
-    readonly copyFailed: string;
-    readonly download: string;
-    readonly downloadHint: string;
-    readonly backup: string;
-    readonly shaLabel: string;
-    readonly copySha: string;
-    readonly unavailable: string;
     readonly pricingBetaNotice: string;
     readonly mobileTitle: string;
     readonly mobileBody: string;
     readonly copySiteUrl: string;
     readonly copiedSiteUrl: string;
-    readonly currentBrowser: string;
+    readonly copyFailed: string;
   };
   readonly unbind: {
     readonly title: string;

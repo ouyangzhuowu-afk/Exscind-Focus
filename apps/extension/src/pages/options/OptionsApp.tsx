@@ -31,7 +31,7 @@ import {
 import { OLLAMA_DEFAULT_ENDPOINT } from "../../background/byok";
 import { officialSiteUrl, REPORT_FEEDBACK_URL, webBaseUrl } from "../../shared/endpoints";
 import { isPublicBeta, PUBLIC_BETA_LABEL_EN, PUBLIC_BETA_LABEL_ZH } from "../../shared/release";
-import { deviceDisplayLabel, extensionCopyFor, type ExtensionCopy } from "../../shared/i18n";
+import { deviceDisplayLabel, extensionCopyFor, localeSiteOrder, type ExtensionCopy } from "../../shared/i18n";
 import { resolveLocale, type LocalePreference } from "../../shared/locale";
 import type { ExtRequest } from "../../shared/messages";
 import type { ByokProvider, PublicSnapshot } from "../../shared/model";
@@ -109,6 +109,18 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
   const ext = extensionCopyFor(locale);
   const t = ext.options;
   const core = copyFor(locale);
+  const pro = localPro(snapshot.effectiveTier);
+  const locked = isFocusLocked(snapshot.focus.lock, snapshot.nowMs);
+  const navGroups: ReadonlyArray<{ label: string; ids: readonly SectionId[] }> = [
+    { label: t.navGroups.control, ids: ["sites", "schedule", "intent"] },
+    { label: t.navGroups.insights, ids: ["ledger", "license"] },
+    { label: t.navGroups.system, ids: ["privacy", "feedback", "guide"] },
+  ];
+  const tierStatusText = !isPublicBeta() && snapshot.trialActive && snapshot.license.tier === "free"
+    ? t.statusTrial(snapshot.trialDaysRemaining)
+    : pro
+      ? t.statusPro
+      : t.statusFree;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -123,64 +135,92 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
   return (
     <div className="options-shell">
       <nav className="options-nav" aria-label={t.navAria}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <Wordmark locale={locale} />
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <button
-              type="button"
-              className="icon-btn"
-              data-locale-control="true"
-              style={{ width: "auto", minWidth: 28, padding: "0 7px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
-              aria-label={ext.common.switchToLocaleLabel}
-              onClick={() =>
-                void dispatch({
-                  type: "set-locale",
-                  locale: locale === "zh-CN" ? "en-US" : "zh-CN",
-                })
-              }
-            >
-              {ext.common.switchButtonText}
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={snapshot.settings.themeMode === "light" ? ext.popup.themeToDark : ext.popup.themeToLight}
-              onClick={() =>
-                void dispatch({
-                  type: "set-theme",
-                  themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
-                })
-              }
-            >
-              {snapshot.settings.themeMode === "light" ? (
-                <Moon className="icon-sm" />
-              ) : (
-                <Sun className="icon-sm" />
-              )}
-            </button>
+        <div>
+          <div className="options-brand-row">
+            <Wordmark locale={locale} />
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <button
+                type="button"
+                className="icon-btn"
+                data-locale-control="true"
+                style={{ width: "auto", minWidth: 28, height: 28, padding: "0 8px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
+                aria-label={ext.common.switchToLocaleLabel}
+                onClick={() =>
+                  void dispatch({
+                    type: "set-locale",
+                    locale: locale === "zh-CN" ? "en-US" : "zh-CN",
+                  })
+                }
+              >
+                {ext.common.switchButtonText}
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                style={{ width: 28, height: 28, borderRadius: 999 }}
+                aria-label={snapshot.settings.themeMode === "light" ? ext.popup.themeToDark : ext.popup.themeToLight}
+                onClick={() =>
+                  void dispatch({
+                    type: "set-theme",
+                    themeMode: snapshot.settings.themeMode === "light" ? "dark" : "light",
+                  })
+                }
+              >
+                {snapshot.settings.themeMode === "light" ? (
+                  <Moon className="icon-sm" />
+                ) : (
+                  <Sun className="icon-sm" />
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="options-nav-groups">
+            {navGroups.map((group) => (
+              <div key={group.label} className="nav-group">
+                <span className="nav-group-label">{group.label}</span>
+                {group.ids.map((id) => {
+                  const Icon = NAV_ICON[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="nav-item"
+                      aria-current={section === id ? "page" : undefined}
+                      onClick={() => open(id)}
+                    >
+                      <Icon className="icon" />
+                      <span>{t.nav[id]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
-        <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 4 }}>
-          {NAV_IDS.map((id) => {
-            const Icon = NAV_ICON[id];
-            return (
-              <button
-                key={id}
-                type="button"
-                className="nav-item"
-                aria-current={section === id ? "page" : undefined}
-                onClick={() => open(id)}
-              >
-                <Icon className="icon" />
-                <span>{t.nav[id]}</span>
-              </button>
-            );
-          })}
+        <div className="options-side-status">
+          <div className="side-status-row">
+            <span
+              className="status-dot"
+              style={{ background: pro || snapshot.trialActive ? "var(--aegis-success)" : "var(--aegis-text-secondary)" }}
+              aria-hidden="true"
+            />
+            <span>{tierStatusText}</span>
+          </div>
+          {locked ? (
+            <div className="side-status-row is-locked">
+              <span
+                className="status-dot"
+                style={{ background: "var(--aegis-ochre)" }}
+                aria-hidden="true"
+              />
+              <span>{t.statusLocked}</span>
+            </div>
+          ) : null}
         </div>
       </nav>
       <main className="options-main">
         {error ? <p className="alert">{error}</p> : null}
-        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} t={t} /> : null}
+        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} /> : null}
         {section === "ledger" ? (
           <LedgerPanel snapshot={snapshot} dispatch={dispatch} t={t} core={core} onUpgrade={() => open("license")} />
         ) : null}
@@ -202,13 +242,16 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
 function SitesPanel({
   snapshot,
   dispatch,
+  locale,
   t,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
+  locale: CopyLocale;
   t: OptionsCopy;
 }) {
-  const [activeSite, setActiveSite] = useState<SiteId>("bilibili");
+  const orderedSites = localeSiteOrder(locale);
+  const [activeSite, setActiveSite] = useState<SiteId>(() => orderedSites[0] ?? "bilibili");
   const pro = localPro(snapshot.effectiveTier);
   const locked = isFocusLocked(snapshot.focus.lock, snapshot.nowMs);
   const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
@@ -249,8 +292,8 @@ function SitesPanel({
         ) : null}
       </div>
 
-      <div className="site-tabs" role="tablist" aria-label={t.sitesTabsAria} style={{ marginTop: 16 }}>
-        {presetSiteOrder.map((site) => {
+      <div className="site-tabs" role="tablist" aria-label={t.sitesTabsAria}>
+        {orderedSites.map((site) => {
           const on = activeSites.includes(site);
           return (
             <button
@@ -266,7 +309,7 @@ function SitesPanel({
               <span
                 className="status-dot"
                 style={{
-                  background: on ? "var(--aegis-sage)" : "var(--aegis-border)",
+                  background: on ? "var(--aegis-success)" : "var(--aegis-border-strong)",
                 }}
                 aria-hidden="true"
               />
@@ -276,8 +319,8 @@ function SitesPanel({
         })}
       </div>
 
-      <div className="card" style={{ marginTop: 14 }}>
-        <div className="card-head">
+      <div className="site-panel-frame">
+        <div className="site-master-bar">
           <div className="card-title-group">
             <span className="card-kicker mono">{meta.domain}</span>
             <h2 className="card-title">{t.siteMasterTitle(meta.name)}</h2>
@@ -291,7 +334,7 @@ function SitesPanel({
           />
         </div>
 
-        <div className="scene-grid" style={{ marginTop: 8 }}>
+        <div className="scene-grid">
           {RULE_CATEGORIES.map((category) => {
             const on = categories.includes(category);
             const info = t.scenes[category];
@@ -308,9 +351,15 @@ function SitesPanel({
                     ) : null}
                   </span>
                   <span className="scene-desc">{info.desc}</span>
-                  <div className="scene-tags">
-                    <span className="scene-tag-hide">{info.hides}</span>
-                    <span className="scene-tag-keep">{info.keeps}</span>
+                  <div className="scene-io">
+                    <span className="scene-io-hide">
+                      <span className="scene-io-dot" aria-hidden="true" />
+                      <span>{info.hides}</span>
+                    </span>
+                    <span className="scene-io-keep">
+                      <span className="scene-io-dot" aria-hidden="true" />
+                      <span>{info.keeps}</span>
+                    </span>
                   </div>
                 </div>
                 <ExscindToggle
@@ -1091,11 +1140,15 @@ function PrivacyPanel({
   const localePref: LocalePreference = snapshot.settings.locale ?? "auto";
   return (
     <section>
-      <h1>{t.privacyTitle}</h1>
-      <p className="lede">{t.privacyLead}</p>
+      <div className="panel-header">
+        <h1 className="panel-title">{t.privacyTitle}</h1>
+        <p className="panel-desc">{t.privacyLead}</p>
+      </div>
       {site.length > 0 ? (
-        <p className="subline">
-          <a href={`${site}/privacy`}>{t.privacyDocLink}</a>
+        <p className="subline" style={{ marginTop: 8 }}>
+          <a href={`${site}/privacy`} target="_blank" rel="noreferrer" className="link-subtle" style={{ padding: 0 }}>
+            {t.privacyDocLink}
+          </a>
         </p>
       ) : null}
       <div className="wire">
@@ -1188,9 +1241,9 @@ function GuidePanel({
         <p className="panel-desc">{t.guideDesc}</p>
       </div>
 
-      <div className="scene-grid" style={{ marginTop: 16 }}>
+      <div className="guide-grid" style={{ marginTop: 18 }}>
         {t.guideCards.map((card) => (
-          <div key={card.id} className="scene-card" style={{ alignItems: "flex-start", flexDirection: "column", gap: 12 }}>
+          <div key={card.id} className="guide-card">
             <div className="scene-meta">
               <span className="scene-name">{card.title}</span>
               <span className="scene-desc" style={{ lineHeight: 1.65 }}>
@@ -1238,6 +1291,10 @@ const VALID_FEEDBACK_SITES = new Set<string>([
   "x",
   "xiaohongshu",
   "douyin",
+  "reddit",
+  "instagram",
+  "linkedin",
+  "tiktok",
   "other",
 ]);
 
@@ -1267,7 +1324,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
   const extVersion =
     typeof chrome !== "undefined" && chrome.runtime?.getManifest
       ? chrome.runtime.getManifest().version
-      : "1.6.3";
+      : "1.7.0";
 
   const previewPayload = {
     kind,
@@ -1318,7 +1375,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
       </div>
 
       <form className="card" style={{ marginTop: 16 }} onSubmit={(e) => void submitFeedback(e)}>
-        <div className="scene-grid">
+        <div className="field-grid">
           <label className="field-block">
             <span className="field-label">{t.feedbackKindLabel}</span>
             <select

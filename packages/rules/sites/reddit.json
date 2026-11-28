@@ -1,0 +1,227 @@
+{
+  "siteId": "reddit",
+  "hostPatterns": [
+    "reddit.com",
+    "www.reddit.com",
+    "old.reddit.com",
+    "sh.reddit.com"
+  ],
+  "rules": [
+    {
+      "id": "reddit.home",
+      "ruleId": "reddit.home",
+      "page": "reddit.home",
+      "route": "reddit.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "home",
+      "routePattern": "^/(?:r/(?:popular|all)(?:/.*)?)?$",
+      "hides": [
+        "shreddit-feed",
+        "faceplate-batch",
+        "div[data-testid='frontpage-sidebar']",
+        "div.listing-page .sitetable",
+        "shreddit-ad-post",
+        "community-highlight-carousel"
+      ],
+      "hideSelectors": [
+        "shreddit-feed",
+        "faceplate-batch",
+        "div[data-testid='frontpage-sidebar']",
+        "div.listing-page .sitetable",
+        "shreddit-ad-post",
+        "community-highlight-carousel"
+      ],
+      "preserves": [
+        "reddit-search-large",
+        "input[name='q']",
+        "nav[aria-label='Primary']",
+        "left-nav-communities-controller"
+      ],
+      "preservedSelectors": [
+        "reddit-search-large",
+        "input[name='q']",
+        "nav[aria-label='Primary']",
+        "left-nav-communities-controller"
+      ],
+      "selector": "shreddit-feed, faceplate-batch, div[data-testid='frontpage-sidebar'], div.listing-page .sitetable, shreddit-ad-post, community-highlight-carousel"
+    },
+    {
+      "id": "reddit.post",
+      "ruleId": "reddit.post",
+      "page": "reddit.post",
+      "route": "reddit.post",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "sidebar",
+      "routePattern": "^/(?:r/[^/]+/)?comments/",
+      "hides": [
+        "pdp-right-rail",
+        "aside[aria-label='Related posts']",
+        "shreddit-async-loader[bundlename='pdp_right_rail']",
+        "shreddit-ad-post",
+        "div[data-testid='post-recommendations']"
+      ],
+      "hideSelectors": [
+        "pdp-right-rail",
+        "aside[aria-label='Related posts']",
+        "shreddit-async-loader[bundlename='pdp_right_rail']",
+        "shreddit-ad-post",
+        "div[data-testid='post-recommendations']"
+      ],
+      "preserves": [
+        "shreddit-post",
+        "shreddit-comment-tree",
+        "#comment-tree"
+      ],
+      "preservedSelectors": [
+        "shreddit-post",
+        "shreddit-comment-tree",
+        "#comment-tree"
+      ],
+      "selector": "pdp-right-rail, aside[aria-label='Related posts'], shreddit-async-loader[bundlename='pdp_right_rail'], shreddit-ad-post, div[data-testid='post-recommendations']"
+    },
+    {
+      "id": "reddit.search",
+      "ruleId": "reddit.search",
+      "page": "reddit.search",
+      "route": "reddit.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "search",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        "shreddit-ad-post",
+        "search-telemetry-tracker[data-testid='trending-searches']",
+        "div[data-testid='search-right-rail']",
+        "faceplate-tracker[noun='promoted']"
+      ],
+      "hideSelectors": [
+        "shreddit-ad-post",
+        "search-telemetry-tracker[data-testid='trending-searches']",
+        "div[data-testid='search-right-rail']",
+        "faceplate-tracker[noun='promoted']"
+      ],
+      "preserves": [
+        "reddit-search-large",
+        "input[name='q']",
+        "search-dynamic-id-cache-controller",
+        "div[data-testid='search-results']"
+      ],
+      "preservedSelectors": [
+        "reddit-search-large",
+        "input[name='q']",
+        "search-dynamic-id-cache-controller",
+        "div[data-testid='search-results']"
+      ],
+      "selector": "shreddit-ad-post, search-telemetry-tracker[data-testid='trending-searches'], div[data-testid='search-right-rail'], faceplate-tracker[noun='promoted']"
+    },
+    {
+      "id": "reddit.section",
+      "ruleId": "reddit.section",
+      "page": "reddit.section",
+      "route": "reddit.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/.+",
+      "hides": [
+        "shreddit-ad-post",
+        "div[data-testid='related-communities']",
+        "community-highlight-carousel",
+        "faceplate-tracker[noun='popular_post']"
+      ],
+      "hideSelectors": [
+        "shreddit-ad-post",
+        "div[data-testid='related-communities']",
+        "community-highlight-carousel",
+        "faceplate-tracker[noun='popular_post']"
+      ],
+      "preserves": [
+        "reddit-search-large",
+        "shreddit-feed[feed-type='community']",
+        "shreddit-post"
+      ],
+      "preservedSelectors": [
+        "reddit-search-large",
+        "shreddit-feed[feed-type='community']",
+        "shreddit-post"
+      ],
+      "selector": "shreddit-ad-post, div[data-testid='related-communities'], community-highlight-carousel, faceplate-tracker[noun='popular_post']"
+    },
+    {
+      "id": "reddit.site.nav",
+      "ruleId": "reddit.site.nav",
+      "page": "reddit.home",
+      "route": "reddit.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/.*$",
+      "hides": [
+        "a[href='/r/popular']",
+        "a[href='/r/popular/']",
+        "a[href='/r/all']",
+        "a[href='/r/all/']",
+        "a[href='/explore']",
+        "a[href='/explore/']",
+        "left-nav-top-section a[href='/r/popular']"
+      ],
+      "hideSelectors": [
+        "a[href='/r/popular']",
+        "a[href='/r/popular/']",
+        "a[href='/r/all']",
+        "a[href='/r/all/']",
+        "a[href='/explore']",
+        "a[href='/explore/']",
+        "left-nav-top-section a[href='/r/popular']"
+      ],
+      "preserves": [
+        "reddit-search-large",
+        "left-nav-communities-controller",
+        "a[href='/submit']"
+      ],
+      "preservedSelectors": [
+        "reddit-search-large",
+        "left-nav-communities-controller",
+        "a[href='/submit']"
+      ],
+      "selector": "a[href='/r/popular'], a[href='/r/popular/'], a[href='/r/all'], a[href='/r/all/'], a[href='/explore'], a[href='/explore/'], left-nav-top-section a[href='/r/popular']"
+    },
+    {
+      "id": "reddit.site.sidebar",
+      "ruleId": "reddit.site.sidebar",
+      "page": "reddit.home",
+      "route": "reddit.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/.*$",
+      "hides": [
+        "aside[aria-label='Popular communities']",
+        "recent-posts",
+        "shreddit-ad-post"
+      ],
+      "hideSelectors": [
+        "aside[aria-label='Popular communities']",
+        "recent-posts",
+        "shreddit-ad-post"
+      ],
+      "preserves": [
+        "reddit-search-large",
+        "nav[aria-label='Primary']"
+      ],
+      "preservedSelectors": [
+        "reddit-search-large",
+        "nav[aria-label='Primary']"
+      ],
+      "selector": "aside[aria-label='Popular communities'], recent-posts, shreddit-ad-post"
+    }
+  ]
+}

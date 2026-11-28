@@ -294,7 +294,18 @@ async function resetPurification(): Promise<void> {
   try {
     await scratch.goto(extensionUrl(extensionId, "popup.html"), { waitUntil: "domcontentloaded" });
     await scratch.evaluate(async () => {
-      const sites = ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"];
+      const sites = [
+        "bilibili",
+        "youtube",
+        "zhihu",
+        "x",
+        "xiaohongshu",
+        "douyin",
+        "reddit",
+        "instagram",
+        "linkedin",
+        "tiktok",
+      ];
       const categories = ["home", "section", "sidebar", "search", "nav"];
       await chrome.runtime.sendMessage({ type: "save-sites", sites });
       for (const site of sites) {
@@ -464,7 +475,15 @@ function isFixtureHost(host: string): boolean {
     host.endsWith(".xiaohongshu.com") ||
     host === "creator.xiaohongshu.com" ||
     host === "douyin.com" ||
-    host.endsWith(".douyin.com")
+    host.endsWith(".douyin.com") ||
+    host === "reddit.com" ||
+    host.endsWith(".reddit.com") ||
+    host === "instagram.com" ||
+    host.endsWith(".instagram.com") ||
+    host === "linkedin.com" ||
+    host.endsWith(".linkedin.com") ||
+    host === "tiktok.com" ||
+    host.endsWith(".tiktok.com")
   );
 }
 

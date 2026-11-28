@@ -144,5 +144,20 @@ export function SiteLogo({
           />
         </svg>
       );
+    case "reddit":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="13.5" r="7" stroke="currentColor" strokeWidth="1.7" />
+          <path
+            d="M12 6.5 13.5 3.5l3.5.8M9.5 13h.01M14.5 13h.01M9.5 16c1.4 1 3.6 1 5 0"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    default:
+      return null;
   }
 }

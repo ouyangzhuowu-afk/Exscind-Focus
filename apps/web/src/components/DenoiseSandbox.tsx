@@ -34,6 +34,7 @@ const SITE_HOST: Record<SandboxSiteId, string> = {
   x: "x.com/home",
   xiaohongshu: "www.xiaohongshu.com/explore",
   douyin: "www.douyin.com",
+  reddit: "www.reddit.com",
 };
 
 const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
@@ -43,6 +44,7 @@ const SITE_BRAND_COLOR: Record<SandboxSiteId, string> = {
   x: "text-white",
   xiaohongshu: "text-[#F43F5E]",
   douyin: "text-[#2EECE6]",
+  reddit: "text-[#FF4500]",
 };
 
 const NAV_ICONS = [UserCheck, FolderHeart, Clock, Layers] as const;
@@ -50,11 +52,13 @@ const NAV_ICONS = [UserCheck, FolderHeart, Clock, Layers] as const;
 interface DenoiseSandboxProps {
   readonly copy: LandingCopy;
   readonly locale: CopyLocale;
+  readonly initialSite?: SandboxSiteId | undefined;
 }
 
-export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
+export function DenoiseSandbox({ copy, locale, initialSite }: DenoiseSandboxProps) {
   const siteOrder = copy.sandbox.siteOrder;
-  const [site, setSite] = useState<SandboxSiteId>(() => copy.sandbox.defaultSite);
+  const fallbackSite = initialSite ?? copy.sandbox.defaultSite;
+  const [site, setSite] = useState<SandboxSiteId>(() => fallbackSite);
   const [split, setSplit] = useState<number>(0);
   const [query, setQuery] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -78,8 +82,8 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
     current.cards.length + current.trending.length + (current.mutedEntries?.length ?? 0);
 
   useEffect(() => {
-    setSite(copy.sandbox.defaultSite);
-  }, [copy.sandbox.defaultSite]);
+    setSite(initialSite ?? copy.sandbox.defaultSite);
+  }, [initialSite, copy.sandbox.defaultSite]);
 
   useEffect(() => {
     setFeedback(null);
@@ -218,7 +222,7 @@ export function DenoiseSandbox({ copy, locale }: DenoiseSandboxProps) {
                     }
                   }}
                   className={cx(
-                    "relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12.5px] font-medium transition-colors",
+                    "relative inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[12px] font-medium transition-colors",
                     selected
                       ? "border-white/15 bg-white/[0.08] text-white"
                       : "border-transparent text-zinc-400 hover:text-zinc-100",

@@ -2,7 +2,7 @@ import type { CopyLocale } from "@aegis/core";
 import { ArrowRight } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
-import { APP_VERSION_TAG, edgeStoreUrl } from "../lib/release";
+import { edgeStoreUrl } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 import { InstallAction, installCtaLabel } from "./InstallAction";
 
@@ -28,9 +28,7 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
             className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[12px] text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-emerald-200"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            <span>
-              {copy.hero.edgeLiveBadge} · {APP_VERSION_TAG}
-            </span>
+            <span>{copy.hero.edgeLiveBadge}</span>
           </a>
         </div>
 

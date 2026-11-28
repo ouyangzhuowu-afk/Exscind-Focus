@@ -12,6 +12,10 @@ const SITE_FILES = [
   "x",
   "xiaohongshu",
   "douyin",
+  "reddit",
+  "instagram",
+  "linkedin",
+  "tiktok",
 ] as const;
 
 const ROUTE_SAMPLES: Record<string, readonly string[]> = {
@@ -62,6 +66,31 @@ const ROUTE_SAMPLES: Record<string, readonly string[]> = {
   "douyin.section": ["/channel/300201", "/vs", "/follow", "/friend", "/user/abc", "/", "/123456"],
   "douyin.site.nav": ["/", "/video/7300001"],
   "douyin.site.search": ["/", "/search/aegis"],
+  "reddit.home": ["/", "/r/popular", "/r/all"],
+  "reddit.post": ["/r/rust/comments/abc123/async_runtime/", "/comments/abc123"],
+  "reddit.search": ["/search", "/search/?q=focus"],
+  "reddit.section": ["/r/rust", "/user/alice"],
+  "reddit.site.nav": ["/", "/r/rust"],
+  "reddit.site.sidebar": ["/", "/r/rust"],
+  "instagram.home": ["/"],
+  "instagram.reels": ["/reels", "/reels/xyz", "/reel/abc"],
+  "instagram.explore": ["/explore", "/explore/tags/focus"],
+  "instagram.section": ["/direct/inbox", "/alice"],
+  "instagram.site.nav": ["/", "/direct/inbox"],
+  "instagram.site.sidebar": ["/", "/alice"],
+  "instagram.site.search": ["/", "/explore"],
+  "linkedin.home": ["/", "/feed"],
+  "linkedin.jobs": ["/jobs", "/jobs/view/123"],
+  "linkedin.search": ["/search", "/search/results/all"],
+  "linkedin.section": ["/feed/update/urn:li:activity:123", "/in/alice", "/messaging"],
+  "linkedin.site.nav": ["/", "/jobs"],
+  "linkedin.site.sidebar": ["/", "/in/alice"],
+  "tiktok.home": ["/", "/foryou", "/explore", "/live"],
+  "tiktok.video": ["/@alice/video/7300001", "/@alice/photo/7300002"],
+  "tiktok.search": ["/search", "/search/video"],
+  "tiktok.section": ["/following", "/friends", "/@alice/live", "/@alice", "/tiktokstudio"],
+  "tiktok.site.nav": ["/", "/@alice/video/7300001"],
+  "tiktok.site.search": ["/", "/search"],
 };
 
 const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
@@ -136,10 +165,36 @@ const REQUIRED_SELECTORS: Record<SiteId, readonly string[]> = {
     "[data-e2e='live-switch-next']",
     "input[data-e2e='searchbar-input']",
   ],
+  reddit: [
+    "shreddit-feed",
+    "pdp-right-rail",
+    "reddit-search-large",
+    "shreddit-ad-post",
+    "left-nav-communities-controller",
+  ],
+  instagram: [
+    "main[role='main'] section article",
+    "section[aria-label='Reels']",
+    "nav a[href='/explore/']",
+    "nav a[href='/reels/']",
+    "input[aria-label='Search input']",
+  ],
+  linkedin: [
+    "main.scaffold-layout__main div.feed-shared-update-v2",
+    "section[aria-label='LinkedIn News']",
+    "a.premium-upsell-link",
+    "input.search-global-typeahead__input",
+  ],
+  tiktok: [
+    "div[data-e2e='recommend-list-item-container']",
+    "div[data-e2e='recommend-video-list']",
+    "a[data-e2e='nav-foryou']",
+    "input[data-e2e='search-user-input']",
+  ],
 };
 
 describe("bundled declarative rules", () => {
-  it("ships schema v1 for the six preset sites", () => {
+  it("ships schema v1 for the ten preset sites", () => {
     expect(BUNDLED_RULES_MANIFEST.schemaVersion).toBe(1);
     expect(BUNDLED_RULES_MANIFEST.version).toBe("1.0.0");
     expect(BUNDLED_RULES_MANIFEST.sites.map((site) => site.siteId)).toEqual([
@@ -147,8 +202,8 @@ describe("bundled declarative rules", () => {
     ]);
   });
 
-  it("covers every one of the 20 acceptance routes with hides and preserves", () => {
-    expect(ACCEPTANCE_ROUTES).toHaveLength(20);
+  it("covers every one of the 32 acceptance routes with hides and preserves", () => {
+    expect(ACCEPTANCE_ROUTES).toHaveLength(32);
     const pages = new Set(
       BUNDLED_RULES_MANIFEST.sites.flatMap((site) =>
         site.rules.map((rule) => rule.page),

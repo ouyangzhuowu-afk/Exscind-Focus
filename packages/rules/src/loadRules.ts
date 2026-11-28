@@ -10,13 +10,17 @@ import type {
 } from "@aegis/core";
 import bilibiliJson from "../sites/bilibili.json" with { type: "json" };
 import douyinJson from "../sites/douyin.json" with { type: "json" };
+import instagramJson from "../sites/instagram.json" with { type: "json" };
+import linkedinJson from "../sites/linkedin.json" with { type: "json" };
+import redditJson from "../sites/reddit.json" with { type: "json" };
+import tiktokJson from "../sites/tiktok.json" with { type: "json" };
 import xJson from "../sites/x.json" with { type: "json" };
 import xiaohongshuJson from "../sites/xiaohongshu.json" with { type: "json" };
 import youtubeJson from "../sites/youtube.json" with { type: "json" };
 import zhihuJson from "../sites/zhihu.json" with { type: "json" };
 import { assertSafeRoutePattern, assertSafeSelector } from "./selectorSafety";
 
-/** Acceptance routes. Order matches docs/implementation-spec.md + v1.4 douyin extension. */
+/** Acceptance routes. Order matches docs/implementation-spec.md + v1.4/v1.7 expansions. */
 export const ACCEPTANCE_ROUTES = [
   "bilibili.home",
   "bilibili.video",
@@ -38,6 +42,18 @@ export const ACCEPTANCE_ROUTES = [
   "douyin.home",
   "douyin.video",
   "douyin.search",
+  "reddit.home",
+  "reddit.post",
+  "reddit.search",
+  "instagram.home",
+  "instagram.reels",
+  "instagram.explore",
+  "linkedin.home",
+  "linkedin.jobs",
+  "linkedin.search",
+  "tiktok.home",
+  "tiktok.video",
+  "tiktok.search",
 ] as const satisfies readonly PageRouteId[];
 
 const PAGE_ROUTES = {
@@ -67,6 +83,22 @@ const PAGE_ROUTES = {
   "douyin.video": true,
   "douyin.search": true,
   "douyin.section": true,
+  "reddit.home": true,
+  "reddit.post": true,
+  "reddit.search": true,
+  "reddit.section": true,
+  "instagram.home": true,
+  "instagram.reels": true,
+  "instagram.explore": true,
+  "instagram.section": true,
+  "linkedin.home": true,
+  "linkedin.jobs": true,
+  "linkedin.search": true,
+  "linkedin.section": true,
+  "tiktok.home": true,
+  "tiktok.video": true,
+  "tiktok.search": true,
+  "tiktok.section": true,
 } as const satisfies Record<PageRouteId, true>;
 
 const CATEGORIES = {
@@ -84,6 +116,10 @@ const SITE_IDS = [
   "x",
   "xiaohongshu",
   "douyin",
+  "reddit",
+  "instagram",
+  "linkedin",
+  "tiktok",
 ] as const satisfies readonly SiteId[];
 
 const SCOPES = ["similar_path", "current_page", "site"] as const satisfies readonly RuleScope[];
@@ -218,6 +254,10 @@ function buildManifest(): RulesManifest {
     parseSite(xJson, "x"),
     parseSite(xiaohongshuJson, "xiaohongshu"),
     parseSite(douyinJson, "douyin"),
+    parseSite(redditJson, "reddit"),
+    parseSite(instagramJson, "instagram"),
+    parseSite(linkedinJson, "linkedin"),
+    parseSite(tiktokJson, "tiktok"),
   ];
   const seenIds = new Set<string>();
   const seenPages = new Set<PageRouteId>();

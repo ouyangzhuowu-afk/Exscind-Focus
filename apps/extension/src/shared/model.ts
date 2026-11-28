@@ -293,7 +293,7 @@ export function normalizeSettings(settings: Settings): Settings {
   const knownSet = new Set<SiteId>(
     Array.isArray(settings.knownSites)
       ? settings.knownSites
-      : ALL_SITES.filter((site) => site !== "douyin"),
+      : ["bilibili", "youtube", "zhihu", "x", "xiaohongshu"],
   );
   const enabledSet = new Set<SiteId>(settings.enabledSites);
   for (const site of ALL_SITES) {

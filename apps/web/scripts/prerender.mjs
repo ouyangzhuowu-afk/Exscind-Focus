@@ -8,6 +8,7 @@ const distDir = path.join(webRoot, "dist");
 const ssrDir = path.join(webRoot, "dist-ssr");
 const assetsDir = path.join(distDir, "assets");
 const origin = "https://exscind.app";
+const lastMod = "2026-11-29";
 
 const template = readFileSync(path.join(distDir, "index.html"), "utf8");
 const { renderPage } = await import(
@@ -28,20 +29,33 @@ function escapeAttr(value) {
     .replaceAll(">", "&gt;");
 }
 
+function escapeXml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 const routes = [
-  { out: "index.html", pathname: "/", locale: "zh-CN" },
-  { out: "en/index.html", pathname: "/en/", locale: "en-US" },
-  { out: "privacy/index.html", pathname: "/privacy/", locale: "zh-CN" },
-  { out: "terms/index.html", pathname: "/terms/", locale: "zh-CN" },
-  { out: "en/privacy/index.html", pathname: "/en/privacy/", locale: "en-US" },
-  { out: "en/terms/index.html", pathname: "/en/terms/", locale: "en-US" },
+  { out: "index.html", pathname: "/", locale: "zh-CN", priority: "1.0" },
+  { out: "en/index.html", pathname: "/en/", locale: "en-US", priority: "1.0" },
+  { out: "en/youtube/index.html", pathname: "/en/youtube/", locale: "en-US", priority: "0.9" },
+  { out: "en/x/index.html", pathname: "/en/x/", locale: "en-US", priority: "0.9" },
+  { out: "en/reddit/index.html", pathname: "/en/reddit/", locale: "en-US", priority: "0.9" },
+  { out: "privacy/index.html", pathname: "/privacy/", locale: "zh-CN", priority: "0.5" },
+  { out: "terms/index.html", pathname: "/terms/", locale: "zh-CN", priority: "0.5" },
+  { out: "en/privacy/index.html", pathname: "/en/privacy/", locale: "en-US", priority: "0.5" },
+  { out: "en/terms/index.html", pathname: "/en/terms/", locale: "en-US", priority: "0.5" },
 ];
+
+const sitemapUrls = [];
 
 for (const route of routes) {
   const rendered = renderPage(route.pathname, route.locale);
   const canonicalUrl = `${origin}${rendered.canonicalPath}`;
-  const zhUrl = `${origin}${rendered.altZhPath}`;
+  const zhUrl = rendered.altZhPath ? `${origin}${rendered.altZhPath}` : null;
   const enUrl = `${origin}${rendered.altEnPath}`;
+  sitemapUrls.push({ loc: canonicalUrl, priority: route.priority });
 
   const preloads = [];
   if (interLatin) {
@@ -55,14 +69,21 @@ for (const route of routes) {
     );
   }
 
-  const headInject = [
-    ...preloads,
-    `<link rel="alternate" hreflang="zh-CN" href="${escapeAttr(zhUrl)}" />`,
-    `<link rel="alternate" hreflang="en" href="${escapeAttr(enUrl)}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${escapeAttr(zhUrl)}" />`,
-  ].join("\n    ");
+  const alternates = [];
+  if (zhUrl) {
+    alternates.push(`<link rel="alternate" hreflang="zh-CN" href="${escapeAttr(zhUrl)}" />`);
+  }
+  alternates.push(`<link rel="alternate" hreflang="en" href="${escapeAttr(enUrl)}" />`);
+  alternates.push(`<link rel="alternate" hreflang="x-default" href="${escapeAttr(zhUrl ?? enUrl)}" />`);
 
-  let pageHtml = template
+  const jsonLdScripts = (rendered.jsonLd ?? []).map(
+    (entry) =>
+      `<script type="application/ld+json">${JSON.stringify(entry).replaceAll("</", "<\\/")}</script>`,
+  );
+
+  const headInject = [...preloads, ...alternates, ...jsonLdScripts].join("\n    ");
+
+  const pageHtml = template
     .replace(/<html lang="[^"]*"/, `<html lang="${rendered.lang}"`)
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(rendered.title)}</title>`)
     .replace(
@@ -101,5 +122,24 @@ for (const route of routes) {
   writeFileSync(target, pageHtml, "utf8");
   console.log(`prerendered ${route.out} (${rendered.lang})`);
 }
+
+const sitemapXml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapUrls.map(
+    (u) =>
+      `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${lastMod}</lastmod><priority>${u.priority}</priority></url>`,
+  ),
+  "</urlset>",
+  "",
+].join("\n");
+
+writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
+writeFileSync(
+  path.join(distDir, "robots.txt"),
+  `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
+  "utf8",
+);
+console.log(`generated sitemap.xml (${sitemapUrls.length} urls) & robots.txt`);
 
 rmSync(ssrDir, { recursive: true, force: true });

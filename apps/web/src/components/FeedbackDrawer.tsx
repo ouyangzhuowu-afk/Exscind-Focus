@@ -6,7 +6,18 @@ import { apiBase } from "../lib/unbind";
 import { ModalShell } from "./ModalShell";
 
 type FeedbackKind = "leak" | "false_positive" | "ux_suggestion";
-type FeedbackSite = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin" | "other";
+type FeedbackSite =
+  | "bilibili"
+  | "youtube"
+  | "zhihu"
+  | "x"
+  | "xiaohongshu"
+  | "douyin"
+  | "reddit"
+  | "instagram"
+  | "linkedin"
+  | "tiktok"
+  | "other";
 
 interface FeedbackDrawerProps {
   readonly open: boolean;
@@ -34,6 +45,10 @@ const COPY = {
       zhihu: "知乎",
       x: "X",
       xiaohongshu: "小红书",
+      reddit: "Reddit",
+      instagram: "Instagram",
+      linkedin: "LinkedIn",
+      tiktok: "TikTok",
       other: "官网 / 安装 / 其他",
     },
     routeLabel: "所在页面位置（不含个人网址）",
@@ -67,6 +82,10 @@ const COPY = {
       zhihu: "Zhihu",
       x: "X",
       xiaohongshu: "Xiaohongshu",
+      reddit: "Reddit",
+      instagram: "Instagram",
+      linkedin: "LinkedIn",
+      tiktok: "TikTok",
       other: "Website / Install / Other",
     },
     routeLabel: "Page area (no personal link)",

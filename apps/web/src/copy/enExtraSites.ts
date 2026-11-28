@@ -109,7 +109,7 @@ export const enExtraSites: ExtraSitesCopy = {
         items: [
           { title: "Stopping the 'For You' tab cut my daily X time from 70 minutes to 8 — and I miss nothing important.", author: "@chen_indie", meta: "3h ago", tag: "Following" },
           { title: "Sorted six months of Bookmarks into topic folders this weekend. Way better than doomscrolling.", author: "@yuri_notes", meta: "5h ago", tag: "Following" },
-          { title: "Exscind v1.6.3 clarifies every feature guide and Pro plan scope right inside the popup and settings.", author: "@exscind_app", meta: "Today", tag: "Release" },
+          { title: "Exscind keeps feeds clean across 10 platforms with clear plain-language controls.", author: "@exscind_app", meta: "Today", tag: "Focus" },
         ],
       },
     ],
@@ -337,5 +337,71 @@ export const enExtraSites: ExtraSitesCopy = {
     trending: ["Trending challenge mix", "Live Hot Rank #1", "Live Square Hall", "Suggested creators", "Infinite scroll next clip"],
     notices: "Distracting feeds hidden · accidental swipe switching locked",
     shieldSummary: "Hidden: Featured / For You / AI Douyin / Playlets / Minigames · Swipe switching locked",
+  },
+  reddit: {
+    tab: "Reddit",
+    search: "Search subreddits, posts, or comments",
+    subsTitle: "Joined & Saved",
+    navItems: [
+      {
+        id: "subs",
+        label: "Joined Subreddits",
+        count: "8 subs",
+        items: [
+          { title: "r/rust · Pinning & Async Executors Without Footguns", author: "r/rust", meta: "14m ago · 62 comments", tag: "Technical" },
+          { title: "r/typescript · Discriminated Unions vs Overloads in TS 5.8", author: "r/typescript", meta: "1h ago · 41 comments", tag: "Discussion" },
+          { title: "r/LocalLLaMA · Quantizing Qwen 2.5 7B for Local Privacy", author: "r/LocalLLaMA", meta: "3h ago · 118 comments", tag: "Guide" },
+        ],
+      },
+      {
+        id: "saved",
+        label: "Saved Threads",
+        count: "42",
+        items: [
+          { title: "Benchmarking SQLite FTS5 vs Trigram Indexes on 1M Rows", author: "u/db_engineer", meta: "Saved · Deep dive", tag: "Saved" },
+          { title: "Why MV3 Content Script CSS Injection Stops Feed Flicker", author: "u/web_internals", meta: "Saved · Notes", tag: "Saved" },
+          { title: "Ergonomic Desk Lighting & Matte Screen Calibration Tips", author: "u/calm_studio", meta: "Saved · Checklist", tag: "Saved" },
+        ],
+      },
+      {
+        id: "comments",
+        label: "My Comments",
+        count: "15",
+        items: [
+          { title: "Reply in r/productivity: Blocking feeds beats blocking the whole site", author: "Your reply", meta: "128 upvotes · Yesterday", tag: "Reply" },
+          { title: "Reply in r/browsers: Comparing Edge vs Chrome extension startup flow", author: "Your reply", meta: "54 upvotes · 2d ago", tag: "Reply" },
+          { title: "Draft post: Writing clean architectural checklists for solo apps", author: "Local draft", meta: "Edited today", tag: "Draft" },
+        ],
+      },
+      {
+        id: "custom",
+        label: "Custom Feeds",
+        count: "2 feeds",
+        items: [
+          { title: "Systems Engineering (r/rust + r/systems + r/databases)", author: "Custom feed", meta: "Chronological · Clean", tag: "Focused" },
+          { title: "UI Typography & Minimal Web Design (3 communities)", author: "Custom feed", meta: "Chronological · Clean", tag: "Design" },
+          { title: "Quiet Study & Reading Notes", author: "Custom feed", meta: "No Popular injection", tag: "Calm" },
+        ],
+      },
+    ],
+    creatorsTitle: "Pinned Communities",
+    creators: [
+      { handle: "RS", name: "r/rust", note: "New systems thread" },
+      { handle: "TS", name: "r/typescript", note: "Type patterns Q&A" },
+      { handle: "LL", name: "r/LocalLLaMA", note: "Local model notes" },
+    ],
+    bookmarks: "Saved Posts",
+    cards: [
+      { title: "r/all #1 · Massive drama unfolding right now — 14k comments!", meta: "r/popular · 42k", badge: "Popular" },
+      { title: "Trending clip: You won't believe what happened next in this store", meta: "Home Feed", badge: "Trending" },
+      { title: "Suggested because you visited a coding thread last month", meta: "Algorithmic", badge: "Recommended" },
+      { title: "Hot debate thread with 2,000 angry replies tonight", meta: "r/all", badge: "Hot #1" },
+      { title: "Promoted · Limited offer on AI productivity SaaS bundle", meta: "Promoted post", badge: "Ad" },
+      { title: "Community highlights carousel · Swipe more viral threads", meta: "Highlight rack", badge: "Carousel" },
+    ],
+    trendingTitle: "Popular & Rising",
+    trending: ["r/popular Global #1", "r/all Trending", "Sponsored Ad Card", "Related Communities Rail", "Post Next-up Carousel"],
+    notices: "Popular, All, home feed & promoted ads flagged",
+    shieldSummary: "Hidden: Home feed, r/popular, r/all, right rail & promoted posts · Kept: Search & communities",
   },
 };

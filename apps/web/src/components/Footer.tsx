@@ -1,6 +1,6 @@
 import type { CopyLocale } from "@aegis/core";
 import { REPO_URL, SUPPORT_EMAIL, type LandingCopy } from "../copy/landing";
-import { APP_VERSION_TAG, isPublicBeta, supportEmail } from "../lib/release";
+import { isPublicBeta, supportEmail } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 
 interface FooterProps {
@@ -45,9 +45,6 @@ export function Footer({
             {locale === "zh-CN" ? (
               <span className="text-[14px] font-medium text-zinc-400">剔刃</span>
             ) : null}
-            <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[12px] text-zinc-400">
-              {APP_VERSION_TAG}
-            </span>
           </a>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a
@@ -126,6 +123,31 @@ export function Footer({
             )}
           </div>
         </div>
+        {locale === "en-US" ? (
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.06] pt-4 text-[12.5px] text-zinc-400">
+            <span className="font-mono text-[11.5px] text-zinc-500">Guides:</span>
+            {(
+              [
+                ["/en/youtube/", "YouTube Focus Mode"],
+                ["/en/x/", "X Clean Feed"],
+                ["/en/reddit/", "Reddit Calm Mode"],
+              ] as const
+            ).map(([href, text]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={(event) => {
+                  if (!onNavigate) return;
+                  event.preventDefault();
+                  onNavigate(href);
+                }}
+                className="transition-colors hover:text-white"
+              >
+                {text}
+              </a>
+            ))}
+          </div>
+        ) : null}
         <p className="mt-6 border-t border-white/[0.06] pt-5 text-[12.5px] leading-relaxed text-zinc-400">
           {copy.footer.disclaimer}
         </p>

@@ -1,0 +1,213 @@
+{
+  "siteId": "linkedin",
+  "hostPatterns": [
+    "linkedin.com",
+    "www.linkedin.com"
+  ],
+  "rules": [
+    {
+      "id": "linkedin.home",
+      "ruleId": "linkedin.home",
+      "page": "linkedin.home",
+      "route": "linkedin.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "home",
+      "routePattern": "^/(?:feed/?)?$",
+      "hides": [
+        "main.scaffold-layout__main div.feed-shared-update-v2",
+        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED']",
+        "section[aria-label='LinkedIn News']",
+        "aside.scaffold-layout__aside section.news-module",
+        "div.feed-follows-module"
+      ],
+      "hideSelectors": [
+        "main.scaffold-layout__main div.feed-shared-update-v2",
+        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED']",
+        "section[aria-label='LinkedIn News']",
+        "aside.scaffold-layout__aside section.news-module",
+        "div.feed-follows-module"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "nav.global-nav__nav",
+        "a[href*='/messaging/']",
+        "a[href*='/jobs/']"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "nav.global-nav__nav",
+        "a[href*='/messaging/']",
+        "a[href*='/jobs/']"
+      ],
+      "selector": "main.scaffold-layout__main div.feed-shared-update-v2, main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'], section[aria-label='LinkedIn News'], aside.scaffold-layout__aside section.news-module, div.feed-follows-module"
+    },
+    {
+      "id": "linkedin.jobs",
+      "ruleId": "linkedin.jobs",
+      "page": "linkedin.jobs",
+      "route": "linkedin.jobs",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "sidebar",
+      "routePattern": "^/jobs(?:/.*)?$",
+      "hides": [
+        "div.jobs-home-upsell-card",
+        "section.jobs-premium-upsell",
+        "div[data-test-id='promoted-job-banner']"
+      ],
+      "hideSelectors": [
+        "div.jobs-home-upsell-card",
+        "section.jobs-premium-upsell",
+        "div[data-test-id='promoted-job-banner']"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "div.jobs-search-results-list",
+        "div.jobs-details__main-content"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "div.jobs-search-results-list",
+        "div.jobs-details__main-content"
+      ],
+      "selector": "div.jobs-home-upsell-card, section.jobs-premium-upsell, div[data-test-id='promoted-job-banner']"
+    },
+    {
+      "id": "linkedin.search",
+      "ruleId": "linkedin.search",
+      "page": "linkedin.search",
+      "route": "linkedin.search",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "search",
+      "routePattern": "^/search(?:/.*)?$",
+      "hides": [
+        "aside.scaffold-layout__aside section.ad-banner-container",
+        "div.search-reusables__promoted-card",
+        "div.search-global-typeahead__trending"
+      ],
+      "hideSelectors": [
+        "aside.scaffold-layout__aside section.ad-banner-container",
+        "div.search-reusables__promoted-card",
+        "div.search-global-typeahead__trending"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "div.search-results-container",
+        "div.search-reusables__filters-bar"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "div.search-results-container",
+        "div.search-reusables__filters-bar"
+      ],
+      "selector": "aside.scaffold-layout__aside section.ad-banner-container, div.search-reusables__promoted-card, div.search-global-typeahead__trending"
+    },
+    {
+      "id": "linkedin.section",
+      "ruleId": "linkedin.section",
+      "page": "linkedin.section",
+      "route": "linkedin.section",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "similar_path",
+      "category": "section",
+      "routePattern": "^/.+",
+      "hides": [
+        "aside.scaffold-layout__aside section.news-module",
+        "aside.scaffold-layout__aside section.ad-banner-container",
+        "div.pv-profile-pymk",
+        "section.browsemap-card"
+      ],
+      "hideSelectors": [
+        "aside.scaffold-layout__aside section.news-module",
+        "aside.scaffold-layout__aside section.ad-banner-container",
+        "div.pv-profile-pymk",
+        "section.browsemap-card"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "div.feed-shared-update-v2--permalink",
+        "div.msg-conversations-container",
+        "section.pv-top-card"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "div.feed-shared-update-v2--permalink",
+        "div.msg-conversations-container",
+        "section.pv-top-card"
+      ],
+      "selector": "aside.scaffold-layout__aside section.news-module, aside.scaffold-layout__aside section.ad-banner-container, div.pv-profile-pymk, section.browsemap-card"
+    },
+    {
+      "id": "linkedin.site.nav",
+      "ruleId": "linkedin.site.nav",
+      "page": "linkedin.home",
+      "route": "linkedin.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "nav",
+      "routePattern": "^/.*$",
+      "hides": [
+        "a.premium-upsell-link",
+        "li.global-nav__primary-item a[href*='/premium/']",
+        "span.notification-badge--show",
+        "a[href*='/games/']"
+      ],
+      "hideSelectors": [
+        "a.premium-upsell-link",
+        "li.global-nav__primary-item a[href*='/premium/']",
+        "span.notification-badge--show",
+        "a[href*='/games/']"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "a[href*='/messaging/']",
+        "a[href*='/jobs/']",
+        "a[href*='/mynetwork/']"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "a[href*='/messaging/']",
+        "a[href*='/jobs/']",
+        "a[href*='/mynetwork/']"
+      ],
+      "selector": "a.premium-upsell-link, li.global-nav__primary-item a[href*='/premium/'], span.notification-badge--show, a[href*='/games/']"
+    },
+    {
+      "id": "linkedin.site.sidebar",
+      "ruleId": "linkedin.site.sidebar",
+      "page": "linkedin.home",
+      "route": "linkedin.home",
+      "version": "1.0.0",
+      "status": "active",
+      "scope": "site",
+      "category": "sidebar",
+      "routePattern": "^/.*$",
+      "hides": [
+        "aside.scaffold-layout__aside section.news-module",
+        "section.ad-banner-container",
+        "div.feed-follows-module"
+      ],
+      "hideSelectors": [
+        "aside.scaffold-layout__aside section.news-module",
+        "section.ad-banner-container",
+        "div.feed-follows-module"
+      ],
+      "preserves": [
+        "input.search-global-typeahead__input",
+        "nav.global-nav__nav"
+      ],
+      "preservedSelectors": [
+        "input.search-global-typeahead__input",
+        "nav.global-nav__nav"
+      ],
+      "selector": "aside.scaffold-layout__aside section.news-module, section.ad-banner-container, div.feed-follows-module"
+    }
+  ]
+}

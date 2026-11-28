@@ -124,6 +124,48 @@ function classifyDouyin(hostname: string, pathname: string): string {
   return "section";
 }
 
+function classifyReddit(pathname: string): string {
+  if (
+    pathname === "/" ||
+    segment(pathname, "/r/popular") !== undefined ||
+    segment(pathname, "/r/all") !== undefined
+  ) {
+    return "home";
+  }
+  if (/^\/(?:r\/[^/]+\/)?comments\//.test(pathname)) return "post";
+  if (segment(pathname, "/search") !== undefined) return "search";
+  return "section";
+}
+
+function classifyInstagram(pathname: string): string {
+  if (pathname === "/") return "home";
+  if (segment(pathname, "/reels") !== undefined || pathname.startsWith("/reel/")) return "reels";
+  if (segment(pathname, "/explore") !== undefined) return "explore";
+  return "section";
+}
+
+function classifyLinkedin(pathname: string): string {
+  if (pathname.startsWith("/feed/update/")) return "section";
+  if (pathname === "/" || pathname === "/feed") return "home";
+  if (segment(pathname, "/jobs") !== undefined) return "jobs";
+  if (segment(pathname, "/search") !== undefined) return "search";
+  return "section";
+}
+
+function classifyTiktok(pathname: string): string {
+  if (
+    pathname === "/" ||
+    segment(pathname, "/foryou") !== undefined ||
+    segment(pathname, "/explore") !== undefined ||
+    segment(pathname, "/live") !== undefined
+  ) {
+    return "home";
+  }
+  if (/^\/@[^/]+\/(?:video|photo)\//.test(pathname)) return "video";
+  if (segment(pathname, "/search") !== undefined) return "search";
+  return "section";
+}
+
 function classifySite(site: SiteId, hostname: string, pathname: string): RouteClassification {
   switch (site) {
     case "bilibili":
@@ -138,6 +180,14 @@ function classifySite(site: SiteId, hostname: string, pathname: string): RouteCl
       return leaf("xiaohongshu", classifyXiaohongshu(pathname));
     case "douyin":
       return leaf("douyin", classifyDouyin(hostname, pathname));
+    case "reddit":
+      return leaf("reddit", classifyReddit(pathname));
+    case "instagram":
+      return leaf("instagram", classifyInstagram(pathname));
+    case "linkedin":
+      return leaf("linkedin", classifyLinkedin(pathname));
+    case "tiktok":
+      return leaf("tiktok", classifyTiktok(pathname));
     default: {
       const exhaustive: never = site;
       return exhaustive;
@@ -147,7 +197,7 @@ function classifySite(site: SiteId, hostname: string, pathname: string): RouteCl
 
 /**
  * Pure URL classifier. No DOM access.
- * A six-site host always returns a route. Other hosts stay null.
+ * A preset-site host always returns a route. Other hosts stay null.
  * YouTube `/shorts/{id}` returns a clean watch redirect.
  */
 export function classifyUrl(urlString: string): RouteClassification | null {

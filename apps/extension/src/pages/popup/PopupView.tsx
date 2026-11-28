@@ -21,7 +21,7 @@ import type { PublicSnapshot } from "../../shared/model";
 import { todayEntry } from "../../shared/model";
 import { normalizePage } from "../../shared/feedback";
 import { formatHms } from "../../shared/format";
-import { extensionCopyFor, siteName } from "../../shared/i18n";
+import { extensionCopyFor, localeSiteOrder, siteName } from "../../shared/i18n";
 import { resolveLocale } from "../../shared/locale";
 import { isPublicBeta } from "../../shared/release";
 import { SiteIcon } from "../../ui/SiteIcons";
@@ -113,6 +113,9 @@ function popupRouteLabel(route: string, locale: CopyLocale): string {
     question: "问答页",
     status: "动态详情",
     note: "笔记页",
+    post: "帖子页",
+    reels: "Reels",
+    jobs: "职位页",
     search: "搜索页",
   };
   const en: Record<string, string> = {
@@ -126,6 +129,9 @@ function popupRouteLabel(route: string, locale: CopyLocale): string {
     question: "Question",
     status: "Post",
     note: "Post",
+    post: "Post",
+    reels: "Reels",
+    jobs: "Jobs",
     search: "Search",
   };
   const table = locale === "zh-CN" ? zh : en;
@@ -151,6 +157,13 @@ export function PopupView({
   const t = extensionCopyFor(locale);
   const core = copyFor(locale);
   const classified = classifyUrl(tabUrl);
+  const orderedSites = localeSiteOrder(locale);
+  const primarySites = orderedSites.slice(0, 6);
+  const secondarySites = orderedSites.slice(6);
+  const [showMoreSites, setShowMoreSites] = useState(
+    () => classified !== null && !primarySites.includes(classified.site),
+  );
+  const visibleSites = showMoreSites ? orderedSites : primarySites;
   const locked = isFocusLocked(snapshot.focus.lock, nowMs);
   const pro = isPublicBeta() || isProTier(snapshot.effectiveTier);
   const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
@@ -243,7 +256,6 @@ export function PopupView({
               </span>
               <h2>{t.popup.purifyHeading}</h2>
               <p className="subline mono">{t.popup.purifySubline(today.elementsHidden)}</p>
-              <p className="subline" style={{ marginTop: 4 }}>{t.popup.purifyGuide}</p>
             </div>
             <ExscindToggle
               pressed={snapshot.settings.purificationEnabled}
@@ -261,7 +273,7 @@ export function PopupView({
                   : t.popup.freeMatrixLabel(activeSites.length, FREE_MAX_SITES)}
               </span>
               {!isPublicBeta() && snapshot.trialActive && snapshot.license.tier === "free" ? (
-                <span className="capsule on" style={{ fontSize: 10.5, padding: "2px 7px" }}>
+                <span className="capsule on trial-badge">
                   {t.popup.trialBadge(snapshot.trialDaysRemaining)}
                 </span>
               ) : null}
@@ -275,7 +287,7 @@ export function PopupView({
               </button>
             </div>
             <div className="site-pills" role="group" aria-label={t.popup.platformGroupAria}>
-              {presetSiteOrder.map((site) => {
+              {visibleSites.map((site) => {
                 const enabled = activeSites.includes(site);
                 const labelText = siteName(site, locale);
                 return (
@@ -303,6 +315,18 @@ export function PopupView({
                 );
               })}
             </div>
+            {secondarySites.length > 0 ? (
+              <button
+                type="button"
+                className="site-more-toggle"
+                aria-expanded={showMoreSites}
+                onClick={() => setShowMoreSites((prev) => !prev)}
+              >
+                {showMoreSites
+                  ? t.popup.fewerPlatforms
+                  : t.popup.morePlatforms(secondarySites.length)}
+              </button>
+            ) : null}
           </div>
         </section>
         <section className={locked ? "card locked" : "card"}>
@@ -313,7 +337,7 @@ export function PopupView({
                 <span>{t.popup.lockKicker}</span>
               </span>
               <h2>{t.popup.lockHeading}</h2>
-              <p className="subline">{t.popup.lockDesc}</p>
+              {!locked ? <p className="subline">{t.popup.lockDesc}</p> : null}
             </div>
           </div>
           {locked ? (

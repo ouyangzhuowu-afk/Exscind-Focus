@@ -1,0 +1,88 @@
+/* Aegis declarative rules for reddit 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] shreddit-feed {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] faceplate-batch {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] div[data-testid='frontpage-sidebar'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] div.listing-page .sitetable {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] shreddit-ad-post {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-home="1"][data-aegis-route="reddit.home"] community-highlight-carousel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"][data-aegis-route="reddit.post"] pdp-right-rail {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"][data-aegis-route="reddit.post"] aside[aria-label='Related posts'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"][data-aegis-route="reddit.post"] shreddit-async-loader[bundlename='pdp_right_rail'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"][data-aegis-route="reddit.post"] shreddit-ad-post {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"][data-aegis-route="reddit.post"] div[data-testid='post-recommendations'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-search="1"][data-aegis-route="reddit.search"] shreddit-ad-post {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-search="1"][data-aegis-route="reddit.search"] search-telemetry-tracker[data-testid='trending-searches'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-search="1"][data-aegis-route="reddit.search"] div[data-testid='search-right-rail'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-search="1"][data-aegis-route="reddit.search"] faceplate-tracker[noun='promoted'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-section="1"][data-aegis-route="reddit.section"] shreddit-ad-post {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-section="1"][data-aegis-route="reddit.section"] div[data-testid='related-communities'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-section="1"][data-aegis-route="reddit.section"] community-highlight-carousel {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-section="1"][data-aegis-route="reddit.section"] faceplate-tracker[noun='popular_post'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/r/popular'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/r/popular/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/r/all'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/r/all/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/explore'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] a[href='/explore/'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-nav="1"] left-nav-top-section a[href='/r/popular'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"] aside[aria-label='Popular communities'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"] recent-posts {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"] shreddit-ad-post {
+  display: none !important;
+}

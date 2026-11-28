@@ -418,6 +418,54 @@ const DOUYIN_SECTION = `
   <div data-e2e="live-switch-next" data-fixture="hide"></div>
 `;
 
+const REDDIT_HOME = `
+  <nav aria-label="Primary">
+    <reddit-search-large><input name="q" /></reddit-search-large>
+    <left-nav-communities-controller><a href="/r/rust">r/rust</a></left-nav-communities-controller>
+  </nav>
+  <shreddit-feed data-fixture="hide"></shreddit-feed>
+  <shreddit-ad-post data-fixture="hide"></shreddit-ad-post>
+`;
+
+const REDDIT_POST = `
+  <shreddit-post><h1>Post detail</h1></shreddit-post>
+  <shreddit-comment-tree id="comment-tree"><p>Thread replies</p></shreddit-comment-tree>
+  <pdp-right-rail data-fixture="hide"></pdp-right-rail>
+`;
+
+const REDDIT_SEARCH = `
+  <reddit-search-large><input name="q" /></reddit-search-large>
+  <div data-testid="search-results"><a href="/r/rust/comments/1">Search match</a></div>
+  <div data-testid="search-right-rail" data-fixture="hide"></div>
+`;
+
+const INSTAGRAM_HOME = `
+  <nav role="navigation">
+    <input aria-label="Search input" />
+    <a href="/direct/inbox/">Direct</a>
+  </nav>
+  <main role="main"><section><article data-fixture="hide">Home post</article></section></main>
+  <aside aria-label="Suggested for you" data-fixture="hide"></aside>
+`;
+
+const LINKEDIN_HOME = `
+  <nav class="global-nav__nav">
+    <input class="search-global-typeahead__input" />
+    <a href="/messaging/">Messaging</a>
+    <a href="/jobs/">Jobs</a>
+  </nav>
+  <main class="scaffold-layout__main"><div class="feed-shared-update-v2" data-fixture="hide"></div></main>
+  <aside class="scaffold-layout__aside"><section aria-label="LinkedIn News" class="news-module" data-fixture="hide"></section></aside>
+`;
+
+const TIKTOK_HOME = `
+  <nav data-e2e="nav-container">
+    <input data-e2e="search-user-input" />
+    <a data-e2e="nav-following" href="/following">Following</a>
+  </nav>
+  <div data-e2e="recommend-list-item-container" data-fixture="hide"></div>
+`;
+
 export const ACCEPTANCE_PAGES: readonly AcceptancePage[] = [
   { id: "bilibili.home", site: "bilibili", route: "bilibili.home", urls: ["https://www.bilibili.com/"], keep: "input.nav-search-input", primary: "收藏夹", html: BILIBILI_HOME },
   { id: "bilibili.video", site: "bilibili", route: "bilibili.video", urls: ["https://www.bilibili.com/video/BV1xx411c7mD"], keep: "#bilibili-player", primary: "标题简介保留", html: BILIBILI_VIDEO },
@@ -454,6 +502,12 @@ export const ACCEPTANCE_PAGES: readonly AcceptancePage[] = [
   { id: "douyin.video", site: "douyin", route: "douyin.video", urls: ["https://www.douyin.com/video/7300001"], keep: "[data-e2e='video-player-container']", primary: "视频正文标题", html: DOUYIN_VIDEO },
   { id: "douyin.search", site: "douyin", route: "douyin.search", urls: ["https://www.douyin.com/search/react"], keep: "[data-e2e='scroll-list'] a", primary: "匹配结果", html: DOUYIN_SEARCH },
   { id: "douyin.section", site: "douyin", route: "douyin.section", urls: ["https://www.douyin.com/channel/300201", "https://live.douyin.com/998877"], keep: "input[data-e2e='searchbar-input']", primary: "直播画面", html: DOUYIN_SECTION, extra: "pair" },
+  { id: "reddit.home", site: "reddit", route: "reddit.home", urls: ["https://www.reddit.com/", "https://www.reddit.com/r/popular"], keep: "input[name='q']", primary: "r/rust", html: REDDIT_HOME, extra: "pair" },
+  { id: "reddit.post", site: "reddit", route: "reddit.post", urls: ["https://www.reddit.com/r/rust/comments/abc123/async/"], keep: "#comment-tree", primary: "Thread replies", html: REDDIT_POST },
+  { id: "reddit.search", site: "reddit", route: "reddit.search", urls: ["https://www.reddit.com/search/?q=focus"], keep: "[data-testid='search-results'] a", primary: "Search match", html: REDDIT_SEARCH },
+  { id: "instagram.home", site: "instagram", route: "instagram.home", urls: ["https://www.instagram.com/"], keep: "input[aria-label='Search input']", primary: "Direct", html: INSTAGRAM_HOME },
+  { id: "linkedin.home", site: "linkedin", route: "linkedin.home", urls: ["https://www.linkedin.com/"], keep: "input.search-global-typeahead__input", primary: "Messaging", html: LINKEDIN_HOME },
+  { id: "tiktok.home", site: "tiktok", route: "tiktok.home", urls: ["https://www.tiktok.com/"], keep: "input[data-e2e='search-user-input']", primary: "Following", html: TIKTOK_HOME },
 ];
 
 export function htmlForUrl(target: URL): string | null {

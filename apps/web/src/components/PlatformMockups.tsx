@@ -178,60 +178,61 @@ export function PlatformNoiseView({
   );
 }
 
+const FILM_VARIANTS = [
+  <g key="0">
+    <rect x="18" y="14" width="76" height="44" rx="4" strokeOpacity="0.22" />
+    <path d="M24 46 L42 30 L56 42 L74 24 L88 38" strokeOpacity="0.28" strokeWidth="1.2" />
+    <path d="M104 22H144" strokeOpacity="0.18" strokeWidth="2" />
+    <path d="M104 32H136" strokeOpacity="0.14" strokeWidth="2" />
+    <path d="M104 42H128" strokeOpacity="0.12" strokeWidth="2" />
+  </g>,
+  <g key="1">
+    <circle cx="80" cy="40" r="26" strokeOpacity="0.2" />
+    <circle cx="80" cy="40" r="14" strokeOpacity="0.16" strokeDasharray="3 3" />
+    <path d="M16 62H144" strokeOpacity="0.14" />
+  </g>,
+  <g key="2" stroke="none" fill="currentColor">
+    {[
+      [20, 34, 32, 0.14],
+      [40, 22, 44, 0.22],
+      [60, 28, 38, 0.16],
+      [80, 14, 52, 0.26],
+      [100, 26, 40, 0.15],
+      [120, 18, 48, 0.2],
+    ].map(([x, y, h, o]) => (
+      <rect key={x} x={x} y={y} width="12" height={h} rx="2" fillOpacity={o} />
+    ))}
+  </g>,
+  <g key="3">
+    <rect x="14" y="12" width="132" height="56" rx="5" strokeOpacity="0.16" />
+    <rect x="24" y="20" width="52" height="30" rx="3" stroke="none" fill="currentColor" fillOpacity="0.09" />
+    <path d="M86 24H134" strokeOpacity="0.22" strokeWidth="2" />
+    <path d="M86 34H124" strokeOpacity="0.15" strokeWidth="2" />
+    <path d="M86 44H116" strokeOpacity="0.12" strokeWidth="2" />
+  </g>,
+  <g key="4">
+    <path d="M0 54Q40 24 80 46T160 32" strokeOpacity="0.24" strokeWidth="1.5" />
+    <path d="M0 64Q45 36 90 54T160 44" strokeOpacity="0.14" />
+    <circle cx="118" cy="22" r="10" strokeOpacity="0.22" />
+  </g>,
+  <g key="5">
+    <path d="M20 16L140 64M20 64L140 16" strokeOpacity="0.12" />
+    <rect x="44" y="18" width="72" height="44" rx="6" strokeOpacity="0.22" strokeWidth="1.1" />
+    <circle cx="80" cy="40" r="10" strokeOpacity="0.28" strokeWidth="1.2" />
+  </g>,
+] as const;
+
 export function FilmComposition({ index }: { readonly index: number }) {
-  const variant = index % 6;
   return (
     <svg
       viewBox="0 0 160 80"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="1"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-45"
+      className="pointer-events-none absolute inset-0 h-full w-full text-white opacity-45"
     >
-      {variant === 0 ? (
-        <>
-          <rect x="18" y="14" width="76" height="44" rx="4" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1" />
-          <path d="M24 46 L42 30 L56 42 L74 24 L88 38" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="1.2" />
-          <line x1="104" y1="22" x2="144" y2="22" stroke="#FFFFFF" strokeOpacity="0.18" strokeWidth="2" />
-          <line x1="104" y1="32" x2="136" y2="32" stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="2" />
-          <line x1="104" y1="42" x2="128" y2="42" stroke="#FFFFFF" strokeOpacity="0.12" strokeWidth="2" />
-        </>
-      ) : variant === 1 ? (
-        <>
-          <circle cx="80" cy="40" r="26" stroke="#FFFFFF" strokeOpacity="0.2" strokeWidth="1" />
-          <circle cx="80" cy="40" r="14" stroke="#FFFFFF" strokeOpacity="0.16" strokeDasharray="3 3" strokeWidth="1" />
-          <path d="M16 62 H144" stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="1" />
-        </>
-      ) : variant === 2 ? (
-        <>
-          <rect x="20" y="34" width="12" height="32" rx="2" fill="#FFFFFF" fillOpacity="0.14" />
-          <rect x="40" y="22" width="12" height="44" rx="2" fill="#FFFFFF" fillOpacity="0.22" />
-          <rect x="60" y="28" width="12" height="38" rx="2" fill="#FFFFFF" fillOpacity="0.16" />
-          <rect x="80" y="14" width="12" height="52" rx="2" fill="#FFFFFF" fillOpacity="0.26" />
-          <rect x="100" y="26" width="12" height="40" rx="2" fill="#FFFFFF" fillOpacity="0.15" />
-          <rect x="120" y="18" width="12" height="48" rx="2" fill="#FFFFFF" fillOpacity="0.2" />
-        </>
-      ) : variant === 3 ? (
-        <>
-          <rect x="14" y="12" width="132" height="56" rx="5" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="1" />
-          <rect x="24" y="20" width="52" height="30" rx="3" fill="#FFFFFF" fillOpacity="0.09" />
-          <line x1="86" y1="24" x2="134" y2="24" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="2" />
-          <line x1="86" y1="34" x2="124" y2="34" stroke="#FFFFFF" strokeOpacity="0.15" strokeWidth="2" />
-          <line x1="86" y1="44" x2="116" y2="44" stroke="#FFFFFF" strokeOpacity="0.12" strokeWidth="2" />
-        </>
-      ) : variant === 4 ? (
-        <>
-          <path d="M0 54 Q40 24 80 46 T160 32" stroke="#FFFFFF" strokeOpacity="0.24" strokeWidth="1.5" />
-          <path d="M0 64 Q45 36 90 54 T160 44" stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="1" />
-          <circle cx="118" cy="22" r="10" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1" />
-        </>
-      ) : (
-        <>
-          <line x1="20" y1="16" x2="140" y2="64" stroke="#FFFFFF" strokeOpacity="0.12" strokeWidth="1" />
-          <line x1="20" y1="64" x2="140" y2="16" stroke="#FFFFFF" strokeOpacity="0.12" strokeWidth="1" />
-          <rect x="44" y="18" width="72" height="44" rx="6" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1.1" />
-          <circle cx="80" cy="40" r="10" stroke="#FFFFFF" strokeOpacity="0.28" strokeWidth="1.2" />
-        </>
-      )}
+      {FILM_VARIANTS[index % 6]}
     </svg>
   );
 }

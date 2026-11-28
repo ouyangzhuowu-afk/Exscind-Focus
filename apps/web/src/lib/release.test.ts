@@ -9,6 +9,7 @@ import {
   betaZipUrl,
   checkoutUrl,
   edgeStoreUrl,
+  enSeoPlatformFromPath,
   installUrl,
   isDownloadAddress,
   isPrivacyPath,
@@ -68,10 +69,14 @@ describe("web release gate", () => {
     expect(betaSha256("not-a-hash")).toBeNull();
     expect(betaSha256(`  ${SHA.toUpperCase()}  `)).toBe(SHA);
     expect(isDownloadAddress(BETA_ZIP_FALLBACK)).toBe(true);
-    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.6.3.zip");
-    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.6.3.zip")).toBe(true);
+    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.7.0.zip");
+    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.7.0.zip")).toBe(true);
     expect(isDownloadAddress("notaurl")).toBe(false);
     expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
+    expect(enSeoPlatformFromPath("/en/youtube")).toBe("youtube");
+    expect(enSeoPlatformFromPath("/en/x/")).toBe("x");
+    expect(enSeoPlatformFromPath("/en/reddit")).toBe("reddit");
+    expect(enSeoPlatformFromPath("/en/privacy")).toBeNull();
   });
 
   it("returns valid https checkout URLs and rejects blank or non-https links", () => {

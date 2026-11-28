@@ -22,7 +22,7 @@ test.describe("official landing page", () => {
     await expect(page).toHaveTitle("Exscind 剔刃 — 不封网站，只切掉推荐算法");
     await expect(page.getByText("剔刃", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("EXSCIND").first()).toBeVisible();
-    await expect(page.getByText(/新装免费送 7 天完整 Pro 试用/)).toBeVisible();
+    await expect(page.getByText(/新装免费送 7 天 Pro 试用/)).toBeVisible();
 
     const sandbox = page.getByTestId("denoise-sandbox");
     await expect(sandbox).toHaveAttribute("data-denoised", "false");
@@ -107,7 +107,7 @@ test.describe("official landing page", () => {
     await expect(page.getByText("support@exscind.app").first()).toBeVisible();
   });
 
-  test("switches all six sandbox platforms cleanly", async ({ page }) => {
+  test("switches all seven sandbox platforms cleanly", async ({ page }) => {
     const sandbox = page.getByTestId("denoise-sandbox");
     const platforms = [
       { tab: "B站", site: "bilibili", search: "搜索视频、番剧或 UP 主" },
@@ -116,6 +116,7 @@ test.describe("official landing page", () => {
       { tab: "X", site: "x", search: "搜索帖子" },
       { tab: "小红书", site: "xiaohongshu", search: "搜索笔记、教程或作者" },
       { tab: "抖音", site: "douyin", search: "搜索视频、直播或作者" },
+      { tab: "Reddit", site: "reddit", search: "搜索社区、帖子或讨论" },
     ] as const;
     for (const item of platforms) {
       await page.getByRole("tab", { name: item.tab, exact: true }).click();

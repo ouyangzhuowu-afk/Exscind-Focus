@@ -241,6 +241,12 @@ describe("extension EN i18n zero-Han guarantees", () => {
       { site: "douyin", route: "douyin.section", url: "https://www.douyin.com/minigame" },
       { site: "douyin", route: "douyin.section", url: "https://www.douyin.com/ai" },
       { site: "douyin", route: "douyin.section", url: "https://live.douyin.com/" },
+      { site: "reddit", route: "reddit.home", url: "https://www.reddit.com/" },
+      { site: "instagram", route: "instagram.home", url: "https://www.instagram.com/" },
+      { site: "instagram", route: "instagram.reels", url: "https://www.instagram.com/reels/" },
+      { site: "instagram", route: "instagram.explore", url: "https://www.instagram.com/explore/" },
+      { site: "linkedin", route: "linkedin.home", url: "https://www.linkedin.com/" },
+      { site: "tiktok", route: "tiktok.home", url: "https://www.tiktok.com/" },
     ] as const;
 
     for (const entry of cases) {

@@ -1,0 +1,89 @@
+/* Aegis declarative rules for tiktok 1.0.0. Static CSS, no remote executable code. */
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-home="1"][data-aegis-route="tiktok.home"] div[data-e2e='recommend-list-item-container'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-home="1"][data-aegis-route="tiktok.home"] div[data-e2e='explore-item-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-home="1"][data-aegis-route="tiktok.home"] div[data-e2e='live-card-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-home="1"][data-aegis-route="tiktok.home"] button[data-e2e='arrow-right'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-home="1"][data-aegis-route="tiktok.home"] button[data-e2e='arrow-left'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-sidebar="1"][data-aegis-route="tiktok.video"] div[data-e2e='recommend-video-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-sidebar="1"][data-aegis-route="tiktok.video"] div[data-e2e='related-video-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-sidebar="1"][data-aegis-route="tiktok.video"] button[data-e2e='arrow-right'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-sidebar="1"][data-aegis-route="tiktok.video"] button[data-e2e='arrow-left'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-sidebar="1"][data-aegis-route="tiktok.video"] div[data-e2e='video-switch-next'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"][data-aegis-route="tiktok.search"] div[data-e2e='search-hot-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"][data-aegis-route="tiktok.search"] div[data-e2e='search-guess-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"][data-aegis-route="tiktok.search"] div[data-e2e='search-ad-card'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"][data-aegis-route="tiktok.search"] div[data-e2e='search-side-recommend'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-section="1"][data-aegis-route="tiktok.section"] div[data-e2e='explore-item-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-section="1"][data-aegis-route="tiktok.section"] div[data-e2e='live-square-list'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-section="1"][data-aegis-route="tiktok.section"] button[data-e2e='arrow-right'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-section="1"][data-aegis-route="tiktok.section"] button[data-e2e='arrow-left'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-section="1"][data-aegis-route="tiktok.section"] div[data-e2e='live-switch-next'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[data-e2e='nav-foryou'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[data-e2e='nav-explore'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[data-e2e='nav-live'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[href='/foryou'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[href='/explore'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] a[href='/live'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-nav="1"] div[data-e2e='get-app-promo'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"] div[data-e2e='search-suggest-hot'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"] div[data-e2e='search-hot-board'] {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="tiktok"][data-aegis-cat-search="1"] input[data-e2e='search-user-input']::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
