@@ -21,7 +21,7 @@
 
 在正式商店版本上架前，可通过开发者模式 1 分钟安装：
 
-1. 前往官网（[https://exscind.pages.dev](https://exscind.pages.dev)）或 GitHub Releases 下载安装包并解压到一个固定文件夹（不要解压后顺手删掉，建议放到个人工具目录）；如果是源码用户，可先构建扩展后加载 `apps/extension/dist`。
+1. 前往官网（[https://exscind.app](https://exscind.app)）可直接在 Microsoft Edge 官方商店一键安装，或从官网 / GitHub Releases 下载安装包并解压到一个固定文件夹（不要解压后顺手删掉，建议放到个人工具目录）；如果是源码用户，可先构建扩展后加载 `apps/extension/dist`。
 2. 在浏览器地址栏打开 `chrome://extensions`（Chrome）或 `edge://extensions`（Edge）。
 3. 打开右上角 **「开发者模式」**。
 4. 点击左上角 **「加载已解压的扩展程序」**，选中包含 `manifest.json` 的文件夹。

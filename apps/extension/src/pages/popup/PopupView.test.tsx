@@ -83,7 +83,7 @@ describe("popup view", () => {
       />,
     );
     const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
-    expect(brandLink.getAttribute("href")).toBe("https://exscind.pages.dev");
+    expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
     expect(brandLink.getAttribute("target")).toBe("_blank");
 
     expect(screen.getByText(/bilibili\.section/)).toBeTruthy();

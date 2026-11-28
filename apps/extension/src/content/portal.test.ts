@@ -101,7 +101,7 @@ describe("calm home portal", () => {
 
     const badge = host?.shadowRoot?.querySelector("a.badge-link") as HTMLAnchorElement | null;
     expect(badge).not.toBeNull();
-    expect(badge?.href).toBe("https://exscind.pages.dev/");
+    expect(badge?.href).toBe("https://exscind.app/");
     expect(badge?.target).toBe("_blank");
     expect(badge?.rel).toContain("noopener");
 
