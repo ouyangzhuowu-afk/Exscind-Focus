@@ -57,13 +57,9 @@ export interface SiteCopy extends SiteMetaCopy {
   readonly shieldSummary: string;
 }
 
-export interface ExtraSitesCopy {
-  readonly youtube: SiteCopy;
-  readonly zhihu: SiteCopy;
-  readonly x: SiteCopy;
-  readonly xiaohongshu: SiteCopy;
-  readonly douyin: SiteCopy;
-}
+export type SandboxSiteId = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin";
+
+export type ExtraSitesCopy = Partial<Record<SandboxSiteId, SiteCopy>>;
 
 export interface FaqItemCopy {
   readonly question: string;
@@ -138,7 +134,10 @@ export interface LandingCopy {
     readonly scenesStrip: readonly [string, string, string, string, string];
     readonly trapsOff: (count: number) => string;
     readonly trapsOn: (count: number) => string;
-    readonly bilibili: SiteCopy;
+    readonly defaultSite: SandboxSiteId;
+    readonly siteOrder: readonly SandboxSiteId[];
+    readonly featured: SiteCopy;
+    readonly bilibili: SiteMetaCopy;
     readonly youtube: SiteMetaCopy;
     readonly zhihu: SiteMetaCopy;
     readonly x: SiteMetaCopy;

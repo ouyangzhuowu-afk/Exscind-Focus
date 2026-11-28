@@ -1,9 +1,8 @@
 import type { CopyLocale } from "@aegis/core";
-import { Heart, MessageCircle, Play, Repeat2 } from "lucide-react";
+import { Heart, MessageCircle, Repeat2 } from "lucide-react";
 import type { SiteCopy } from "../copy/landing";
 import { FILM_FRAMES, FilmComposition, TrendingRail, type SandboxSiteId } from "./PlatformMockups";
 
-const YT_DURATIONS = ["12:41", "08:19", "24:05", "15:32", "09:47", "18:14"] as const;
 const ZHIHU_UPVOTES_ZH = ["1.4万", "8,620", "3,412", "1,890", "612", "428"] as const;
 const ZHIHU_UPVOTES_EN = ["14K", "8,620", "3,412", "1,890", "612", "428"] as const;
 const ZHIHU_COMMENTS = [428, 319, 186, 94, 73, 41] as const;
@@ -17,7 +16,6 @@ const DOUYIN_LIKES_EN = ["42K", "19K", "8.7K", "31K", "14K", "6.3K"] as const;
 
 const EXTRA_UI_COPY = {
   zh: {
-    ytChips: ["全部", "Shorts", "音乐", "游戏", "播客", "最新推荐"],
     zhihuTabs: ["关注", "推荐", "热榜", "视频"],
     zhihuUpvote: "赞同",
     zhihuComments: "评论",
@@ -27,7 +25,6 @@ const EXTRA_UI_COPY = {
     douyinWheel: "↑↓ 滚轮切集连播",
   },
   en: {
-    ytChips: ["All", "Shorts", "Music", "Gaming", "Podcasts", "Recently uploaded"],
     zhihuTabs: ["Following", "Recommend", "Hot", "Video"],
     zhihuUpvote: "Upvote",
     zhihuComments: "comments",
@@ -43,72 +40,12 @@ export function PlatformExtraNoiseView({
   locale,
   current,
 }: {
-  readonly site: Exclude<SandboxSiteId, "bilibili">;
+  readonly site: Exclude<SandboxSiteId, "bilibili" | "youtube">;
   readonly locale: CopyLocale;
   readonly current: SiteCopy;
 }) {
   const isZh = locale === "zh-CN";
   const ui = isZh ? EXTRA_UI_COPY.zh : EXTRA_UI_COPY.en;
-
-  if (site === "youtube") {
-    return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {ui.ytChips.map((chip, i) => (
-              <span
-                key={chip}
-                className={
-                  i === 0
-                    ? "rounded-md bg-white px-2.5 py-1 text-[10.5px] font-semibold text-black"
-                    : i === 1
-                      ? "rounded-md border border-[#EF4444]/30 bg-[#EF4444]/15 px-2.5 py-1 text-[10.5px] font-medium text-[#EF4444]"
-                      : "rounded-md bg-white/[0.06] px-2.5 py-1 text-[10.5px] text-zinc-300"
-                }
-              >
-                {chip}
-              </span>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {current.cards.map((card, idx) => (
-              <article
-                key={card.title}
-                className="overflow-hidden rounded-lg border border-white/[0.08] bg-[#111114] p-2"
-              >
-                <div
-                  className={`relative flex h-20 items-center justify-center overflow-hidden rounded-md border border-white/[0.05] bg-gradient-to-br ${FILM_FRAMES[(idx + 2) % FILM_FRAMES.length]}`}
-                >
-                  <FilmComposition index={idx + 1} />
-                  <span className="relative z-[1] inline-flex h-6 w-9 items-center justify-center rounded-md bg-[#EF4444] text-white">
-                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                  </span>
-                  <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9.5px] text-white">
-                    {YT_DURATIONS[idx % YT_DURATIONS.length]}
-                  </span>
-                  <span
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#EF4444]"
-                    style={{ width: `${30 + idx * 11}%` }}
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2 line-clamp-2 text-[11.5px] font-medium leading-[1.35] text-zinc-100">
-                  {card.title}
-                </p>
-                <div className="mt-1 flex items-center justify-between gap-1">
-                  <span className="truncate text-[10px] text-zinc-400">{card.meta}</span>
-                  <span className="shrink-0 rounded bg-[#EF4444]/15 px-1.5 py-0.5 text-[9.5px] font-medium text-[#EF4444]">
-                    {card.badge}
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-        <TrendingRail current={current} accentClass="text-[#EF4444]" />
-      </div>
-    );
-  }
 
   if (site === "zhihu") {
     const upvotes = isZh ? ZHIHU_UPVOTES_ZH : ZHIHU_UPVOTES_EN;

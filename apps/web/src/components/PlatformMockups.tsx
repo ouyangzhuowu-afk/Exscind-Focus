@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import type { CopyLocale } from "@aegis/core";
 import { Flame, Play, Tv } from "lucide-react";
-import type { SiteCopy } from "../copy/landing";
+import type { SandboxSiteId, SiteCopy } from "../copy/landing";
 
-export type SandboxSiteId = "bilibili" | "youtube" | "zhihu" | "x" | "xiaohongshu" | "douyin";
+export type { SandboxSiteId };
 
 const PlatformExtraNoiseView = lazy(() =>
   import("./PlatformExtraMockups").then((m) => ({ default: m.PlatformExtraNoiseView })),
@@ -21,17 +21,20 @@ export const FILM_FRAMES = [
 const BILI_VIEWS_ZH = ["128.4万", "46.2万", "89.7万", "31.5万", "64.1万", "19.8万"] as const;
 const BILI_VIEWS_EN = ["1.28M", "462K", "897K", "315K", "641K", "198K"] as const;
 const BILI_DURATIONS = ["08:24", "14:06", "05:42", "11:18", "06:55", "19:30"] as const;
+const YT_DURATIONS = ["12:41", "08:19", "24:05", "15:32", "09:47", "18:14"] as const;
 
-const BILI_UI_COPY = {
+const FEATURED_UI_COPY = {
   zh: {
     biliHeader: "推荐流",
     biliChips: ["番剧", "直播", "热门"],
     biliTag: "算法瀑布流",
+    ytChips: ["全部", "Shorts", "音乐", "游戏", "播客", "最新推荐"],
   },
   en: {
     biliHeader: "For You",
     biliChips: ["Anime", "Live", "Popular"],
     biliTag: "Algorithmic Grid",
+    ytChips: ["All", "Shorts", "Music", "Gaming", "Podcasts", "Recently uploaded"],
   },
 } as const;
 
@@ -44,7 +47,7 @@ export function PlatformNoiseView({
   readonly locale: CopyLocale;
   readonly current: SiteCopy;
 }) {
-  if (site !== "bilibili") {
+  if (site !== "bilibili" && site !== "youtube") {
     return (
       <Suspense fallback={<div className="min-h-[300px]" />}>
         <PlatformExtraNoiseView site={site} locale={locale} current={current} />
@@ -53,7 +56,68 @@ export function PlatformNoiseView({
   }
 
   const isZh = locale === "zh-CN";
-  const ui = isZh ? BILI_UI_COPY.zh : BILI_UI_COPY.en;
+  const ui = isZh ? FEATURED_UI_COPY.zh : FEATURED_UI_COPY.en;
+
+  if (site === "youtube") {
+    return (
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {ui.ytChips.map((chip, i) => (
+              <span
+                key={chip}
+                className={
+                  i === 0
+                    ? "rounded-md bg-white px-2.5 py-1 text-[10.5px] font-semibold text-black"
+                    : i === 1
+                      ? "rounded-md border border-[#EF4444]/30 bg-[#EF4444]/15 px-2.5 py-1 text-[10.5px] font-medium text-[#EF4444]"
+                      : "rounded-md bg-white/[0.06] px-2.5 py-1 text-[10.5px] text-zinc-300"
+                }
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {current.cards.map((card, idx) => (
+              <article
+                key={card.title}
+                className="overflow-hidden rounded-lg border border-white/[0.08] bg-[#111114] p-2"
+              >
+                <div
+                  className={`relative flex h-20 items-center justify-center overflow-hidden rounded-md border border-white/[0.05] bg-gradient-to-br ${FILM_FRAMES[(idx + 2) % FILM_FRAMES.length]}`}
+                >
+                  <FilmComposition index={idx + 1} />
+                  <span className="relative z-[1] inline-flex h-6 w-9 items-center justify-center rounded-md bg-[#EF4444] text-white">
+                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                  </span>
+                  <span className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[9.5px] text-white">
+                    {YT_DURATIONS[idx % YT_DURATIONS.length]}
+                  </span>
+                  <span
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#EF4444]"
+                    style={{ width: `${30 + idx * 11}%` }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="mt-2 line-clamp-2 text-[11.5px] font-medium leading-[1.35] text-zinc-100">
+                  {card.title}
+                </p>
+                <div className="mt-1 flex items-center justify-between gap-1">
+                  <span className="truncate text-[10px] text-zinc-400">{card.meta}</span>
+                  <span className="shrink-0 rounded bg-[#EF4444]/15 px-1.5 py-0.5 text-[9.5px] font-medium text-[#EF4444]">
+                    {card.badge}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+        <TrendingRail current={current} accentClass="text-[#EF4444]" />
+      </div>
+    );
+  }
+
   const views = isZh ? BILI_VIEWS_ZH : BILI_VIEWS_EN;
 
   return (

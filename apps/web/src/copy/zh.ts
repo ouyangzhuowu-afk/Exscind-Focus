@@ -67,7 +67,9 @@ export const zhCN = {
     scenesStrip: ["首页推荐流", "专题与频道", "详情侧边栏", "搜索热词", "导航栏诱饵"],
     trapsOff: (count) => `当前页面包含 ${count} 处算法诱饵（推荐流 · 热榜 · 诱导入口）`,
     trapsOn: (count) => `已剔除 ${count} 处算法诱饵 · 首帧 0ms 零闪烁 · 数据未离开本机`,
-    bilibili: {
+    defaultSite: "bilibili",
+    siteOrder: ["bilibili", "youtube", "zhihu", "x", "xiaohongshu", "douyin"],
+    featured: {
       tab: "B站",
       search: "搜索视频、番剧或 UP 主",
       subsTitle: "保留的个人入口",
@@ -133,6 +135,7 @@ export const zhCN = {
       notices: "通知 12",
       shieldSummary: "已屏蔽：首页推荐流 · 轮播广告 · 右侧热搜 · 自动连播 ｜ 保留：搜索与关注",
     },
+    bilibili: { tab: "B站", search: "搜索视频、番剧或 UP 主" },
     youtube: { tab: "YouTube", search: "搜索视频或频道" },
     x: { tab: "X", search: "搜索帖子" },
     zhihu: { tab: "知乎", search: "搜索问题、专栏或话题" },

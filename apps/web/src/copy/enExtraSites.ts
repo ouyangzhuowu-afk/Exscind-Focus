@@ -1,19 +1,39 @@
 import type { ExtraSitesCopy } from "./types";
 
 export const enExtraSites: ExtraSitesCopy = {
-  youtube: {
-    tab: "YouTube",
-    search: "Search videos or channels",
+  bilibili: {
+    tab: "Bilibili",
+    search: "Search videos, series, or uploaders",
     subsTitle: "Preserved Library",
     navItems: [
       {
-        id: "subs",
-        label: "Subscriptions",
-        count: "4 new",
+        id: "feed",
+        label: "Following feed",
+        count: "6 new",
         items: [
-          { title: "Building Zero-Latency Browser Extensions in 2026", author: "Systems Craft", meta: "25m ago · 28:14", tag: "New" },
-          { title: "PostgreSQL MVCC Internals Explained Visually", author: "Database Internals", meta: "2h ago · 36:40", tag: "New" },
-          { title: "Minimalist Monochrome UI Systems Breakdown", author: "Design Engineering", meta: "5h ago · 19:02", tag: "New" },
+          { title: "Async Rust Runtime Walkthrough: Wakers to Schedulers", author: "@systems_lab", meta: "18m ago · 42:10", tag: "Following" },
+          { title: "Day 90 Solo Dev: Zero-Flicker CSS Extension Tuning", author: "@lin_eng", meta: "1h ago · 19:24", tag: "Series" },
+          { title: "Practical Guide to CSS Containment & Zero Reflow", author: "@frontend_digest", meta: "3h ago · 27:05", tag: "Deep dive" },
+        ],
+      },
+      {
+        id: "fav",
+        label: "Favorites",
+        count: "148",
+        items: [
+          { title: "12 Core System Design Patterns (Annotated)", author: "@arch_map", meta: "Study folder · 1:12:40", tag: "Saved" },
+          { title: "SQLite B+Tree Page Layout Visualized", author: "@db_internals", meta: "Fundamentals · 24:18", tag: "Saved" },
+          { title: "Swiss Grid & Typographic Scale in UI", author: "@type_studio", meta: "Design system · 16:45", tag: "Saved" },
+        ],
+      },
+      {
+        id: "later",
+        label: "Watch later",
+        count: "5",
+        items: [
+          { title: "MV3 Service Worker Lifecycle & Storage Best Practices", author: "@ext_notes", meta: "Queue · 21:08", tag: "Engineering" },
+          { title: "Eigenvalues & Linear Transformations Visualized", author: "@math_frame", meta: "Queue · 31:50", tag: "Lecture" },
+          { title: "Quiet Desk Ergonomics & Dual-Monitor Flow", author: "@minimal_tools", meta: "Queue · 11:32", tag: "Setup" },
         ],
       },
       {
@@ -21,51 +41,31 @@ export const enExtraSites: ExtraSitesCopy = {
         label: "History",
         count: "Recent",
         items: [
-          { title: "Lecture 08: Distributed Consensus & Raft", author: "MIT OpenCourseWare", meta: "65% watched · 54:12", tag: "Resume" },
-          { title: "How V8 Optimizes Hidden Classes", author: "JS Engine Deep Dive", meta: "Watched · Yesterday", tag: "History" },
-          { title: "Clean Typography in Dark Interfaces", author: "Type Foundry", meta: "Watched · 2d ago", tag: "History" },
-        ],
-      },
-      {
-        id: "later",
-        label: "Watch later",
-        count: "7",
-        items: [
-          { title: "Profiling React 19 Concurrent Renders", author: "Frontend Masters", meta: "Saved · 32:15", tag: "Queue" },
-          { title: "Linux eBPF Packet Tracing Walkthrough", author: "Kernel Notes", meta: "Saved · 41:08", tag: "Queue" },
-          { title: "Building Accessible Keyboard Comboboxes", author: "A11y Weekly", meta: "Saved · 16:55", tag: "Queue" },
-        ],
-      },
-      {
-        id: "playlists",
-        label: "Playlists",
-        count: "3 lists",
-        items: [
-          { title: "Distributed Systems Lectures (12 videos)", author: "Personal syllabus", meta: "7 / 12 completed", tag: "Study" },
-          { title: "Rust & WebAssembly Workshops (8 videos)", author: "Personal syllabus", meta: "3 / 8 completed", tag: "Code" },
-          { title: "Acoustic Study & Focus Mixes (6 mixes)", author: "Personal syllabus", meta: "Saved playlist", tag: "Focus" },
+          { title: "TypeScript 5.8 Exhaustiveness & Narrowing Cases", author: "@ts_craft", meta: "78% watched · Yesterday", tag: "Resume" },
+          { title: "Pairing Serif Display with Monospace Readouts", author: "@typography_lab", meta: "Finished · 2d ago", tag: "History" },
+          { title: "Cloudflare Workers Edge Caching Strategies", author: "@edge_notes", meta: "Finished · 3d ago", tag: "History" },
         ],
       },
     ],
-    creatorsTitle: "Subscribed Channels",
+    creatorsTitle: "Followed Uploaders",
     creators: [
-      { handle: "SC", name: "Systems Craft", note: "New video · 25m ago" },
-      { handle: "DI", name: "Database Internals", note: "Uploaded 2h ago" },
-      { handle: "MIT", name: "MIT OpenCourseWare", note: "Course lecture" },
+      { handle: "SL", name: "Systems Lab", note: "Uploaded 18m ago" },
+      { handle: "LE", name: "Lin Engineering", note: "Updated 1h ago" },
+      { handle: "FD", name: "Frontend Digest", note: "2 new this week" },
     ],
-    bookmarks: "Watch later",
+    bookmarks: "Favorites",
     cards: [
-      { title: "I Tried Every Productivity Hack for 30 Days — Shocking Ending", meta: "2.1M views", badge: "Hot" },
-      { title: "Next recommended video preloaded (starts in 3s)", meta: "Autoplay on", badge: "Autoplay" },
-      { title: "#1 On Trending Today: 48-Hour Extreme Challenge", meta: "Trending #1", badge: "Top trend" },
-      { title: "Because you watched a gear review last week", meta: "Suggested", badge: "For you" },
-      { title: "Endless 60-Second Shorts Shelf · Swipe for more", meta: "Shorts rack", badge: "Shorts" },
-      { title: "End-screen cards pulling you into another tangent", meta: "Auto-next", badge: "Up next" },
+      { title: "24 Hours Testing Viral AI Gadgets You Never Knew Existed!", meta: "1.28M views", badge: "Hot" },
+      { title: "Queued next: React Drama & Creator Beef Compilation", meta: "Autoplay", badge: "Autoplay" },
+      { title: "Why Everyone Is Switching Apps Right Now (#1 Sitewide)", meta: "Trending #1", badge: "Top trend" },
+      { title: "Picked for you from last night's 2 AM rabbit hole", meta: "Algorithmic", badge: "For you" },
+      { title: "Don't miss: 20 clips boosting engagement across your feed", meta: "Feed stream", badge: "Recommended" },
+      { title: "Ends in auto-skip countdown to keep you watching", meta: "Auto-next", badge: "Up next" },
     ],
     trendingTitle: "Trends",
-    trending: ["Trending videos", "Shorts vertical shelf", "Home grid picks", "Viewers also watched", "Breakout topics"],
-    notices: "Alerts 9",
-    shieldSummary: "Hidden: Home video wall, Shorts shelf, watch-page sidebar & endscreen autoplay · Kept: Search & subscriptions",
+    trending: ["Sitewide #1 Viral Clip", "Live Streams Hub", "Suggested searches", "Trending challenge mix", "Hot topic threads"],
+    notices: "Alerts 12",
+    shieldSummary: "Hidden: Home feed, banners, right-rail charts & autoplay · Kept: Search & following",
   },
   x: {
     tab: "X",

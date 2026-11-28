@@ -124,9 +124,13 @@ describe("Exscind landing", () => {
     expect(document.body.textContent).not.toMatch(/WeChat|Alipay|Mianbaoduo/i);
 
     const sandbox = screen.getByTestId("denoise-sandbox");
+    expect(sandbox).toHaveAttribute("data-site", "youtube");
+    const enTabs = within(sandbox).getAllByRole("tab");
+    expect(enTabs[0]).toHaveTextContent("YouTube");
+    expect(enTabs[1]).toHaveTextContent("X");
     expect(
       within(sandbox).getByRole("button", {
-        name: "Async Rust Runtime Walkthrough: Wakers to Schedulers",
+        name: "Building Zero-Latency Browser Extensions in 2026",
       }),
     ).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
@@ -338,9 +342,18 @@ describe("Exscind landing", () => {
     const user = userEvent.setup();
     render(<App initialLocale="en-US" initialPathname="/en/" initialCopy={enUS} />);
     expect(document.title).not.toMatch(/[\u4e00-\u9fff]/);
+    const sandbox = screen.getByTestId("denoise-sandbox");
+    expect(sandbox).toHaveAttribute("data-site", "youtube");
 
-    for (const tabName of ["Bilibili", "YouTube", "Zhihu", "X", "Xiaohongshu", "Douyin"]) {
+    for (const tabName of ["YouTube", "X", "Bilibili", "Zhihu", "Xiaohongshu", "Douyin"]) {
       await user.click(screen.getByRole("tab", { name: new RegExp(`^${tabName}$`) }));
+      if (tabName === "Bilibili") {
+        expect(
+          await within(sandbox).findByRole("button", {
+            name: "Async Rust Runtime Walkthrough: Wakers to Schedulers",
+          }),
+        ).toBeInTheDocument();
+      }
     }
     assertNoHanOutsideLangSwitch();
 
@@ -348,7 +361,6 @@ describe("Exscind landing", () => {
     expect(await screen.findByText(/Wheel & arrow video switching locked/)).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
 
-    const sandbox = screen.getByTestId("denoise-sandbox");
     const searchInput = within(sandbox).getByRole("textbox", {
       name: "Search videos, lives, or creators",
     });
