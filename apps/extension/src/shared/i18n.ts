@@ -127,6 +127,11 @@ export interface ExtensionCopy {
     readonly themeToDark: string;
     readonly themeToLight: string;
     readonly statusReady: string;
+    readonly pausedTag: string;
+    readonly planBeta: string;
+    readonly planFree: string;
+    readonly planPro: string;
+    readonly planBadgeAria: string;
     readonly purifyHeading: string;
     readonly purifySubline: (hiddenCount: number) => string;
     readonly platformMatrixLabel: (enabled: number, total: number) => string;
@@ -462,6 +467,11 @@ const zhExtensionCopy: ExtensionCopy = {
     themeToDark: "换到深色外观",
     themeToLight: "换到浅色外观",
     statusReady: "全部网站已就绪",
+    pausedTag: "已暂停",
+    planBeta: "公测 Pro",
+    planFree: "免费版",
+    planPro: "Pro 会员",
+    planBadgeAria: "查看当前套餐与会员状态",
     purifyHeading: "推荐清理",
     purifySubline: (hiddenCount) => `今天已藏起 ${hiddenCount} 处推荐`,
     platformMatrixLabel: (enabled, total) => `已开启 ${enabled}/${total}`,
@@ -991,6 +1001,11 @@ const enExtensionCopy: ExtensionCopy = {
     themeToDark: "Switch to dark appearance",
     themeToLight: "Switch to light appearance",
     statusReady: "Ready on supported sites",
+    pausedTag: "Paused",
+    planBeta: "Beta Pro",
+    planFree: "Free",
+    planPro: "Pro",
+    planBadgeAria: "View plan and membership",
     purifyHeading: "Feed Cleanup",
     purifySubline: (hiddenCount) => `${hiddenCount} distractions hidden today`,
     platformMatrixLabel: (enabled, total) => `${enabled}/${total} on`,

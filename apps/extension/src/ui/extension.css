@@ -180,6 +180,30 @@ a:focus-visible {
   color: var(--aegis-sage);
 }
 
+.plan-badge {
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.plan-badge:hover {
+  background: var(--aegis-surface-hover);
+  color: var(--aegis-text);
+}
+
+.plan-badge.is-trial {
+  background: var(--aegis-success-soft);
+  border-color: var(--aegis-success-ring);
+  color: var(--aegis-success);
+}
+
+.plan-badge.is-pro {
+  background: var(--aegis-ochre-soft);
+  border-color: var(--aegis-ochre-ring);
+  color: var(--aegis-ochre);
+}
+
 .error-bar {
   margin: 0;
   font-size: 12px;
@@ -1846,6 +1870,10 @@ a:focus-visible {
 .btn-ochre:hover:not(:disabled) {
   background: var(--aegis-ochre);
   color: #050506;
+}
+
+[data-theme="light"] .btn-ochre:hover:not(:disabled) {
+  color: #ffffff;
 }
 
 .hold-unlock {
