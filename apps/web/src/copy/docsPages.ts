@@ -31,8 +31,8 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     title: "Exscind 剔刃使用手册：3 分钟上手、10 站规则与 v1.8 意图过滤",
     description:
       "Exscind 剔刃完整指南：Chrome / Edge 安装步骤、10 大平台 42 条路由净化逻辑、抖音/TikTok 锁滚轮机制、写字冷静专注锁，以及 v1.8 防走神意图过滤与本机 Ollama 配置。",
-    updatedAt: "2026-11-29",
-    eyebrow: "官方文档中心 · v1.8.2",
+    updatedAt: "2026-11-30",
+    eyebrow: "官方文档中心 · v1.8.4",
     h1: "Exscind 剔刃使用手册与本地意图过滤指南",
     lead:
       "不封死网站，只关掉算法推荐：Exscind 通过 Manifest V3 在 document_start 阶段隐藏 10 大平台 42 条路由中的推荐流与热榜，所有专注统计与意图配置只留在你自己的浏览器里。",
@@ -96,8 +96,8 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     title: "Exscind Docs: Setup, 10-Site Rule Architecture & Intent Guard",
     description:
       "Official Exscind documentation: Chrome & Edge install guide, 10-platform declarative CSS rules, Shorts & TikTok binge guards, Focus Lock cooldowns, and v1.8 Intent Guard with local Ollama.",
-    updatedAt: "2026-11-29",
-    eyebrow: "Official Documentation · v1.8.2",
+    updatedAt: "2026-11-30",
+    eyebrow: "Official Documentation · v1.8.4",
     h1: "Exscind Guide: Setup, Rules & Intent Guard",
     lead:
       "Keep the sites, cut the algorithm. Exscind injects declarative CSS at document_start across 10 platforms (42 route patterns) and keeps your focus stats, typed reflections, and settings 100% inside your desktop browser.",
@@ -158,14 +158,28 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "zh-CN",
     docsKind: "changelog",
     slug: "/changelog/",
-    title: "Exscind 剔刃更新日志（v1.0 – v1.8.2）",
+    title: "Exscind 剔刃更新日志（v1.0 – v1.8.4）",
     description:
-      "查看 Exscind 剔刃各版本核心更新：10 站扩展、抖音与 TikTok 防滑切、Creem 海外收款、v1.8 结构化意图过滤与强拦截联动。",
-    updatedAt: "2026-11-29",
+      "查看 Exscind 剔刃各版本核心更新：10 站扩展、抖音与 TikTok 防滑切、Creem 与支付宝双渠道收款、v1.8 意图过滤与专注锁优化。",
+    updatedAt: "2026-11-30",
     eyebrow: "版本演进 · Changelog",
     h1: "Exscind 剔刃版本更新记录",
     lead: "聚焦每一次真实影响使用体验的能力升级、平台适配与隐私防线加固。",
     sections: [
+      {
+        id: "v1.8.4",
+        heading: "v1.8.4 — 50 字专注锁统一与冷静期状态同步、转化留存闭环",
+        body: [
+          "将提前解锁专注锁的说明统一精简为 50 字，并修复 60 秒冷静倒计时结束后偶发的确认解锁状态不同步问题；新增第 6–7 天试用温和预告、场景触发升级提示、里程碑五星好评引导及双语卸载原因问卷。",
+        ],
+      },
+      {
+        id: "v1.8.3",
+        heading: "v1.8.3 — 60 秒首次专注引导、纯英 Chrome 商店包与 Creem / 支付宝双渠道上线",
+        body: [
+          "重构 3 步首次引导（支持一步开启首次专注锁）、上线 Chrome / Edge 商店新视觉封面与官网交互对比演示，并正式开通海外 Creem 美元结算与国内支付宝接入。",
+        ],
+      },
       {
         id: "v1.8.2",
         heading: "v1.8.2 — 弹窗权益状态徽标与设置页深浅色同步",
@@ -212,14 +226,28 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "en-US",
     docsKind: "changelog",
     slug: "/en/changelog/",
-    title: "Exscind Changelog & Release Milestones (v1.0 – v1.8.2)",
+    title: "Exscind Changelog & Release Milestones (v1.0 – v1.8.4)",
     description:
-      "Release history for Exscind: 10-site expansion, TikTok and Instagram Reels binge guards, v1.8 Intent Guard, and Edge Add-ons launch.",
-    updatedAt: "2026-11-29",
+      "Release history for Exscind: 10-site expansion, TikTok and Instagram Reels binge guards, v1.8 Intent Guard, 50-char Focus Lock, and Edge/Chrome Store launches.",
+    updatedAt: "2026-11-30",
     eyebrow: "Release History · Changelog",
     h1: "Exscind Release Changelog",
     lead: "Key engineering milestones, newly supported platforms, and focus-guard improvements.",
     sections: [
+      {
+        id: "v1.8.4",
+        heading: "v1.8.4 — Unified 50-Char Focus Lock & Conversion Loop",
+        body: [
+          "Unified Focus Lock early-unlock reflections to 50 characters and synchronized backend/UI 60-second cooldown confirmation states; added Day 6–7 trial reminders, contextual upgrade prompts, milestone review nudges, and the bilingual uninstall survey.",
+        ],
+      },
+      {
+        id: "v1.8.3",
+        heading: "v1.8.3 — 60s Onboarding Lock, EN Chrome Web Store Bundle & Dual Checkout",
+        body: [
+          "Added 60-second first-lock onboarding with platform cards, shipped the English-only Chrome Web Store bundle and updated store artwork, and wired Creem USD + ZPAY Alipay checkout.",
+        ],
+      },
       {
         id: "v1.8.2",
         heading: "v1.8.2 — Plan Status Badge & Synced Light/Dark Theme",
