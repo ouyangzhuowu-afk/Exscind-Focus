@@ -200,20 +200,25 @@ export interface ExtensionCopy {
     readonly pickSitesHeading: string;
     readonly pickSitesHint: string;
     readonly sites: readonly { id: SiteId; name: string; keeps: string }[];
-    readonly dailyHoursPrompt: string;
-    readonly annualLostSummary: (hours: number, days: string) => string;
-    readonly previewHeading: string;
-    readonly previewHint: string;
-    readonly previewKeepText: string;
-    readonly previewToggleAria: string;
-    readonly previewChips: readonly string[];
-    readonly previewOnLine: string;
-    readonly previewOffLine: string;
-    readonly step3Heading: string;
-    readonly step3Hint: string;
+    readonly selectionSummary: (count: number) => string;
+    readonly pickAtLeastOne: string;
+    readonly lockHeading: string;
+    readonly lockHint: string;
+    readonly lockDurationLabel: string;
+    readonly lockRecommendedTag: string;
+    readonly lockFrictionSteps: readonly string[];
+    readonly tonightOption: string;
+    readonly startLockCta: (minutes: number) => string;
+    readonly skipLockCta: string;
+    readonly doneLockedHeading: string;
+    readonly doneUnlockedHeading: string;
+    readonly doneLockedBadge: (hms: string) => string;
+    readonly doneHint: string;
+    readonly openSiteCta: (siteName: string) => string;
+    readonly incognitoOptionalLabel: string;
+    readonly closeStep: string;
     readonly prevStep: string;
     readonly nextStep: string;
-    readonly finishStep: string;
   };
   readonly options: {
     readonly documentTitle: string;
@@ -538,8 +543,8 @@ const zhExtensionCopy: ExtensionCopy = {
   },
   onboarding: {
     documentTitle: "Exscind 剔刃 — 3 步快速设置",
-    pickSitesHeading: "挑选想变干净的网站",
-    pickSitesHint: "保留站内搜索与关注动态，自动藏起推荐刷屏；免费版可任选 2 个网站首页清理，新装前 7 天可试用全部 10 站。",
+    pickSitesHeading: "先选 1–2 个最容易让你刷停不下来的网站",
+    pickSitesHint: "不封网站，只把首页推荐藏起来；搜索、关注和收藏夹全都留着。",
     sites: [
       { id: "bilibili", name: "B 站", keeps: "保留搜索与关注" },
       { id: "youtube", name: "YouTube", keeps: "保留搜索与订阅" },
@@ -552,20 +557,29 @@ const zhExtensionCopy: ExtensionCopy = {
       { id: "linkedin", name: "LinkedIn", keeps: "保留搜索、消息与职位" },
       { id: "tiktok", name: "TikTok", keeps: "保留搜索、关注与个人主页" },
     ],
-    dailyHoursPrompt: "你每天大概会多刷掉几个小时推荐视频？",
-    annualLostSummary: (hours, days) => `算下来，每年大约会被推荐刷掉 ${hours} 小时（差不多 ${days} 天）`,
-    previewHeading: "打开立刻变安静",
-    previewHint: "拨动下方开关体验开启效果：打开网页即刻收起推荐与热榜，不闪屏也不影响正常搜索。",
-    previewKeepText: "搜索框和订阅都还在",
-    previewToggleAria: "试试藏起推荐效果",
-    previewChips: ["推荐", "热搜", "连播"],
-    previewOnLine: "搜索框和订阅都在，乱七八糟的推荐已经看不到了。",
-    previewOffLine: "刷屏推荐还在页面上。",
-    step3Heading: "无痕窗口保护与今晚专注锁",
-    step3Hint: "建议在扩展详情页勾选无痕模式权限，避免开隐身窗口绕过屏蔽；开启今晚定时锁后每晚 23:00 到点会自动保护。",
+    selectionSummary: (count) =>
+      `免费版可永久任选 2 站 · 新装前 7 天解锁全部 10 站（已选 ${count} 站）`,
+    pickAtLeastOne: "请至少选择 1 个网站再继续",
+    lockHeading: "现在就给自己踩一脚刹车",
+    lockHint: "开启后不能顺手关掉净化；真有急事，亲手写满 50 字再等 60 秒就能临时解锁。",
+    lockDurationLabel: "选择本次体验时长",
+    lockRecommendedTag: "推荐",
+    lockFrictionSteps: [
+      "提前解锁需手写 50 字理由（禁粘贴）",
+      "再等待 60 秒冷静期倒计时",
+    ],
+    tonightOption: "顺便开启每晚 23:00 自动锁（防深夜连刷）",
+    startLockCta: (minutes) => `开启 ${minutes} 分钟专注锁并看效果`,
+    skipLockCta: "先不开锁，直接体验推荐清理",
+    doneLockedHeading: "已经开始护航了",
+    doneUnlockedHeading: "推荐清理已生效",
+    doneLockedBadge: (hms) => `专注锁生效中 · 剩余 ${hms}`,
+    doneHint: "点下方按钮直接打开刚才选的网站，亲眼看看首页是不是只剩搜索框和关注。",
+    openSiteCta: (name) => `去 ${name} 看看干净后的首页 →`,
+    incognitoOptionalLabel: "顺手防无痕窗口偷刷",
+    closeStep: "完成并关闭",
     prevStep: "上一步",
-    nextStep: "继续",
-    finishStep: "完成设置",
+    nextStep: "选好了，下一步 →",
   },
   options: {
     documentTitle: "Exscind 剔刃 — 设置与专注记录",
@@ -1073,8 +1087,8 @@ const enExtensionCopy: ExtensionCopy = {
   },
   onboarding: {
     documentTitle: "Exscind — 3-Step Quick Setup",
-    pickSitesHeading: "Choose which websites to clean up",
-    pickSitesHint: "Keeps search & subscriptions while hiding feeds. Includes a free 7-day 10-site Pro trial (afterward any 2 sites stay free forever).",
+    pickSitesHeading: "Pick 1–2 sites that pull you into endless scrolling",
+    pickSitesHint: "We never block the site—just hide the home feed while keeping Search and Subscriptions.",
     sites: [
       { id: "youtube", name: "YouTube", keeps: "Keeps search & subscriptions" },
       { id: "x", name: "X", keeps: "Keeps search & Following" },
@@ -1087,21 +1101,29 @@ const enExtensionCopy: ExtensionCopy = {
       { id: "xiaohongshu", name: "Xiaohongshu", keeps: "Keeps search & saved notes" },
       { id: "douyin", name: "Douyin", keeps: "Keeps search & following" },
     ],
-    dailyHoursPrompt: "Roughly how many hours a day get pulled into endless feeds?",
-    annualLostSummary: (hours, days) =>
-      `At that pace, distracting feeds eat ~${hours} hours a year (≈ ${days} full days).`,
-    previewHeading: "See it get quiet",
-    previewHint: "Flip the switch to see how websites open right into Search & Subscriptions without noisy grids.",
-    previewKeepText: "Search & subscriptions stay right there",
-    previewToggleAria: "Preview Exscind cleanup",
-    previewChips: ["For You", "Trending", "Autoplay"],
-    previewOnLine: "Search and subscriptions stay intact—the noisy feeds are gone.",
-    previewOffLine: "Distracting feeds are still visible.",
-    step3Heading: "Private windows & tonight's focus lock",
-    step3Hint: "Enable Incognito on the extensions page to avoid private-window bypasses; turning on tonight's lock schedules quiet hours at 23:00.",
+    selectionSummary: (count) =>
+      `Free forever for any 2 sites · 7-day full 10-site trial (${count} selected)`,
+    pickAtLeastOne: "Pick at least 1 website to continue",
+    lockHeading: "Start your first mindful Focus Lock",
+    lockHint: "Cleanup stays locked on—unlocking early asks for 50 hand-typed chars plus a 60s cooldown.",
+    lockDurationLabel: "Pick a lock duration",
+    lockRecommendedTag: "Recommended",
+    lockFrictionSteps: [
+      "Hand-type 50 chars to unlock early (no paste)",
+      "Wait through a 60-second active cooldown",
+    ],
+    tonightOption: "Also auto-lock nightly at 23:00",
+    startLockCta: (minutes) => `Start ${minutes}-min Focus Lock`,
+    skipLockCta: "Skip lock for now",
+    doneLockedHeading: "Focus Lock is live",
+    doneUnlockedHeading: "Feed cleanup is active",
+    doneLockedBadge: (hms) => `Focus Lock active · ${hms} left`,
+    doneHint: "Open one of your selected sites now to see Search & Subscriptions without the feed.",
+    openSiteCta: (name) => `Open ${name} & see the clean feed →`,
+    incognitoOptionalLabel: "Optional: protect private windows",
+    closeStep: "Done",
     prevStep: "Back",
-    nextStep: "Continue",
-    finishStep: "Finish",
+    nextStep: "Continue →",
   },
   options: {
     documentTitle: "Exscind — Settings & Focus History",
