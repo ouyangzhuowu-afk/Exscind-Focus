@@ -41,6 +41,19 @@ describe("public beta billing gate", () => {
     const eligibility = await send(app, `/v1/license/pro-plus-eligibility?licenseKey=${KEYS.cnPro}`);
     expect(eligibility.status).toBe(503);
 
+    const checkoutZpay = await postJson(app, "/v1/checkout/zpay", {
+      planCode: "pro_annual",
+      channel: "alipay",
+    });
+    expect(checkoutZpay.status).toBe(503);
+    expect(checkoutZpay.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
+    const redeemZpay = await postJson(app, "/v1/redeem/zpay", {
+      orderId: "20261129120000123456789012",
+    });
+    expect(redeemZpay.status).toBe(503);
+    expect(redeemZpay.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
     const redeemCreem = await postJson(app, "/v1/redeem/creem", {
       checkoutId: "chk_1234567890",
     });

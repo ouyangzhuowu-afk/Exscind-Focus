@@ -294,7 +294,7 @@ export interface ModalsCopy {
   };
   readonly redeem: {
     readonly title: string;
-    readonly mbdTab: string;
+    readonly zpayTab: string;
     readonly creemTab: string;
     readonly lead: string;
     readonly creemLead: string;

@@ -91,7 +91,7 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
     `- Pro Quarterly: ${geoPayload.priceTable.global.quarterly} / ${geoPayload.priceTable.cn.quarterly} — 90-day pass, all 10 sites × 5 scenes, binge guards, schedules, CSV/JSON export.`,
     `- Pro Annual: ${geoPayload.priceTable.global.annual} / ${geoPayload.priceTable.cn.annual} — 365-day full access, 3 devices, 3 self-service unbinds per 30 days.`,
     `- Pro V1.x Early-Bird Buyout: ${geoPayload.priceTable.global.early} / ${geoPayload.priceTable.cn.early} (Regular ${geoPayload.priceTable.global.regular} / ${geoPayload.priceTable.cn.regular}) — One-time payment covering all V1.x updates and site fixes.`,
-    "- Billing: Global USD via Creem (7-day full refund if unused or verified unfixable bug); Mainland China via Mianbaoduo (coming soon).",
+    "- Billing: Global USD via Creem (7-day full refund if unused or verified unfixable bug); Mainland China via ZPAY Alipay (instant key delivery).",
     "",
     "## 5. Privacy & Data Boundaries",
     "### Allowed (strictly minimal)",

@@ -1,10 +1,14 @@
 import { createApp } from "./app";
+import { parseEnabledZpayChannels } from "./domain/zpay";
 import {
+  DEFAULT_API_PUBLIC_BASE_URL,
+  DEFAULT_WEB_PUBLIC_BASE_URL,
+  DEFAULT_ZPAY_GATEWAY_URL,
   billingEnabledFromEnv,
   creemAllowTestEventsFromEnv,
   creemApiBaseUrlFromEnv,
   creemProductMapFromEnv,
-  minAmountYuanFromEnv,
+  publicOriginFromEnv,
   type Env,
 } from "./env";
 import { createCloudflareStorage } from "./storage/cloudflare";
@@ -19,8 +23,9 @@ const worker: ExportedHandler<Env> = {
     const creemWebhookSecret = env.CREEM_WEBHOOK_SECRET;
     const creemApiKey = env.CREEM_API_KEY;
     const feedbackWebhook = env.FEEDBACK_WEBHOOK_URL;
-    const mianbaoduoKey = env.MIANBAODUO_DEVELOPER_KEY;
-    const productMatch = env.MIANBAODUO_PRODUCT_MATCH;
+    const zpayPid = env.ZPAY_PID;
+    const zpayKey = env.ZPAY_KEY;
+    const zpayCid = env.ZPAY_CID;
     const app = createApp({
       storage: createCloudflareStorage(env),
       environment: env.ENVIRONMENT ?? "development",
@@ -28,7 +33,10 @@ const worker: ExportedHandler<Env> = {
       creemApiBaseUrl: creemApiBaseUrlFromEnv(env.CREEM_API_BASE_URL),
       creemAllowTestEvents: creemAllowTestEventsFromEnv(env.CREEM_ALLOW_TEST_EVENTS),
       creemProducts: creemProductMapFromEnv(env),
-      mianbaoduoMinAmountYuan: minAmountYuanFromEnv(env.MIANBAODUO_MIN_AMOUNT_YUAN),
+      zpayGatewayUrl: publicOriginFromEnv(env.ZPAY_GATEWAY_URL, DEFAULT_ZPAY_GATEWAY_URL),
+      zpayChannels: parseEnabledZpayChannels(env.ZPAY_CHANNELS),
+      apiPublicBaseUrl: publicOriginFromEnv(env.API_PUBLIC_BASE_URL, DEFAULT_API_PUBLIC_BASE_URL),
+      webPublicBaseUrl: publicOriginFromEnv(env.WEB_PUBLIC_BASE_URL, DEFAULT_WEB_PUBLIC_BASE_URL),
       ...(creemWebhookSecret !== undefined && creemWebhookSecret.length > 0
         ? { creemWebhookSecret }
         : {}),
@@ -36,12 +44,9 @@ const worker: ExportedHandler<Env> = {
       ...(feedbackWebhook !== undefined && feedbackWebhook.length > 0
         ? { feedbackWebhookUrl: feedbackWebhook }
         : {}),
-      ...(mianbaoduoKey !== undefined && mianbaoduoKey.length > 0
-        ? { mianbaoduoDeveloperKey: mianbaoduoKey }
-        : {}),
-      ...(productMatch !== undefined && productMatch.length > 0
-        ? { mianbaoduoProductMatch: productMatch }
-        : {}),
+      ...(zpayPid !== undefined && zpayPid.length > 0 ? { zpayPid } : {}),
+      ...(zpayKey !== undefined && zpayKey.length > 0 ? { zpayKey } : {}),
+      ...(zpayCid !== undefined && zpayCid.length > 0 ? { zpayCid } : {}),
     });
     return app.fetch(request);
   },

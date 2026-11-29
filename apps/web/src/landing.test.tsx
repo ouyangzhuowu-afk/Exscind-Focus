@@ -180,7 +180,7 @@ describe("Exscind landing", () => {
         showBeta={false}
       />,
     );
-    expect(screen.getByTestId("cn-checkout-coming-soon")).toHaveTextContent("中国大陆（微信 / 支付宝）即将开放");
+    expect(screen.getByTestId("cn-checkout-coming-soon")).toHaveTextContent("中国大陆（支付宝）即将开放");
     const cnBtns = screen.getAllByRole("button", { name: "国内支付即将开放" });
     expect(cnBtns).toHaveLength(2);
     for (const btn of cnBtns) {
@@ -436,7 +436,52 @@ describe("Exscind landing", () => {
     }
   });
 
-  it("opens RedeemDrawer at /redeem, hides Mianbaoduo in EN, and verifies both channels", async () => {
+  it("opens ZpayCheckoutDrawer for CN GA plans and submits signed POST form", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(release, "isPublicBeta").mockReturnValue(false);
+    vi.spyOn(release, "apiBase").mockReturnValue("https://api.exscind.app");
+    const submitSpy = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => undefined);
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          ok: true,
+          orderId: "20261129120000123456789012",
+          planCode: "pro_annual",
+          channel: "alipay",
+          amountFen: 5900,
+          money: "59.00",
+          expiresAtMs: Date.now() + 1800_000,
+          submitForm: {
+            action: "https://zpayz.cn/submit.php",
+            method: "POST",
+            fields: {
+              pid: "2026112913411623",
+              type: "alipay",
+              out_trade_no: "20261129120000123456789012",
+              money: "59.00",
+              sign: "abc",
+            },
+          },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    render(<App />);
+    expect(screen.queryByTestId("cn-checkout-coming-soon")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "订阅 Pro 年付" }));
+    const dialog = await screen.findByRole("dialog", { name: "确认订单并付款" });
+    expect(within(dialog).getByText("支付宝（扫码 / App 直付）")).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole("button", { name: "前往支付宝付款 · ¥59" }));
+    await vi.waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.exscind.app/v1/checkout/zpay",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("opens RedeemDrawer at /redeem, hides CN ZPAY in EN, and verifies both channels", async () => {
     const user = userEvent.setup();
     vi.spyOn(unbind, "apiBase").mockReturnValue("https://api.exscind.app");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -455,12 +500,12 @@ describe("Exscind landing", () => {
     const zhView = render(<App />);
     const zhDialog = await screen.findByRole("dialog", { name: "凭订单号找回激活码" });
     await user.type(
-      within(zhDialog).getByLabelText("面包多订单号（32 位字母数字）"),
-      "3faa1cfd5a364d29a5d2aec8606a2fxa",
+      within(zhDialog).getByLabelText("支付宝 / ZPAY 订单号"),
+      "20261129120000123456789012",
     );
     await user.click(within(zhDialog).getByRole("button", { name: "验证订单并领激活码" }));
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.exscind.app/v1/redeem/mianbaoduo",
+      "https://api.exscind.app/v1/redeem/zpay",
       expect.objectContaining({ method: "POST" }),
     );
     expect(await within(zhDialog).findByTestId("redeemed-license-key")).toHaveTextContent(
@@ -482,7 +527,7 @@ describe("Exscind landing", () => {
     window.history.pushState({}, "", "/redeem?lang=en");
     render(<App initialLocale="en-US" initialCopy={enUS} />);
     const enDialog = await screen.findByRole("dialog", { name: "Find Your Activation Code" });
-    expect(within(enDialog).queryByText(/Mianbaoduo/i)).not.toBeInTheDocument();
+    expect(within(enDialog).queryByText(/ZPAY|Alipay/i)).not.toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
 
     await user.type(within(enDialog).getByLabelText("Creem Checkout ID"), "chk_test_12345");

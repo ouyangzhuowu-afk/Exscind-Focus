@@ -7,7 +7,7 @@ import type {
 import type { CnUpgradeErrorCode } from "../domain/upgrade";
 
 export type LicenseOffer = "none" | "early_bird" | "regular" | "v25";
-export type LicenseSource = "manual" | "mianbaoduo" | "creem";
+export type LicenseSource = "manual" | "zpay" | "creem";
 
 export interface LicenseRecord {
   licenseKey: string;
@@ -121,17 +121,35 @@ export type CnUpgradeResult =
   | { ok: true; tier: "pro_ai" }
   | { ok: false; errorCode: CnUpgradeErrorCode };
 
-export interface MianbaoduoOrderRecord {
-  orderId: string;
-  licenseKey: string;
+export interface ZpayOrderRecord {
+  outTradeNo: string;
+  tradeNo: string | null;
+  channel: "alipay" | "wxpay";
+  planCode: LicensePlanCode;
   amountFen: number;
+  money: string;
   productName: string;
-  redeemedAtMs: number;
+  status: "pending" | "paid" | "refunded" | "expired";
+  issuedLicenseKey: string | null;
+  createdAtMs: number;
+  paidAtMs: number | null;
+  expiresAtMs: number;
 }
 
-export type RedeemMianbaoduoResult =
-  | { ok: true; licenseKey: string; idempotent: boolean }
-  | { ok: false; errorCode: "OUT_OF_STOCK" };
+export type CreateZpayOrderResult =
+  | { ok: true; order: ZpayOrderRecord }
+  | { ok: false; errorCode: "RATE_LIMITED" };
+
+export type FulfillZpayOrderResult =
+  | {
+      ok: true;
+      licenseKey: string;
+      planCode: LicensePlanCode;
+      expiresAtMs: number | null;
+      outTradeNo: string;
+      idempotent: boolean;
+    }
+  | { ok: false; errorCode: "ORDER_NOT_FOUND" | "LICENSE_REVOKED" };
 
 /**
  * Persistence port. HTTP handlers depend on this, not on KV or D1.
@@ -196,12 +214,28 @@ export interface Storage {
     nowMs: number;
   }): Promise<RecordUserFeedbackResult>;
 
-  redeemMianbaoduoOrder(input: {
-    orderId: string;
+  createZpayOrder(input: {
+    outTradeNo: string;
+    channel: "alipay" | "wxpay";
+    planCode: LicensePlanCode;
     amountFen: number;
+    money: string;
     productName: string;
+    ipHash: string;
     nowMs: number;
-  }): Promise<RedeemMianbaoduoResult>;
+    expiresAtMs: number;
+  }): Promise<CreateZpayOrderResult>;
+
+  getZpayOrder(orderOrTradeNo: string): Promise<ZpayOrderRecord | null>;
+
+  fulfillZpayOrder(input: {
+    outTradeNo: string;
+    tradeNo: string | null;
+    licenseKey: string;
+    offer: LicenseOffer;
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<FulfillZpayOrderResult>;
 
   claimCreemWebhookEvent(input: {
     eventId: string;

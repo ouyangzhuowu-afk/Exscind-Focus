@@ -14,11 +14,17 @@ import {
 import { newDeviceId, newFeedbackId } from "../domain/ids";
 import { cloneManifest, seedManifest } from "../domain/manifest";
 import { decideCnUpgrade } from "../domain/upgrade";
+import {
+  ZPAY_CHECKOUT_LIMIT_PER_WINDOW,
+  ZPAY_CHECKOUT_WINDOW_MS,
+} from "../domain/zpay";
 import type {
   ActivateDeviceResult,
   CircuitRecord,
   CnUpgradeResult,
+  CreateZpayOrderResult,
   CreemOrderRecord,
+  FulfillZpayOrderResult,
   LicenseOffer,
   LicenseRecord,
   LicenseSource,
@@ -27,10 +33,10 @@ import type {
   PauseRecord,
   RecordTempPauseResult,
   RecordUserFeedbackResult,
-  RedeemMianbaoduoResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
+  ZpayOrderRecord,
 } from "./types";
 
 const MANIFEST_KEY = "rules:manifest";
@@ -133,9 +139,41 @@ function isManifest(value: unknown): value is RulesManifest {
   return record.schemaVersion === 1 && typeof record.version === "string" && Array.isArray(record.sites);
 }
 
+interface ZpayOrderSqlRow {
+  out_trade_no: string;
+  trade_no: string | null;
+  channel: ZpayOrderRecord["channel"];
+  plan_code: LicensePlanCode;
+  amount_fen: number;
+  money: string;
+  product_name: string;
+  status: ZpayOrderRecord["status"];
+  issued_license_key: string | null;
+  created_at_ms: number;
+  paid_at_ms: number | null;
+  expires_at_ms: number;
+}
+
+function zpayOrderFromRow(row: ZpayOrderSqlRow): ZpayOrderRecord {
+  return {
+    outTradeNo: row.out_trade_no,
+    tradeNo: row.trade_no,
+    channel: row.channel,
+    planCode: row.plan_code,
+    amountFen: row.amount_fen,
+    money: row.money,
+    productName: row.product_name,
+    status: row.status,
+    issuedLicenseKey: row.issued_license_key,
+    createdAtMs: row.created_at_ms,
+    paidAtMs: row.paid_at_ms,
+    expiresAtMs: row.expires_at_ms,
+  };
+}
+
 /**
  * KV holds the rules manifest. D1 holds licenses, devices, top-up codes,
- * pause buckets, circuit breakers, and Creem/Mianbaoduo order records.
+ * pause buckets, circuit breakers, and Creem/ZPAY order records.
  */
 export function createCloudflareStorage(env: Env): Storage {
   const db = env.DB;
@@ -596,54 +634,123 @@ export function createCloudflareStorage(env: Env): Storage {
       return { ok: true, id };
     },
 
-    async redeemMianbaoduoOrder(input): Promise<RedeemMianbaoduoResult> {
-      const existing = await findMianbaoduoLicense(db, input.orderId);
-      if (existing !== null) {
-        return { ok: true, licenseKey: existing, idempotent: true };
+    async createZpayOrder(input): Promise<CreateZpayOrderResult> {
+      const allowed = await claimZpayCheckoutWindow(db, input.ipHash, input.nowMs);
+      if (!allowed) return { ok: false, errorCode: "RATE_LIMITED" };
+
+      await db
+        .prepare(
+          `INSERT INTO zpay_orders
+             (out_trade_no, trade_no, channel, plan_code, amount_fen, money, product_name, status, issued_license_key, created_at_ms, paid_at_ms, expires_at_ms)
+           VALUES (?, NULL, ?, ?, ?, ?, ?, 'pending', NULL, ?, NULL, ?)`,
+        )
+        .bind(
+          input.outTradeNo,
+          input.channel,
+          input.planCode,
+          input.amountFen,
+          input.money,
+          input.productName,
+          input.nowMs,
+          input.expiresAtMs,
+        )
+        .run();
+
+      return {
+        ok: true,
+        order: {
+          outTradeNo: input.outTradeNo,
+          tradeNo: null,
+          channel: input.channel,
+          planCode: input.planCode,
+          amountFen: input.amountFen,
+          money: input.money,
+          productName: input.productName,
+          status: "pending",
+          issuedLicenseKey: null,
+          createdAtMs: input.nowMs,
+          paidAtMs: null,
+          expiresAtMs: input.expiresAtMs,
+        },
+      };
+    },
+
+    async getZpayOrder(orderOrTradeNo): Promise<ZpayOrderRecord | null> {
+      return findZpayOrder(db, orderOrTradeNo);
+    },
+
+    async fulfillZpayOrder(input): Promise<FulfillZpayOrderResult> {
+      const existing = await findZpayOrder(db, input.outTradeNo);
+      if (!existing) return { ok: false, errorCode: "ORDER_NOT_FOUND" };
+      if (existing.status === "refunded") return { ok: false, errorCode: "LICENSE_REVOKED" };
+      if (existing.status === "paid" && existing.issuedLicenseKey) {
+        const lic = await thisLicense(db, existing.issuedLicenseKey);
+        if ((lic?.revokedAtMs ?? null) !== null) {
+          return { ok: false, errorCode: "LICENSE_REVOKED" };
+        }
+        return {
+          ok: true,
+          licenseKey: existing.issuedLicenseKey,
+          planCode: existing.planCode,
+          expiresAtMs: lic?.expiresAtMs ?? null,
+          outTradeNo: existing.outTradeNo,
+          idempotent: true,
+        };
       }
 
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const candidate = await db
+      const [updateRes] = await db.batch([
+        db
           .prepare(
-            `SELECT license_key FROM licenses
-             WHERE region = 'cn' AND tier = 'pro' AND activated_at_ms IS NULL AND revoked_at_ms IS NULL
-               AND NOT EXISTS (
-                 SELECT 1 FROM mianbaoduo_orders
-                 WHERE mianbaoduo_orders.license_key = licenses.license_key
-               )
-             ORDER BY rowid ASC
-             LIMIT 1`,
+            `UPDATE zpay_orders
+             SET status = 'paid',
+                 trade_no = COALESCE(?1, trade_no),
+                 issued_license_key = ?2,
+                 paid_at_ms = ?3
+             WHERE out_trade_no = ?4 AND status IN ('pending', 'expired')`,
           )
-          .first<{ license_key: string }>();
-        if (!candidate) {
-          return { ok: false, errorCode: "OUT_OF_STOCK" };
-        }
-        try {
-          const inserted = await db
-            .prepare(
-              `INSERT INTO mianbaoduo_orders
-                 (order_id, license_key, amount_fen, product_name, redeemed_at_ms)
-               VALUES (?, ?, ?, ?, ?)`,
-            )
-            .bind(
-              input.orderId,
-              candidate.license_key,
-              input.amountFen,
-              input.productName,
-              input.nowMs,
-            )
-            .run();
-          if ((inserted.meta.changes ?? 0) === 1) {
-            return { ok: true, licenseKey: candidate.license_key, idempotent: false };
-          }
-        } catch {
-          const raced = await findMianbaoduoLicense(db, input.orderId);
-          if (raced !== null) {
-            return { ok: true, licenseKey: raced, idempotent: true };
-          }
-        }
+          .bind(input.tradeNo, input.licenseKey, input.nowMs, input.outTradeNo),
+        db
+          .prepare(
+            `INSERT INTO licenses
+               (license_key, tier, region, offer, activated_at_ms, plan_code, expires_at_ms, revoked_at_ms, source)
+             SELECT ?1, 'pro', 'cn', ?2, NULL, ?3, ?4, NULL, 'zpay'
+             WHERE EXISTS (
+               SELECT 1 FROM zpay_orders
+               WHERE out_trade_no = ?5 AND status = 'paid' AND issued_license_key = ?1
+             )`,
+          )
+          .bind(input.licenseKey, input.offer, existing.planCode, input.expiresAtMs, input.outTradeNo),
+      ]);
+
+      if ((updateRes?.meta.changes ?? 0) === 1) {
+        return {
+          ok: true,
+          licenseKey: input.licenseKey,
+          planCode: existing.planCode,
+          expiresAtMs: input.expiresAtMs,
+          outTradeNo: existing.outTradeNo,
+          idempotent: false,
+        };
       }
-      return { ok: false, errorCode: "OUT_OF_STOCK" };
+
+      const raced = await findZpayOrder(db, input.outTradeNo);
+      if (!raced) return { ok: false, errorCode: "ORDER_NOT_FOUND" };
+      if (raced.status === "refunded") return { ok: false, errorCode: "LICENSE_REVOKED" };
+      if (raced.status === "paid" && raced.issuedLicenseKey) {
+        const lic = await thisLicense(db, raced.issuedLicenseKey);
+        if ((lic?.revokedAtMs ?? null) !== null) {
+          return { ok: false, errorCode: "LICENSE_REVOKED" };
+        }
+        return {
+          ok: true,
+          licenseKey: raced.issuedLicenseKey,
+          planCode: raced.planCode,
+          expiresAtMs: lic?.expiresAtMs ?? null,
+          outTradeNo: raced.outTradeNo,
+          idempotent: true,
+        };
+      }
+      return { ok: false, errorCode: "ORDER_NOT_FOUND" };
     },
 
     async claimCreemWebhookEvent(input): Promise<boolean> {
@@ -850,12 +957,47 @@ export function createCloudflareStorage(env: Env): Storage {
   };
 }
 
-async function findMianbaoduoLicense(db: D1Database, orderId: string): Promise<string | null> {
+async function findZpayOrder(
+  db: D1Database,
+  orderOrTradeNo: string,
+): Promise<ZpayOrderRecord | null> {
   const row = await db
-    .prepare(`SELECT license_key FROM mianbaoduo_orders WHERE order_id = ?`)
-    .bind(orderId)
-    .first<{ license_key: string }>();
-  return row?.license_key ?? null;
+    .prepare(
+      `SELECT out_trade_no, trade_no, channel, plan_code, amount_fen, money, product_name,
+              status, issued_license_key, created_at_ms, paid_at_ms, expires_at_ms
+       FROM zpay_orders
+       WHERE out_trade_no = ?1 OR trade_no = ?1
+       LIMIT 1`,
+    )
+    .bind(orderOrTradeNo)
+    .first<ZpayOrderSqlRow>();
+  return row ? zpayOrderFromRow(row) : null;
+}
+
+async function claimZpayCheckoutWindow(
+  db: D1Database,
+  ipHash: string,
+  nowMs: number,
+): Promise<boolean> {
+  const res = await db
+    .prepare(
+      `INSERT INTO zpay_checkout_windows (ip_hash, window_started_at_ms, request_count)
+       VALUES (?1, ?2, 1)
+       ON CONFLICT(ip_hash) DO UPDATE SET
+         window_started_at_ms = CASE
+           WHEN ?2 - zpay_checkout_windows.window_started_at_ms >= ?3 THEN ?2
+           ELSE zpay_checkout_windows.window_started_at_ms
+         END,
+         request_count = CASE
+           WHEN ?2 - zpay_checkout_windows.window_started_at_ms >= ?3 THEN 1
+           ELSE zpay_checkout_windows.request_count + 1
+         END
+       WHERE (?2 - zpay_checkout_windows.window_started_at_ms >= ?3)
+          OR (zpay_checkout_windows.request_count < ?4)`,
+    )
+    .bind(ipHash, nowMs, ZPAY_CHECKOUT_WINDOW_MS, ZPAY_CHECKOUT_LIMIT_PER_WINDOW)
+    .run();
+  return (res.meta.changes ?? 0) === 1;
 }
 
 async function listActiveDevices(

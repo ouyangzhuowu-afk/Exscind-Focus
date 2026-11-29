@@ -1,16 +1,21 @@
-# Exscind API — Cloudflare Workers production template for the V1.0 public beta.
+# Exscind API — Cloudflare Workers template.
 # Placeholder D1 and KV ids only. Replace them locally after create commands.
 # Do not commit real database ids, account ids, or tokens.
-# The webhook secret stays out of band, and is unused while billing is closed:
-#   wrangler secret put LEMONSQUEEZY_WEBHOOK_SECRET
+# Secrets are injected via `wrangler secret put`:
+#   CREEM_WEBHOOK_SECRET, CREEM_API_KEY, ZPAY_KEY
 name = "aegis-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
 [vars]
 ENVIRONMENT = "development"
-# Only the string "true" opens /v1/license/* and /v1/webhooks/*.
+# Only the string "true" opens /v1/checkout/*, /v1/license/*, /v1/redeem/*, and /v1/webhooks/*.
 BILLING_ENABLED = "false"
+ZPAY_GATEWAY_URL = "https://zpayz.cn"
+ZPAY_PID = "2026112913411623"
+ZPAY_CHANNELS = "alipay"
+API_PUBLIC_BASE_URL = "https://api.exscind.app"
+WEB_PUBLIC_BASE_URL = "https://exscind.app"
 
 # Rules manifest JSON. Overridden at runtime; the worker ships a declarative seed.
 [[kv_namespaces]]

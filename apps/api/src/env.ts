@@ -1,4 +1,5 @@
 import type { CreemProductMap } from "./domain/creem";
+import type { ZpayChannel } from "./domain/zpay";
 
 export interface Env {
   RULES_KV: KVNamespace;
@@ -20,25 +21,30 @@ export interface Env {
   CREEM_PRODUCT_LIFETIME_REGULAR?: string;
   /** Optional webhook (e.g. Feishu / Slack / Telegram relay) for user feedback alerts. */
   FEEDBACK_WEBHOOK_URL?: string;
-  /** Set with `wrangler secret put MIANBAODUO_DEVELOPER_KEY`. Never commit a value. */
-  MIANBAODUO_DEVELOPER_KEY?: string;
-  /** Minimum Mianbaoduo order amount in CNY yuan (default 99). */
-  MIANBAODUO_MIN_AMOUNT_YUAN?: string;
-  /** Optional product name or urlkey substring match to guard against unrelated items. */
-  MIANBAODUO_PRODUCT_MATCH?: string;
+  /** ZPAY merchant ID (PID). Public identifier sent in submit form. */
+  ZPAY_PID?: string;
+  /** Set with `wrangler secret put ZPAY_KEY`. Never commit a value. */
+  ZPAY_KEY?: string;
+  /** Defaults to https://zpayz.cn */
+  ZPAY_GATEWAY_URL?: string;
+  /** Optional comma-separated ZPAY channel IDs (cid). */
+  ZPAY_CID?: string;
+  /** Enabled ZPAY payment channels (defaults to "alipay"). */
+  ZPAY_CHANNELS?: string;
+  /** Public API origin used for ZPAY notify_url (defaults to https://api.exscind.app). */
+  API_PUBLIC_BASE_URL?: string;
+  /** Public Web origin used for ZPAY return_url (defaults to https://exscind.app). */
+  WEB_PUBLIC_BASE_URL?: string;
 }
 
-export const DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN = 99;
 export const DEFAULT_CREEM_API_BASE_URL = "https://api.creem.io";
+export const DEFAULT_ZPAY_GATEWAY_URL = "https://zpayz.cn";
+export const DEFAULT_API_PUBLIC_BASE_URL = "https://api.exscind.app";
+export const DEFAULT_WEB_PUBLIC_BASE_URL = "https://exscind.app";
+export const DEFAULT_ZPAY_CHANNELS: readonly ZpayChannel[] = ["alipay"];
 
 export function billingEnabledFromEnv(value: string | undefined): boolean {
   return value === "true";
-}
-
-export function minAmountYuanFromEnv(value: string | undefined): number {
-  if (value === undefined) return DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN;
-  const parsed = Number(value.trim());
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN;
 }
 
 export function creemApiBaseUrlFromEnv(value: string | undefined): string {
@@ -61,4 +67,9 @@ export function creemProductMapFromEnv(env: Env): CreemProductMap {
       ? { lifetimeRegular: env.CREEM_PRODUCT_LIFETIME_REGULAR }
       : {}),
   };
+}
+
+export function publicOriginFromEnv(value: string | undefined, fallback: string): string {
+  const trimmed = value?.trim().replace(/\/+$/, "") ?? "";
+  return trimmed.length > 0 ? trimmed : fallback;
 }

@@ -1,8 +1,15 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./context";
 import type { CreemProductMap } from "./domain/creem";
-import { DEFAULT_CREEM_API_BASE_URL, DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN } from "./env";
+import { parseEnabledZpayChannels, type ZpayChannel } from "./domain/zpay";
+import {
+  DEFAULT_API_PUBLIC_BASE_URL,
+  DEFAULT_CREEM_API_BASE_URL,
+  DEFAULT_WEB_PUBLIC_BASE_URL,
+  DEFAULT_ZPAY_GATEWAY_URL,
+} from "./env";
 import { json, LICENSE_JSON_HEADERS } from "./http";
+import { registerCheckoutRoutes } from "./routes/checkout";
 import { registerFeedbackRoutes } from "./routes/feedback";
 import { registerLicenseRoutes } from "./routes/license";
 import { registerManifestRoutes } from "./routes/manifest";
@@ -21,16 +28,21 @@ export interface CreateAppOptions {
   creemProducts?: CreemProductMap;
   creemFetch?: typeof fetch;
   feedbackWebhookUrl?: string;
-  mianbaoduoDeveloperKey?: string;
-  mianbaoduoMinAmountYuan?: number;
-  mianbaoduoProductMatch?: string;
-  mianbaoduoFetch?: typeof fetch;
-  /** Omitted or false closes license, redeem, and webhook routes. Tests pass true. */
+  zpayPid?: string;
+  zpayKey?: string;
+  zpayGatewayUrl?: string;
+  zpayCid?: string;
+  zpayChannels?: readonly ZpayChannel[];
+  zpayFetch?: typeof fetch;
+  apiPublicBaseUrl?: string;
+  webPublicBaseUrl?: string;
+  /** Omitted or false closes checkout, license, redeem, and webhook routes. Tests pass true. */
   billingEnabled?: boolean;
 }
 
 function billingDormant(pathname: string): boolean {
   return (
+    pathname.startsWith("/v1/checkout/") ||
     pathname.startsWith("/v1/license/") ||
     pathname.startsWith("/v1/redeem/") ||
     pathname.startsWith("/v1/webhooks/")
@@ -47,11 +59,14 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   const creemProducts = options.creemProducts ?? {};
   const creemFetch = options.creemFetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const feedbackWebhookUrl = options.feedbackWebhookUrl ?? "";
-  const mianbaoduoDeveloperKey = options.mianbaoduoDeveloperKey ?? "";
-  const mianbaoduoMinAmountYuan =
-    options.mianbaoduoMinAmountYuan ?? DEFAULT_MIANBAODUO_MIN_AMOUNT_YUAN;
-  const mianbaoduoProductMatch = options.mianbaoduoProductMatch ?? "";
-  const mianbaoduoFetch = options.mianbaoduoFetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const zpayPid = (options.zpayPid ?? "").trim();
+  const zpayKey = (options.zpayKey ?? "").trim();
+  const zpayGatewayUrl = (options.zpayGatewayUrl ?? DEFAULT_ZPAY_GATEWAY_URL).replace(/\/+$/, "");
+  const zpayCid = (options.zpayCid ?? "").trim();
+  const zpayChannels = options.zpayChannels ?? parseEnabledZpayChannels(undefined);
+  const zpayFetch = options.zpayFetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const apiPublicBaseUrl = (options.apiPublicBaseUrl ?? DEFAULT_API_PUBLIC_BASE_URL).replace(/\/+$/, "");
+  const webPublicBaseUrl = (options.webPublicBaseUrl ?? DEFAULT_WEB_PUBLIC_BASE_URL).replace(/\/+$/, "");
   const billingEnabled = options.billingEnabled === true;
   const app = new Hono<AppEnv>();
   app.use("*", async (c, next) => {
@@ -65,20 +80,30 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
     c.set("creemProducts", creemProducts);
     c.set("creemFetch", creemFetch);
     c.set("feedbackWebhookUrl", feedbackWebhookUrl);
-    c.set("mianbaoduoDeveloperKey", mianbaoduoDeveloperKey);
-    c.set("mianbaoduoMinAmountYuan", mianbaoduoMinAmountYuan);
-    c.set("mianbaoduoProductMatch", mianbaoduoProductMatch);
-    c.set("mianbaoduoFetch", mianbaoduoFetch);
+    c.set("zpayPid", zpayPid);
+    c.set("zpayKey", zpayKey);
+    c.set("zpayGatewayUrl", zpayGatewayUrl);
+    c.set("zpayCid", zpayCid);
+    c.set("zpayChannels", zpayChannels);
+    c.set("zpayFetch", zpayFetch);
+    c.set("apiPublicBaseUrl", apiPublicBaseUrl);
+    c.set("webPublicBaseUrl", webPublicBaseUrl);
     const pathname = new URL(c.req.url).pathname;
     if (!billingEnabled && billingDormant(pathname)) {
       if (
         c.req.method === "OPTIONS" &&
-        (pathname.startsWith("/v1/license/") || pathname.startsWith("/v1/redeem/"))
+        (pathname.startsWith("/v1/checkout/") ||
+          pathname.startsWith("/v1/license/") ||
+          pathname.startsWith("/v1/redeem/"))
       ) {
         await next();
         return;
       }
-      if (pathname.startsWith("/v1/license/") || pathname.startsWith("/v1/redeem/")) {
+      if (
+        pathname.startsWith("/v1/checkout/") ||
+        pathname.startsWith("/v1/license/") ||
+        pathname.startsWith("/v1/redeem/")
+      ) {
         return c.json({ code: "BILLING_NOT_ACTIVE" }, 503, { ...LICENSE_JSON_HEADERS });
       }
       return c.json({ code: "BILLING_NOT_ACTIVE" }, 503);
@@ -87,6 +112,7 @@ export function createApp(options: CreateAppOptions): Hono<AppEnv> {
   });
   registerManifestRoutes(app);
   registerFeedbackRoutes(app);
+  registerCheckoutRoutes(app);
   registerLicenseRoutes(app);
   registerRedeemRoutes(app);
   registerWebhookRoutes(app);
