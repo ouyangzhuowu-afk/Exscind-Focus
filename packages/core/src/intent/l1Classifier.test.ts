@@ -4,10 +4,13 @@ import {
   buildByokPayload,
   buildLocalIntentProfile,
   classifyL1,
+  extractSignificantTerms,
   hostAllowed,
   isIntentSessionActive,
+  matchesCardExclusion,
   normalizeIntentSession,
   parseExcludeTerms,
+  sanitizeNegativeTerms,
   scoreIntent,
   sessionRemainingMs,
   startIntentSession,
@@ -290,5 +293,23 @@ describe("L1 intent firewall", () => {
       },
     });
     expect(aiVerdict).toEqual({ kind: "on_task", engine: "byok", needsHigherTier: false });
+  });
+
+  it("enforces anti-overblocking guardrails and matches search card exclusions", () => {
+    const safe = sanitizeNegativeTerms(["MySQL", "教程", "video", "性能优化", "明星八卦", "培训广告"], {
+      goal: "数据库调优",
+      positiveTerms: ["mysql", "innodb"],
+      allowedTopics: ["索引优化"],
+      dismissedTerms: ["性能优化"],
+    });
+    expect(safe).toEqual(["明星八卦", "培训广告"]);
+
+    const sig = extractSignificantTerms("MySQL 数据库教程视频与事务调优");
+    expect(sig).not.toContain("教程");
+    expect(sig).not.toContain("视频");
+    expect(sig).toContain("mysql");
+
+    expect(matchesCardExclusion("【吃瓜】明星八卦大合集", safe)).toBe(true);
+    expect(matchesCardExclusion("InnoDB B+树索引原理教程", safe)).toBe(false);
   });
 });

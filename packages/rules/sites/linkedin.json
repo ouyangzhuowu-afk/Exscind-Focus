@@ -16,15 +16,17 @@
       "category": "home",
       "routePattern": "^/(?:feed/?)?$",
       "hides": [
-        "main.scaffold-layout__main div.feed-shared-update-v2",
-        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED']",
+        "main.scaffold-layout__main div.feed-shared-update-v2:not([data-exscind-feed-card='keep'])",
+        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] > div:not([data-exscind-feed-card='keep'])",
+        "[data-testid='mainFeed'] [componentkey]:not([data-exscind-feed-card='keep'])",
         "section[aria-label='LinkedIn News']",
         "aside.scaffold-layout__aside section.news-module",
         "div.feed-follows-module"
       ],
       "hideSelectors": [
-        "main.scaffold-layout__main div.feed-shared-update-v2",
-        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED']",
+        "main.scaffold-layout__main div.feed-shared-update-v2:not([data-exscind-feed-card='keep'])",
+        "main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] > div:not([data-exscind-feed-card='keep'])",
+        "[data-testid='mainFeed'] [componentkey]:not([data-exscind-feed-card='keep'])",
         "section[aria-label='LinkedIn News']",
         "aside.scaffold-layout__aside section.news-module",
         "div.feed-follows-module"
@@ -41,7 +43,7 @@
         "a[href*='/messaging/']",
         "a[href*='/jobs/']"
       ],
-      "selector": "main.scaffold-layout__main div.feed-shared-update-v2, main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'], section[aria-label='LinkedIn News'], aside.scaffold-layout__aside section.news-module, div.feed-follows-module"
+      "selector": "main.scaffold-layout__main div.feed-shared-update-v2:not([data-exscind-feed-card='keep']), main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] > div:not([data-exscind-feed-card='keep']), [data-testid='mainFeed'] [componentkey]:not([data-exscind-feed-card='keep']), section[aria-label='LinkedIn News'], aside.scaffold-layout__aside section.news-module, div.feed-follows-module"
     },
     {
       "id": "linkedin.jobs",

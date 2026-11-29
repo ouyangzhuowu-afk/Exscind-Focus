@@ -35,6 +35,7 @@ import {
   recordLedger,
   reduceFocus,
   retentionForTier,
+  sanitizeNegativeTerms,
   snapshotLedger,
   startIntentSession,
   PAGE_PAUSE_MS,
@@ -663,6 +664,7 @@ export async function handleCommand(
         id: `intent-${nowMs}`,
         ...(exclude ? { exclude } : {}),
         mode,
+        ...(state.intentDismissedTerms ? { dismissedTerms: state.intentDismissedTerms } : {}),
       });
       if (!plan.ok) return fail(state, copyFor(locale).intent.freeQuota(0));
       return ok({ ...state, intentSession: plan.session, intentQuota: plan.quota });
@@ -732,8 +734,41 @@ export async function handleCommand(
       }
       if (command.action === "end") return ok({ ...state, intentSession: null });
       if (command.action === "allow") {
+        const nextDismissed = Array.from(
+          new Set([
+            ...(state.intentDismissedTerms ?? []),
+            ...(command.terms ?? [])
+              .map((term) => term.normalize("NFKC").toLowerCase().trim())
+              .filter(Boolean),
+          ]),
+        ).slice(-64);
+        const session = state.intentSession;
+        const nextSession =
+          session && session.profile
+            ? {
+                ...session,
+                profile: {
+                  ...session.profile,
+                  dismissedTerms: nextDismissed.slice(0, 32),
+                  negativeTerms: sanitizeNegativeTerms(session.profile.negativeTerms, {
+                    goal: session.goal,
+                    positiveTerms: session.profile.positiveTerms,
+                    allowedTopics: session.profile.allowedTopics,
+                    dismissedTerms: nextDismissed,
+                  }),
+                  blockedTopics: sanitizeNegativeTerms(session.profile.blockedTopics, {
+                    goal: session.goal,
+                    positiveTerms: session.profile.positiveTerms,
+                    allowedTopics: session.profile.allowedTopics,
+                    dismissedTerms: nextDismissed,
+                  }),
+                },
+              }
+            : session;
         return ok({
           ...state,
+          intentSession: nextSession,
+          intentDismissedTerms: nextDismissed,
           hostAllows: [
             ...state.hostAllows.filter((allow) => allow.host !== command.host),
             { host: command.host, untilMs: nowMs + 15 * 60 * 1000 },

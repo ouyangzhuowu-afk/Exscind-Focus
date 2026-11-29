@@ -171,6 +171,7 @@ export interface IntentProfile {
   readonly negativeTerms: readonly string[];
   readonly allowedTopics: readonly string[];
   readonly blockedTopics: readonly string[];
+  readonly dismissedTerms?: readonly string[];
   readonly expandedBy: "l1_only" | "ollama" | "byok";
 }
 

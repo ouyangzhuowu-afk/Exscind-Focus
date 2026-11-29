@@ -15,6 +15,8 @@ export interface SyncMirror {
   degradedRoutes: readonly PageRouteId[];
   /** Resolved UI locale mirrored to content scripts via DOM attribute. */
   locale?: CopyLocale | undefined;
+  /** Guarded negative/exclusion terms for active search-card filtering. */
+  intentExcludes?: readonly string[] | undefined;
 }
 
 export const MIRROR_STORAGE_KEY = "aegis.mirror";
@@ -69,6 +71,9 @@ export function readMirror(storage: Pick<Storage, "getItem">): SyncMirror {
       pauses: Array.isArray(parsed.pauses) ? parsed.pauses : [],
       degradedRoutes: Array.isArray(parsed.degradedRoutes) ? parsed.degradedRoutes : [],
       locale: parsed.locale === "zh-CN" || parsed.locale === "en-US" ? parsed.locale : undefined,
+      intentExcludes: Array.isArray(parsed.intentExcludes)
+        ? parsed.intentExcludes.filter((t): t is string => typeof t === "string" && t.length > 0).slice(0, 24)
+        : undefined,
     };
   } catch {
     return fallback;

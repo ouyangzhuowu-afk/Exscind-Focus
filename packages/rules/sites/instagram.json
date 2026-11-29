@@ -16,14 +16,14 @@
       "category": "home",
       "routePattern": "^/$",
       "hides": [
-        "main[role='main'] section article",
+        "main[role='main'] section article:not([data-exscind-feed-card='keep'])",
         "div[role='menu'][aria-label='Stories']",
         "div[aria-label='Stories']",
         "aside[aria-label='Suggested for you']",
         "section[aria-label='Suggested for you']"
       ],
       "hideSelectors": [
-        "main[role='main'] section article",
+        "main[role='main'] section article:not([data-exscind-feed-card='keep'])",
         "div[role='menu'][aria-label='Stories']",
         "div[aria-label='Stories']",
         "aside[aria-label='Suggested for you']",
@@ -41,7 +41,7 @@
         "a[href='/accounts/activity/']",
         "input[aria-label='Search input']"
       ],
-      "selector": "main[role='main'] section article, div[role='menu'][aria-label='Stories'], div[aria-label='Stories'], aside[aria-label='Suggested for you'], section[aria-label='Suggested for you']"
+      "selector": "main[role='main'] section article:not([data-exscind-feed-card='keep']), div[role='menu'][aria-label='Stories'], div[aria-label='Stories'], aside[aria-label='Suggested for you'], section[aria-label='Suggested for you']"
     },
     {
       "id": "instagram.reels",

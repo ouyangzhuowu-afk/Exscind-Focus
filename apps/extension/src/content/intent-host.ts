@@ -1,3 +1,4 @@
+import { extractSignificantTerms } from "@aegis/core";
 import { mountDeviationBanner, unmountDeviationBanner } from "./banner";
 import type { DeviationBanner } from "./banner";
 
@@ -30,10 +31,14 @@ function sendAction(
   } catch {
     host = "";
   }
+  const terms = action === "allow" ? extractSignificantTerms(win.document.title) : [];
   try {
-    api.sendMessage({ type: "intent-action", action, host }, () => {
-      void api.lastError;
-    });
+    api.sendMessage(
+      terms.length > 0 ? { type: "intent-action", action, host, terms } : { type: "intent-action", action, host },
+      () => {
+        void api.lastError;
+      },
+    );
   } catch {
     // Ignore disconnected extension context during page unload.
   }

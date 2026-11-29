@@ -30,7 +30,7 @@ export type ExtRequest =
       metaDescription: string;
       firstScreenText: string;
     }
-  | { type: "intent-action"; action: "return" | "allow" | "end"; host: string }
+  | { type: "intent-action"; action: "return" | "allow" | "end"; host: string; terms?: readonly string[] }
   | { type: "guard-open"; tamper: boolean }
   | { type: "guard-submit"; text: string }
   | {

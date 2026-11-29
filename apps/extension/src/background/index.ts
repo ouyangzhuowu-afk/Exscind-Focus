@@ -3,6 +3,7 @@ import {
   hostAllowed,
   isProTier,
   reduceFocus,
+  sanitizeNegativeTerms,
   type FocusLockState,
   type PageRouteId,
 } from "@aegis/core";
@@ -429,6 +430,9 @@ function install(): void {
                 apiKey: settings.byokApiKey,
                 goal: started.goal,
                 ...(started.exclude ? { exclude: started.exclude } : {}),
+                ...(outcome.state.intentDismissedTerms?.length
+                  ? { dismissedTerms: outcome.state.intentDismissedTerms }
+                  : {}),
                 fetchImpl: fetch,
               });
               if (!expanded) return;
@@ -438,19 +442,35 @@ function install(): void {
                 const active = current.intentSession;
                 if (!active || active.id !== started.id) return;
                 const existing = active.profile;
+                const mergedPositives = Array.from(
+                  new Set([...(existing?.positiveTerms ?? []), ...expanded.positiveTerms]),
+                ).slice(0, 48);
+                const mergedAllowed = Array.from(
+                  new Set([...(existing?.allowedTopics ?? []), ...expanded.allowedTopics]),
+                ).slice(0, 16);
+                const dismissed = current.intentDismissedTerms ?? [];
                 const mergedProfile = {
-                  positiveTerms: Array.from(
-                    new Set([...(existing?.positiveTerms ?? []), ...expanded.positiveTerms]),
-                  ).slice(0, 48),
-                  negativeTerms: Array.from(
-                    new Set([...(existing?.negativeTerms ?? []), ...expanded.negativeTerms]),
+                  positiveTerms: mergedPositives,
+                  negativeTerms: sanitizeNegativeTerms(
+                    [...(existing?.negativeTerms ?? []), ...expanded.negativeTerms],
+                    {
+                      goal: active.goal,
+                      positiveTerms: mergedPositives,
+                      allowedTopics: mergedAllowed,
+                      dismissedTerms: dismissed,
+                    },
                   ).slice(0, 32),
-                  allowedTopics: Array.from(
-                    new Set([...(existing?.allowedTopics ?? []), ...expanded.allowedTopics]),
-                  ).slice(0, 16),
-                  blockedTopics: Array.from(
-                    new Set([...(existing?.blockedTopics ?? []), ...expanded.blockedTopics]),
+                  allowedTopics: mergedAllowed,
+                  blockedTopics: sanitizeNegativeTerms(
+                    [...(existing?.blockedTopics ?? []), ...expanded.blockedTopics],
+                    {
+                      goal: active.goal,
+                      positiveTerms: mergedPositives,
+                      allowedTopics: mergedAllowed,
+                      dismissedTerms: dismissed,
+                    },
                   ).slice(0, 32),
+                  ...(dismissed.length > 0 ? { dismissedTerms: dismissed.slice(0, 32) } : {}),
                   expandedBy: expanded.expandedBy,
                 };
                 const updated: Persisted = {
