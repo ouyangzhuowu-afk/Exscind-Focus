@@ -7,8 +7,7 @@ export interface BreadcrumbItem {
 }
 
 export function organizationSchema(origin: string, locale: CopyLocale) {
-  const chrome = chromeStoreUrl();
-  const sameAs = [edgeStoreUrl(), ...(chrome ? [chrome] : [])];
+  const sameAs = [chromeStoreUrl(), edgeStoreUrl()];
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -43,7 +42,7 @@ export function softwareAppSchema(
   const chrome = chromeStoreUrl();
   const edge = edgeStoreUrl();
   const isEn = locale === "en-US";
-  const sameAs = [edge, ...(chrome ? [chrome] : [])];
+  const sameAs = [chrome, edge];
 
   return {
     "@context": "https://schema.org",
@@ -52,10 +51,10 @@ export function softwareAppSchema(
     ...(isEn ? {} : { alternateName: "Exscind" }),
     applicationCategory: "BrowserApplication",
     operatingSystem: "Windows, macOS, Linux",
-    browserRequirements: "Microsoft Edge, Google Chrome (Chromium Manifest V3)",
+    browserRequirements: "Google Chrome (recommended), Microsoft Edge (Chromium Manifest V3)",
     softwareVersion: APP_VERSION,
     url,
-    downloadUrl: chrome ?? edge,
+    downloadUrl: chrome,
     screenshot: `${origin}${isEn ? "/og-card-en.png" : "/og-card.png"}`,
     publisher: { "@id": `${origin}/#org` },
     sameAs,

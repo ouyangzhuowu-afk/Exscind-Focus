@@ -2,7 +2,7 @@ import type { CopyLocale } from "@aegis/core";
 import { ArrowRight } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
-import { edgeStoreUrl } from "../lib/release";
+import { chromeStoreUrl, edgeStoreUrl } from "../lib/release";
 import { DenoiseSandbox } from "./DenoiseSandbox";
 import { InstallAction, installCtaLabel } from "./InstallAction";
 
@@ -20,14 +20,22 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
   return (
     <section className="relative border-b border-white/[0.08] bg-[#050506]">
       <div className="mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
-        <div className="flex items-center">
+        <div className="flex flex-wrap items-center gap-2.5">
           <a
-            href={edgeStoreUrl()}
+            href={chromeStoreUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[12px] text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-emerald-200"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            <span>{copy.hero.chromeLiveBadge}</span>
+          </a>
+          <a
+            href={edgeStoreUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[12px] text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
+          >
             <span>{copy.hero.edgeLiveBadge}</span>
           </a>
         </div>

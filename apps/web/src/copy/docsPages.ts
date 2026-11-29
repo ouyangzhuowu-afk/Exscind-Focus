@@ -30,7 +30,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     slug: "/docs/",
     title: "Exscind 剔刃使用手册：3 分钟上手、10 站规则与 v1.8 意图过滤",
     description:
-      "Exscind 剔刃完整指南：Edge 安装步骤、10 大平台 42 条路由净化逻辑、抖音/TikTok 锁滚轮机制、写字冷静专注锁，以及 v1.8 防走神意图过滤与本机 Ollama 配置。",
+      "Exscind 剔刃完整指南：Chrome / Edge 安装步骤、10 大平台 42 条路由净化逻辑、抖音/TikTok 锁滚轮机制、写字冷静专注锁，以及 v1.8 防走神意图过滤与本机 Ollama 配置。",
     updatedAt: "2026-11-29",
     eyebrow: "官方文档中心 · v1.8.2",
     h1: "Exscind 剔刃使用手册与本地意图过滤指南",
@@ -41,7 +41,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         id: "install",
         heading: "1. 浏览器安装与试用说明",
         body: [
-          "Microsoft Edge 官方商店已正式上架，点击「添加到 Edge」即可一键安装并自动接收规则更新；Chrome Web Store 目前仍在审核中，审核期间官网不提供手动压缩包下载，Chrome 用户可先在同内核的 Edge 中立即体验（书签与密码可一键迁移）。",
+          "推荐优先在 Chrome 官方商店（Chrome Web Store）一键安装并自动接收规则更新；Microsoft Edge 官方商店也已同步上架，双端功能完全一致。官网不提供手动压缩包下载，请统一从官方商店安装。",
           "新安装即附带 7 天免绑卡全功能 Pro 体验；第 8 天自动切换回 Free 基础版，永不扣费，并可任选 2 站永久免费隐藏首页推荐。",
         ],
       },
@@ -95,7 +95,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     slug: "/en/docs/",
     title: "Exscind Docs: Setup, 10-Site Rule Architecture & Intent Guard",
     description:
-      "Official Exscind documentation: Edge & Chrome install status, 10-platform declarative CSS rules, Shorts & TikTok binge guards, Focus Lock cooldowns, and v1.8 Intent Guard with local Ollama.",
+      "Official Exscind documentation: Chrome & Edge install guide, 10-platform declarative CSS rules, Shorts & TikTok binge guards, Focus Lock cooldowns, and v1.8 Intent Guard with local Ollama.",
     updatedAt: "2026-11-29",
     eyebrow: "Official Documentation · v1.8.2",
     h1: "Exscind Guide: Setup, Rules & Intent Guard",
@@ -106,7 +106,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         id: "install",
         heading: "1. Installation & Free Trial",
         body: [
-          "Exscind is live on Microsoft Edge Add-ons with one-click install and automatic rule updates. Chrome Web Store review is currently underway; we do not ship manual zip packages outside official stores. Chrome users can run Exscind immediately on Edge (same Chromium engine) while Chrome review finishes.",
+          "Google Chrome via the official Chrome Web Store is our recommended install with one-click setup and automatic rule updates. Microsoft Edge Add-ons is also live with identical features. We do not ship manual zip packages outside official stores.",
           "Every new install starts with a 7-day no-card Pro trial across all 10 platforms, then transitions cleanly to the Free plan (any 2 sites' home feeds cleaned forever).",
         ],
       },

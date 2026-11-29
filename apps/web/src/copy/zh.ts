@@ -25,7 +25,7 @@ export const zhCN = {
     faq: "常见问题",
     install: "免费安装",
     installEdge: "添加到 Edge",
-    installChrome: "免费安装",
+    installChrome: "添加到 Chrome",
     installMobile: "发到电脑安装",
     langGroup: "语言",
     menuOpen: "打开导航菜单",
@@ -33,13 +33,14 @@ export const zhCN = {
     feedback: "体验反馈",
   },
   hero: {
+    chromeLiveBadge: "Chrome 商店已上架 · 推荐",
     edgeLiveBadge: "Edge 商店已上架",
     titleLead: "不封网站，只切掉推荐算法。",
     titleAccent: "",
     subtitle:
       `打开 ${TEN_SITES_ZH} 等 10 大平台时，首页推荐与热榜立刻自动藏起；搜索和关注照常能用，记录只留在本机。`,
     installEdge: "添加到 Edge · 免费",
-    installChrome: "免费安装（Edge 商店）",
+    installChrome: "添加到 Chrome · 推荐",
     installMobile: "把链接发到电脑安装",
     focus: "试试深夜专注锁",
     trustLine: "新装免费送 7 天 Pro 试用 · 不用绑卡 · 到期后任选 2 站永久免费",
@@ -252,9 +253,9 @@ export const zhCN = {
     openFeedback: "5 秒快速反馈",
     items: [
       {
-        question: "现在支持哪些浏览器？Chrome 什么时候能用？",
+        question: "现在支持哪些浏览器？推荐从哪里安装？",
         answer:
-          "Microsoft Edge 官方商店已上架，点一下就能安装和自动更新；Chrome 商店正在审核中。为保护代码安全，官网暂不提供压缩包下载；用 Chrome 的朋友可以先用同内核的 Edge 立即体验（书签和密码一键导入）。",
+          "推荐优先在 Chrome 官方商店一键安装和自动更新，同时也已上架 Microsoft Edge 官方商店，双端功能一致。为保护代码安全，官网不提供压缩包下载。",
       },
       {
         question: "具体藏掉了哪些内容？抖音和 YouTube 会不会把正常视频也屏蔽掉？",

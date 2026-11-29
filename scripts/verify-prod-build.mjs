@@ -219,6 +219,15 @@ function assertBetaLabel(extensionMode, webMode) {
     if (zhIndex.includes("暂未开启在线支付")) {
       fail("apps/web/dist/index.html still contains public_beta payment banner in ga mode");
     }
+    if (!zhIndex.includes("https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno")) {
+      fail("apps/web/dist/index.html is missing official Chrome Web Store link");
+    }
+    if (!enIndex.includes("https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno")) {
+      fail("apps/web/dist/en/index.html is missing official Chrome Web Store link");
+    }
+    if (zhIndex.includes("审核中") || enIndex.includes("review is underway")) {
+      fail("apps/web/dist still claims Chrome Web Store is under review");
+    }
     if (!zhIndex.includes("https://microsoftedge.microsoft.com/addons")) {
       fail("apps/web/dist/index.html is missing official Microsoft Edge Add-ons link");
     }

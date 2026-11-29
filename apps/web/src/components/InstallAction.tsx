@@ -8,7 +8,7 @@ export function installCtaLabel(
   compact = false,
 ): string {
   if (!opensInstallGuide()) {
-    return compact ? copy.nav.install : copy.hero.installEdge;
+    return compact ? copy.nav.install : copy.hero.installChrome;
   }
   switch (device) {
     case "edge":
@@ -33,11 +33,10 @@ export function InstallAction({
   readonly onOpen: () => void;
 }) {
   if (opensInstallGuide()) {
-    const chrome = chromeStoreUrl();
-    if (device === "edge") {
+    if (device === "chrome") {
       return (
         <a
-          href={edgeStoreUrl()}
+          href={chromeStoreUrl()}
           target="_blank"
           rel="noopener noreferrer"
           className={className}
@@ -46,10 +45,10 @@ export function InstallAction({
         </a>
       );
     }
-    if (device === "chrome" && chrome) {
+    if (device === "edge") {
       return (
         <a
-          href={chrome}
+          href={edgeStoreUrl()}
           target="_blank"
           rel="noopener noreferrer"
           className={className}

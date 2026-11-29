@@ -23,7 +23,7 @@ export const enUS = {
     faq: "FAQ",
     install: "Install free",
     installEdge: "Add to Edge",
-    installChrome: "Install free",
+    installChrome: "Add to Chrome",
     installMobile: "Send to desktop",
     langGroup: "Language",
     menuOpen: "Open navigation menu",
@@ -31,13 +31,14 @@ export const enUS = {
     feedback: "Feedback",
   },
   hero: {
-    edgeLiveBadge: "Live on Edge Add-ons",
+    chromeLiveBadge: "Chrome Web Store · Recommended",
+    edgeLiveBadge: "Edge Add-ons",
     titleLead: "Keep the sites.",
     titleAccent: "Cut the algorithm.",
     subtitle:
       "Hide home feeds, YouTube Shorts, X For You, and Reddit Popular on 10 platforms the moment they open. Search and subscriptions stay intact, 100% private on your device.",
     installEdge: "Add to Edge · Free",
-    installChrome: "Install Free (Edge)",
+    installChrome: "Add to Chrome · Free",
     installMobile: "Send link to desktop",
     focus: "Try the focus lock",
     trustLine: "Free 7-day Pro trial on install · No card needed · Keep 2 sites free forever",
@@ -252,9 +253,9 @@ export const enUS = {
     openFeedback: "5s feedback",
     items: [
       {
-        question: "Which browsers are supported, and when is Chrome ready?",
+        question: "Which browsers are supported, and which store is recommended?",
         answer:
-          "Microsoft Edge Add-ons is live now for one-click install and automatic updates. Chrome Web Store review is underway — we do not offer zip downloads outside official stores, so Chrome users can install right away on Edge (same Chromium engine) while review completes.",
+          "Google Chrome via the official Chrome Web Store is our recommended install with one-click setup and automatic updates. Microsoft Edge Add-ons is also live with identical features. We do not offer zip downloads outside official stores.",
       },
       {
         question: "What gets hidden on YouTube, X, and Reddit — will normal features break?",

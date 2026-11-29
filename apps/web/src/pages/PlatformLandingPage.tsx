@@ -77,25 +77,24 @@ export function PlatformLandingPage({
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href={edgeStoreUrl()}
+                href={chromeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[12px] text-emerald-300 transition-colors hover:border-emerald-400/60 hover:text-emerald-200"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                <span>{copy.hero.edgeLiveBadge}</span>
+                <span>{copy.hero.chromeLiveBadge}</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
-              {chromeUrl ? (
-                <a
-                  href={chromeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[12px] text-zinc-200 transition-colors hover:border-white/35 hover:text-white"
-                >
-                  <span>Chrome Web Store</span>
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </a>
-              ) : null}
+              <a
+                href={edgeStoreUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[12px] text-zinc-200 transition-colors hover:border-white/35 hover:text-white"
+              >
+                <span>{copy.hero.edgeLiveBadge}</span>
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </a>
               <span className="font-mono text-[12px] text-zinc-400">{page.eyebrow}</span>
             </div>
 

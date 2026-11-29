@@ -3,6 +3,7 @@ import { apiBase } from "./unbind";
 import {
   BETA_BACKUP_FALLBACK,
   BETA_ZIP_FALLBACK,
+  CHROME_STORE_DEFAULT_URL,
   EDGE_STORE_DEFAULT_URL,
   betaBackupUrl,
   betaSha256,
@@ -80,9 +81,9 @@ describe("web release gate", () => {
     expect(matchRoute("/en/tiktok/")).toEqual({ kind: "platform", locale: "en-US", platform: "tiktok" });
     expect(matchRoute("/en/privacy")).toEqual({ kind: "legal", locale: "en-US", legalKind: "privacy" });
 
-    expect(chromeStoreUrl(undefined)).toBeNull();
-    expect(chromeStoreUrl("  ")).toBeNull();
-    expect(chromeStoreUrl("https://evil.example/store")).toBeNull();
+    expect(chromeStoreUrl(undefined)).toBe(CHROME_STORE_DEFAULT_URL);
+    expect(chromeStoreUrl("  ")).toBe(CHROME_STORE_DEFAULT_URL);
+    expect(chromeStoreUrl("https://evil.example/store")).toBe(CHROME_STORE_DEFAULT_URL);
     expect(chromeStoreUrl("https://chromewebstore.google.com/detail/exscind/abcdef")).toBe(
       "https://chromewebstore.google.com/detail/exscind/abcdef",
     );

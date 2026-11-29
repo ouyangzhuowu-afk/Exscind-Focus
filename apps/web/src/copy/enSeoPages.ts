@@ -57,7 +57,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide YouTube Home Feed, Shorts & Sidebars — Exscind",
     description:
       "Hide YouTube home recommendations, Shorts shelves, watch-page sidebars, and end-screen autoplay at document_start with zero flash. Keep search, subscriptions, playlists, and chapters.",
-    eyebrow: "YouTube Focus Mode · Edge & Chrome",
+    eyebrow: "YouTube Focus Mode · Chrome & Edge",
     h1Lead: "Use YouTube for learning.",
     h1Accent: "Hide the rabbit hole.",
     subtitle:
@@ -138,7 +138,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide X For You Feed & Trending Sidebar — Exscind",
     description:
       "Remove the algorithmic 'For You' timeline, Trending sidebar, and 'Who to follow' prompts on X (Twitter) while keeping Following, Bookmarks, Lists, and Search.",
-    eyebrow: "X (Twitter) Clean Mode · Edge & Chrome",
+    eyebrow: "X (Twitter) Clean Mode · Chrome & Edge",
     h1Lead: "Keep X Search & Following.",
     h1Accent: "Cut For You outrage.",
     subtitle:
@@ -219,7 +219,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide Reddit Home Feed, Popular & Promoted Posts — Exscind",
     description:
       "Turn Reddit back into a focused search and community archive. Hide Home, r/popular, r/all, right-rail recommendations, and promoted posts at document_start.",
-    eyebrow: "Reddit Clean Archive · Edge & Chrome",
+    eyebrow: "Reddit Clean Archive · Chrome & Edge",
     h1Lead: "Search Reddit answers.",
     h1Accent: "Skip r/popular.",
     subtitle:
@@ -299,7 +299,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide Instagram Home Feed, Stories & Reels on Desktop — Exscind",
     description:
       "Clean Instagram Web on desktop without losing Direct messages or creator profiles. Hide Home articles, Stories bar, Explore grid, and Reels feed at document_start.",
-    eyebrow: "Instagram Web Clean Mode · Edge & Chrome",
+    eyebrow: "Instagram Web Clean Mode · Chrome & Edge",
     h1Lead: "Keep Instagram DMs & Profiles.",
     h1Accent: "Hide Reels & Explore.",
     subtitle:
@@ -390,7 +390,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide LinkedIn Feed & News While Keeping Jobs & Messages — Exscind",
     description:
       "Remove LinkedIn's algorithmic home feed, LinkedIn News, Games, and People Also Viewed sidebars at document_start while keeping Jobs, Messaging, Search, and Profiles intact.",
-    eyebrow: "LinkedIn Professional Mode · Edge & Chrome",
+    eyebrow: "LinkedIn Professional Mode · Chrome & Edge",
     h1Lead: "Keep LinkedIn Jobs & Messaging.",
     h1Accent: "Cut the cringe feed.",
     subtitle:
@@ -481,7 +481,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     title: "Hide TikTok For You Feed & Disable Scroll-Switching on Web — Exscind",
     description:
       "Stop endless TikTok Web scrolling without blocking creator profiles or search. Hide For You, Explore, and Live hubs, mute lobby audio, and lock wheel/arrow video switching.",
-    eyebrow: "TikTok Web Focus Guard · Edge & Chrome",
+    eyebrow: "TikTok Web Focus Guard · Chrome & Edge",
     h1Lead: "Stop TikTok autoplay loops.",
     h1Accent: "Keep Search & Following.",
     subtitle:
