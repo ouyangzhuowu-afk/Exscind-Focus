@@ -30,8 +30,10 @@ import {
   isTrialActive,
   monthlyPassAllowance,
   normalizeIntentSession,
+  parseExcludeTerms,
   resolveLicenseLifecycle,
   retentionForTier,
+  sanitizeNegativeTerms,
   snapshotLedger,
   summarizeLedger,
   trialDaysRemaining,
@@ -130,6 +132,8 @@ export interface Persisted {
   reviewPromptStatus?: ReviewPromptStatus;
   /** Epoch ms when the user dismissed the Day 6-7 trial ending reminder. */
   trialReminderDismissedAtMs?: number | null;
+  /** Anti-overblocking memory: terms from user-allowed pages never get auto-blocked. */
+  intentDismissedTerms?: string[];
 }
 
 export interface PublicSnapshot {
@@ -530,6 +534,28 @@ export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
   for (const site of ALL_SITES) {
     siteCategories[site] = effectiveCategoriesForTier(rawCategories[site], effective);
   }
+  const session = state.intentSession;
+  const intentActive = session !== null && isIntentSessionActive(session, nowMs);
+  const rawExcludes = intentActive && session
+    ? Array.from(
+        new Set([
+          ...(session.profile?.negativeTerms ?? []),
+          ...(session.profile?.blockedTopics ?? []),
+          ...parseExcludeTerms(session.exclude),
+        ]),
+      )
+    : [];
+  const intentExcludes = intentActive && session
+    ? sanitizeNegativeTerms(rawExcludes, {
+        goal: session.goal,
+        ...(session.profile?.positiveTerms ? { positiveTerms: session.profile.positiveTerms } : {}),
+        ...(session.profile?.allowedTopics ? { allowedTopics: session.profile.allowedTopics } : {}),
+        dismissedTerms: [
+          ...(state.intentDismissedTerms ?? []),
+          ...(session.profile?.dismissedTerms ?? []),
+        ],
+      }).slice(0, 24)
+    : [];
   return {
     purificationEnabled: state.settings.purificationEnabled,
     enabledSites: effectiveSitesForTier(state.settings.enabledSites, effective),
@@ -543,6 +569,7 @@ export function mirrorFromState(state: Persisted, nowMs: number): SyncMirror {
       })),
     degradedRoutes: Array.isArray(state.degradedRoutes) ? [...state.degradedRoutes] : [],
     locale: resolveLocale(state.settings.locale),
+    ...(intentExcludes.length > 0 ? { intentExcludes } : {}),
   };
 }
 

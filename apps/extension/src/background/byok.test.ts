@@ -141,6 +141,7 @@ describe("BYOK redaction", () => {
       apiKey: "sk-test",
       goal: "数据库",
       exclude: "培训广告",
+      dismissedTerms: ["性能优化"],
       fetchImpl: async () =>
         new Response(
           JSON.stringify({
@@ -148,7 +149,7 @@ describe("BYOK redaction", () => {
               {
                 message: {
                   content:
-                    '```json\n{"positiveTerms":["MySQL","InnoDB","B+树"],"negativeTerms":["八卦"],"allowedTopics":["索引优化"],"blockedTopics":[]}\n```',
+                    '```json\n{"positiveTerms":["MySQL","InnoDB","B+树"],"negativeTerms":["八卦","教程","MySQL","性能优化"],"allowedTopics":["索引优化"],"blockedTopics":["视频"]}\n```',
                 },
               },
             ],
@@ -161,6 +162,7 @@ describe("BYOK redaction", () => {
       negativeTerms: ["八卦", "培训广告"],
       allowedTopics: ["索引优化"],
       blockedTopics: ["培训广告"],
+      dismissedTerms: ["性能优化"],
       expandedBy: "byok",
     });
 

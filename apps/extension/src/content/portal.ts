@@ -2,7 +2,9 @@ import { isFocusLocked, type CopyLocale, type SiteId } from "@aegis/core";
 import { officialSiteUrl } from "../shared/endpoints";
 import { extensionCopyFor } from "../shared/i18n";
 import { detectBrowserLocale } from "../shared/locale";
+import { readMirror } from "../shared/mirror";
 import { todayEntry, type PublicSnapshot } from "../shared/model";
+import { syncFeedFilter, syncSearchCardFilter } from "./feedFilter";
 
 const HOST_ID = "exscind-calm-portal";
 const TOAST_HOST_ID = "exscind-scroll-lock-toast";
@@ -186,6 +188,7 @@ function portalCopy(doc: Document, site: SiteId, route: string, locale: CopyLoca
       pauseLabel: p.pausePage,
     };
   }
+  if (route === "instagram.home" || route === "linkedin.home") return null;
   if (!HOME_ROUTES.has(route) || !(site in SITE_SEARCH_SELECTORS)) return null;
   const meta = p.sites[site];
   return {
@@ -849,6 +852,9 @@ export function syncPortal(doc: Document): void {
   const shouldSilenceMedia =
     showPortal && (site === "douyin" || site === "tiktok" || site === "instagram");
 
+  const intentExcludes = doc.defaultView ? (readMirror(doc.defaultView.localStorage).intentExcludes ?? []) : [];
+  syncFeedFilter(doc, site, route, active, catHome);
+  syncSearchCardFilter(doc, site, route, active, intentExcludes);
   syncDouyinChromePrune(doc, site === "douyin" && active && catNav);
   syncMediaSilence(doc, shouldSilenceMedia);
   if (doc.defaultView) {
@@ -998,9 +1004,14 @@ export function startPortal(win: Window): void {
 
   const ensureBodyObserver = () => {
     const root = win.document.documentElement;
+    const siteAttr = root.getAttribute("data-aegis-site");
     const want =
-      root.getAttribute("data-aegis-site") === "douyin" &&
-      root.getAttribute("data-aegis-active") === "1";
+      root.getAttribute("data-aegis-active") === "1" &&
+      (siteAttr === "douyin" ||
+        siteAttr === "instagram" ||
+        siteAttr === "linkedin" ||
+        siteAttr === "bilibili" ||
+        siteAttr === "youtube");
     if (!want) {
       if (bodyObserver) {
         bodyObserver.disconnect();

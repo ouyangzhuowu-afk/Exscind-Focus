@@ -1,5 +1,5 @@
 /* Aegis declarative rules for instagram 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] main[role='main'] section article {
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] main[role='main'] section article:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] div[role='menu'][aria-label='Stories'] {

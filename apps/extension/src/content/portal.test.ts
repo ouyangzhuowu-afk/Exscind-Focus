@@ -378,10 +378,21 @@ describe("calm home portal", () => {
     root.setAttribute("data-aegis-cat-section", "1");
     root.setAttribute("data-aegis-cat-nav", "1");
 
+    // Instagram & LinkedIn home keep followed feeds instead of mounting full-page blocking calm cards
+    for (const [site, route, url] of [
+      ["instagram", "instagram.home", "https://www.instagram.com/"],
+      ["linkedin", "linkedin.home", "https://www.linkedin.com/"],
+    ] as const) {
+      document.body.innerHTML = "";
+      setTestUrl(url);
+      root.setAttribute("data-aegis-site", site);
+      root.setAttribute("data-aegis-route", route);
+      syncPortal(document);
+      expect(document.getElementById("exscind-calm-portal"), url).toBeNull();
+    }
+
     for (const [site, route, url, expectTitle] of [
       ["reddit", "reddit.home", "https://www.reddit.com/", "Reddit Home Feed Hidden"],
-      ["instagram", "instagram.home", "https://www.instagram.com/", "Instagram Home Feed Hidden"],
-      ["linkedin", "linkedin.home", "https://www.linkedin.com/", "LinkedIn Feed Hidden"],
       ["tiktok", "tiktok.home", "https://www.tiktok.com/foryou", "TikTok"],
     ] as const) {
       document.body.innerHTML = "";

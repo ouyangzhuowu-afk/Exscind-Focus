@@ -270,7 +270,121 @@ export function parseExcludeTerms(exclude?: string): string[] {
   return [...out];
 }
 
-export function buildLocalIntentProfile(goal: string, exclude?: string): IntentProfile {
+export const GENERIC_INTENT_TRAP_TERMS = new Set([
+  "视频",
+  "教程",
+  "合集",
+  "分享",
+  "学习",
+  "资料",
+  "问题",
+  "回答",
+  "指南",
+  "攻略",
+  "测评",
+  "笔记",
+  "完整版",
+  "推荐",
+  "热门",
+  "哈哈",
+  "video",
+  "videos",
+  "tutorial",
+  "guide",
+  "course",
+  "learn",
+  "study",
+  "docs",
+  "article",
+  "post",
+  "blog",
+  "hot",
+  "new",
+]);
+
+function normalizeGuardTerm(raw: string): string {
+  return raw.normalize("NFKC").toLowerCase().trim();
+}
+
+function collectGuardPhrases(values: readonly string[] | undefined): Set<string> {
+  const out = new Set<string>();
+  if (!values) return out;
+  for (const raw of values) {
+    const norm = normalizeGuardTerm(raw);
+    if (!norm) continue;
+    out.add(norm);
+    for (const token of tokenizeIntentText(norm)) {
+      if (token.length >= 2) out.add(token);
+    }
+  }
+  return out;
+}
+
+/**
+ * Anti-overblocking guardrail: drops candidates that collide with the user's goal,
+ * positive topic terms, previously dismissed false positives, or generic media words.
+ */
+export function sanitizeNegativeTerms(
+  candidates: readonly string[],
+  guard: {
+    readonly goal?: string;
+    readonly positiveTerms?: readonly string[];
+    readonly allowedTopics?: readonly string[];
+    readonly dismissedTerms?: readonly string[];
+  } = {},
+): string[] {
+  const protectedPhrases = collectGuardPhrases([
+    ...(guard.goal ? [guard.goal] : []),
+    ...(guard.positiveTerms ?? []),
+    ...(guard.allowedTopics ?? []),
+    ...(guard.dismissedTerms ?? []),
+  ]);
+  const out = new Set<string>();
+  for (const raw of candidates) {
+    const term = normalizeGuardTerm(raw);
+    if (!term) continue;
+    if (/^[a-z0-9]$/.test(term)) continue;
+    if (GENERIC_INTENT_TRAP_TERMS.has(term)) continue;
+    if (protectedPhrases.has(term)) continue;
+    let collides = false;
+    for (const safe of protectedPhrases) {
+      if (safe.length >= 2 && (safe.includes(term) || term.includes(safe))) {
+        collides = true;
+        break;
+      }
+    }
+    if (!collides) out.add(term);
+  }
+  return [...out];
+}
+
+export function extractSignificantTerms(text: string, limit = 8): string[] {
+  const out = new Set<string>();
+  for (const token of tokenizeIntentText(text)) {
+    if (token.length < 2) continue;
+    if (GENERIC_INTENT_TRAP_TERMS.has(token)) continue;
+    out.add(token);
+    if (out.size >= limit) break;
+  }
+  return [...out];
+}
+
+export function matchesCardExclusion(
+  cardText: string,
+  excludeTerms: readonly string[],
+): boolean {
+  if (excludeTerms.length === 0) return false;
+  const lower = cardText.normalize("NFKC").toLowerCase();
+  if (!lower.trim()) return false;
+  const pageTokens = new Set(tokenizeIntentText(lower));
+  return countPhraseHits(lower, pageTokens, excludeTerms) > 0;
+}
+
+export function buildLocalIntentProfile(
+  goal: string,
+  exclude?: string,
+  dismissedTerms: readonly string[] = [],
+): IntentProfile {
   const goalLower = goal.normalize("NFKC").toLowerCase();
   const positives = new Set<string>();
   for (const token of tokenizeIntentText(goal)) {
@@ -283,12 +397,20 @@ export function buildLocalIntentProfile(goal: string, exclude?: string): IntentP
       for (const topic of cluster.allowedTopics) allowedTopics.add(topic);
     }
   }
-  const blockedTopics = parseExcludeTerms(exclude);
+  const positiveList = [...positives].slice(0, 36);
+  const allowedList = [...allowedTopics].slice(0, 12);
+  const safeExcludes = sanitizeNegativeTerms(parseExcludeTerms(exclude), {
+    goal,
+    positiveTerms: positiveList,
+    allowedTopics: allowedList,
+    dismissedTerms,
+  });
   return {
-    positiveTerms: [...positives].slice(0, 36),
-    negativeTerms: blockedTopics.slice(0, 24),
-    allowedTopics: [...allowedTopics].slice(0, 12),
-    blockedTopics: blockedTopics.slice(0, 24),
+    positiveTerms: positiveList,
+    negativeTerms: safeExcludes.slice(0, 24),
+    allowedTopics: allowedList,
+    blockedTopics: safeExcludes.slice(0, 24),
+    ...(dismissedTerms.length > 0 ? { dismissedTerms: [...dismissedTerms].slice(0, 32) } : {}),
     expandedBy: "l1_only",
   };
 }
@@ -551,13 +673,19 @@ export function classifyL1(input: L1ClassifyInput): IntentVerdict {
   const pageTokenSet = new Set(tokenizeIntentText(pageText));
   const goalTokenSet = new Set(tokenizeIntentText(input.goal));
   const profile = input.profile ?? buildLocalIntentProfile(input.goal, input.exclude);
-  const negativeList = Array.from(
+  const rawNegatives = Array.from(
     new Set([
       ...profile.negativeTerms,
       ...profile.blockedTopics,
       ...parseExcludeTerms(input.exclude),
     ]),
   );
+  const negativeList = sanitizeNegativeTerms(rawNegatives, {
+    goal: input.goal,
+    positiveTerms: profile.positiveTerms,
+    allowedTopics: profile.allowedTopics,
+    ...(profile.dismissedTerms ? { dismissedTerms: profile.dismissedTerms } : {}),
+  });
   const score = scoreIntent(input.goal, input.page);
   let kind = verdictFromScore(score);
 
@@ -620,6 +748,7 @@ export function startIntentSession(input: {
   readonly exclude?: string;
   readonly mode?: IntentEnforcementMode;
   readonly profile?: IntentProfile;
+  readonly dismissedTerms?: readonly string[];
 }): IntentSessionPlan {
   const quota =
     input.quota.date === input.today
@@ -631,7 +760,8 @@ export function startIntentSession(input: {
   const endsAtMs = isProIntent(input.tier) ? null : input.nowMs + FREE_INTENT_SESSION_MS;
   const exclude = input.exclude?.trim();
   const mode: IntentEnforcementMode = input.mode ?? "gentle";
-  const profile = input.profile ?? buildLocalIntentProfile(input.goal, exclude);
+  const profile =
+    input.profile ?? buildLocalIntentProfile(input.goal, exclude, input.dismissedTerms ?? []);
   return {
     ok: true,
     session: {

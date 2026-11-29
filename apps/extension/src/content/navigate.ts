@@ -89,7 +89,7 @@ export function watchHistory(win: Window, onChange: () => void): void {
       return result;
     }) as History["pushState"];
   }
-  for (const ev of ["popstate", "yt-navigate-finish", "hashchange"]) {
+  for (const ev of ["popstate", "yt-navigate-finish", "state-navigateend", "hashchange"]) {
     win.addEventListener(ev, onChange);
   }
   (win as Window & { navigation?: EventTarget }).navigation?.addEventListener("navigatesuccess", onChange);

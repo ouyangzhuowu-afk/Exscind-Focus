@@ -131,6 +131,27 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytd-reel-shelf-renderer {
   display: none !important;
 }
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytm-reel-shelf-renderer {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytm-shorts-lockup-view-model {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytm-shorts-lockup-view-model-v2 {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] grid-shelf-view-model:has(a[href^='/shorts/']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] yt-lockup-view-model:has(a[href^='/shorts/']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytd-rich-section-renderer:has(a[href^='/playables']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytd-rich-section-renderer:has(ytd-rich-item-renderer[is-mini-game-card-shelf]) {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-home="1"][data-aegis-route="youtube.home"] ytd-browse[page-subtype='home'] ytd-feed-filter-chip-bar-renderer {
   display: none !important;
 }
@@ -144,6 +165,12 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1"][data-aegis-route="youtube.watch"] ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1"][data-aegis-route="youtube.watch"] #related yt-lockup-view-model:has(a[href^='/shorts/']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1"][data-aegis-route="youtube.watch"] ytd-watch-next-secondary-results-renderer grid-shelf-view-model:has(a[href^='/shorts/']) {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-sidebar="1"][data-aegis-route="youtube.watch"] .ytp-endscreen-content {
@@ -179,6 +206,15 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] y
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytd-mini-guide-entry-renderer a[title='Shorts'] {
   display: none !important;
 }
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytd-guide-entry-renderer:has(a[href='/playables']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytd-mini-guide-entry-renderer:has(a[href='/playables']) {
+  display: none !important;
+}
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-nav="1"] ytd-guide-entry-renderer a[href='/feed/explore'] {
   display: none !important;
 }
@@ -195,6 +231,18 @@ html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-search ytd-shelf-renderer {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-search grid-shelf-view-model:has(a[href^='/shorts/']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-search yt-lockup-view-model:has(a[href^='/shorts/']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-search ytm-shorts-lockup-view-model {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-search ytm-shorts-lockup-view-model-v2 {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="youtube"][data-aegis-cat-search="1"][data-aegis-route="youtube.search"] ytd-horizontal-card-list-renderer {
@@ -689,7 +737,7 @@ html[data-aegis-active="1"][data-aegis-site="reddit"][data-aegis-cat-sidebar="1"
 }
 
 /* Aegis declarative rules for instagram 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] main[role='main'] section article {
+html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] main[role='main'] section article:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-home="1"][data-aegis-route="instagram.home"] div[role='menu'][aria-label='Stories'] {
@@ -761,10 +809,13 @@ html[data-aegis-active="1"][data-aegis-site="instagram"][data-aegis-cat-search="
 }
 
 /* Aegis declarative rules for linkedin 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div.feed-shared-update-v2 {
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div.feed-shared-update-v2:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] {
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] > div:not([data-exscind-feed-card='keep']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] [data-testid='mainFeed'] [componentkey]:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] section[aria-label='LinkedIn News'] {

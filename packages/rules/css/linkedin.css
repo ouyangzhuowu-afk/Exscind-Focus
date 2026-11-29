@@ -1,8 +1,11 @@
 /* Aegis declarative rules for linkedin 1.0.0. Static CSS, no remote executable code. */
-html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div.feed-shared-update-v2 {
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div.feed-shared-update-v2:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
-html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] {
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] main.scaffold-layout__main div[data-finite-scroll-hotkey-context='FEED'] > div:not([data-exscind-feed-card='keep']) {
+  display: none !important;
+}
+html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] [data-testid='mainFeed'] [componentkey]:not([data-exscind-feed-card='keep']) {
   display: none !important;
 }
 html[data-aegis-active="1"][data-aegis-site="linkedin"][data-aegis-cat-home="1"][data-aegis-route="linkedin.home"] section[aria-label='LinkedIn News'] {

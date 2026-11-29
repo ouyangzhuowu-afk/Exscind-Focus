@@ -91,6 +91,13 @@ const FIXTURES: Record<string, string> = {
       <ytd-rich-grid-renderer data-fixture="hide"></ytd-rich-grid-renderer>
       <ytd-rich-shelf-renderer data-fixture="hide"></ytd-rich-shelf-renderer>
       <ytd-reel-shelf-renderer data-fixture="hide"></ytd-reel-shelf-renderer>
+      <ytm-reel-shelf-renderer data-fixture="hide"></ytm-reel-shelf-renderer>
+      <ytm-shorts-lockup-view-model data-fixture="hide"></ytm-shorts-lockup-view-model>
+      <ytm-shorts-lockup-view-model-v2 data-fixture="hide"></ytm-shorts-lockup-view-model-v2>
+      <grid-shelf-view-model data-fixture="hide"><a href="/shorts/abc">Shorts</a></grid-shelf-view-model>
+      <yt-lockup-view-model data-fixture="hide"><a href="/shorts/abc">Short</a></yt-lockup-view-model>
+      <ytd-rich-section-renderer data-fixture="hide"><a href="/playables">Playables</a></ytd-rich-section-renderer>
+      <ytd-rich-section-renderer data-fixture="hide"><ytd-rich-item-renderer is-mini-game-card-shelf></ytd-rich-item-renderer></ytd-rich-section-renderer>
       <ytd-feed-filter-chip-bar-renderer data-fixture="hide"></ytd-feed-filter-chip-bar-renderer>
     </ytd-browse>
     <ytd-video-preview data-fixture="hide"></ytd-video-preview>
@@ -138,6 +145,9 @@ const FIXTURES: Record<string, string> = {
     <a href="https://studio.youtube.com/">Studio</a>
     <ytd-guide-entry-renderer><a href="/shorts" title="Shorts" data-fixture="hide">Shorts</a></ytd-guide-entry-renderer>
     <ytd-mini-guide-entry-renderer><a href="/shorts" title="Shorts" data-fixture="hide">Shorts</a></ytd-mini-guide-entry-renderer>
+    <ytm-pivot-bar-item-renderer data-fixture="hide"><div class="pivot-shorts">Shorts</div></ytm-pivot-bar-item-renderer>
+    <ytd-guide-entry-renderer data-fixture="hide"><a href="/playables">Playables</a></ytd-guide-entry-renderer>
+    <ytd-mini-guide-entry-renderer data-fixture="hide"><a href="/playables">Playables</a></ytd-mini-guide-entry-renderer>
     <ytd-guide-entry-renderer><a href="/feed/explore" data-fixture="hide">探索</a></ytd-guide-entry-renderer>
     <ytd-guide-entry-renderer><a href="/feed/trending" data-fixture="hide">热门</a></ytd-guide-entry-renderer>
     <ytd-mini-guide-entry-renderer><a href="/feed/explore" data-fixture="hide">探索</a></ytd-mini-guide-entry-renderer>
@@ -151,6 +161,10 @@ const FIXTURES: Record<string, string> = {
       <ytd-channel-renderer><a href="/@channel">频道</a></ytd-channel-renderer>
       <ytd-reel-shelf-renderer data-fixture="hide"></ytd-reel-shelf-renderer>
       <ytd-shelf-renderer data-fixture="hide"></ytd-shelf-renderer>
+      <grid-shelf-view-model data-fixture="hide"><a href="/shorts/abc">Shorts</a></grid-shelf-view-model>
+      <yt-lockup-view-model data-fixture="hide"><a href="/shorts/abc">Short</a></yt-lockup-view-model>
+      <ytm-shorts-lockup-view-model data-fixture="hide"></ytm-shorts-lockup-view-model>
+      <ytm-shorts-lockup-view-model-v2 data-fixture="hide"></ytm-shorts-lockup-view-model-v2>
     </ytd-search>
     <ytd-horizontal-card-list-renderer data-fixture="hide"></ytd-horizontal-card-list-renderer>
   `,
@@ -697,7 +711,8 @@ const FIXTURES: Record<string, string> = {
     </nav>
     <main class="scaffold-layout__main">
       <div class="feed-shared-update-v2" data-fixture="hide"></div>
-      <div data-finite-scroll-hotkey-context="FEED" data-fixture="hide"></div>
+      <div data-finite-scroll-hotkey-context="FEED"><div data-fixture="hide"></div></div>
+      <div data-testid="mainFeed"><div componentkey="post-1" data-fixture="hide"></div></div>
     </main>
     <aside class="scaffold-layout__aside">
       <section aria-label="LinkedIn News" class="news-module" data-fixture="hide"></section>
