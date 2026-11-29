@@ -112,6 +112,18 @@ function scanArtifacts(dir) {
     if (/\beval\s*\(/.test(source) || /new\s+Function\s*\(/.test(source)) {
       fail(`${relative} contains eval or new Function`);
     }
+    const FORBIDDEN_PUBLIC_TOKENS = [
+      "github.com/ouyangzhuowu-afk/Exscind",
+      "源码公开",
+      "public source code",
+      "code is public to inspect",
+    ];
+    const lower = source.toLowerCase();
+    for (const token of FORBIDDEN_PUBLIC_TOKENS) {
+      if (lower.includes(token.toLowerCase())) {
+        fail(`${relative} contains private-repo or false open-source reference: ${token}`);
+      }
+    }
   }
 }
 

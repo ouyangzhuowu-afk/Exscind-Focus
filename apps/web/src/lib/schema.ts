@@ -1,5 +1,4 @@
 import type { CopyLocale } from "@aegis/core";
-import { REPO_URL } from "../copy/types";
 import { APP_VERSION, chromeStoreUrl, edgeStoreUrl } from "./release";
 
 export interface BreadcrumbItem {
@@ -9,7 +8,7 @@ export interface BreadcrumbItem {
 
 export function organizationSchema(origin: string, locale: CopyLocale) {
   const chrome = chromeStoreUrl();
-  const sameAs = [REPO_URL, edgeStoreUrl(), ...(chrome ? [chrome] : [])];
+  const sameAs = [edgeStoreUrl(), ...(chrome ? [chrome] : [])];
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -44,7 +43,7 @@ export function softwareAppSchema(
   const chrome = chromeStoreUrl();
   const edge = edgeStoreUrl();
   const isEn = locale === "en-US";
-  const sameAs = [REPO_URL, edge, ...(chrome ? [chrome] : [])];
+  const sameAs = [edge, ...(chrome ? [chrome] : [])];
 
   return {
     "@context": "https://schema.org",

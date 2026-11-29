@@ -1,5 +1,5 @@
 import type { CopyLocale } from "@aegis/core";
-import { REPO_URL, SUPPORT_EMAIL, type LandingCopy } from "../copy/landing";
+import { SUPPORT_EMAIL, type LandingCopy } from "../copy/landing";
 import { isPublicBeta, supportEmail } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 
@@ -27,6 +27,7 @@ export function Footer({
   const homeHref = isEn ? "/en/" : "/";
   const privacyHref = isEn ? "/en/privacy/" : "/privacy/";
   const termsHref = isEn ? "/en/terms/" : "/terms/";
+  const changelogHref = isEn ? "/en/changelog/" : "/changelog/";
   const prefix = isEn ? "/en/" : "/";
   const footerGuideSpec = isEn
     ? "youtube:YouTube,x:X,reddit:Reddit,compare:Compare,docs:Docs"
@@ -105,8 +106,16 @@ export function Footer({
                 )}
               </>
             ) : null}
-            <a href={REPO_URL} className="text-[13px] text-zinc-400 transition-colors hover:text-white">
-              {copy.footer.github}
+            <a
+              href={changelogHref}
+              onClick={(event) => {
+                if (!onNavigate) return;
+                event.preventDefault();
+                onNavigate(changelogHref);
+              }}
+              className="text-[13px] text-zinc-400 transition-colors hover:text-white"
+            >
+              {copy.footer.changelog}
             </a>
             <a
               href={`mailto:${email}`}
@@ -124,7 +133,7 @@ export function Footer({
               </button>
             ) : (
               <a
-                href={`${REPO_URL}/issues`}
+                href={`mailto:${email}`}
                 className="text-[13px] text-zinc-400 transition-colors hover:text-white"
               >
                 {copy.footer.contact}

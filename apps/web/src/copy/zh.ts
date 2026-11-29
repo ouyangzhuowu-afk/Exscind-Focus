@@ -189,7 +189,7 @@ export const zhCN = {
     ],
     rulesTitle: "只隐藏干扰区域，绝不夹带偷跑脚本",
     rulesBody:
-      "每条规则只是纯页面隐藏清单，没有可执行代码或远程脚本。页面一打开就生效，全部源码公开可供检查。",
+      "每条规则只是纯页面隐藏清单，没有可执行代码或远程脚本。页面一打开就生效，所有设置和规则都在本机浏览器里运行。",
     fullPolicyCta: "查看完整隐私说明（/privacy）",
   },
   pricing: {
@@ -288,7 +288,7 @@ export const zhCN = {
     terms: "服务条款",
     unbind: "换电脑解绑",
     redeem: "订单找回激活码",
-    github: "GitHub / 更新日志",
+    changelog: "更新日志",
     contact: "联系反馈",
     disclaimer:
       `Exscind 为独立效率工具，与 ${TEN_SITES_ZH} 均无任何隶属或官方合作关系。`,

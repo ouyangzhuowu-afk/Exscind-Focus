@@ -18,7 +18,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 - 隐私说明页：`https://exscind.app/privacy/`（英文审核表填 `https://exscind.app/en/privacy/`）
 - 服务条款与退款说明：`https://exscind.app/terms/`（英文版 `https://exscind.app/en/terms/`）
 - 客服支持邮箱：`support@exscind.app`
-- 技术支持与反馈：`https://github.com/ouyangzhuowu-afk/Exscind/issues`
+- 技术支持与反馈：`https://exscind.app/` 与 `support@exscind.app`
 
 ---
 

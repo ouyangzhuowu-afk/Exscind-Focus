@@ -49,7 +49,7 @@ export const enModals: ModalsCopy = {
       },
     ],
     supportLabel: "Customer support: ",
-    supportFallback: "Reach support via support@exscind.app or GitHub.",
+    supportFallback: "Reach support via support@exscind.app or the feedback form on exscind.app.",
   },
   installGuide: {
     title: "Install Exscind",

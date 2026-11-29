@@ -189,7 +189,7 @@ export const enUS = {
     ],
     rulesTitle: "Simple display rules — zero remote scripts",
     rulesBody:
-      "Cleanup rules simply hide distracting blocks right when pages open. No remote scripts ever run, and our code is public to inspect.",
+      "Cleanup rules simply hide distracting blocks right when pages open. No remote scripts ever run, and everything stays local inside your browser.",
     fullPolicyCta: "Read full Privacy Notes (/en/privacy)",
   },
   pricing: {
@@ -288,7 +288,7 @@ export const enUS = {
     terms: "Terms",
     unbind: "Move license off old device",
     redeem: "Look up license key",
-    github: "GitHub / changelog",
+    changelog: "Changelog",
     contact: "Feedback",
     disclaimer:
       "Exscind is an independent productivity tool and is not affiliated with or endorsed by YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin.",

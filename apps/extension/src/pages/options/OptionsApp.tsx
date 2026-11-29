@@ -1469,12 +1469,10 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
           </button>
           <a
             className="btn-line"
-            href="https://github.com/ouyangzhuowu-afk/Exscind/issues/new/choose"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="mailto:support@exscind.app?subject=Exscind%20Feedback"
             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
           >
-            {t.feedbackGithubLink}
+            {t.feedbackEmailLink}
           </a>
         </div>
       </form>

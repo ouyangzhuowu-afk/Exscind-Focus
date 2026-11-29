@@ -231,7 +231,7 @@ export interface LandingCopy {
     readonly terms: string;
     readonly unbind: string;
     readonly redeem: string;
-    readonly github: string;
+    readonly changelog: string;
     readonly contact: string;
     readonly disclaimer: string;
   };
@@ -404,5 +404,4 @@ export function pricesFor(region: LicenseRegion, locale: CopyLocale = "zh-CN"): 
   }
 }
 
-export const REPO_URL = "https://github.com/ouyangzhuowu-afk/Exscind";
 export const SUPPORT_EMAIL = "support@exscind.app";
