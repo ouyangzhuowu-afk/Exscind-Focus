@@ -5,6 +5,7 @@ import { extensionCopyFor } from "../../shared/i18n";
 import { detectBrowserLocale } from "../../shared/locale";
 import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
+import { SiteIcon } from "../../ui/SiteIcons";
 
 interface OnboardingProps {
   incognito: boolean | null;
@@ -79,6 +80,7 @@ export function OnboardingApp({
                     key={site.id}
                     type="button"
                     className="site-card"
+                    data-site={site.id}
                     aria-pressed={on}
                     onClick={() => {
                       setSites((current) =>
@@ -88,8 +90,14 @@ export function OnboardingApp({
                       );
                     }}
                   >
-                    <strong>{site.name}</strong>
-                    <span>{site.keeps}</span>
+                    <span className="site-card-head">
+                      <span className="site-card-brand">
+                        <SiteIcon site={site.id} className="icon-sm" />
+                        <strong>{site.name}</strong>
+                      </span>
+                      <span className="site-card-dot" aria-hidden="true" />
+                    </span>
+                    <span className="site-card-keeps">{site.keeps}</span>
                   </button>
                 );
               })}
