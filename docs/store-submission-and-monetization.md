@@ -1,8 +1,9 @@
-# Exscind 上架材料包与审核清单（v1.8.2）
+# Exscind 上架材料包与审核清单（v1.8.3）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
+> **语言策略（重要）**：Chrome Web Store 全语言/全地区**统一只发纯英语**（`exscind-chrome-store-v1.8.3.zip` + 英文文案 + `en-01..06.png` + 英文品牌封面图）；Microsoft Edge Add-ons 可按区保留简体中文与英文双版本（`exscind-store-v1.8.3.zip`）。
 >
-> **线上商店状态**：Chrome Web Store 已过审上架（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons 已过审上架：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
+> **线上商店状态**：`v1.8.2` 已线上发布，当前待提审更新版本为 **`v1.8.3`**。Chrome Web Store（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
 
 ## 打包命令与提审压缩包
 
@@ -10,10 +11,13 @@
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- 商店提审上传包：`release/exscind-store-v1.8.2.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
-- 校验摘要：`release/exscind-store-v1.8.2.sha256.txt`
+- **Chrome Web Store 专用上传包（纯英语 `_locales/en`）**：`release/exscind-chrome-store-v1.8.3.zip`（校验摘要：`release/exscind-chrome-store-v1.8.3.sha256.txt`；仅含英文元数据，插件打开后依然支持用户在内页切换中英界面）
+- **Edge Add-ons / 双语商店上传包**：`release/exscind-store-v1.8.3.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/en` + `_locales/zh_CN`，内置完整性校验；校验摘要：`release/exscind-store-v1.8.3.sha256.txt`）
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
-- 宣传截图目录：`store-kit/screenshots/`（含新版中文 6 张 `zh-01-before-after.png`..`zh-06-free-privacy.png`、英文 6 张 `en-01-before-after.png`..`en-06-free-privacy.png`，均为 1280×800；旧版截图已归档在 `store-kit/screenshots/backup-v1.8.2/`，旧版商店文案归档在 `docs/store-listing-backup-v1.8.2.md`；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
+- 宣传截图与封面图目录：`store-kit/screenshots/`
+  - **Chrome Web Store（统一英语）**：6 张英文截图 `en-01-before-after.png` .. `en-06-free-privacy.png`（1280×800）、小宣传磁贴 `promo-tile-440x280.png`（440×280）、大横幅封面 `marquee-promo-1400x560.png`（1400×560）
+  - **Edge Add-ons 中文区**：6 张中文截图 `zh-01-before-after.png` .. `zh-06-free-privacy.png`（1280×800）
+  - **v1.8.2 旧版素材归档**：`store-kit/screenshots/backup-v1.8.2/` 与 `docs/store-listing-backup-v1.8.2.md`
 - 官网首页：`https://exscind.app/`（英文版 `https://exscind.app/en/`；备用 Pages 地址 `https://exscind.pages.dev/`）
 - 隐私说明页：`https://exscind.app/privacy/`（英文审核表填 `https://exscind.app/en/privacy/`）
 - 服务条款与退款说明：`https://exscind.app/terms/`（英文版 `https://exscind.app/en/terms/`）
@@ -64,7 +68,9 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
   > 【反馈邀请】
   > 产品还在早期打磨阶段。如果你在某个网站遇到推荐没藏干净、正常按钮被误藏，或有任何让你更专注的小建议，欢迎直接在扩展内点「快速反馈」，或发邮件至 support@exscind.app，我会逐条看并尽快修复。
 
-### 英文商店页（English）
+### 英文商店页（Chrome Web Store 全语言唯一标准 · Edge 国际区同步）
+
+> **Chrome Web Store 发布注意**：后台商店详情页所有语言一律使用本英文版，并搭配 `en-01..06.png`、`promo-tile-440x280.png` 与 `marquee-promo-1400x560.png`，上传 `release/exscind-chrome-store-v1.8.3.zip`。
 
 - **Extension Name**: `Exscind — Hide YouTube Feeds, Not the Site (Mindful Focus Lock)`
 - **Short Summary (≤132 chars, 113 chars)**: `Stop losing hours to YouTube feeds. Hide home feeds while keeping Search, with a 60s + 50-char unlock friction.`

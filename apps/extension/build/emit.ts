@@ -51,7 +51,7 @@ const LOCALES_EN = {
   extShortName: { message: "Exscind" },
   extDescription: {
     message:
-      "Hide distracting feeds, trends & autoplay across 10 sites right as they load. Keep search, following & a calm focus lock.",
+      "Stop losing hours to YouTube feeds. Hide home feeds while keeping Search, with a 60s + 50-char unlock friction.",
   },
 };
 
@@ -59,7 +59,7 @@ const LOCALES_ZH = {
   extName: { message: "Exscind 剔刃" },
   extShortName: { message: "Exscind" },
   extDescription: {
-    message: "不封死网站，隐藏 10 大平台首页推荐、热榜与连播，只留搜索与关注，搭配冷静专注锁。",
+    message: "打开B站查资料却连刷两小时？不封死网站，只藏起首页推荐和热榜，保留搜索与收藏。想提前解锁先写50字理由等1分钟。",
   },
 };
 

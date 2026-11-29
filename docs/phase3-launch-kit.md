@@ -1,7 +1,7 @@
 # Phase 3 站外 GEO / SEO 分发策略与文案包（两波发布清单）
 
 > **发布前核对红线**：
-> 1. 所有文案严格对齐当前线上真实状态：`v1.8.2`、10 大平台、Chrome Web Store（首选推荐）与 Microsoft Edge Add-ons 均已过审上架。
+> 1. 所有文案严格对齐当前线上真实状态：`v1.8.3`（`v1.8.2` 已线上发布）、10 大平台、Chrome Web Store（首选推荐，商店页统一英语）与 Microsoft Edge Add-ons 均已过审上架。
 > 2. **闭源商业产品口径**：核心仓库保持私有闭源，站内外统一以 `https://exscind.app`、Chrome Web Store、Microsoft Edge Add-ons 及 AlternativeTo 建立第三方权威实体，不承诺开源、不贴 GitHub 链接。
 > 3. 请仅在对应账号下经本人审阅后手动发布，避免同质化群发。
 

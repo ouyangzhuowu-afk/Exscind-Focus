@@ -1,6 +1,6 @@
 # Wave 1B 即拿即用推广包（小红书图文 / 短视频分镜 / 合规 Reddit / 免费软件目录）
 
-> **事实红线**：当前版本 `v1.8.2` · 覆盖 10 大平台 · **Chrome Web Store（首选）与 Microsoft Edge Add-ons 均已过审上架** · 闭源商业插件（100% 本地隐私、零浏览记录上传）· 所有目录一律走**免费提交队列**，不购买加急审稿。
+> **事实红线**：当前版本 `v1.8.3`（`v1.8.2` 已线上发布）· 覆盖 10 大平台 · **Chrome Web Store（首选，商店页统一英语）与 Microsoft Edge Add-ons 均已过审上架** · 闭源商业插件（100% 本地隐私、零浏览记录上传）· 所有目录一律走**免费提交队列**，不购买加急审稿。
 >
 > - Chrome Web Store：`https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno`
 > - Microsoft Edge Add-ons：`https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim`
