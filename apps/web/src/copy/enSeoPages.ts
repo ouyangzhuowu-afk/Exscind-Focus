@@ -1,4 +1,6 @@
-import type { EnSeoPlatform } from "../lib/release";
+import type { CopyLocale } from "@aegis/core";
+import type { EnSeoPlatform, SeoPlatformSlug } from "../lib/routes";
+import type { SandboxSiteId } from "./types";
 
 export interface SeoSurfaceRow {
   readonly zone: string;
@@ -16,8 +18,10 @@ export interface SeoRelatedLink {
   readonly label: string;
 }
 
-export interface EnSeoPageCopy {
-  readonly platform: EnSeoPlatform;
+export interface PlatformSeoPageCopy {
+  readonly locale: CopyLocale;
+  readonly platform: SeoPlatformSlug;
+  readonly sandboxSite?: SandboxSiteId | undefined;
   readonly slug: string;
   readonly title: string;
   readonly description: string;
@@ -25,7 +29,10 @@ export interface EnSeoPageCopy {
   readonly h1Lead: string;
   readonly h1Accent: string;
   readonly subtitle: string;
+  readonly answerFirst: string;
   readonly badge: string;
+  readonly previewBeforeItems?: readonly string[];
+  readonly previewAfterItems?: readonly string[];
   readonly tableEyebrow: string;
   readonly tableHeading: string;
   readonly colZone: string;
@@ -39,9 +46,13 @@ export interface EnSeoPageCopy {
   readonly related: readonly SeoRelatedLink[];
 }
 
-export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
+export type EnSeoPageCopy = PlatformSeoPageCopy;
+
+export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
   youtube: {
+    locale: "en-US",
     platform: "youtube",
+    sandboxSite: "youtube",
     slug: "/en/youtube/",
     title: "Hide YouTube Home Feed, Shorts & Sidebars — Exscind",
     description:
@@ -51,6 +62,8 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     h1Accent: "Hide the rabbit hole.",
     subtitle:
       "Exscind removes the home recommendation grid, Shorts shelves, watch-page related videos, and autoplay end screens the instant pages open—leaving Search, Subscriptions, Playlists, and video chapters intact.",
+    answerFirst:
+      "Exscind hides YouTube's home feed, Shorts shelves, watch-page related sidebar, and end-screen autoplay at document_start (0ms before paint), automatically redirects /shorts/<id> to /watch?v=<id>, and keeps Search, Subscriptions, Playlists, chapters, and YouTube Studio intact with 100% local privacy.",
     badge: "YouTube + 9 more platforms · 100% local",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on YouTube.",
@@ -111,12 +124,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     relatedLabel: "More platform guides",
     related: [
       { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/compare/unhook/", label: "Exscind vs Unhook" },
       { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
       { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
+      { href: "/en/tiktok/", label: "TikTok Web Focus Guard" },
     ],
   },
   x: {
+    locale: "en-US",
     platform: "x",
+    sandboxSite: "x",
     slug: "/en/x/",
     title: "Hide X For You Feed & Trending Sidebar — Exscind",
     description:
@@ -126,6 +143,8 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     h1Accent: "Cut For You outrage.",
     subtitle:
       "Exscind hides the algorithmic For You timeline, right-rail Trends, Explore bait, Grok/Premium nags, and 'More Tweets' under threads—while keeping your Following tab, Bookmarks, Lists, and direct search fast and quiet.",
+    answerFirst:
+      "Exscind hides X's default For You timeline, right-rail Trends, 'Who to follow', Explore wall, and 'More Tweets' under threads on both x.com and twitter.com at document_start, while keeping Following, Bookmarks, Lists, DMs, and Search completely usable.",
     badge: "Works on x.com & twitter.com · 0 tracking",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on X.",
@@ -186,12 +205,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     relatedLabel: "More platform guides",
     related: [
       { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/compare/news-feed-eradicator/", label: "vs News Feed Eradicator" },
       { href: "/en/youtube/", label: "YouTube Distraction Blocker" },
       { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
+      { href: "/en/linkedin/", label: "LinkedIn Clean Feed" },
     ],
   },
   reddit: {
+    locale: "en-US",
     platform: "reddit",
+    sandboxSite: "reddit",
     slug: "/en/reddit/",
     title: "Hide Reddit Home Feed, Popular & Promoted Posts — Exscind",
     description:
@@ -201,6 +224,8 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     h1Accent: "Skip r/popular.",
     subtitle:
       "Exscind suppresses Reddit's Home feed, r/popular, r/all, related-communities sidebars, and promoted ad posts at load time—leaving Search, specific subreddit discussions, comments, and post threads completely usable.",
+    answerFirst:
+      "Exscind hides Reddit's algorithmic Home feed, r/popular, r/all, promoted posts, and right-rail recommended communities across www, old, and sh.reddit.com at document_start, while keeping Search, joined subreddits, and Google-linked comment threads fully readable.",
     badge: "Works on www, old & sh.reddit.com · 100% local",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on Reddit.",
@@ -261,8 +286,283 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, EnSeoPageCopy> = {
     relatedLabel: "More platform guides",
     related: [
       { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/compare/website-blockers/", label: "Exscind vs Website Blockers" },
       { href: "/en/youtube/", label: "YouTube Distraction Blocker" },
       { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
+      { href: "/en/docs/", label: "Full Rule Architecture Docs" },
+    ],
+  },
+  instagram: {
+    locale: "en-US",
+    platform: "instagram",
+    slug: "/en/instagram/",
+    title: "Hide Instagram Home Feed, Stories & Reels on Desktop — Exscind",
+    description:
+      "Clean Instagram Web on desktop without losing Direct messages or creator profiles. Hide Home articles, Stories bar, Explore grid, and Reels feed at document_start.",
+    eyebrow: "Instagram Web Clean Mode · Edge & Chrome",
+    h1Lead: "Keep Instagram DMs & Profiles.",
+    h1Accent: "Hide Reels & Explore.",
+    subtitle:
+      "Exscind removes the Instagram Web home feed, Stories tray, Suggested for you rail, Explore grid, and Reels discovery hub before paint—leaving Direct messages, Search, notifications, and specific creator grids intact.",
+    answerFirst:
+      "Exscind hides Instagram Web's home feed, Stories tray, Explore grid, Reels swipe hall, and 'Suggested for you' cards at document_start while muting background media. Direct Messages (/direct/*), Search, notifications, single posts, and profile grids remain fully accessible.",
+    badge: "Works on instagram.com desktop · Media silenced",
+    previewBeforeItems: [
+      "Home algorithmic feed articles & Stories tray",
+      "Explore grid (/explore/) & Suggested accounts rail",
+      "Reels swipe hall (/reels/) & next/prev reel arrows",
+      "Get the app dialogs & Suggested search prompts",
+    ],
+    previewAfterItems: [
+      "Direct Messages (/direct/inbox/) & client/friend chats",
+      "Clean Search input bar & notifications (/accounts/activity/)",
+      "Direct creator profile pages (/<username>/) & single posts (/p/*)",
+      "Single Reel links (/reel/<id>) stay playable with wheel-skip lock",
+    ],
+    tableEyebrow: "Precision Surface Map",
+    tableHeading: "What disappears vs. what stays on Instagram Web.",
+    colZone: "Surface",
+    colDisappears: "Hidden at document_start",
+    colStays: "Preserved intact",
+    surfaces: [
+      {
+        zone: "Home (/)",
+        disappears: "Home feed articles, Stories tray & Suggested for you sidebar",
+        stays: "Primary left navigation, Search input & Direct messages link",
+      },
+      {
+        zone: "Reels (/reels/)",
+        disappears: "Reels vertical swipe feed, Next/Previous reel buttons & nav badge",
+        stays: "Direct single Reel links (/reel/...) with scroll-switch lock",
+      },
+      {
+        zone: "Explore (/explore/)",
+        disappears: "Explore discovery grid & trending search suggestions",
+        stays: "Direct Search input, Direct messages & navigation",
+      },
+      {
+        zone: "Profiles & Posts",
+        disappears: "Suggested for you, Suggested accounts & Get the app popup",
+        stays: "Creator posts, captions, comments & Direct messages",
+      },
+      {
+        zone: "Navigation & Search",
+        disappears: "Explore/Reels nav shortcuts & suggested search placeholders",
+        stays: "Home portal card, Search bar, DMs & profile access",
+      },
+    ],
+    faqEyebrow: "Instagram Web Setup & Questions",
+    faqHeading: "Common questions from Instagram Web users.",
+    faqs: [
+      {
+        question: "Can I still answer Direct Messages on desktop without seeing the home feed?",
+        answer:
+          "Yes. Opening instagram.com hides the home feed and Stories immediately, leaving the left nav and /direct/inbox/ completely accessible.",
+      },
+      {
+        question: "What happens when someone shares a direct Reel link with me?",
+        answer:
+          "A single /reel/<shortcode> link still plays normally with comments, while Exscind's scroll-switch lock prevents mouse wheels or arrow keys from pulling you into a Reels binge.",
+      },
+      {
+        question: "Does Exscind work without brittle obfuscated CSS class names?",
+        answer:
+          "Yes. Instagram rules rely on stable ARIA landmarks, roles, and route patterns rather than fragile generated hash classes, and never collect cookies or login tokens.",
+      },
+      {
+        question: "Can I include Instagram in the 2-site Free plan?",
+        answer:
+          "Yes. Every install includes a 7-day no-card Pro trial across all 10 platforms, and afterward Free lets you pick any 2 platforms—including Instagram—for unlimited home-feed cleanup.",
+      },
+    ],
+    relatedLabel: "More platform guides",
+    related: [
+      { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/tiktok/", label: "TikTok Web Focus Guard" },
+      { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
+      { href: "/en/compare/news-feed-eradicator/", label: "vs News Feed Eradicator" },
+    ],
+  },
+  linkedin: {
+    locale: "en-US",
+    platform: "linkedin",
+    slug: "/en/linkedin/",
+    title: "Hide LinkedIn Feed & News While Keeping Jobs & Messages — Exscind",
+    description:
+      "Remove LinkedIn's algorithmic home feed, LinkedIn News, Games, and People Also Viewed sidebars at document_start while keeping Jobs, Messaging, Search, and Profiles intact.",
+    eyebrow: "LinkedIn Professional Mode · Edge & Chrome",
+    h1Lead: "Keep LinkedIn Jobs & Messaging.",
+    h1Accent: "Cut the cringe feed.",
+    subtitle:
+      "Exscind hides LinkedIn's home feed, LinkedIn News sidebar, Games prompts, and Premium upsells on load—so you can search candidates, check /jobs/, and reply in /messaging/ without scrolling engagement bait.",
+    answerFirst:
+      "Exscind hides LinkedIn's home feed (/feed/), LinkedIn News sidebar, Games entries, Premium upsells, and promoted banners at document_start while preserving Search, Jobs (/jobs/*), Messaging (/messaging/*), My Network, company pages, and individual post permalinks (/feed/update/*).",
+    badge: "Works on linkedin.com · Jobs & DMs protected",
+    previewBeforeItems: [
+      "Main home feed updates (/ & /feed/) & follow prompts",
+      "Right-rail LinkedIn News & ad banners",
+      "Jobs page Premium upsell cards & promoted job banners",
+      "Top nav Games entry, notification badges & Premium upsell links",
+    ],
+    previewAfterItems: [
+      "Global Search bar, filters & candidate/company search results",
+      "LinkedIn Jobs (/jobs/) search lists, job descriptions & apply flow",
+      "Messaging (/messaging/) & My Network invitations",
+      "Individual shared posts (/feed/update/*) & full /in/ profiles",
+    ],
+    tableEyebrow: "Precision Surface Map",
+    tableHeading: "What disappears vs. what stays on LinkedIn.",
+    colZone: "Surface",
+    colDisappears: "Hidden at document_start",
+    colStays: "Preserved intact",
+    surfaces: [
+      {
+        zone: "Home (/feed/)",
+        disappears: "Algorithmic feed posts, LinkedIn News & Add to your feed modules",
+        stays: "Global Search bar, Messaging, Jobs & My Network navigation",
+      },
+      {
+        zone: "Jobs (/jobs/*)",
+        disappears: "Premium upsell cards & promoted job banners",
+        stays: "Job search results list, full job details & application buttons",
+      },
+      {
+        zone: "Search (/search/*)",
+        disappears: "Promoted search cards, trending suggestions & ad banners",
+        stays: "Search results container & People/Jobs/Companies filters",
+      },
+      {
+        zone: "Profiles & Posts",
+        disappears: "People Also Viewed / browsemap cards, News & sidebar ads",
+        stays: "Profile top card (/in/*), company pages & /feed/update/* permalinks",
+      },
+      {
+        zone: "Navigation",
+        disappears: "Games link, Premium upsell link & red notification badge dots",
+        stays: "Search, Messaging, Jobs & My Network",
+      },
+    ],
+    faqEyebrow: "LinkedIn Setup & Questions",
+    faqHeading: "Common questions from LinkedIn professionals.",
+    faqs: [
+      {
+        question: "Will hiding /feed/ accidentally break direct links to a shared post?",
+        answer:
+          "No. Exscind's route classifier matches /^\\/(?:feed\\/?)?$/ strictly for the home feed and explicitly preserves /feed/update/* permalink posts.",
+      },
+      {
+        question: "Are LinkedIn Recruiter, Jobs search, and Messaging affected?",
+        answer:
+          "Jobs (/jobs/*), Search (/search/*), and Messaging (/messaging/*) stay completely functional; only distracting news modules, Games, and Premium upsell banners are hidden.",
+      },
+      {
+        question: "Can I pair LinkedIn cleanup with a task goal while job hunting?",
+        answer:
+          "Yes. Exscind's Intent Guard lets you enter a goal like 'Backend engineer job applications' and nudges or blocks you if you drift onto unrelated entertainment tabs.",
+      },
+      {
+        question: "Does Exscind inspect my LinkedIn messages or profile data?",
+        answer:
+          "Never. Rules are declarative CSS hide lists executed locally inside your browser with zero account reading and zero telemetry.",
+      },
+    ],
+    relatedLabel: "More platform guides",
+    related: [
+      { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
+      { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
+      { href: "/en/compare/website-blockers/", label: "Exscind vs Website Blockers" },
+    ],
+  },
+  tiktok: {
+    locale: "en-US",
+    platform: "tiktok",
+    slug: "/en/tiktok/",
+    title: "Hide TikTok For You Feed & Disable Scroll-Switching on Web — Exscind",
+    description:
+      "Stop endless TikTok Web scrolling without blocking creator profiles or search. Hide For You, Explore, and Live hubs, mute lobby audio, and lock wheel/arrow video switching.",
+    eyebrow: "TikTok Web Focus Guard · Edge & Chrome",
+    h1Lead: "Stop TikTok autoplay loops.",
+    h1Accent: "Keep Search & Following.",
+    subtitle:
+      "Exscind hides TikTok Web's For You, Explore, and Live discovery feeds at document_start, silences hidden lobby video audio, and locks wheel and arrow-key video skipping on single videos and Following—while keeping comments scrollable.",
+    answerFirst:
+      "Exscind hides TikTok Web's For You, Explore, and Live halls at document_start, silences background media on hidden home tabs, and locks mouse-wheel and Up/Down arrow video switching on /@*/video/*, Following, Friends, and live rooms—while preserving Search, creator profile grids, and comment scrolling.",
+    badge: "Works on tiktok.com · Scroll-lock & media silence",
+    previewBeforeItems: [
+      "For You (/foryou), Explore (/explore) & Live (/live) recommendation streams",
+      "Mouse-wheel & arrow-key next-video switching on watch pages",
+      "Watch-page related video lists & Next/Prev video arrows",
+      "Search hot lists, 'Guess you like', ad cards & Get App promos",
+    ],
+    previewAfterItems: [
+      "Top Search bar, tab filters & clean search result grids",
+      "Single video player, captions & independently scrollable comments",
+      "Following, Friends & creator profile post grids (/@<user>)",
+      "TikTok Studio (/tiktokstudio/*) & single live room chat",
+    ],
+    tableEyebrow: "Precision Surface Map",
+    tableHeading: "What disappears vs. what stays on TikTok Web.",
+    colZone: "Surface",
+    colDisappears: "Hidden at document_start",
+    colStays: "Preserved intact",
+    surfaces: [
+      {
+        zone: "For You / Explore / Live",
+        disappears: "Full-screen recommendation feed, Explore grid, Live hall & background audio",
+        stays: "Search bar, Following, Friends & Profile navigation",
+      },
+      {
+        zone: "Video Pages (/@*/video/*)",
+        disappears: "Related video lists, next-video arrows & wheel/arrow-key switching",
+        stays: "Main video player, description & scrollable comments panel",
+      },
+      {
+        zone: "Search (/search/*)",
+        disappears: "Hot search boards, suggested queries, ad cards & side recommendations",
+        stays: "Direct keyword search results & category tabs",
+      },
+      {
+        zone: "Following & Profiles",
+        disappears: "Explore grids, live square feeds & wheel/arrow switching on Following/Friends",
+        stays: "Creator profile grid (/@*), TikTok Studio & live room chat",
+      },
+      {
+        zone: "Navigation",
+        disappears: "For You, Explore, Live & Get App promo buttons",
+        stays: "Search, Following, Friends & Profile",
+      },
+    ],
+    faqEyebrow: "TikTok Web Setup & Questions",
+    faqHeading: "Common questions from TikTok Web users.",
+    faqs: [
+      {
+        question: "Can I still scroll through comments when wheel-switching is locked?",
+        answer:
+          "Yes. Exscind detects scrollable comment and live-chat containers so you can scroll comments freely without accidentally flipping to the next video—even at the top or bottom edge.",
+      },
+      {
+        question: "Does hidden For You video audio keep playing in the background?",
+        answer:
+          "No. Exscind runs media silencing on hidden TikTok home/explore/live lobbies so background audio never leaks behind the clean portal card.",
+      },
+      {
+        question: "If I want to see more videos from one creator, how do I pick one?",
+        answer:
+          "Click the creator's profile link (/@username) to open their profile grid cleanly and choose specific videos intentionally.",
+      },
+      {
+        question: "How does Exscind handle Shorts and Reels on other platforms?",
+        answer:
+          "Exscind uses the same binge-guard approach across platforms: YouTube Shorts redirect to normal /watch?v= players, while TikTok, Instagram Reels, and Douyin lock scroll-switching.",
+      },
+    ],
+    relatedLabel: "More platform guides",
+    related: [
+      { href: "/en/", label: "All 10 Platforms Overview" },
+      { href: "/en/instagram/", label: "Instagram Clean Web Guide" },
+      { href: "/en/youtube/", label: "YouTube Shorts & Feed Blocker" },
+      { href: "/en/docs/", label: "Docs & Focus Lock Guide" },
     ],
   },
 };

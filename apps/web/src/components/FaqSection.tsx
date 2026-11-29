@@ -1,14 +1,24 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { REPO_URL, type LandingCopy } from "../copy/landing";
+import type { CopyLocale } from "@aegis/core";
+import type { LandingCopy } from "../copy/landing";
 import { FadeUp } from "./MotionPrimitives";
 
 interface FaqSectionProps {
   readonly copy: LandingCopy;
+  readonly locale?: CopyLocale;
   readonly onOpenInstall: () => void;
   readonly onOpenFeedback?: () => void;
+  readonly onNavigate?: (pathname: string) => void;
 }
 
-export function FaqSection({ copy, onOpenInstall, onOpenFeedback }: FaqSectionProps) {
+export function FaqSection({
+  copy,
+  locale = "zh-CN",
+  onOpenInstall,
+  onOpenFeedback,
+  onNavigate,
+}: FaqSectionProps) {
+  const docsHref = locale === "en-US" ? "/en/docs/" : "/docs/";
   return (
     <section
       id="faq"
@@ -32,9 +42,12 @@ export function FaqSection({ copy, onOpenInstall, onOpenFeedback }: FaqSectionPr
                 {copy.faq.openInstall}
               </button>
               <a
-                href={`${REPO_URL}/blob/main/docs/user-guide.md`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={docsHref}
+                onClick={(event) => {
+                  if (!onNavigate) return;
+                  event.preventDefault();
+                  onNavigate(docsHref);
+                }}
                 className="inline-flex h-9 items-center gap-1 rounded-full border border-white/15 bg-[#0A0A0C] px-4 text-[13px] text-zinc-300 transition-colors hover:border-white/35 hover:text-white"
               >
                 <span>{copy.faq.openFullDoc}</span>

@@ -96,12 +96,14 @@ test.describe("official landing page", () => {
     await expect(feedbackDialog).toHaveCount(0);
 
     await page.getByRole("button", { name: "EN", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/?$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Cut the algorithm/i);
-    await expect(page.getByRole("link", { name: "Privacy" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Privacy", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "中", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("不封网站，只切掉推荐算法。");
 
-    await page.getByRole("link", { name: "隐私说明" }).click();
+    await page.getByRole("link", { name: "隐私说明", exact: true }).click();
     await expect(page).toHaveURL(/\/privacy/);
     await expect(page.getByRole("heading", { name: "数据留在这台设备上。" })).toBeVisible();
     await expect(page.getByText("support@exscind.app").first()).toBeVisible();
@@ -151,5 +153,21 @@ test.describe("official landing page", () => {
     await page.goto("/terms/");
     await expect(page).toHaveURL(/\/terms\/?$/);
     await expect(page.getByRole("heading", { name: "服务条款与退款说明" })).toBeVisible();
+  });
+
+  test("opens bilingual SEO platform, compare, and docs pages cleanly", async ({ page }) => {
+    await page.goto("/bilibili/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("留住 B 站搜索与收藏");
+    await expect(page.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", "bilibili");
+
+    await page.goto("/en/instagram/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Keep Instagram DMs/i);
+    await expect(page.getByTestId("platform-split-preview")).toHaveAttribute("data-site", "instagram");
+
+    await page.goto("/en/compare/unhook/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind vs\. Unhook/i);
+
+    await page.goto("/en/docs/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind Guide/i);
   });
 });

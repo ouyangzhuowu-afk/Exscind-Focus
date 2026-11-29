@@ -14,7 +14,7 @@ export function PrivacySection({
   locale = "zh-CN",
   onOpenPrivacyPage,
 }: PrivacySectionProps) {
-  const privacyHref = locale === "en-US" ? "/en/privacy" : "/privacy";
+  const privacyHref = locale === "en-US" ? "/en/privacy/" : "/privacy/";
 
   return (
     <section id="privacy" className="border-b border-white/[0.08] bg-[#08080A]">

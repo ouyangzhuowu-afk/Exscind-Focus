@@ -22,9 +22,10 @@ async function bootstrap() {
 
   const strippedPath =
     pathname.replace(/\/+$/, "").replace(/^\/en(?=\/|$)/, "") || "/";
+  const isHomeRoute = strippedPath === "/";
   const isLegalRoute = strippedPath === "/privacy" || strippedPath === "/terms";
 
-  const [initialCopy, initialModalsCopy, legalPage] = await Promise.all([
+  const [initialCopy, initialModalsCopy, subpageBundle] = await Promise.all([
     initialLocale === "en-US"
       ? import("./copy/en").then((m) => m.enUS)
       : Promise.resolve(undefined),
@@ -33,8 +34,11 @@ async function bootstrap() {
           ? import("./copy/enModals").then((m) => m.enModals)
           : import("./copy/zhModals").then((m) => m.zhModals))
       : Promise.resolve(undefined),
-    isLegalRoute
-      ? import("./pages/LegalPage").then((m) => m.LegalPage)
+    !isHomeRoute && strippedPath !== "/redeem"
+      ? import("./pages/SubpageView").then(async (m) => ({
+          SubpageView: m.SubpageView,
+          initialSubpage: await m.preloadSubpageProps(pathname),
+        }))
       : Promise.resolve(undefined),
   ]);
 
@@ -44,7 +48,8 @@ async function bootstrap() {
         initialLocale={initialLocale}
         initialCopy={initialCopy}
         initialModalsCopy={initialModalsCopy}
-        legalPage={legalPage}
+        subpageView={subpageBundle?.SubpageView}
+        initialSubpage={subpageBundle?.initialSubpage}
       />
     </StrictMode>
   );

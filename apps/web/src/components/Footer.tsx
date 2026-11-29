@@ -23,9 +23,18 @@ export function Footer({
   showUnbind = !isPublicBeta(),
 }: FooterProps) {
   const email = supportEmail() ?? SUPPORT_EMAIL;
-  const homeHref = locale === "en-US" ? "/en/" : "/";
-  const privacyHref = locale === "en-US" ? "/en/privacy" : "/privacy";
-  const termsHref = locale === "en-US" ? "/en/terms" : "/terms";
+  const isEn = locale === "en-US";
+  const homeHref = isEn ? "/en/" : "/";
+  const privacyHref = isEn ? "/en/privacy/" : "/privacy/";
+  const termsHref = isEn ? "/en/terms/" : "/terms/";
+  const prefix = isEn ? "/en/" : "/";
+  const footerGuideSpec = isEn
+    ? "youtube:YouTube,x:X,reddit:Reddit,compare:Compare,docs:Docs"
+    : "bilibili:B站,zhihu:知乎,xiaohongshu:小红书,douyin:抖音,compare:对比,docs:手册";
+  const footerGuides = footerGuideSpec.split(",").map((pair) => {
+    const [slug, label] = pair.split(":");
+    return [`${prefix}${slug}/`, label] as const;
+  });
 
   return (
     <footer className="bg-[#050506]">
@@ -123,31 +132,25 @@ export function Footer({
             )}
           </div>
         </div>
-        {locale === "en-US" ? (
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/[0.06] pt-4 text-[12.5px] text-zinc-400">
-            <span className="font-mono text-[11.5px] text-zinc-500">Guides:</span>
-            {(
-              [
-                ["/en/youtube/", "YouTube Focus Mode"],
-                ["/en/x/", "X Clean Feed"],
-                ["/en/reddit/", "Reddit Calm Mode"],
-              ] as const
-            ).map(([href, text]) => (
-              <a
-                key={href}
-                href={href}
-                onClick={(event) => {
-                  if (!onNavigate) return;
-                  event.preventDefault();
-                  onNavigate(href);
-                }}
-                className="transition-colors hover:text-white"
-              >
-                {text}
-              </a>
-            ))}
-          </div>
-        ) : null}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-4 text-[12.5px] text-zinc-400">
+          <span className="font-mono text-[11.5px] text-zinc-500">
+            {isEn ? "Guides:" : "指南:"}
+          </span>
+          {footerGuides.map(([href, text]) => (
+            <a
+              key={href}
+              href={href}
+              onClick={(event) => {
+                if (!onNavigate) return;
+                event.preventDefault();
+                onNavigate(href);
+              }}
+              className="transition-colors hover:text-white"
+            >
+              {text}
+            </a>
+          ))}
+        </div>
         <p className="mt-6 border-t border-white/[0.06] pt-5 text-[12.5px] leading-relaxed text-zinc-400">
           {copy.footer.disclaimer}
         </p>

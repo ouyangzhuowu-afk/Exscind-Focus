@@ -1,17 +1,37 @@
-/* global console */
+/* global console, process */
+import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { emitGeoFiles } from "./emit-geo.mjs";
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(webRoot, "../..");
 const distDir = path.join(webRoot, "dist");
 const ssrDir = path.join(webRoot, "dist-ssr");
 const assetsDir = path.join(distDir, "assets");
 const origin = "https://exscind.app";
-const lastMod = "2026-11-29";
+
+function resolveLastMod() {
+  const fromEnv = (process.env.BUILD_LASTMOD ?? "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fromEnv)) return fromEnv;
+  try {
+    const gitDate = execSync("git log -1 --format=%cs", {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(gitDate)) return gitDate;
+  } catch {
+    // Fallback when .git metadata is unavailable.
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+const lastMod = resolveLastMod();
 
 const template = readFileSync(path.join(distDir, "index.html"), "utf8");
-const { renderPage } = await import(
+const { PRERENDER_ROUTES, renderPage, getGeoBuildPayload } = await import(
   pathToFileURL(path.join(ssrDir, "entry-server.js")).href
 );
 
@@ -36,25 +56,14 @@ function escapeXml(value) {
     .replaceAll(">", "&gt;");
 }
 
-const routes = [
-  { out: "index.html", pathname: "/", locale: "zh-CN", priority: "1.0" },
-  { out: "en/index.html", pathname: "/en/", locale: "en-US", priority: "1.0" },
-  { out: "en/youtube/index.html", pathname: "/en/youtube/", locale: "en-US", priority: "0.9" },
-  { out: "en/x/index.html", pathname: "/en/x/", locale: "en-US", priority: "0.9" },
-  { out: "en/reddit/index.html", pathname: "/en/reddit/", locale: "en-US", priority: "0.9" },
-  { out: "privacy/index.html", pathname: "/privacy/", locale: "zh-CN", priority: "0.5" },
-  { out: "terms/index.html", pathname: "/terms/", locale: "zh-CN", priority: "0.5" },
-  { out: "en/privacy/index.html", pathname: "/en/privacy/", locale: "en-US", priority: "0.5" },
-  { out: "en/terms/index.html", pathname: "/en/terms/", locale: "en-US", priority: "0.5" },
-];
-
 const sitemapUrls = [];
 
-for (const route of routes) {
-  const rendered = renderPage(route.pathname, route.locale);
+for (const route of PRERENDER_ROUTES) {
+  const rendered = renderPage(route.pathname, route.locale, lastMod);
   const canonicalUrl = `${origin}${rendered.canonicalPath}`;
+  const ogImageUrl = `${origin}${rendered.ogImagePath}`;
   const zhUrl = rendered.altZhPath ? `${origin}${rendered.altZhPath}` : null;
-  const enUrl = `${origin}${rendered.altEnPath}`;
+  const enUrl = rendered.altEnPath ? `${origin}${rendered.altEnPath}` : null;
   sitemapUrls.push({ loc: canonicalUrl, priority: route.priority });
 
   const preloads = [];
@@ -73,8 +82,10 @@ for (const route of routes) {
   if (zhUrl) {
     alternates.push(`<link rel="alternate" hreflang="zh-CN" href="${escapeAttr(zhUrl)}" />`);
   }
-  alternates.push(`<link rel="alternate" hreflang="en" href="${escapeAttr(enUrl)}" />`);
-  alternates.push(`<link rel="alternate" hreflang="x-default" href="${escapeAttr(zhUrl ?? enUrl)}" />`);
+  if (enUrl) {
+    alternates.push(`<link rel="alternate" hreflang="en" href="${escapeAttr(enUrl)}" />`);
+  }
+  alternates.push(`<link rel="alternate" hreflang="x-default" href="${escapeAttr(zhUrl ?? enUrl ?? canonicalUrl)}" />`);
 
   const jsonLdScripts = (rendered.jsonLd ?? []).map(
     (entry) =>
@@ -95,6 +106,14 @@ for (const route of routes) {
       `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`,
     )
     .replace(
+      /<meta property="og:locale" content="[^"]*" \/>/,
+      `<meta property="og:locale" content="${rendered.ogLocale}" />`,
+    )
+    .replace(
+      /<meta property="og:site_name" content="[^"]*" \/>/,
+      `<meta property="og:site_name" content="${escapeAttr(rendered.ogSiteName)}" />`,
+    )
+    .replace(
       /<meta property="og:title" content="[^"]*" \/>/,
       `<meta property="og:title" content="${escapeAttr(rendered.title)}" />`,
     )
@@ -107,12 +126,20 @@ for (const route of routes) {
       `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`,
     )
     .replace(
+      /<meta property="og:image" content="[^"]*" \/>/,
+      `<meta property="og:image" content="${escapeAttr(ogImageUrl)}" />`,
+    )
+    .replace(
       /<meta name="twitter:title" content="[^"]*" \/>/,
       `<meta name="twitter:title" content="${escapeAttr(rendered.title)}" />`,
     )
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
       `<meta name="twitter:description" content="${escapeAttr(rendered.description)}" />`,
+    )
+    .replace(
+      /<meta name="twitter:image" content="[^"]*" \/>/,
+      `<meta name="twitter:image" content="${escapeAttr(ogImageUrl)}" />`,
     )
     .replace("</head>", `    ${headInject}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${rendered.html}</div>`);
@@ -135,11 +162,14 @@ const sitemapXml = [
 ].join("\n");
 
 writeFileSync(path.join(distDir, "sitemap.xml"), sitemapXml, "utf8");
-writeFileSync(
-  path.join(distDir, "robots.txt"),
-  `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
-  "utf8",
-);
-console.log(`generated sitemap.xml (${sitemapUrls.length} urls) & robots.txt`);
+console.log(`generated sitemap.xml (${sitemapUrls.length} urls, lastmod ${lastMod})`);
+
+emitGeoFiles({
+  distDir,
+  repoRoot,
+  origin,
+  lastMod,
+  geoPayload: getGeoBuildPayload(),
+});
 
 rmSync(ssrDir, { recursive: true, force: true });

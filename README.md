@@ -1,15 +1,29 @@
 # Exscind（剔刃）
 
-**Exscind**（中文名：**剔刃**）是一款面向 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn 与 TikTok 的 **浏览器净化扩展**。其目标是**精准剔除推荐流、广告卡片、热搜干扰与无关弹窗，同时保留搜索、关注、播放、阅读等核心操作能力**，让信息获取回归主动。
+**Exscind**（中文名：**剔刃**）是一款面向 **B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram Web、LinkedIn 与 TikTok Web** 十大平台的 **浏览器净化与专注防走神扩展（Manifest V3）**。核心理念是**不封死网站，只精准切掉推荐算法、热榜诱饵、短视频连刷与无关侧栏，同时完整保留搜索、关注、播放、阅读与评论**，让信息获取回归主动。
 
-> 新手上手？请直接阅读 **[新人使用指南（docs/user-guide.md）](docs/user-guide.md)**。
+- **官网（中文 / English）**：[https://exscind.app/](https://exscind.app/) ｜ [https://exscind.app/en/](https://exscind.app/en/)
+- **商店渠道**：[Microsoft Edge Add-ons（已上架）](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim) ｜ Chrome Web Store（审核中）
+- **使用手册与 AI 可读摘要**：[官网手册 /docs/](https://exscind.app/docs/) ｜ [llms.txt](https://exscind.app/llms.txt) ｜ [新手指南（docs/user-guide.md）](docs/user-guide.md)
 
+---
+
+## English Overview
+
+**Exscind** is a local-first Manifest V3 browser extension for Microsoft Edge and Google Chrome that removes algorithmic recommendation feeds across **10 major platforms** (**YouTube, X / Twitter, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin**) at `document_start` with zero visual flash—while keeping Search, Subscriptions, Following timelines, Playlists, DMs, and comments intact.
+
+- **Short-video binge guards**: Automatically redirects YouTube Shorts (`/shorts/<id>`) to standard `/watch?v=<id>` players; silences hidden lobbies and locks mouse-wheel / Up-Down arrow skipping on TikTok Web, Instagram Reels, and Douyin while keeping comment panels scrollable.
+- **High-friction Focus Lock**: 25/45/60-min locks and daily schedules; early unlocking requires 50/150 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
+- **v1.8 Intent Guard**: Set a session goal + exclusions; runs a zero-latency local classifier with optional one-shot keyword expansion via BYOK or local Ollama (`http://localhost:11434/v1/chat/completions`).
+- **Privacy & Licensing**: Zero browsing history uploads, zero ad tracking. 7-day no-card Pro trial on install, Free forever on any 2 chosen sites' home feeds, or Pro (Quarterly / Annual / V1.x Buyout) for up to 3 desktop devices.
+
+---
 
 ## 功能特性
 
 ### 十站净化，保留核心操作
 
-Exscind V1（`v1.7.0`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏和连播净化（Free 版含 7 天全功能试用，到期后任选 2 站首页永久免费；Pro 解锁全部 10 站深清）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，共 **32** 条页面验收项。
+Exscind 当前版本（`v1.8.2`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏、搜索、频道与导航净化（Free 版含 7 天免绑卡全功能试用，到期后任选 2 站首页永久免费；Pro 解锁全部 10 站深清、短视频防滑切、定时锁与无限次防走神）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，覆盖 **42 条页面路由（65 条声明式规则项）**，其中包含 **32** 条核心页面自动化验收项。
 
 | 站点与页面 | 净化范围 | 保留能力 |
 | --- | --- | --- |
@@ -61,7 +75,7 @@ Exscind V1（`v1.7.0`）支持 **B 站、YouTube、知乎、X（Twitter）、小
 ├── 包
 │   ├── core                @aegis/core
 │   ├── rules               @aegis/rules
-│   │   ├── sites           六站 JSON 规则
+│   │   ├── sites           十站 JSON 规则
 │   │   └── src             样式生成与路由分类
 │   └── tokens              @aegis/tokens
 ├── tests
@@ -141,10 +155,10 @@ pnpm --filter @aegis/rules emit-css
 
 ## 开发说明
 
-`docs/implementation-spec.md` 是实现规格的唯一真源。六站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权都以这份规格为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。
+`docs/implementation-spec.md` 与 `.specs/` 蓝图目录记录核心实现规格与演进契约。十站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权均以规格与测试为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。
 
 ## 项目状态
 
-V1.6。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
+`v1.8.2`。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
 
-`@aegis/extension` 的包版本，以及构建写出的扩展清单版本，都是 `1.6.1`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。
+`@aegis/extension` 的包版本与构建写出的扩展清单版本为 `1.8.2`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。

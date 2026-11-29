@@ -120,6 +120,7 @@ describe("Exscind landing", () => {
 
     await user.click(screen.getByRole("button", { name: /^EN$/ }));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/Cut the algorithm/i);
+    expect(window.location.pathname).toBe("/en/");
     expect(screen.queryByRole("tab", { name: /Mainland China/i })).not.toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/WeChat|Alipay|Mianbaoduo/i);
 
@@ -139,6 +140,7 @@ describe("Exscind landing", () => {
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
       "不封网站，只切掉推荐算法。",
     );
+    expect(window.location.pathname).toBe("/");
   });
 
   it("shows honest disabled paid CTAs in public beta next to formal prices", () => {
@@ -369,11 +371,14 @@ describe("Exscind landing", () => {
     assertNoHanOutsideLangSwitch();
   });
 
-  it("renders English SEO platform landing pages (/en/youtube, /en/x, /en/reddit) with zero Han", async () => {
-    for (const [pathname, site, headingPattern] of [
-      ["/en/youtube/", "youtube", /Use YouTube for learning/i],
-      ["/en/x/", "x", /Keep X Search & Following/i],
-      ["/en/reddit/", "reddit", /Search Reddit answers/i],
+  it("renders English SEO platform landing pages (/en/youtube, /en/x, /en/reddit, /en/instagram, /en/linkedin, /en/tiktok) with zero Han", async () => {
+    for (const [pathname, site, headingPattern, usesSandbox] of [
+      ["/en/youtube/", "youtube", /Use YouTube for learning/i, true],
+      ["/en/x/", "x", /Keep X Search & Following/i, true],
+      ["/en/reddit/", "reddit", /Search Reddit answers/i, true],
+      ["/en/instagram/", "instagram", /Keep Instagram DMs/i, false],
+      ["/en/linkedin/", "linkedin", /Keep LinkedIn Jobs/i, false],
+      ["/en/tiktok/", "tiktok", /Stop TikTok autoplay/i, false],
     ] as const) {
       window.history.pushState({}, "", pathname);
       const { unmount } = render(
@@ -382,9 +387,51 @@ describe("Exscind landing", () => {
       expect(
         await screen.findByRole("heading", { level: 1 }),
       ).toHaveTextContent(headingPattern);
-      expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", site);
+      if (usesSandbox) {
+        expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", site);
+      } else {
+        expect(screen.getByTestId("platform-split-preview")).toHaveAttribute("data-site", site);
+      }
       expect(screen.getByRole("table")).toBeInTheDocument();
       assertNoHanOutsideLangSwitch();
+      unmount();
+    }
+  });
+
+  it("renders Chinese SEO platform pages, comparison pages, and own-domain docs/changelog", async () => {
+    for (const [pathname, site, headingPattern] of [
+      ["/bilibili/", "bilibili", /留住 B 站搜索与收藏/],
+      ["/zhihu/", "zhihu", /只看知乎搜索与高质量回答/],
+      ["/xiaohongshu/", "xiaohongshu", /只用小红书搜攻略和翻收藏/],
+      ["/douyin/", "douyin", /留住抖音搜索、关注与评论区/],
+      ["/youtube/", "youtube", /把 YouTube 留给教程与公开课/],
+    ] as const) {
+      window.history.pushState({}, "", pathname);
+      const { unmount } = render(<App initialPathname={pathname} />);
+      expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(headingPattern);
+      expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-site", site);
+      expect(screen.getByRole("table")).toBeInTheDocument();
+      unmount();
+    }
+
+    for (const [pathname, isEn, headingPattern] of [
+      ["/compare/", false, /去推荐算法插件/],
+      ["/en/compare/unhook/", true, /Exscind vs\. Unhook/i],
+      ["/docs/", false, /使用手册与本地意图过滤指南/],
+      ["/en/docs/", true, /Exscind Guide/i],
+      ["/changelog/", false, /版本更新记录/],
+      ["/en/changelog/", true, /Release Changelog/i],
+    ] as const) {
+      window.history.pushState({}, "", pathname);
+      const { unmount } = render(
+        <App
+          initialLocale={isEn ? "en-US" : "zh-CN"}
+          initialPathname={pathname}
+          initialCopy={isEn ? enUS : zhCN}
+        />,
+      );
+      expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(headingPattern);
+      if (isEn) assertNoHanOutsideLangSwitch();
       unmount();
     }
   });
