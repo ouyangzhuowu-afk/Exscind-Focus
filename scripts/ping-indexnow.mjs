@@ -1,10 +1,11 @@
 /* global console, fetch, process */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const sitemapPath = path.join(root, "apps", "web", "dist", "sitemap.xml");
+const webDist = path.join(root, "apps", "web", "dist");
+const sitemapPath = path.join(webDist, "sitemap.xml");
 const host = "exscind.app";
 const dryRun = process.argv.includes("--dry-run");
 
@@ -15,7 +16,23 @@ if (urlList.length === 0) {
   throw new Error("No URLs found in apps/web/dist/sitemap.xml");
 }
 
-const key = (process.env.INDEXNOW_KEY ?? process.env.VITE_INDEXNOW_KEY ?? "").trim();
+function detectIndexNowKey() {
+  const fromEnv = (process.env.INDEXNOW_KEY ?? process.env.VITE_INDEXNOW_KEY ?? "").trim();
+  if (fromEnv.length > 0) return fromEnv;
+  try {
+    const matchFile = readdirSync(webDist).find((name) =>
+      /^exscind-indexnow-[A-Za-z0-9-]+\.txt$/.test(name),
+    );
+    if (matchFile) {
+      return readFileSync(path.join(webDist, matchFile), "utf8").trim();
+    }
+  } catch {
+    // Ignore missing dist directory in dry-run check.
+  }
+  return "";
+}
+
+const key = detectIndexNowKey();
 
 const payload = {
   host,

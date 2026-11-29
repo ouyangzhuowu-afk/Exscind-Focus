@@ -309,14 +309,22 @@ function assertPrivacyFallback() {
   const robotsFile = path.join(webDist, "robots.txt");
   const llmsFile = path.join(webDist, "llms.txt");
   const llmsFullFile = path.join(webDist, "llms-full.txt");
+  const headersFile = path.join(webDist, "_headers");
   for (const [label, f] of [
     ["sitemap.xml", sitemapFile],
     ["robots.txt", robotsFile],
     ["llms.txt", llmsFile],
     ["llms-full.txt", llmsFullFile],
+    ["_headers", headersFile],
   ]) {
     if (!statSync(f, { throwIfNoEntry: false })?.isFile()) {
       fail(`missing apps/web/dist/${label}`);
+    }
+  }
+  const headersTxt = readFileSync(headersFile, "utf8");
+  for (const token of ["https://exscind.pages.dev/*", "https://www.exscind.app/*", "X-Robots-Tag: noindex"]) {
+    if (!headersTxt.includes(token)) {
+      fail(`apps/web/dist/_headers missing ${token}`);
     }
   }
 
