@@ -217,14 +217,15 @@ describe("extension EN i18n zero-Han guarantees", () => {
         incognito={false}
         locale="en-US"
         onOpenIncognito={() => undefined}
+        onStartLock={() => undefined}
+        onOpenSite={() => undefined}
         onFinish={() => undefined}
       />,
     );
     assertNoHanOutsideLocaleControls(container, "Onboarding step 1");
-    const nextBtn = () => container.querySelector(".nav-row .btn-line") as HTMLButtonElement;
-    fireEvent.click(nextBtn());
+    fireEvent.click(container.querySelector(".nav-row .btn-primary") as HTMLButtonElement);
     assertNoHanOutsideLocaleControls(container, "Onboarding step 2");
-    fireEvent.click(nextBtn());
+    fireEvent.click(container.querySelector(".onboard-actions .btn-primary") as HTMLButtonElement);
     assertNoHanOutsideLocaleControls(container, "Onboarding step 3");
   });
 

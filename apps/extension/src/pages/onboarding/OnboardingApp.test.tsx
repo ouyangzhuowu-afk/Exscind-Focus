@@ -1,17 +1,18 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { presetSiteOrder } from "@aegis/rules";
-import { afterEach, describe, expect, it } from "vitest";
-import { OnboardingApp } from "./OnboardingApp";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_ONBOARDING_SITES, OnboardingApp } from "./OnboardingApp";
 
 afterEach(() => {
   cleanup();
 });
 
-describe("OnboardingApp site cards", () => {
-  it("renders all 10 platforms with data-site, brand icon, and toggleable pressed state in zh-CN and en-US", () => {
+describe("OnboardingApp 60s first focus lock", () => {
+  it("pre-selects 2 core distraction sites per locale while rendering all 10 brand cards with icons", () => {
     for (const locale of ["zh-CN", "en-US"] as const) {
+      const defaults = DEFAULT_ONBOARDING_SITES[locale];
       const { container, unmount } = render(
         <OnboardingApp
           incognito={false}
@@ -29,20 +30,75 @@ describe("OnboardingApp site cards", () => {
           `.site-card[data-site="${site}"]`,
         ) as HTMLButtonElement | null;
         expect(card, `missing site card for ${site} (${locale})`).not.toBeNull();
-        expect(card?.getAttribute("aria-pressed")).toBe("true");
+        expect(card?.getAttribute("aria-pressed")).toBe(defaults.includes(site) ? "true" : "false");
         expect(card?.querySelector(".site-card-brand svg")).not.toBeNull();
       }
 
       const firstCard = container.querySelector(
         `.site-card[data-site="${presetSiteOrder[0]}"]`,
       ) as HTMLButtonElement;
+      const before = firstCard.getAttribute("aria-pressed");
       fireEvent.click(firstCard);
-      expect(firstCard.getAttribute("aria-pressed")).toBe("false");
-      fireEvent.click(firstCard);
-      expect(firstCard.getAttribute("aria-pressed")).toBe("true");
+      expect(firstCard.getAttribute("aria-pressed")).toBe(before === "true" ? "false" : "true");
 
       unmount();
     }
+  });
+
+  it("guides the user to start a 15-min Focus Lock in step 2 and open their primary clean site in step 3", async () => {
+    const onStartLock = vi.fn().mockResolvedValue(undefined);
+    const onOpenSite = vi.fn();
+    const { container } = render(
+      <OnboardingApp
+        incognito={false}
+        locale="zh-CN"
+        onOpenIncognito={() => undefined}
+        onStartLock={onStartLock}
+        onOpenSite={onOpenSite}
+        onFinish={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "选好了，下一步 →" }));
+    expect(screen.getByRole("heading", { name: "现在就给自己踩一脚刹车" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("switch", { name: "顺便开启每晚 23:00 自动锁（防深夜连刷）" }));
+    fireEvent.click(screen.getByRole("button", { name: /开启 15 分钟专注锁并看效果/ }));
+
+    await waitFor(() => {
+      expect(onStartLock).toHaveBeenCalledWith(["bilibili", "zhihu"], 15, true);
+    });
+    expect(await screen.findByRole("heading", { name: "已经开始护航了" })).toBeTruthy();
+    expect(container.querySelector(".onboard-lock-status")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "去 B 站 看看干净后的首页 →" }));
+    expect(onOpenSite).toHaveBeenCalledWith("https://www.bilibili.com/");
+  });
+
+  it("supports skipping the lock in step 2 and launching YouTube in EN step 3", async () => {
+    const onSkipLock = vi.fn().mockResolvedValue(undefined);
+    const onOpenSite = vi.fn();
+    render(
+      <OnboardingApp
+        incognito
+        locale="en-US"
+        onOpenIncognito={() => undefined}
+        onSkipLock={onSkipLock}
+        onOpenSite={onOpenSite}
+        onFinish={() => undefined}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip lock for now" }));
+
+    await waitFor(() => {
+      expect(onSkipLock).toHaveBeenCalledWith(["youtube", "reddit"], false);
+    });
+    expect(await screen.findByRole("heading", { name: "Feed cleanup is active" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open YouTube & see the clean feed →" }));
+    expect(onOpenSite).toHaveBeenCalledWith("https://www.youtube.com/");
   });
 
   it("keeps per-platform brand accent selectors in sync across pills, tabs, and onboarding cards", () => {

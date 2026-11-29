@@ -13,7 +13,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 - 商店提审上传包：`release/exscind-store-v1.8.2.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/` 双语配置，内置完整性校验）
 - 校验摘要：`release/exscind-store-v1.8.2.sha256.txt`
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
-- 宣传截图目录：`store-kit/screenshots/`（含中文 4 张 `zh-01..04.png`、英文 4 张 `en-01..04.png`，均为 1280×800；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
+- 宣传截图目录：`store-kit/screenshots/`（含新版中文 6 张 `zh-01-before-after.png`..`zh-06-free-privacy.png`、英文 6 张 `en-01-before-after.png`..`en-06-free-privacy.png`，均为 1280×800；旧版截图已归档在 `store-kit/screenshots/backup-v1.8.2/`，旧版商店文案归档在 `docs/store-listing-backup-v1.8.2.md`；另附 440×280 宣传磁贴 `promo-tile-440x280.png`）
 - 官网首页：`https://exscind.app/`（英文版 `https://exscind.app/en/`；备用 Pages 地址 `https://exscind.pages.dev/`）
 - 隐私说明页：`https://exscind.app/privacy/`（英文审核表填 `https://exscind.app/en/privacy/`）
 - 服务条款与退款说明：`https://exscind.app/terms/`（英文版 `https://exscind.app/en/terms/`）
@@ -24,33 +24,70 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ## 一、商店展示文案（用户可见，可直接复制）
 
-### 中文商店页（简体中文）
+### 中文商店页（简体中文 · Week 1 转化重构版）
 
-- **扩展名称**：`Exscind 剔刃 — 藏起推荐刷屏与专注锁`
-- **一句话简介（≤132 字）**：`不封死网站，只清掉刷屏推荐。支持 B 站 / YouTube / 知乎 / X / 小红书 / 抖音 / Reddit / IG / LinkedIn / TikTok，直达搜索与关注。`
+- **扩展名称**：`Exscind 剔刃 — 藏起 B站/YouTube 推荐，专治一刷停不下来`
+- **备选扩展名称**：`Exscind 剔刃 — 不封网站的防刷专注锁（去B站/知乎推荐流）`
+- **一句话简介（≤132 字，实测 65 字）**：`打开B站查资料却连刷两小时？不封死网站，只藏起首页推荐和热榜，保留搜索与收藏。想提前解锁先写50字理由等1分钟，帮自己踩一脚刹车。`
 - **商店详情描述**：
-  > 打开网页原本只想查一个教程或看关注的创作者，结果一抬头就刷掉两小时。
-  > **Exscind 剔刃** 不把网站一刀封死，而是帮你把首页刷屏推荐、热榜、短剧/小游戏娱乐入口和自动连播静静收起，只留下干净的搜索框、关注动态和收藏夹。
+  > 打开 B 站本来只想找一节课程或报错教程，结果被首页封面吸引，一抬头两小时没了。
+  > 试过把网站整个封死，可写作业、查资料又不得不解封，每次刚点开“临时关闭”，手指又顺手滑进了推荐流。
+  > 你不是想彻底戒网，只是不想再一次次无意识地滑下去。
   >
-  > **你能得到什么**
-  > - **十大平台开箱即用**：覆盖 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn 与 TikTok。页面一打开就呈现纯净界面，YouTube Shorts 自动转普通播放器；抖音、TikTok 与 IG Reels 可防滚轮与按键手滑连播，评论区照常滚动。
-  > - **15 分钟临时放行**：真要逛一下原首页或放松 15 分钟？一键临时暂停，到点自动恢复保护，不影响正常查资料。
-  > - **有分量的专注锁与任务防走神**：工作或深夜时段自动锁住娱乐内容，提前解锁需亲手写下 50/150 字理由并等待 60 秒倒计时；还可输入本次任务目标，偏离时提醒或联动拦截。
-  > - **完全留在本地**：不读账号 Cookie，不记录浏览历史，你的专注时长与统计只保存在当前浏览器里。
+  > Exscind 剔刃不把网站一刀封死，而是帮你藏起让人上头的推荐流，并给“提前放弃专注”加上一道写 50 字理由、等 1 分钟冷静期的温柔刹车。
+  >
+  > 【适合谁】
+  > - 一打开 B 站、YouTube、知乎或小红书首页就停不下来，回过神才发现正事没干的大学生、考研党与上班族
+  > - 试过全站拦截插件或手机戒断模式，但因为平时要查资料，最后总是自己把开关关掉的人
+  > - 不想完全断网，只想安安静静留住搜索框、关注列表和收藏夹的人
+  >
+  > 【怎么用（30 秒上手）】
+  > 1. 安装后勾选你最容易陷进去的 1–2 个网站（例如 B 站、知乎或 YouTube），刷新网页，首页推荐流与右侧“猜你喜欢”会立刻收起，搜索框、关注动态、收藏夹与视频分 P 全部保留。
+  > 2. 开始学习或工作前，点击工具栏里的 Exscind 图标，一键开启 15 / 25 / 45 / 60 分钟专注锁（也可以设置每晚自动锁定时段）。
+  > 3. 锁定期内如果突然手痒想关掉保护，插件不会骂你，但需要你亲手敲满 50 字解锁理由（禁止粘贴），并冷静等待 60 秒倒计时——绝大多数冲动在这一分钟里就消退了。
+  >
+  > 【支持站点与细节保护】
+  > 一套规则同时覆盖 10 个常用桌面网站：
+  > - 重点打磨：B 站、YouTube、知乎、小红书、抖音网页版
+  > - 同步支持：X (Twitter)、Reddit、Instagram 网页版、LinkedIn、TikTok 网页版
+  > - 顺手防漏细节：YouTube Shorts 自动转为普通横屏播放页；抖音、TikTok 与 IG Reels 可锁住滚轮防手滑连播，同时保留评论区正常上下翻看；需要临时逛 15 分钟原首页时，可在弹窗一键临时放行。
+  >
+  > 【定价与免费边界】
+  > - 免费版永久可用：无需绑卡、无需注册，永久免费任选 2 个网站开启首页推荐清理与基础专注锁。
+  > - 7 天完整体验：新安装自带 7 天全功能试用，可同时开启全部 10 个平台、每日定时锁与分场景细调。
+  > - 试用期结束后不会强制扣费或锁死界面，你可以继续免费使用自选的 2 个核心站点；如需全部 10 站与跨设备支持，再按需选择季卡 / 年卡或早鸟买断。
+  >
+  > 【隐私承诺】
+  > - 不收集浏览历史、不读取网页账号 Cookie、不上传你搜索或观看的内容。
+  > - 你在专注锁里写下的所有解锁理由和每日专注统计，全部只保存在你自己的电脑本地，支持随时导出备份。
+  >
+  > 【反馈邀请】
+  > 产品还在早期打磨阶段。如果你在某个网站遇到推荐没藏干净、正常按钮被误藏，或有任何让你更专注的小建议，欢迎直接在扩展内点「快速反馈」，或发邮件至 support@exscind.app，我会逐条看并尽快修复。
 
 ### 英文商店页（English）
 
-- **Extension Name**: `Exscind — Clean Feed Purifier & Focus Lock`
-- **Short Summary (≤132 chars)**: `Hide algorithmic feeds across 10 major sites without blocking the whole site. Keep search & subscriptions + a mindful focus lock.`
+- **Extension Name**: `Exscind — Hide YouTube Feeds, Not the Site (Mindful Focus Lock)`
+- **Short Summary (≤132 chars, 113 chars)**: `Stop losing hours to YouTube feeds. Hide home feeds while keeping Search, with a 60s + 50-char unlock friction.`
 - **Store Description**:
-  > Opened a site to look up one tutorial and lost two hours to the home feed?
-  > **Exscind** keeps the parts you actually need — Search, Subscriptions, Following, and Saved Notes — while quietly hiding algorithmic feeds, trending sidebars, short-video binge loops, and autoplay distractions.
+  > Opened YouTube or Reddit to look up one tutorial and lost two hours to the home feed?
+  > Tried hard site blockers, only to disable them the moment you actually needed to search for something?
   >
-  > **What you get**
-  > - **10 Platforms Clean Out of the Box**: Works across YouTube, X, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin. YouTube Shorts redirect to normal watch pages; TikTok, Instagram Reels, and Douyin lock wheel & arrow skipping while comments stay scrollable.
-  > - **15-Minute Quick Pause**: Need a quick look at the normal feed? Pause any page for 15 minutes in one click; protection resumes automatically afterward.
-  > - **Mindful Focus Lock & Intent Guard**: Lock distraction feeds during work blocks or late nights (early unlocks ask for 50–150 hand-typed characters plus a 60s active-tab cooldown), and optionally keep browsing aligned with your stated task goal.
-  > - **Private on Your Device**: Zero browsing history tracking, zero cookie access. Your settings and focus stats stay locally inside your browser.
+  > **Exscind** keeps the site working — Search, Subscriptions, Following, Saved Playlists, and comments — while hiding algorithmic feeds, trending sidebars, and Shorts binge loops, plus adding a calm 50-char + 60-second unlock friction when Focus Lock is active.
+  >
+  > **Who it's for**
+  > - Students, researchers, and builders who open YouTube or Reddit for one answer and get dragged into endless feeds.
+  > - Anyone who keeps turning off rigid full-site blockers when work requires looking something up.
+  >
+  > **How it works**
+  > 1. Pick your 1–2 biggest distraction sites (free forever for any 2 sites; 7-day full 10-site trial with no card required).
+  > 2. Start a 15 / 25 / 45 / 60-minute Focus Lock in one click before studying or working (or set nightly auto-lock hours).
+  > 3. Need to disable protection early? Type a 50-character reflection without copy-paste and wait through a 60-second active-tab cooldown.
+  >
+  > **10 Platforms Clean Out of the Box**
+  > Works across YouTube (auto-redirects `/shorts/` to standard `/watch`), X, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin. Wheel & arrow-key skipping locks on TikTok, Reels, and Douyin while comments stay scrollable.
+  >
+  > **Private on Your Device**
+  > Zero browsing history tracking, zero cookie access. Your typed reflections and focus ledger stay locally inside your browser. Feedback is always welcome via the extension or `support@exscind.app`.
 
 ---
 

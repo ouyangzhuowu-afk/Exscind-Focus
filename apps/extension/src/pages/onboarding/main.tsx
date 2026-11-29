@@ -4,7 +4,7 @@ import "../../ui/extension.css";
 import type { CopyLocale, SiteId } from "@aegis/core";
 import type { CommandReply } from "../../shared/messages";
 import { detectBrowserLocale, resolveLocale } from "../../shared/locale";
-import { OnboardingApp, useIncognitoAccess } from "./OnboardingApp";
+import { OnboardingApp, type OnboardingLockMinutes, useIncognitoAccess } from "./OnboardingApp";
 
 function Root() {
   const incognito = useIncognitoAccess();
@@ -35,9 +35,24 @@ function Root() {
         const id = chrome.runtime.id;
         void chrome.tabs.create({ url: `chrome://extensions/?id=${id}` });
       }}
-      onFinish={(sites: SiteId[], tonight: boolean) => {
-        void chrome.runtime.sendMessage({ type: "save-sites", sites });
-        void chrome.runtime.sendMessage({ type: "set-tonight", enabled: tonight });
+      onStartLock={async (sites: SiteId[], minutes: OnboardingLockMinutes, tonight: boolean) => {
+        if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return;
+        await chrome.runtime.sendMessage({ type: "save-sites", sites });
+        await chrome.runtime.sendMessage({ type: "set-tonight", enabled: tonight });
+        await chrome.runtime.sendMessage({ type: "start-lock", minutes });
+      }}
+      onSkipLock={async (sites: SiteId[], tonight: boolean) => {
+        if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return;
+        await chrome.runtime.sendMessage({ type: "save-sites", sites });
+        await chrome.runtime.sendMessage({ type: "set-tonight", enabled: tonight });
+      }}
+      onOpenSite={(url: string) => {
+        if (typeof chrome !== "undefined" && chrome.tabs?.create) {
+          void chrome.tabs.create({ url });
+        }
+        window.close();
+      }}
+      onFinish={() => {
         window.close();
       }}
     />

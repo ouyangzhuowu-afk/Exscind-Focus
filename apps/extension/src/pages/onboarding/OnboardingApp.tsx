@@ -1,18 +1,47 @@
 import { useEffect, useState } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
 import { copyFor } from "@aegis/core";
+import { Lock, ShieldCheck } from "lucide-react";
+import { formatHms } from "../../shared/format";
 import { extensionCopyFor } from "../../shared/i18n";
 import { detectBrowserLocale } from "../../shared/locale";
-import { ExscindToggle } from "../../ui/Toggle";
 import { Wordmark } from "../../ui/BladeMark";
 import { SiteIcon } from "../../ui/SiteIcons";
+import { ExscindToggle } from "../../ui/Toggle";
 
-interface OnboardingProps {
+export type OnboardingLockMinutes = 15 | 25 | 45;
+
+export const DEFAULT_ONBOARDING_SITES: Record<CopyLocale, readonly SiteId[]> = {
+  "zh-CN": ["bilibili", "zhihu"],
+  "en-US": ["youtube", "reddit"],
+};
+
+export const SITE_HOME_URL: Record<SiteId, string> = {
+  bilibili: "https://www.bilibili.com/",
+  youtube: "https://www.youtube.com/",
+  zhihu: "https://www.zhihu.com/",
+  x: "https://x.com/home",
+  xiaohongshu: "https://www.xiaohongshu.com/explore",
+  douyin: "https://www.douyin.com/",
+  reddit: "https://www.reddit.com/",
+  instagram: "https://www.instagram.com/",
+  linkedin: "https://www.linkedin.com/feed/",
+  tiktok: "https://www.tiktok.com/",
+};
+
+export interface OnboardingProps {
   incognito: boolean | null;
   locale?: CopyLocale;
   onLocaleChange?: (locale: CopyLocale) => void;
   onOpenIncognito: () => void;
-  onFinish: (sites: SiteId[], tonight: boolean) => void;
+  onStartLock?: (
+    sites: SiteId[],
+    minutes: OnboardingLockMinutes,
+    tonight: boolean,
+  ) => void | Promise<void>;
+  onSkipLock?: (sites: SiteId[], tonight: boolean) => void | Promise<void>;
+  onOpenSite?: (url: string) => void;
+  onFinish?: (sites: SiteId[], tonight: boolean) => void;
 }
 
 export function OnboardingApp({
@@ -20,6 +49,9 @@ export function OnboardingApp({
   locale: localeProp,
   onLocaleChange,
   onOpenIncognito,
+  onStartLock,
+  onSkipLock,
+  onOpenSite,
   onFinish,
 }: OnboardingProps) {
   const [localLocale, setLocalLocale] = useState<CopyLocale>(() => detectBrowserLocale());
@@ -28,17 +60,72 @@ export function OnboardingApp({
   const t = ext.onboarding;
   const core = copyFor(locale);
   const [step, setStep] = useState(1);
-  const [sites, setSites] = useState<SiteId[]>(() => t.sites.map((site) => site.id));
-  const [dailyHours, setDailyHours] = useState(2);
-  const [previewOn, setPreviewOn] = useState(false);
+  const [touchedSites, setTouchedSites] = useState(false);
+  const [sites, setSites] = useState<SiteId[]>(() => [...DEFAULT_ONBOARDING_SITES[locale]]);
+  const [lockMinutes, setLockMinutes] = useState<OnboardingLockMinutes>(15);
   const [tonight, setTonight] = useState(false);
-  const annualHours = dailyHours * 365;
-  const annualDays = (annualHours / 24).toFixed(1);
+  const [busy, setBusy] = useState(false);
+  const [lockedActive, setLockedActive] = useState(false);
+  const [lockUntilMs, setLockUntilMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = t.documentTitle;
   }, [locale, t.documentTitle]);
+
+  useEffect(() => {
+    if (!touchedSites && step === 1) {
+      setSites([...DEFAULT_ONBOARDING_SITES[locale]]);
+    }
+  }, [locale, step, touchedSites]);
+
+  useEffect(() => {
+    if (!lockedActive || lockUntilMs === null) return;
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lockedActive, lockUntilMs]);
+
+  const primarySite = t.sites.find((item) => sites.includes(item.id)) ?? t.sites[0]!;
+  const remainingMs = lockUntilMs === null ? 0 : Math.max(0, lockUntilMs - nowMs);
+
+  async function handleStartLock() {
+    if (busy || sites.length === 0) return;
+    setBusy(true);
+    try {
+      if (onStartLock) {
+        await onStartLock(sites, lockMinutes, tonight);
+      } else {
+        onFinish?.(sites, tonight);
+      }
+      const startedAt = Date.now();
+      setNowMs(startedAt);
+      setLockUntilMs(startedAt + lockMinutes * 60_000);
+      setLockedActive(true);
+      setStep(3);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSkipLock() {
+    if (busy || sites.length === 0) return;
+    setBusy(true);
+    try {
+      if (onSkipLock) {
+        await onSkipLock(sites, tonight);
+      } else {
+        onFinish?.(sites, tonight);
+      }
+      setLockedActive(false);
+      setLockUntilMs(null);
+      setStep(3);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <main className="onboard">
@@ -60,15 +147,17 @@ export function OnboardingApp({
             {ext.common.switchButtonText}
           </button>
         </div>
-        <p className="step-code mono" style={{ marginTop: 28 }}>
+
+        <p className="step-code mono" style={{ marginTop: 24 }}>
           {String(step).padStart(2, "0")} / 03
         </p>
         <div className="progress" aria-hidden="true">
           <span style={{ width: `${(step / 3) * 100}%` }} />
         </div>
+
         {step === 1 ? (
           <>
-            <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
+            <h1 className="section-title" style={{ marginTop: 24, fontSize: 22 }}>
               {t.pickSitesHeading}
             </h1>
             <p className="subline" style={{ marginTop: 8 }}>{t.pickSitesHint}</p>
@@ -83,6 +172,7 @@ export function OnboardingApp({
                     data-site={site.id}
                     aria-pressed={on}
                     onClick={() => {
+                      setTouchedSites(true);
                       setSites((current) =>
                         current.includes(site.id)
                           ? current.filter((item) => item !== site.id)
@@ -102,60 +192,137 @@ export function OnboardingApp({
                 );
               })}
             </div>
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--aegis-border)" }}>
-              <p className="subline" style={{ margin: "0 0 10px" }}>
-                {t.dailyHoursPrompt}
-              </p>
-              <div className="chip-row">
-                {([1, 2, 4, 6, 8] as const).map((hrs) => (
+            <p className={sites.length === 0 ? "onboard-error" : "onboard-note"}>
+              {sites.length === 0 ? t.pickAtLeastOne : t.selectionSummary(sites.length)}
+            </p>
+            <div className="nav-row">
+              <span />
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ width: "auto", padding: "0 18px" }}
+                disabled={sites.length === 0}
+                onClick={() => setStep(2)}
+              >
+                {t.nextStep}
+              </button>
+            </div>
+          </>
+        ) : null}
+
+        {step === 2 ? (
+          <>
+            <h1 className="section-title" style={{ marginTop: 24, fontSize: 22 }}>
+              {t.lockHeading}
+            </h1>
+            <p className="subline" style={{ marginTop: 8 }}>{t.lockHint}</p>
+
+            <div className="onboard-lock-box">
+              <div className="onboard-lock-head">
+                <span className="subline">{t.lockDurationLabel}</span>
+              </div>
+              <div className="durations" role="group" aria-label={t.lockDurationLabel}>
+                {([15, 25, 45] as const).map((value) => (
                   <button
-                    key={hrs}
+                    key={value}
                     type="button"
-                    className="chip"
-                    aria-pressed={dailyHours === hrs}
-                    onClick={() => setDailyHours(hrs)}
+                    className="duration"
+                    aria-pressed={lockMinutes === value}
+                    onClick={() => setLockMinutes(value)}
                   >
-                    {hrs}h
+                    <span>{value}m</span>
+                    {value === 15 ? <span className="duration-rec">{t.lockRecommendedTag}</span> : null}
                   </button>
                 ))}
               </div>
-              <p className="subline mono" style={{ marginTop: 10 }}>
-                {t.annualLostSummary(annualHours, annualDays)}
-              </p>
-            </div>
-          </>
-        ) : null}
-        {step === 2 ? (
-          <>
-            <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
-              {t.previewHeading}
-            </h1>
-            <p className="subline" style={{ marginTop: 8 }}>{t.previewHint}</p>
-            <div className="preview">
-              <div className="card-row">
-                <p className="subline" style={{ margin: 0 }}>
-                  {t.previewKeepText}
-                </p>
-                <ExscindToggle pressed={previewOn} label={t.previewToggleAria} onChange={setPreviewOn} />
-              </div>
-              <div className="noise-row" style={{ marginTop: 16 }}>
-                {t.previewChips.map((label) => (
-                  <div key={label} className={previewOn ? "noise is-gone" : "noise"} aria-hidden="true" />
+              <div className="onboard-friction">
+                {t.lockFrictionSteps.map((item) => (
+                  <div key={item} className="onboard-friction-item">
+                    <ShieldCheck className="icon-sm" />
+                    <span>{item}</span>
+                  </div>
                 ))}
               </div>
-              <p className="quiet-line mono">
-                {previewOn ? t.previewOnLine : t.previewOffLine}
-              </p>
+            </div>
+
+            <div className="onboard-tonight-row">
+              <p style={{ margin: 0, fontSize: 13 }}>{t.tonightOption}</p>
+              <ExscindToggle
+                pressed={tonight}
+                label={t.tonightOption}
+                onChange={setTonight}
+              />
+            </div>
+
+            <div className="onboard-actions">
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={busy}
+                onClick={() => void handleStartLock()}
+              >
+                <Lock className="icon-sm" />
+                <span>{t.startLockCta(lockMinutes)}</span>
+              </button>
+              <button
+                type="button"
+                className="onboard-secondary-btn"
+                disabled={busy}
+                onClick={() => void handleSkipLock()}
+              >
+                {t.skipLockCta}
+              </button>
+            </div>
+
+            <div className="nav-row">
+              <button
+                type="button"
+                className="ghost"
+                disabled={busy}
+                onClick={() => setStep(1)}
+              >
+                {t.prevStep}
+              </button>
+              <span />
             </div>
           </>
         ) : null}
+
         {step === 3 ? (
           <>
-            <h1 className="section-title" style={{ marginTop: 28, fontSize: 22 }}>
-              {t.step3Heading}
+            {lockedActive ? (
+              <div className="onboard-lock-status" style={{ marginTop: 24 }}>
+                <span className="status-dot" style={{ background: "var(--aegis-success)" }} aria-hidden="true" />
+                <span className="mono">{t.doneLockedBadge(formatHms(remainingMs))}</span>
+              </div>
+            ) : null}
+            <h1 className="section-title" style={{ marginTop: lockedActive ? 12 : 24, fontSize: 22 }}>
+              {lockedActive ? t.doneLockedHeading : t.doneUnlockedHeading}
             </h1>
-            <p className="subline" style={{ marginTop: 8 }}>{t.step3Hint}</p>
+            <p className="subline" style={{ marginTop: 8 }}>{t.doneHint}</p>
+
+            <div className="onboard-actions" style={{ marginTop: 20 }}>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  const targetUrl = SITE_HOME_URL[primarySite.id];
+                  if (onOpenSite) {
+                    onOpenSite(targetUrl);
+                  } else {
+                    onFinish?.(sites, tonight);
+                  }
+                }}
+              >
+                <SiteIcon site={primarySite.id} className="icon-sm" />
+                <span>{t.openSiteCta(primarySite.name)}</span>
+              </button>
+            </div>
+
             <div className={incognito ? "incognito" : "incognito warn"}>
+              <p className="subline" style={{ marginBottom: incognito ? 8 : 10 }}>
+                {t.incognitoOptionalLabel}
+              </p>
               {incognito ? (
                 <span className="badge">{core.onboarding.incognitoClosed}</span>
               ) : (
@@ -164,35 +331,29 @@ export function OnboardingApp({
                 </button>
               )}
             </div>
-            <div className="card-row" style={{ marginTop: 20 }}>
-              <p style={{ margin: 0, fontSize: 14 }}>{core.onboarding.tonightLock}</p>
-              <ExscindToggle
-                pressed={tonight}
-                label={core.onboarding.tonightLock}
-                onChange={setTonight}
-              />
+
+            <div className="nav-row">
+              {!lockedActive ? (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => setStep(2)}
+                >
+                  {t.prevStep}
+                </button>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => onFinish?.(sites, tonight)}
+              >
+                {t.closeStep}
+              </button>
             </div>
           </>
         ) : null}
-        <div className="nav-row">
-          <button
-            type="button"
-            className="ghost"
-            onClick={() => setStep((current) => Math.max(1, current - 1))}
-            disabled={step === 1}
-          >
-            {t.prevStep}
-          </button>
-          {step < 3 ? (
-            <button type="button" className="btn-line" onClick={() => setStep((current) => current + 1)}>
-              {t.nextStep}
-            </button>
-          ) : (
-            <button type="button" className="btn-primary" style={{ width: "auto", padding: "0 18px" }} onClick={() => onFinish(sites, tonight)}>
-              {t.finishStep}
-            </button>
-          )}
-        </div>
       </div>
     </main>
   );
