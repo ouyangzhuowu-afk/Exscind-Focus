@@ -106,6 +106,7 @@ export interface LandingCopy {
     readonly feedback: string;
   };
   readonly hero: {
+    readonly chromeLiveBadge: string;
     readonly edgeLiveBadge: string;
     readonly titleLead: string;
     readonly titleAccent: string;
@@ -257,14 +258,14 @@ export interface ModalsCopy {
   readonly installGuide: {
     readonly title: string;
     readonly lead: string;
+    readonly chromeStoreBadge: string;
+    readonly chromeStoreTitle: string;
+    readonly chromeStoreBody: string;
+    readonly chromeStoreCta: string;
     readonly edgeStoreBadge: string;
     readonly edgeStoreTitle: string;
     readonly edgeStoreBody: string;
     readonly edgeStoreCta: string;
-    readonly chromeReviewBadge: string;
-    readonly chromeReviewTitle: string;
-    readonly chromeReviewBody: string;
-    readonly chromeReviewTip: string;
     readonly close: string;
     readonly backdrop: string;
     readonly pricingBetaNotice: string;

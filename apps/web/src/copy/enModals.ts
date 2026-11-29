@@ -54,17 +54,16 @@ export const enModals: ModalsCopy = {
   installGuide: {
     title: "Install Exscind",
     lead: "Exscind distributes exclusively through official browser stores for automatic updates and security.",
+    chromeStoreBadge: "Chrome Web Store · Recommended",
+    chromeStoreTitle: "One-click install on Google Chrome",
+    chromeStoreBody:
+      "Recommended install directly from the Chrome Web Store with auto-updates and a 7-day free Pro trial (no card needed).",
+    chromeStoreCta: "Add to Chrome (Recommended)",
     edgeStoreBadge: "Microsoft Edge Add-ons · Live",
-    edgeStoreTitle: "One-click install on Edge",
+    edgeStoreTitle: "Also available on Microsoft Edge",
     edgeStoreBody:
-      "Install straight from Microsoft's official store with auto-updates and a 7-day free Pro trial (no card needed).",
+      "Install straight from Microsoft's official store with identical features and auto-updates.",
     edgeStoreCta: "Add on Microsoft Edge Add-ons",
-    chromeReviewBadge: "Chrome Web Store · In Review",
-    chromeReviewTitle: "Using Google Chrome?",
-    chromeReviewBody:
-      "Our Chrome Web Store listing is currently under review. To keep the release protected, we do not offer manual zip downloads.",
-    chromeReviewTip:
-      "Want it right now? Microsoft Edge uses the same Chromium engine and imports your Chrome bookmarks and passwords in seconds.",
     close: "Close",
     backdrop: "Close the install guide",
     pricingBetaNotice:

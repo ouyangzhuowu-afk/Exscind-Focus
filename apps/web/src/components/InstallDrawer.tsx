@@ -84,58 +84,37 @@ export function InstallDrawer({ open, copy, device, onClose }: InstallDrawerProp
         <div className="bg-[#09090B] p-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 font-mono text-[12px] text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            <span>{guide.edgeStoreBadge}</span>
+            <span>{guide.chromeStoreBadge}</span>
           </div>
-          <p className="mt-3 text-[15px] font-medium text-white">{guide.edgeStoreTitle}</p>
-          <p className="mt-1 text-[13px] leading-6 text-zinc-400">{guide.edgeStoreBody}</p>
+          <p className="mt-3 text-[15px] font-medium text-white">{guide.chromeStoreTitle}</p>
+          <p className="mt-1 text-[13px] leading-6 text-zinc-400">{guide.chromeStoreBody}</p>
           <a
-            href={edgeStoreUrl()}
+            href={chromeStoreUrl()}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-tactile mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-white px-5 text-[13px] font-medium text-[#050506] hover:bg-zinc-200"
           >
-            <span>{guide.edgeStoreCta}</span>
+            <span>{guide.chromeStoreCta}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </div>
 
         <div className="mt-px bg-[#0B0B0E] p-5">
-          {(() => {
-            const chromeUrl = chromeStoreUrl();
-            if (chromeUrl) {
-              return (
-                <>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 font-mono text-[12px] text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                    <span>Chrome Web Store</span>
-                  </div>
-                  <p className="mt-3 text-[14px] font-medium text-white">{guide.chromeReviewTitle}</p>
-                  <a
-                    href={chromeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-tactile mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-5 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.1]"
-                  >
-                    <span>Chrome Web Store</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                </>
-              );
-            }
-            return (
-              <>
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[12px] text-zinc-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400/90" aria-hidden="true" />
-                  <span>{guide.chromeReviewBadge}</span>
-                </div>
-                <p className="mt-3 text-[14px] font-medium text-white">{guide.chromeReviewTitle}</p>
-                <p className="mt-1 text-[13px] leading-6 text-zinc-400">{guide.chromeReviewBody}</p>
-                <p className="mt-2 border-t border-white/[0.06] pt-2.5 text-[13px] leading-6 text-zinc-300">
-                  {guide.chromeReviewTip}
-                </p>
-              </>
-            );
-          })()}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[12px] text-zinc-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80" aria-hidden="true" />
+            <span>{guide.edgeStoreBadge}</span>
+          </div>
+          <p className="mt-3 text-[14px] font-medium text-white">{guide.edgeStoreTitle}</p>
+          <p className="mt-1 text-[13px] leading-6 text-zinc-400">{guide.edgeStoreBody}</p>
+          <a
+            href={edgeStoreUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-tactile mt-4 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-5 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.1]"
+          >
+            <span>{guide.edgeStoreCta}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </ModalShell>

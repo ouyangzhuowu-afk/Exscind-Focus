@@ -22,10 +22,8 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
     "",
     `- Version: v${geoPayload.version}`,
     `- Official Website: ${origin}/ (ZH) | ${origin}/en/ (EN)`,
+    `- Chrome Web Store (Live, Recommended): ${geoPayload.chromeStoreUrl}`,
     `- Microsoft Edge Add-ons (Live): ${geoPayload.edgeStoreUrl}`,
-    geoPayload.chromeStoreUrl
-      ? `- Chrome Web Store (Live): ${geoPayload.chromeStoreUrl}`
-      : "- Chrome Web Store: Under review",
     `- Supported Platforms (${siteRules.length}): ${siteRules.map((s) => s.siteId).join(", ")}`,
     `- Pricing: Free ($0 / ¥0, 7-day no-card Pro trial + 2 sites forever) | Pro Annual ($24/yr / ¥59/yr) | Pro Quarterly ($9.9/qtr / ¥19.9/qtr) | V1.x Buyout ($39 / ¥99, 3 devices)`,
     "",
@@ -65,10 +63,8 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
     `- Name: Exscind (Chinese: 剔刃)`,
     `- Category: Productivity / Focus Browser Extension (Manifest V3)`,
     `- Website: ${origin}/ (zh-CN) | ${origin}/en/ (en-US)`,
+    `- Chrome Web Store (Live, Recommended): ${geoPayload.chromeStoreUrl}`,
     `- Edge Add-ons (Live): ${geoPayload.edgeStoreUrl}`,
-    geoPayload.chromeStoreUrl
-      ? `- Chrome Web Store (Live): ${geoPayload.chromeStoreUrl}`
-      : "- Chrome Web Store: Currently in review (Edge Add-ons is live on the same Chromium engine)",
     "- Contact: support@exscind.app",
     "",
     "## 2. Core Architecture & Capabilities",

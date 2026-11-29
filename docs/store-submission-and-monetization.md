@@ -2,7 +2,7 @@
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
 >
-> **线上商店状态**：Microsoft Edge Add-ons 已过审上架：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)；Chrome Web Store 处于审核中。
+> **线上商店状态**：Chrome Web Store 已过审上架（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons 已过审上架：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
 
 ## 打包命令与提审压缩包
 

@@ -230,12 +230,27 @@ describe("Exscind landing", () => {
     expect(screen.getByRole("status")).toHaveTextContent("未发送。本地演示把这次填写留在了本机。");
   });
 
-  it("routes Edge desktop users directly to Edge Add-ons and shows Chrome-in-review/Mobile drawer without zip downloads", async () => {
+  it("routes Chrome and Edge desktop users directly to their stores (Chrome prioritized) and shows InstallDrawer with Chrome first", async () => {
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);
+    setUa(
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    );
+    const chromeRender = render(<App />);
+    expect(document.body.textContent).not.toMatch(/v1\.7\.0|v1\.6\.\d/i);
+    expect(screen.getByRole("link", { name: "添加到 Chrome · 推荐" })).toHaveAttribute(
+      "href",
+      release.CHROME_STORE_DEFAULT_URL,
+    );
+    expect(screen.getByRole("link", { name: "添加到 Chrome" })).toHaveAttribute(
+      "href",
+      release.CHROME_STORE_DEFAULT_URL,
+    );
+    chromeRender.unmount();
+
     setUa(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
     );
-    const { unmount } = render(<App />);
+    const edgeRender = render(<App />);
     expect(screen.getByRole("link", { name: "添加到 Edge · 免费" })).toHaveAttribute(
       "href",
       release.EDGE_STORE_DEFAULT_URL,
@@ -244,24 +259,22 @@ describe("Exscind landing", () => {
       "href",
       release.EDGE_STORE_DEFAULT_URL,
     );
-    unmount();
+    edgeRender.unmount();
 
     const user = userEvent.setup();
-    setUa(
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    );
-    const chromeRender = render(<App />);
-    expect(document.body.textContent).not.toMatch(/v1\.7\.0|v1\.6\.\d/i);
-    await user.click(screen.getByRole("button", { name: "免费安装（Edge 商店）" }));
-    const chromeDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
-    expect(within(chromeDialog).getByRole("link", { name: "去 Edge 官方商店安装" })).toHaveAttribute(
-      "href",
-      release.EDGE_STORE_DEFAULT_URL,
-    );
-    expect(within(chromeDialog).getByText("Chrome 商店 · 审核中")).toBeInTheDocument();
-    expect(within(chromeDialog).queryByText(/\.zip/i)).not.toBeInTheDocument();
-    expect(within(chromeDialog).queryByText(/chrome:\/\/extensions/i)).not.toBeInTheDocument();
-    chromeRender.unmount();
+    setUa("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15");
+    const desktopRender = render(<App />);
+    await user.click(screen.getByRole("button", { name: "添加到 Chrome · 推荐" }));
+    const installDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
+    const storeLinks = within(installDialog).getAllByRole("link");
+    expect(storeLinks[0]).toHaveTextContent("去 Chrome 官方商店安装");
+    expect(storeLinks[0]).toHaveAttribute("href", release.CHROME_STORE_DEFAULT_URL);
+    expect(storeLinks[1]).toHaveTextContent("去 Edge 官方商店安装");
+    expect(storeLinks[1]).toHaveAttribute("href", release.EDGE_STORE_DEFAULT_URL);
+    expect(within(installDialog).queryByText(/审核中/)).not.toBeInTheDocument();
+    expect(within(installDialog).queryByText(/\.zip/i)).not.toBeInTheDocument();
+    expect(within(installDialog).queryByText(/chrome:\/\/extensions/i)).not.toBeInTheDocument();
+    desktopRender.unmount();
 
     setUa("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -278,7 +291,7 @@ describe("Exscind landing", () => {
     vi.spyOn(release, "installUrl").mockReturnValue("https://chromewebstore.google.com/detail/exscind");
     render(<App />);
     const store = "https://chromewebstore.google.com/detail/exscind";
-    expect(screen.getByRole("link", { name: "添加到 Edge · 免费" })).toHaveAttribute("href", store);
+    expect(screen.getByRole("link", { name: "添加到 Chrome · 推荐" })).toHaveAttribute("href", store);
     expect(screen.getByRole("link", { name: (name: string) => name === "免费安装" })).toHaveAttribute("href", store);
   });
 
@@ -361,7 +374,7 @@ describe("Exscind landing", () => {
       'Clean results for "TypeScript" — no feed detours',
     );
 
-    await user.click(screen.getByRole("button", { name: "Install Free (Edge)" }));
+    await user.click(screen.getByRole("button", { name: "Add to Chrome · Free" }));
     await screen.findByRole("dialog");
     assertNoHanOutsideLangSwitch();
     await user.keyboard("{Escape}");

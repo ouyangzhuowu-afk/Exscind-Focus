@@ -10,7 +10,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
     title: "B 站去首页推荐、热搜与连播弹窗 — Exscind 剔刃",
     description:
       "打开 B 站瞬间在 document_start 首帧藏起首页推荐瀑布流、顶部轮播、视频侧栏推荐、热搜词与自动连播，完整保留搜索、已关注动态、收藏夹、稍后再看与倍速字幕。",
-    eyebrow: "B 站纯净学习模式 · Edge & Chrome",
+    eyebrow: "B 站纯净学习模式 · Chrome & Edge",
     h1Lead: "留住 B 站搜索与收藏，",
     h1Accent: "切掉首页猜你喜欢。",
     subtitle:
@@ -91,7 +91,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
     title: "知乎去热榜、首页推荐流与盐选广告 — Exscind 剔刃",
     description:
       "在知乎专注看问答与专栏：首帧藏起首页推荐流、知乎热榜、右栏盐选推广与文末导流弹窗，保留站内搜索、关注时间线、收藏夹、回答正文与评论。",
-    eyebrow: "知乎干净阅读模式 · Edge & Chrome",
+    eyebrow: "知乎干净阅读模式 · Chrome & Edge",
     h1Lead: "只看知乎搜索与高质量回答，",
     h1Accent: "藏起热榜和盐选推广。",
     subtitle:
@@ -172,7 +172,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
     title: "小红书网页版去发现推荐与直播广场，保留搜索与收藏 — Exscind 剔刃",
     description:
       "把小红书网页版变成纯粹的攻略与笔记搜索库：藏起发现页瀑布流、分类推荐、RED 视频、直播广场与笔记下方相关推荐，保留搜索筛选、个人收藏、点赞与评论区。",
-    eyebrow: "小红书网页版检索模式 · Edge & Chrome",
+    eyebrow: "小红书网页版检索模式 · Chrome & Edge",
     h1Lead: "只用小红书搜攻略和翻收藏，",
     h1Accent: "关掉发现页瀑布流。",
     subtitle:
@@ -253,7 +253,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
     title: "抖音网页版去精选推荐、锁滚轮防手滑切集，留住评论区 — Exscind 剔刃",
     description:
       "在抖音网页版只看关注与搜索：首帧藏起精选/推荐流与热榜并静音后台视频，在关注、朋友、视频页与直播间锁定滚轮和上下方向键切集，同时保留评论区正常滚动。",
-    eyebrow: "抖音网页版防滑切模式 · Edge & Chrome",
+    eyebrow: "抖音网页版防滑切模式 · Chrome & Edge",
     h1Lead: "留住抖音搜索、关注与评论区，",
     h1Accent: "锁住手滑滚轮连刷。",
     subtitle:
@@ -334,7 +334,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
     title: "YouTube 去首页推荐、Shorts 转普通播放页与去侧栏 — Exscind 剔刃",
     description:
       "用 YouTube 查技术课与公开课不走神：首帧藏起首页视频墙、Shorts 货架与观看页右侧推荐，自动把 /shorts/<id> 转为普通 /watch?v=<id> 播放页，完整保留搜索、订阅与字幕章节。",
-    eyebrow: "YouTube 深度学习模式 · Edge & Chrome",
+    eyebrow: "YouTube 深度学习模式 · Chrome & Edge",
     h1Lead: "把 YouTube 留给教程与公开课，",
     h1Accent: "自动把 Shorts 换回普通播放器。",
     subtitle:

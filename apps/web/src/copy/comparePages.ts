@@ -84,7 +84,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     bestForAlternative: [
       "你处于备考/冲刺阶段，根本不需要任何视频或社区搜索，只想把域名彻底封死（选 Cold Turkey / LeechBlock）。",
       "你是重度开发者，只针对某一个冷门小站想自己写几行 CSS 或 Tampermonkey 脚本完全魔改页面布局。",
-      "你需要手机 App 端（iOS / Android）屏幕时间控制，而 Exscind 目前专注桌面端 Edge / Chrome 浏览器。",
+      "你需要手机 App 端（iOS / Android）屏幕时间控制，而 Exscind 目前专注桌面端 Chrome / Edge 浏览器。",
     ],
     faqs: [
       {
@@ -160,7 +160,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     bestForAlternative: [
       "You want zero access to any social or video domain across mobile + desktop (choose Freedom or Cold Turkey).",
       "You only ever need YouTube cleaned and want a 100% free single-site toggle (choose Unhook).",
-      "You need mobile iOS/Android app blocking; Exscind focuses on desktop Edge and Chrome.",
+      "You need mobile iOS/Android app blocking; Exscind focuses on desktop Chrome and Edge.",
     ],
     faqs: [
       {
@@ -214,7 +214,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "平台与系统范围",
-        exscind: "专注桌面 Edge / Chrome 浏览器扩展，轻量零后台常驻进程",
+        exscind: "专注桌面 Chrome / Edge 浏览器扩展，轻量零后台常驻进程",
         alternative: "Cold Turkey / Freedom 支持 OS 级客户端拦截与手机端跨设备封锁",
       },
     ],
@@ -278,7 +278,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Cross-OS / Mobile Blocking",
-        exscind: "Desktop Chromium extension only (Edge live, Chrome in review)",
+        exscind: "Desktop Chromium extension (Chrome Web Store & Edge Add-ons live)",
         alternative: "System-wide desktop apps & iOS/Android mobile blocking",
       },
     ],

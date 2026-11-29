@@ -3,9 +3,11 @@ import type { LicenseRegion } from "@aegis/core";
 export const APP_VERSION = "1.8.2";
 export const APP_VERSION_TAG = `v${APP_VERSION}`;
 export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.8.2.zip";
+export const CHROME_STORE_DEFAULT_URL =
+  "https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno";
 export const EDGE_STORE_DEFAULT_URL =
   "https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim";
-export const BETA_BACKUP_FALLBACK = EDGE_STORE_DEFAULT_URL;
+export const BETA_BACKUP_FALLBACK = CHROME_STORE_DEFAULT_URL;
 
 export type CheckoutPlan = "quarterly" | "annual" | "lifetime";
 
@@ -130,23 +132,25 @@ export function edgeStoreUrl(
 
 export function chromeStoreUrl(
   configured: string | undefined = import.meta.env.VITE_CHROME_STORE_URL,
-): string | null {
-  if (configured === undefined) return null;
-  const trimmed = configured.trim();
-  if (trimmed.length === 0) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (
-      parsed.protocol === "https:" &&
-      (parsed.hostname === "chromewebstore.google.com" ||
-        parsed.hostname === "chrome.google.com")
-    ) {
-      return trimmed;
+): string {
+  if (configured !== undefined) {
+    const trimmed = configured.trim();
+    if (trimmed.length > 0) {
+      try {
+        const parsed = new URL(trimmed);
+        if (
+          parsed.protocol === "https:" &&
+          (parsed.hostname === "chromewebstore.google.com" ||
+            parsed.hostname === "chrome.google.com")
+        ) {
+          return trimmed;
+        }
+      } catch {
+        // Fall through to default Chrome Web Store URL.
+      }
     }
-    return null;
-  } catch {
-    return null;
   }
+  return CHROME_STORE_DEFAULT_URL;
 }
 
 export function supportEmail(

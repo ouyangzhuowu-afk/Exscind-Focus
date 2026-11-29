@@ -55,7 +55,7 @@
 - **事实准确率（必须核对 5 项硬事实）**：
   1. 支持 **10 个平台**（YouTube、X、Reddit、Instagram、LinkedIn、TikTok、B 站、知乎、小红书、抖音）；
   2. 核心原理是 **不封网站、首帧 `document_start` 隐藏推荐并保留搜索与关注**；
-  3. 商店状态：**Edge Add-ons 已上架**，Chrome 商店状态以官网实际公布为准；
+  3. 商店状态：**Chrome Web Store（首选推荐）与 Edge Add-ons 均已过审上架**；
   4. 定价口径：**7 天免绑卡 Pro 试用 + Free 任选 2 站永久免费** + Pro 季/年/V1.x 买断；
   5. 隐私边界：**不上传浏览历史与 Cookie**，v1.8 意图过滤支持本地 L1 / Ollama / BYOK。
 
@@ -74,8 +74,8 @@
 
 - [ ] **Google Search Console**：验证 `https://exscind.app`，提交 `https://exscind.app/sitemap.xml`
 - [ ] **Bing Webmaster Tools + IndexNow**：验证域名、提交 Sitemap，并配置 `VITE_INDEXNOW_KEY` 后运行 `node scripts/ping-indexnow.mjs`
-- [ ] **Chrome Web Store 过审联动**：过审后设置 `VITE_CHROME_STORE_URL` 重新构建官网并同步更新 `README.md` 与商店互链
+- [x] **Chrome Web Store 过审联动**：已上架 `https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno` 并完成 `VITE_CHROME_STORE_URL` 官网上线（优先于 Edge）
 - [ ] **AlternativeTo**：创建 Exscind 条目并关联 Unhook、News Feed Eradicator、DF Tube、LeechBlock、Cold Turkey、Freedom
-- [x] **闭源品牌一致性（已执行选项 A）**：核心仓库保持 Private 闭源；官网、JSON-LD 与所有文档统一以 `https://exscind.app`、Edge Add-ons、Chrome Web Store（审核中）与 AlternativeTo 建立第三方实体权威性，并移除所有私有仓库 404 链接与开源表述
+- [x] **闭源品牌一致性（已执行选项 A）**：核心仓库保持 Private 闭源；官网、JSON-LD 与所有文档统一以 `https://exscind.app`、Chrome Web Store、Edge Add-ons 与 AlternativeTo 建立第三方实体权威性，并移除所有私有仓库 404 链接与开源表述
 - [ ] **海外社区技术分享**：Show HN、Reddit（`r/digitalminimalism`、`r/productivity`、`r/chrome_extensions`）
 - [ ] **中文高权重社区**：少数派（SSPai）、小众软件、知乎长尾问答（B 站/知乎/小红书/抖音去推荐对比实测）、V2EX 分享创造
