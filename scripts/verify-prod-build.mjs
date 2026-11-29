@@ -244,45 +244,119 @@ function assertPrivacyFallback() {
     fail("apps/web/dist/404.html disables Cloudflare Pages SPA fallback for /privacy, /terms, and /redeem");
   }
 
-  for (const rel of [
-    "en/index.html",
-    "en/youtube/index.html",
-    "en/x/index.html",
-    "en/reddit/index.html",
-    "privacy/index.html",
-    "terms/index.html",
-    "en/privacy/index.html",
-    "en/terms/index.html",
-  ]) {
-    const file = path.join(webDist, rel);
-    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
-      fail(`missing prerendered page: apps/web/dist/${rel}`);
+  const expectedRoutes = [
+    { rel: "index.html", urlPath: "/", en: false },
+    { rel: "en/index.html", urlPath: "/en/", en: true },
+    { rel: "en/youtube/index.html", urlPath: "/en/youtube/", en: true },
+    { rel: "en/x/index.html", urlPath: "/en/x/", en: true },
+    { rel: "en/reddit/index.html", urlPath: "/en/reddit/", en: true },
+    { rel: "en/instagram/index.html", urlPath: "/en/instagram/", en: true },
+    { rel: "en/linkedin/index.html", urlPath: "/en/linkedin/", en: true },
+    { rel: "en/tiktok/index.html", urlPath: "/en/tiktok/", en: true },
+    { rel: "bilibili/index.html", urlPath: "/bilibili/", en: false },
+    { rel: "zhihu/index.html", urlPath: "/zhihu/", en: false },
+    { rel: "xiaohongshu/index.html", urlPath: "/xiaohongshu/", en: false },
+    { rel: "douyin/index.html", urlPath: "/douyin/", en: false },
+    { rel: "youtube/index.html", urlPath: "/youtube/", en: false },
+    { rel: "compare/index.html", urlPath: "/compare/", en: false },
+    { rel: "en/compare/index.html", urlPath: "/en/compare/", en: true },
+    { rel: "compare/website-blockers/index.html", urlPath: "/compare/website-blockers/", en: false },
+    { rel: "en/compare/website-blockers/index.html", urlPath: "/en/compare/website-blockers/", en: true },
+    { rel: "en/compare/unhook/index.html", urlPath: "/en/compare/unhook/", en: true },
+    { rel: "en/compare/news-feed-eradicator/index.html", urlPath: "/en/compare/news-feed-eradicator/", en: true },
+    { rel: "compare/userscripts/index.html", urlPath: "/compare/userscripts/", en: false },
+    { rel: "docs/index.html", urlPath: "/docs/", en: false },
+    { rel: "en/docs/index.html", urlPath: "/en/docs/", en: true },
+    { rel: "changelog/index.html", urlPath: "/changelog/", en: false },
+    { rel: "en/changelog/index.html", urlPath: "/en/changelog/", en: true },
+    { rel: "privacy/index.html", urlPath: "/privacy/", en: false },
+    { rel: "terms/index.html", urlPath: "/terms/", en: false },
+    { rel: "en/privacy/index.html", urlPath: "/en/privacy/", en: true },
+    { rel: "en/terms/index.html", urlPath: "/en/terms/", en: true },
+  ];
+
+  for (const ogFile of ["og-card.png", "og-card-en.png"]) {
+    if (!statSync(path.join(webDist, ogFile), { throwIfNoEntry: false })?.isFile()) {
+      fail(`missing OG image asset: apps/web/dist/${ogFile}`);
     }
   }
 
-  for (const seoRel of ["en/youtube/index.html", "en/x/index.html", "en/reddit/index.html"]) {
-    const html = readFileSync(path.join(webDist, seoRel), "utf8");
+  for (const route of expectedRoutes) {
+    const file = path.join(webDist, route.rel);
+    if (!statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      fail(`missing prerendered page: apps/web/dist/${route.rel}`);
+    }
+    const html = readFileSync(file, "utf8");
     if (!html.includes('<link rel="canonical"') || !html.includes("application/ld+json")) {
-      fail(`apps/web/dist/${seoRel} is missing canonical or JSON-LD`);
+      fail(`apps/web/dist/${route.rel} is missing canonical or JSON-LD`);
+    }
+    if (!html.includes(`property="og:locale" content="${route.en ? "en_US" : "zh_CN"}"`)) {
+      fail(`apps/web/dist/${route.rel} has mismatched og:locale`);
+    }
+    const expectedOgImg = route.en ? "https://exscind.app/og-card-en.png" : "https://exscind.app/og-card.png";
+    if (!html.includes(expectedOgImg)) {
+      fail(`apps/web/dist/${route.rel} is missing expected OG image ${expectedOgImg}`);
+    }
+    if (route.en) {
+      const stripped = html.replace(/>中<\/button>/g, ">LANG_ZH</button>");
+      if (/[\u4e00-\u9fff]/.test(stripped)) {
+        fail(`apps/web/dist/${route.rel} leaked Han characters in English prerender`);
+      }
     }
   }
 
   const sitemapFile = path.join(webDist, "sitemap.xml");
   const robotsFile = path.join(webDist, "robots.txt");
-  if (!statSync(sitemapFile, { throwIfNoEntry: false })?.isFile()) {
-    fail("missing apps/web/dist/sitemap.xml");
-  }
-  if (!statSync(robotsFile, { throwIfNoEntry: false })?.isFile()) {
-    fail("missing apps/web/dist/robots.txt");
-  }
-  const sitemapXml = readFileSync(sitemapFile, "utf8");
-  for (const urlPath of ["/en/youtube/", "/en/x/", "/en/reddit/", "/privacy/", "/terms/"]) {
-    if (!sitemapXml.includes(`https://exscind.app${urlPath}`)) {
-      fail(`sitemap.xml missing ${urlPath}`);
+  const llmsFile = path.join(webDist, "llms.txt");
+  const llmsFullFile = path.join(webDist, "llms-full.txt");
+  for (const [label, f] of [
+    ["sitemap.xml", sitemapFile],
+    ["robots.txt", robotsFile],
+    ["llms.txt", llmsFile],
+    ["llms-full.txt", llmsFullFile],
+  ]) {
+    if (!statSync(f, { throwIfNoEntry: false })?.isFile()) {
+      fail(`missing apps/web/dist/${label}`);
     }
   }
-  if (!readFileSync(robotsFile, "utf8").includes("sitemap.xml")) {
-    fail("robots.txt missing sitemap.xml reference");
+
+  const sitemapXml = readFileSync(sitemapFile, "utf8");
+  for (const route of expectedRoutes) {
+    if (!sitemapXml.includes(`<loc>https://exscind.app${route.urlPath}</loc>`)) {
+      fail(`sitemap.xml missing https://exscind.app${route.urlPath}`);
+    }
+  }
+
+  const robotsTxt = readFileSync(robotsFile, "utf8");
+  for (const token of ["sitemap.xml", "OAI-SearchBot", "PerplexityBot"]) {
+    if (!robotsTxt.includes(token)) {
+      fail(`robots.txt missing ${token}`);
+    }
+  }
+
+  const llmsBuf = readFileSync(llmsFile);
+  if (llmsBuf.length > 4096) {
+    fail(`apps/web/dist/llms.txt exceeds 4096 bytes (${llmsBuf.length} B)`);
+  }
+  const llmsFull = readFileSync(llmsFullFile, "utf8");
+  for (const site of [
+    "youtube",
+    "x",
+    "reddit",
+    "instagram",
+    "linkedin",
+    "tiktok",
+    "bilibili",
+    "zhihu",
+    "xiaohongshu",
+    "douyin",
+  ]) {
+    if (!llmsFull.includes(site)) {
+      fail(`apps/web/dist/llms-full.txt missing platform ${site}`);
+    }
+  }
+  if (/\.zip/i.test(llmsFull) || /\.zip/i.test(llmsBuf.toString("utf8"))) {
+    fail("GEO llms files must not reference .zip downloads");
   }
 
   for (const rel of [

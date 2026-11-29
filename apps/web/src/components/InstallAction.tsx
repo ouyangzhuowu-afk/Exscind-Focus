@@ -1,6 +1,6 @@
 import type { LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
-import { edgeStoreUrl, installUrl, opensInstallGuide } from "../lib/release";
+import { chromeStoreUrl, edgeStoreUrl, installUrl, opensInstallGuide } from "../lib/release";
 
 export function installCtaLabel(
   copy: LandingCopy,
@@ -33,10 +33,23 @@ export function InstallAction({
   readonly onOpen: () => void;
 }) {
   if (opensInstallGuide()) {
+    const chrome = chromeStoreUrl();
     if (device === "edge") {
       return (
         <a
           href={edgeStoreUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={className}
+        >
+          {label}
+        </a>
+      );
+    }
+    if (device === "chrome" && chrome) {
+      return (
+        <a
+          href={chrome}
           target="_blank"
           rel="noopener noreferrer"
           className={className}

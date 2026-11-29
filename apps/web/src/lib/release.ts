@@ -128,6 +128,27 @@ export function edgeStoreUrl(
   return EDGE_STORE_DEFAULT_URL;
 }
 
+export function chromeStoreUrl(
+  configured: string | undefined = import.meta.env.VITE_CHROME_STORE_URL,
+): string | null {
+  if (configured === undefined) return null;
+  const trimmed = configured.trim();
+  if (trimmed.length === 0) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" &&
+      (parsed.hostname === "chromewebstore.google.com" ||
+        parsed.hostname === "chrome.google.com")
+    ) {
+      return trimmed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function supportEmail(
   configured: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL,
 ): string | null {
@@ -136,24 +157,6 @@ export function supportEmail(
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : null;
 }
 
-export function isPrivacyPath(pathname: string): boolean {
-  return pathname === "/privacy" || pathname === "/privacy/";
-}
-
-export function isTermsPath(pathname: string): boolean {
-  return pathname === "/terms" || pathname === "/terms/";
-}
-
 export function isRedeemPath(pathname: string): boolean {
   return pathname === "/redeem" || pathname === "/redeem/";
-}
-
-export type EnSeoPlatform = "youtube" | "x" | "reddit";
-
-export function enSeoPlatformFromPath(pathname: string): EnSeoPlatform | null {
-  const norm = pathname.replace(/\/+$/, "");
-  if (norm === "/en/youtube") return "youtube";
-  if (norm === "/en/x") return "x";
-  if (norm === "/en/reddit") return "reddit";
-  return null;
 }

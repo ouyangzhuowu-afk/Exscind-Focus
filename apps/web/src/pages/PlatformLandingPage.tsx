@@ -1,16 +1,17 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import type { CopyLocale } from "@aegis/core";
 import { DenoiseSandbox } from "../components/DenoiseSandbox";
 import { Footer } from "../components/Footer";
 import { InstallAction, installCtaLabel } from "../components/InstallAction";
 import { Navbar } from "../components/Navbar";
+import { PlatformSplitPreview } from "../components/PlatformSplitPreview";
 import type { LandingCopy } from "../copy/landing";
-import type { EnSeoPageCopy } from "../copy/enSeoPages";
+import type { PlatformSeoPageCopy } from "../copy/enSeoPages";
 import type { ClientDevice } from "../lib/device";
-import { edgeStoreUrl } from "../lib/release";
+import { chromeStoreUrl, edgeStoreUrl } from "../lib/release";
 
 export interface PlatformLandingPageProps {
-  readonly page: EnSeoPageCopy;
+  readonly page: PlatformSeoPageCopy;
   readonly copy: LandingCopy;
   readonly device: ClientDevice;
   readonly onLocale: (locale: CopyLocale) => void;
@@ -35,6 +36,9 @@ export function PlatformLandingPage({
   showUnbind,
 }: PlatformLandingPageProps) {
   const ctaLabel = installCtaLabel(copy, device, false);
+  const isEn = page.locale === "en-US";
+  const homeHref = isEn ? "/en/" : "/";
+  const chromeUrl = chromeStoreUrl();
 
   return (
     <div
@@ -44,18 +48,33 @@ export function PlatformLandingPage({
     >
       <Navbar
         copy={copy}
-        locale="en-US"
+        locale={page.locale}
         device={device}
         onLocale={onLocale}
         onOpenInstall={onOpenInstall}
         onOpenFeedback={onOpenFeedback}
         minimal
-        onGoHome={() => onNavigate("/en/")}
+        onGoHome={() => onNavigate(homeHref)}
       />
 
       <main>
         <section className="relative border-b border-white/[0.08] bg-[#050506]">
-          <div className="mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
+          <div className="mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 pb-16 pt-10 sm:px-8 sm:pt-14">
+            <nav aria-label={isEn ? "Breadcrumb" : "面包屑导航"} className="mb-6 flex items-center gap-2 font-mono text-[12px] text-zinc-400">
+              <a
+                href={homeHref}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onNavigate(homeHref);
+                }}
+                className="transition-colors hover:text-white"
+              >
+                {isEn ? "Home" : "首页"}
+              </a>
+              <span aria-hidden="true">/</span>
+              <span className="text-zinc-200">{page.platform}</span>
+            </nav>
+
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={edgeStoreUrl()}
@@ -66,6 +85,17 @@ export function PlatformLandingPage({
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                 <span>{copy.hero.edgeLiveBadge}</span>
               </a>
+              {chromeUrl ? (
+                <a
+                  href={chromeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-[12px] text-zinc-200 transition-colors hover:border-white/35 hover:text-white"
+                >
+                  <span>Chrome Web Store</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+              ) : null}
               <span className="font-mono text-[12px] text-zinc-400">{page.eyebrow}</span>
             </div>
 
@@ -77,6 +107,9 @@ export function PlatformLandingPage({
                     {page.h1Accent}
                   </span>
                 </h1>
+                <p className="mt-5 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-4 text-[14.5px] leading-[1.7] text-zinc-300">
+                  {page.answerFirst}
+                </p>
               </div>
 
               <div className="lg:col-span-5">
@@ -89,14 +122,14 @@ export function PlatformLandingPage({
                     className="btn-tactile inline-flex h-11 items-center justify-center rounded-full bg-white px-6 text-[13.5px] font-medium text-black hover:bg-zinc-200"
                   />
                   <a
-                    href="/en/"
+                    href={homeHref}
                     onClick={(event) => {
                       event.preventDefault();
-                      onNavigate("/en/");
+                      onNavigate(homeHref);
                     }}
                     className="btn-tactile inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-[#0A0A0C] px-5 text-[13.5px] font-medium text-zinc-200 hover:border-white/35 hover:text-white"
                   >
-                    <span>Explore Focus Lock</span>
+                    <span>{isEn ? "Explore Focus Lock" : "了解全部 10 站与专注锁"}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -105,7 +138,11 @@ export function PlatformLandingPage({
             </div>
 
             <div className="mt-12 sm:mt-14">
-              <DenoiseSandbox copy={copy} locale="en-US" initialSite={page.platform} />
+              {page.sandboxSite ? (
+                <DenoiseSandbox copy={copy} locale={page.locale} initialSite={page.sandboxSite} />
+              ) : (
+                <PlatformSplitPreview page={page} />
+              )}
             </div>
           </div>
         </section>
@@ -186,7 +223,7 @@ export function PlatformLandingPage({
 
       <Footer
         copy={copy}
-        locale="en-US"
+        locale={page.locale}
         onUnbind={onUnbind}
         onRedeem={onRedeem}
         onFeedback={onOpenFeedback}
