@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { CopyLocale, LicenseRegion } from "@aegis/core";
+import type { CopyLocale, LicensePlanCode, LicenseRegion } from "@aegis/core";
 import { Check } from "lucide-react";
 import { pricesFor, type LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
@@ -16,6 +16,7 @@ interface PricingSectionProps {
   readonly onRegion: (region: LicenseRegion) => void;
   readonly showBeta?: boolean;
   readonly onOpenInstall?: () => void;
+  readonly onOpenCnCheckout?: ((planCode: LicensePlanCode) => void) | undefined;
 }
 
 export function PricingSection({
@@ -26,14 +27,21 @@ export function PricingSection({
   onRegion,
   showBeta = isPublicBeta(),
   onOpenInstall = () => undefined,
+  onOpenCnCheckout,
 }: PricingSectionProps) {
   const effectiveRegion: LicenseRegion = locale === "en-US" ? "global" : region;
   const prices = pricesFor(effectiveRegion, locale);
   const [billingCycle, setBillingCycle] = useState<"annual" | "quarterly">("annual");
   const subCheckout = checkoutUrl(effectiveRegion, billingCycle);
   const lifetimeCheckout = checkoutUrl(effectiveRegion, "lifetime");
+  const zpayAvailable =
+    !showBeta && effectiveRegion === "cn" && onOpenCnCheckout !== undefined;
   const showCnComingSoon =
-    !showBeta && effectiveRegion === "cn" && subCheckout === null && lifetimeCheckout === null;
+    !showBeta &&
+    effectiveRegion === "cn" &&
+    !zpayAvailable &&
+    subCheckout === null &&
+    lifetimeCheckout === null;
 
   return (
     <section id="pricing" className="border-b border-white/[0.08] bg-[#050506]">
@@ -172,6 +180,14 @@ export function PricingSection({
             <div className="mt-7 pt-2">
               <PlanAction
                 href={subCheckout}
+                onSelect={
+                  zpayAvailable
+                    ? () =>
+                        onOpenCnCheckout(
+                          billingCycle === "annual" ? "pro_annual" : "pro_quarterly",
+                        )
+                    : undefined
+                }
                 label={billingCycle === "annual" ? copy.pricing.annualCta : copy.pricing.quarterlyCta}
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
@@ -215,6 +231,7 @@ export function PricingSection({
             <div className="mt-7 pt-2">
               <PlanAction
                 href={lifetimeCheckout}
+                onSelect={zpayAvailable ? () => onOpenCnCheckout("pro_lifetime_early") : undefined}
                 label={copy.pricing.proCta}
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
@@ -232,6 +249,7 @@ export function PricingSection({
 
 function PlanAction({
   href,
+  onSelect,
   label,
   betaLabel,
   unavailableLabel,
@@ -240,6 +258,7 @@ function PlanAction({
   disabledClassName,
 }: {
   readonly href: string | null;
+  readonly onSelect?: (() => void) | undefined;
   readonly label: string;
   readonly betaLabel: string;
   readonly unavailableLabel: string;
@@ -252,6 +271,13 @@ function PlanAction({
       <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {label}
       </a>
+    );
+  }
+  if (onSelect !== undefined) {
+    return (
+      <button type="button" onClick={onSelect} className={className}>
+        {label}
+      </button>
     );
   }
   return (

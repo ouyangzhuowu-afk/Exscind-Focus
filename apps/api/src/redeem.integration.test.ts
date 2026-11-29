@@ -1,201 +1,268 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app";
+import { DAY_MS } from "./domain/time";
+import { signZpayParams, type ZpayChannel } from "./domain/zpay";
 import { MemoryStorage } from "./storage/memory";
-import { KEYS, T0, postJson, seedCatalog, send } from "./test/harness";
+import { T0, deviceHash, feedbackIp, postJson, send, stringField } from "./test/harness";
 
-const ORDER_A = "3faa1cfd5a364d29a5d2aec8606a2fxa";
-const ORDER_B = "9bcc1cfd5a364d29a5d2aec8606a2fxb";
+const TEST_PID = "2026112913411623";
+const TEST_KEY = "zpay-test-secret-key-8899";
 
-function redeemHarness(options?: {
+function zpayHarness(options?: {
   billingEnabled?: boolean;
-  developerKey?: string;
-  minAmountYuan?: number;
-  productMatch?: string;
-  mianbaoduoFetch?: typeof fetch;
+  pid?: string;
+  key?: string;
+  channels?: readonly ZpayChannel[];
+  zpayFetch?: typeof fetch;
 }) {
   const storage = new MemoryStorage();
+  const clock = { ms: T0 };
   const app = createApp({
     storage,
-    now: () => T0,
+    now: () => clock.ms,
     billingEnabled: options?.billingEnabled ?? true,
-    mianbaoduoDeveloperKey: options?.developerKey ?? "dev-key-123",
-    ...(options?.minAmountYuan !== undefined
-      ? { mianbaoduoMinAmountYuan: options.minAmountYuan }
-      : {}),
-    ...(options?.productMatch !== undefined
-      ? { mianbaoduoProductMatch: options.productMatch }
-      : {}),
-    ...(options?.mianbaoduoFetch !== undefined
-      ? { mianbaoduoFetch: options.mianbaoduoFetch }
-      : {}),
+    zpayPid: options?.pid ?? TEST_PID,
+    zpayKey: options?.key ?? TEST_KEY,
+    ...(options?.channels ? { zpayChannels: options.channels } : {}),
+    ...(options?.zpayFetch ? { zpayFetch: options.zpayFetch } : {}),
   });
-  return { storage, app };
+  return { storage, clock, app };
 }
 
-function mockOrderFetch(responseBody: unknown, status = 200): typeof fetch {
-  return async () =>
-    new Response(JSON.stringify(responseBody), {
-      status,
-      headers: { "content-type": "application/json" },
-    });
-}
+describe("ZPAY checkout, webhook, and order redemption", () => {
+  it("closes /v1/checkout/zpay, /v1/redeem/zpay, and /v1/webhooks/zpay when billing is disabled", async () => {
+    const { app } = zpayHarness({ billingEnabled: false });
 
-describe("Mianbaoduo automatic order redemption", () => {
-  it("closes /v1/redeem/* with 503 BILLING_NOT_ACTIVE when billing is disabled", async () => {
-    const { app } = redeemHarness({ billingEnabled: false });
-    const preflight = await app.request("/v1/redeem/mianbaoduo", { method: "OPTIONS" });
+    const preflight = await app.request("/v1/checkout/zpay", { method: "OPTIONS" });
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get("access-control-allow-origin")).toBe("*");
 
-    const res = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
-    expect(res.status).toBe(503);
-    expect(res.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
-    expect(res.header("access-control-allow-origin")).toBe("*");
+    const checkout = await postJson(app, "/v1/checkout/zpay", {
+      planCode: "pro_annual",
+      channel: "alipay",
+    });
+    expect(checkout.status).toBe(503);
+    expect(checkout.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
+    const redeem = await postJson(app, "/v1/redeem/zpay", { orderId: "20261129120000123456789012" });
+    expect(redeem.status).toBe(503);
+    expect(redeem.body).toEqual({ code: "BILLING_NOT_ACTIVE" });
+
+    const webhook = await send(app, "/v1/webhooks/zpay");
+    expect(webhook.status).toBe(503);
   });
 
-  it("rejects malformed orderId payloads and missing developer key", async () => {
-    const { app } = redeemHarness({ developerKey: "" });
-    const bad = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: "short" });
+  it("validates checkout payload, channel allowlist, config, and IP rate limits", async () => {
+    const { app: unconfigured } = zpayHarness({ key: "" });
+    const missing = await postJson(unconfigured, "/v1/checkout/zpay", {
+      planCode: "pro_annual",
+      channel: "alipay",
+    });
+    expect(missing.status).toBe(503);
+    expect(missing.body).toEqual({ ok: false, errorCode: "CHECKOUT_NOT_CONFIGURED" });
+
+    const { app } = zpayHarness();
+    const bad = await postJson(app, "/v1/checkout/zpay", { planCode: "bad", channel: "alipay" });
     expect(bad.status).toBe(400);
     expect(bad.body).toEqual({ ok: false, errorCode: "PAYLOAD_REJECTED" });
 
-    const missingKey = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
-    expect(missingKey.status).toBe(503);
-    expect(missingKey.body).toEqual({ ok: false, errorCode: "REDEEM_NOT_CONFIGURED" });
-  });
-
-  it("maps upstream failures, missing orders, unpaid/refunded orders, and mismatches", async () => {
-    const down = redeemHarness({
-      mianbaoduoFetch: async () => {
-        throw new Error("network down");
-      },
+    const wxDisabled = await postJson(app, "/v1/checkout/zpay", {
+      planCode: "pro_annual",
+      channel: "wxpay",
     });
-    expect((await postJson(down.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A })).status).toBe(
-      502,
+    expect(wxDisabled.status).toBe(422);
+    expect(wxDisabled.body).toEqual({ ok: false, errorCode: "CHANNEL_UNAVAILABLE" });
+
+    for (let i = 0; i < 10; i += 1) {
+      const ok = await postJson(
+        app,
+        "/v1/checkout/zpay",
+        { planCode: "pro_quarterly", channel: "alipay" },
+        feedbackIp(1),
+      );
+      expect(ok.status).toBe(200);
+    }
+    const throttled = await postJson(
+      app,
+      "/v1/checkout/zpay",
+      { planCode: "pro_quarterly", channel: "alipay" },
+      feedbackIp(1),
     );
-
-    const notFound = redeemHarness({
-      mianbaoduoFetch: mockOrderFetch({ code: 400, result: {}, error_info: "无此订单" }, 400),
-    });
-    const nfRes = await postJson(notFound.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
-    expect(nfRes.status).toBe(404);
-    expect(nfRes.body).toEqual({ ok: false, errorCode: "ORDER_NOT_FOUND" });
-
-    const unpaid = redeemHarness({
-      mianbaoduoFetch: mockOrderFetch({
-        code: 200,
-        result: { state: "pending", orderamount: 99, product_name: "Exscind Pro" },
-      }),
-    });
-    expect((await postJson(unpaid.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A })).body).toEqual({
-      ok: false,
-      errorCode: "ORDER_NOT_PAID",
-    });
-
-    const refunded = redeemHarness({
-      mianbaoduoFetch: mockOrderFetch({
-        code: 200,
-        result: { state: "success", refunded: true, orderamount: 99, product_name: "Exscind Pro" },
-      }),
-    });
-    expect(
-      (await postJson(refunded.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A })).body,
-    ).toEqual({
-      ok: false,
-      errorCode: "ORDER_NOT_PAID",
-    });
-
-    const lowAmount = redeemHarness({
-      minAmountYuan: 99,
-      mianbaoduoFetch: mockOrderFetch({
-        code: 200,
-        result: { state: "success", orderamount: 9.9, product_name: "Exscind Pro" },
-      }),
-    });
-    const lowRes = await postJson(lowAmount.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
-    expect(lowRes.status).toBe(409);
-    expect(lowRes.body).toEqual({ ok: false, errorCode: "ORDER_MISMATCH" });
-
-    const wrongProduct = redeemHarness({
-      minAmountYuan: 99,
-      productMatch: "Exscind",
-      mianbaoduoFetch: mockOrderFetch({
-        code: 200,
-        result: { state: "success", orderamount: 99, product_name: "Other Tool", urlkey: "other" },
-      }),
-    });
-    expect(
-      (await postJson(wrongProduct.app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A })).status,
-    ).toBe(409);
+    expect(throttled.status).toBe(429);
+    expect(throttled.body).toEqual({ ok: false, errorCode: "RATE_LIMITED" });
   });
 
-  it("assigns distinct CN Pro keys per paid order, stays idempotent, and handles stock exhaustion", async () => {
-    const { app, storage } = redeemHarness({
-      minAmountYuan: 99,
-      productMatch: "Exscind",
-      mianbaoduoFetch: async (url) => {
-        const orderId = new URL(String(url)).searchParams.get("order_id");
-        expect(orderId).toBeTruthy();
+  it("creates signed ZPAY forms, verifies notify_url callbacks, and activates issued CN licenses", async () => {
+    const { app, storage } = zpayHarness();
+    const created = await postJson(
+      app,
+      "/v1/checkout/zpay",
+      { planCode: "pro_annual", channel: "alipay" },
+      feedbackIp(2),
+    );
+    expect(created.status).toBe(200);
+    const orderId = stringField(created.body, "orderId");
+    expect(created.body?.["money"]).toBe("59.00");
+    expect(created.body?.["amountFen"]).toBe(5900);
+
+    const submitForm = created.body?.["submitForm"] as {
+      action: string;
+      method: string;
+      fields: Record<string, string>;
+    };
+    expect(submitForm.action).toBe("https://zpayz.cn/submit.php");
+    expect(submitForm.method).toBe("POST");
+    expect(submitForm.fields["pid"]).toBe(TEST_PID);
+    expect(submitForm.fields["notify_url"]).toBe("https://api.exscind.app/v1/webhooks/zpay");
+    expect(submitForm.fields["return_url"]).toBe("https://exscind.app/redeem");
+    expect(submitForm.fields["notify_url"]).not.toContain("?");
+    expect(submitForm.fields["return_url"]).not.toContain("?");
+    expect(submitForm.fields["money"]).toBe("59.00");
+
+    const baseNotify: Record<string, string> = {
+      pid: TEST_PID,
+      name: submitForm.fields["name"]!,
+      money: "59.00",
+      out_trade_no: orderId,
+      trade_no: "2026112999887766",
+      param: "pro_annual",
+      trade_status: "TRADE_SUCCESS",
+      type: "alipay",
+      sign_type: "MD5",
+    };
+
+    const badSig = await send(
+      app,
+      `/v1/webhooks/zpay?${new URLSearchParams({ ...baseNotify, sign: "0".repeat(32) }).toString()}`,
+    );
+    expect(badSig.status).toBe(401);
+    expect(badSig.text).toBe("fail");
+
+    const tamperedMoney = { ...baseNotify, money: "0.01" };
+    const tamperedQuery = new URLSearchParams({
+      ...tamperedMoney,
+      sign: signZpayParams(tamperedMoney, TEST_KEY),
+    }).toString();
+    const mismatch = await send(app, `/v1/webhooks/zpay?${tamperedQuery}`);
+    expect(mismatch.status).toBe(409);
+    expect(mismatch.text).toBe("fail");
+
+    const validQuery = new URLSearchParams({
+      ...baseNotify,
+      sign: signZpayParams(baseNotify, TEST_KEY),
+    }).toString();
+    const firstNotify = await send(app, `/v1/webhooks/zpay?${validQuery}`);
+    expect(firstNotify.status).toBe(200);
+    expect(firstNotify.text).toBe("success");
+
+    const repeatNotify = await send(app, `/v1/webhooks/zpay?${validQuery}`);
+    expect(repeatNotify.status).toBe(200);
+    expect(repeatNotify.text).toBe("success");
+
+    const orders = storage.inspect().zpayOrders;
+    expect(orders).toHaveLength(1);
+    const issuedKey = orders[0]?.issuedLicenseKey;
+    expect(issuedKey).toMatch(/^EXSCIND-CN-/);
+
+    const redeemed = await postJson(app, "/v1/redeem/zpay", { orderId });
+    expect(redeemed.status).toBe(200);
+    expect(redeemed.body).toEqual({
+      ok: true,
+      licenseKey: issuedKey,
+      planCode: "pro_annual",
+      expiresAtMs: T0 + 365 * DAY_MS,
+      region: "cn",
+      orderId,
+      idempotent: true,
+    });
+
+    const redeemedByTradeNo = await postJson(app, "/v1/redeem/zpay", {
+      orderId: "2026112999887766",
+    });
+    expect(redeemedByTradeNo.status).toBe(200);
+    expect(redeemedByTradeNo.body?.["licenseKey"]).toBe(issuedKey);
+
+    const activated = await postJson(app, "/v1/license/activate", {
+      licenseKey: issuedKey,
+      anonymousDeviceHash: deviceHash(7),
+      deviceLabel: "Edge · Windows",
+      region: "cn",
+    });
+    expect(activated.status).toBe(200);
+    expect(activated.body?.["tier"]).toBe("pro");
+    expect(activated.body?.["planCode"]).toBe("pro_annual");
+    expect(activated.body?.["expiresAtMs"]).toBe(T0 + 365 * DAY_MS);
+  });
+
+  it("reconciles pending orders via ZPAY api.php on /v1/redeem/zpay and rejects unpaid/mismatched orders", async () => {
+    let upstreamStatus = 0;
+    let upstreamMoney = "99.00";
+    const { app } = zpayHarness({
+      zpayFetch: async (url) => {
+        const parsed = new URL(String(url));
+        expect(parsed.searchParams.get("act")).toBe("order");
+        expect(parsed.searchParams.get("pid")).toBe(TEST_PID);
+        expect(parsed.searchParams.get("key")).toBe(TEST_KEY);
+        const outTradeNo = parsed.searchParams.get("out_trade_no");
         return new Response(
           JSON.stringify({
-            code: 200,
-            result: {
-              state: "success",
-              orderamount: 99,
-              product_name: "Exscind 剔刃 Pro 早鸟买断",
-            },
+            code: 1,
+            msg: "查询订单号成功！",
+            trade_no: "2026112900001234",
+            out_trade_no: outTradeNo,
+            type: "alipay",
+            pid: TEST_PID,
+            money: upstreamMoney,
+            status: upstreamStatus,
           }),
           { status: 200, headers: { "content-type": "application/json" } },
         );
       },
     });
-    await seedCatalog(storage);
 
-    const first = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
+    const missingOrder = await postJson(app, "/v1/redeem/zpay", {
+      orderId: "20261129000000000000000000",
+    });
+    expect(missingOrder.status).toBe(404);
+    expect(missingOrder.body).toEqual({ ok: false, errorCode: "ORDER_NOT_FOUND" });
+
+    const created = await postJson(
+      app,
+      "/v1/checkout/zpay",
+      { planCode: "pro_lifetime_early", channel: "alipay" },
+      feedbackIp(3),
+    );
+    const orderId = stringField(created.body, "orderId");
+
+    const unpaid = await postJson(app, "/v1/redeem/zpay", { orderId });
+    expect(unpaid.status).toBe(409);
+    expect(unpaid.body).toEqual({ ok: false, errorCode: "ORDER_NOT_PAID" });
+
+    upstreamStatus = 1;
+    upstreamMoney = "19.90";
+    const mismatch = await postJson(app, "/v1/redeem/zpay", { orderId });
+    expect(mismatch.status).toBe(409);
+    expect(mismatch.body).toEqual({ ok: false, errorCode: "ORDER_MISMATCH" });
+
+    upstreamMoney = "99.00";
+    const first = await postJson(app, "/v1/redeem/zpay", { orderId });
     expect(first.status).toBe(200);
-    expect(first.body).toEqual({
+    expect(first.body).toMatchObject({
       ok: true,
-      licenseKey: KEYS.cnEarly,
+      planCode: "pro_lifetime_early",
+      expiresAtMs: null,
       region: "cn",
+      orderId,
       idempotent: false,
     });
+    const issuedKey = stringField(first.body, "licenseKey");
 
-    const repeat = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: ORDER_A });
-    expect(repeat.status).toBe(200);
-    expect(repeat.body).toEqual({
+    const second = await postJson(app, "/v1/redeem/zpay", { orderId });
+    expect(second.status).toBe(200);
+    expect(second.body).toMatchObject({
       ok: true,
-      licenseKey: KEYS.cnEarly,
-      region: "cn",
+      licenseKey: issuedKey,
       idempotent: true,
     });
-
-    const second = await postJson(app, "/v1/redeem/mianbaoduo", { orderId: ORDER_B });
-    expect(second.status).toBe(200);
-    expect(second.body).toEqual({
-      ok: true,
-      licenseKey: KEYS.cnPro,
-      region: "cn",
-      idempotent: false,
-    });
-
-    const third = await postJson(app, "/v1/redeem/mianbaoduo", {
-      orderId: "7caa1cfd5a364d29a5d2aec8606a2fxc",
-    });
-    expect(third.status).toBe(200);
-    expect(third.body).toEqual({
-      ok: true,
-      licenseKey: KEYS.cnIdle,
-      region: "cn",
-      idempotent: false,
-    });
-
-    const fourth = await postJson(app, "/v1/redeem/mianbaoduo", {
-      orderId: "8daa1cfd5a364d29a5d2aec8606a2fxd",
-    });
-    expect(fourth.status).toBe(503);
-    expect(fourth.body).toEqual({ ok: false, errorCode: "OUT_OF_STOCK" });
-
-    const preflight = await send(app, "/v1/redeem/mianbaoduo", { method: "OPTIONS" });
-    expect(preflight.status).toBe(204);
   });
 });

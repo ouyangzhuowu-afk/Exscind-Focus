@@ -101,7 +101,7 @@ export const enModals: ModalsCopy = {
   },
   redeem: {
     title: "Find Your Activation Code",
-    mbdTab: "CN Order",
+    zpayTab: "CN Order",
     creemTab: "Creem Order",
     lead: "Enter your Creem Checkout ID (chk_...) below to look up your 3-device Pro activation code.",
     creemLead:

@@ -18,24 +18,29 @@ import type {
   LicenseRegion,
   RulesManifest,
 } from "@aegis/core";
+import {
+  ZPAY_CHECKOUT_LIMIT_PER_WINDOW,
+  ZPAY_CHECKOUT_WINDOW_MS,
+} from "../domain/zpay";
 import type {
   ActivateDeviceResult,
   CircuitRecord,
   CnUpgradeResult,
+  CreateZpayOrderResult,
   CreemOrderRecord,
+  FulfillZpayOrderResult,
   LicenseOffer,
   LicenseRecord,
   LicenseStatusResult,
   MaskedDeviceRecord,
-  MianbaoduoOrderRecord,
   PauseRecord,
   RecordTempPauseResult,
   RecordUserFeedbackResult,
-  RedeemMianbaoduoResult,
   Storage,
   TopUpRecord,
   UnbindDeviceResult,
   UserFeedbackRecord,
+  ZpayOrderRecord,
 } from "./types";
 
 interface DeviceRow {
@@ -76,7 +81,7 @@ export interface MemoryInspection {
   unbindCount: number;
   feedbackVoteCount: number;
   feedbackReports: readonly UserFeedbackRecord[];
-  mianbaoduoOrders: readonly MianbaoduoOrderRecord[];
+  zpayOrders: readonly ZpayOrderRecord[];
   creemOrders: readonly CreemOrderRecord[];
   creemEventIds: readonly string[];
 }
@@ -118,7 +123,8 @@ export class MemoryStorage implements Storage {
   private readonly feedbackIpWindows = new Map<string, number>();
   private readonly feedbackReports: UserFeedbackRecord[] = [];
   private readonly feedbackReportWindows = new Map<string, number[]>();
-  private readonly mianbaoduoOrders = new Map<string, MianbaoduoOrderRecord>();
+  private readonly zpayOrders = new Map<string, ZpayOrderRecord>();
+  private readonly zpayCheckoutWindows = new Map<string, { startedAtMs: number; count: number }>();
   private readonly creemOrders = new Map<string, CreemOrderRecord>();
   private readonly creemEvents = new Map<string, { eventType: string; processedAtMs: number }>();
 
@@ -378,37 +384,106 @@ export class MemoryStorage implements Storage {
     return { ok: true, id };
   }
 
-  async redeemMianbaoduoOrder(input: {
-    orderId: string;
+  async createZpayOrder(input: {
+    outTradeNo: string;
+    channel: "alipay" | "wxpay";
+    planCode: LicensePlanCode;
     amountFen: number;
+    money: string;
     productName: string;
+    ipHash: string;
     nowMs: number;
-  }): Promise<RedeemMianbaoduoResult> {
-    const existing = this.mianbaoduoOrders.get(input.orderId);
-    if (existing) {
-      return { ok: true, licenseKey: existing.licenseKey, idempotent: true };
+    expiresAtMs: number;
+  }): Promise<CreateZpayOrderResult> {
+    const win = this.zpayCheckoutWindows.get(input.ipHash);
+    if (win && input.nowMs - win.startedAtMs < ZPAY_CHECKOUT_WINDOW_MS) {
+      if (win.count >= ZPAY_CHECKOUT_LIMIT_PER_WINDOW) {
+        return { ok: false, errorCode: "RATE_LIMITED" };
+      }
+      win.count += 1;
+    } else {
+      this.zpayCheckoutWindows.set(input.ipHash, { startedAtMs: input.nowMs, count: 1 });
     }
-    const usedKeys = new Set<string>();
-    for (const order of this.mianbaoduoOrders.values()) usedKeys.add(order.licenseKey);
-    const available = [...this.licenses.values()].find(
-      (row) =>
-        row.region === "cn" &&
-        row.tier === "pro" &&
-        row.activatedAtMs === null &&
-        (row.revokedAtMs ?? null) === null &&
-        !usedKeys.has(row.licenseKey),
-    );
-    if (!available) {
-      return { ok: false, errorCode: "OUT_OF_STOCK" };
-    }
-    this.mianbaoduoOrders.set(input.orderId, {
-      orderId: input.orderId,
-      licenseKey: available.licenseKey,
+    const order: ZpayOrderRecord = {
+      outTradeNo: input.outTradeNo,
+      tradeNo: null,
+      channel: input.channel,
+      planCode: input.planCode,
       amountFen: input.amountFen,
+      money: input.money,
       productName: input.productName,
-      redeemedAtMs: input.nowMs,
+      status: "pending",
+      issuedLicenseKey: null,
+      createdAtMs: input.nowMs,
+      paidAtMs: null,
+      expiresAtMs: input.expiresAtMs,
+    };
+    this.zpayOrders.set(order.outTradeNo, order);
+    return { ok: true, order: { ...order } };
+  }
+
+  async getZpayOrder(orderOrTradeNo: string): Promise<ZpayOrderRecord | null> {
+    const direct = this.zpayOrders.get(orderOrTradeNo);
+    if (direct) return { ...direct };
+    for (const order of this.zpayOrders.values()) {
+      if (order.tradeNo === orderOrTradeNo) return { ...order };
+    }
+    return null;
+  }
+
+  async fulfillZpayOrder(input: {
+    outTradeNo: string;
+    tradeNo: string | null;
+    licenseKey: string;
+    offer: LicenseOffer;
+    expiresAtMs: number | null;
+    nowMs: number;
+  }): Promise<FulfillZpayOrderResult> {
+    const existing = this.zpayOrders.get(input.outTradeNo);
+    if (!existing) return { ok: false, errorCode: "ORDER_NOT_FOUND" };
+    if (existing.status === "refunded") return { ok: false, errorCode: "LICENSE_REVOKED" };
+    if (existing.status === "paid" && existing.issuedLicenseKey) {
+      const lic = this.licenses.get(existing.issuedLicenseKey);
+      if ((lic?.revokedAtMs ?? null) !== null) {
+        return { ok: false, errorCode: "LICENSE_REVOKED" };
+      }
+      return {
+        ok: true,
+        licenseKey: existing.issuedLicenseKey,
+        planCode: existing.planCode,
+        expiresAtMs: lic?.expiresAtMs ?? null,
+        outTradeNo: existing.outTradeNo,
+        idempotent: true,
+      };
+    }
+
+    const updated: ZpayOrderRecord = {
+      ...existing,
+      tradeNo: input.tradeNo ?? existing.tradeNo,
+      status: "paid",
+      issuedLicenseKey: input.licenseKey,
+      paidAtMs: input.nowMs,
+    };
+    this.zpayOrders.set(existing.outTradeNo, updated);
+    this.licenses.set(input.licenseKey, {
+      licenseKey: input.licenseKey,
+      tier: "pro",
+      region: "cn",
+      offer: input.offer,
+      activatedAtMs: null,
+      planCode: existing.planCode,
+      expiresAtMs: input.expiresAtMs,
+      revokedAtMs: null,
+      source: "zpay",
     });
-    return { ok: true, licenseKey: available.licenseKey, idempotent: false };
+    return {
+      ok: true,
+      licenseKey: input.licenseKey,
+      planCode: existing.planCode,
+      expiresAtMs: input.expiresAtMs,
+      outTradeNo: existing.outTradeNo,
+      idempotent: false,
+    };
   }
 
   async claimCreemWebhookEvent(input: {
@@ -624,7 +699,7 @@ export class MemoryStorage implements Storage {
       unbindCount: this.unbinds.length,
       feedbackVoteCount: this.feedbackVotes.size,
       feedbackReports: [...this.feedbackReports],
-      mianbaoduoOrders: [...this.mianbaoduoOrders.values()].map((row) => ({ ...row })),
+      zpayOrders: [...this.zpayOrders.values()].map((row) => ({ ...row })),
       creemOrders: [...this.creemOrders.values()].map((row) => ({ ...row })),
       creemEventIds: [...this.creemEvents.keys()],
     };

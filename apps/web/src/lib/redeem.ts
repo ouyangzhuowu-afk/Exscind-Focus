@@ -24,7 +24,7 @@ export type RedeemOutcome =
   | { kind: "rejected"; errorCode: RedeemErrorCode }
   | { kind: "unavailable" };
 
-const ORDER_ID_RE = /^[A-Za-z0-9]{32}$/;
+const ZPAY_ORDER_ID_RE = /^[A-Za-z0-9_-]{12,40}$/;
 const CREEM_CHECKOUT_ID_RE = /^[A-Za-z0-9_-]{8,80}$/;
 
 const KNOWN_ERRORS = new Set<RedeemErrorCode>([
@@ -49,8 +49,8 @@ function asRedeemError(value: unknown): RedeemErrorCode | null {
     : null;
 }
 
-export function isValidMianbaoduoOrderId(value: string): boolean {
-  return ORDER_ID_RE.test(value.trim());
+export function isValidZpayOrderId(value: string): boolean {
+  return ZPAY_ORDER_ID_RE.test(value.trim());
 }
 
 export function isValidCreemCheckoutId(value: string): boolean {
@@ -105,11 +105,11 @@ async function postRedeem(
   return { kind: "unavailable" };
 }
 
-export function submitMianbaoduoRedeem(
+export function submitZpayRedeem(
   orderId: string,
   base: string | null,
 ): Promise<RedeemOutcome> {
-  return postRedeem("/v1/redeem/mianbaoduo", { orderId: orderId.trim() }, base);
+  return postRedeem("/v1/redeem/zpay", { orderId: orderId.trim() }, base);
 }
 
 export function submitCreemRedeem(

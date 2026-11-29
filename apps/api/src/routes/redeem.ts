@@ -2,10 +2,14 @@ import type { Hono } from "hono";
 import type { AppEnv } from "../context";
 import { parseCreemCheckoutApiPayload, resolveCreemProduct } from "../domain/creem";
 import { DAY_MS } from "../domain/time";
+import {
+  newCnLicenseKey,
+  parseZpayOrderQueryPayload,
+  ZPAY_CATALOG,
+} from "../domain/zpay";
 import { json, LICENSE_JSON_HEADERS, preflight, readJson, rejectPayload } from "../http";
-import { creemRedeemSchema, mianbaoduoRedeemSchema } from "../schemas";
+import { creemRedeemSchema, zpayRedeemSchema } from "../schemas";
 
-const MIANBAODUO_ORDER_DETAIL_URL = "https://mbd.pub/api/order-detail";
 const redeemHeaders = { ...LICENSE_JSON_HEADERS };
 
 function redeemJson(
@@ -16,98 +20,60 @@ function redeemJson(
   return json(c, body, status, redeemHeaders);
 }
 
-interface MianbaoduoOrderDetail {
-  state: unknown;
-  amountYuan: number;
-  productName: string;
-  urlKey: string;
-  refunded: boolean;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function isPaidState(state: unknown): boolean {
-  return state === "success" || state === 1 || state === "1";
-}
-
-function isRefundedOrder(result: Record<string, unknown>): boolean {
-  if (result["refunded"] === true) return true;
-  const refundState = result["refund_state"];
-  if (typeof refundState === "number" && refundState > 0) return true;
-  if (typeof refundState === "string" && refundState.trim().length > 0 && refundState !== "0") {
-    return true;
-  }
-  return false;
-}
-
-function parseOrderDetail(payload: unknown): {
-  found: boolean;
-  detail?: MianbaoduoOrderDetail;
-} {
-  const root = asRecord(payload);
-  if (!root || root["code"] !== 200) return { found: false };
-  const result = asRecord(root["result"]);
-  if (!result) return { found: false };
-  const rawAmount = result["orderamount"] ?? result["amount"] ?? 0;
-  const amountYuan = Number(rawAmount);
-  const productName = typeof result["product_name"] === "string" ? result["product_name"] : "";
-  const urlKey =
-    typeof result["urlkey"] === "string"
-      ? result["urlkey"]
-      : typeof result["product_url_key"] === "string"
-        ? result["product_url_key"]
-        : "";
-  return {
-    found: true,
-    detail: {
-      state: result["state"],
-      amountYuan: Number.isFinite(amountYuan) ? amountYuan : 0,
-      productName,
-      urlKey,
-      refunded: isRefundedOrder(result),
-    },
-  };
-}
-
-function matchesProduct(detail: MianbaoduoOrderDetail, match: string): boolean {
-  const trimmed = match.trim().toLowerCase();
-  if (trimmed.length === 0) return true;
-  return (
-    detail.urlKey.toLowerCase() === trimmed ||
-    detail.productName.toLowerCase().includes(trimmed)
-  );
-}
-
 /**
- * Verifies paid Mianbaoduo orders and provides a checkout_id fallback lookup
- * for Creem orders if a webhook arrives slightly later than user activation.
+ * Verifies paid ZPAY orders (with active upstream reconciliation) and provides a
+ * checkout_id fallback lookup for Creem orders if a webhook arrives slightly later.
  */
 export function registerRedeemRoutes(app: Hono<AppEnv>): void {
-  app.options("/v1/redeem/mianbaoduo", (c) => preflight(c, "POST, OPTIONS", redeemHeaders));
+  app.options("/v1/redeem/zpay", (c) => preflight(c, "POST, OPTIONS", redeemHeaders));
   app.options("/v1/redeem/creem", (c) => preflight(c, "POST, OPTIONS", redeemHeaders));
 
-  app.post("/v1/redeem/mianbaoduo", async (c) => {
-    const parsed = mianbaoduoRedeemSchema.safeParse(await readJson(c));
+  app.post("/v1/redeem/zpay", async (c) => {
+    const parsed = zpayRedeemSchema.safeParse(await readJson(c));
     if (!parsed.success) return rejectPayload(c, redeemHeaders);
 
-    const developerKey = c.get("mianbaoduoDeveloperKey").trim();
-    if (developerKey.length === 0) {
+    const orderId = parsed.data.orderId;
+    const storage = c.get("storage");
+    const order = await storage.getZpayOrder(orderId);
+    if (!order) {
+      return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_FOUND" }, 404);
+    }
+    if (order.status === "refunded") {
+      return redeemJson(c, { ok: false, errorCode: "LICENSE_REVOKED" }, 403);
+    }
+    if (order.status === "paid" && order.issuedLicenseKey) {
+      const license = await storage.getLicense(order.issuedLicenseKey);
+      if ((license?.revokedAtMs ?? null) !== null) {
+        return redeemJson(c, { ok: false, errorCode: "LICENSE_REVOKED" }, 403);
+      }
+      return redeemJson(
+        c,
+        {
+          ok: true,
+          licenseKey: order.issuedLicenseKey,
+          planCode: order.planCode,
+          expiresAtMs: license?.expiresAtMs ?? null,
+          region: "cn",
+          orderId: order.outTradeNo,
+          idempotent: true,
+        },
+        200,
+      );
+    }
+
+    const pid = c.get("zpayPid").trim();
+    const key = c.get("zpayKey").trim();
+    if (pid.length === 0 || key.length === 0) {
       return redeemJson(c, { ok: false, errorCode: "REDEEM_NOT_CONFIGURED" }, 503);
     }
 
-    const orderId = parsed.data.orderId;
-    const upstreamFetch = c.get("mianbaoduoFetch");
+    const zpayFetch = c.get("zpayFetch");
+    const gateway = c.get("zpayGatewayUrl");
     let upstreamRes: Response;
     let payload: unknown;
     try {
-      const url = `${MIANBAODUO_ORDER_DETAIL_URL}?order_id=${encodeURIComponent(orderId)}`;
-      upstreamRes = await upstreamFetch(url, {
-        method: "GET",
-        headers: { "x-token": developerKey },
-      });
+      const url = `${gateway}/api.php?act=order&pid=${encodeURIComponent(pid)}&key=${encodeURIComponent(key)}&out_trade_no=${encodeURIComponent(order.outTradeNo)}`;
+      upstreamRes = await zpayFetch(url, { method: "GET" });
       if (upstreamRes.status >= 500 || upstreamRes.status === 401 || upstreamRes.status === 403) {
         return redeemJson(c, { ok: false, errorCode: "UPSTREAM_UNAVAILABLE" }, 502);
       }
@@ -116,39 +82,48 @@ export function registerRedeemRoutes(app: Hono<AppEnv>): void {
       return redeemJson(c, { ok: false, errorCode: "UPSTREAM_UNAVAILABLE" }, 502);
     }
 
-    const parsedOrder = parseOrderDetail(payload);
-    if (!parsedOrder.found || !parsedOrder.detail) {
-      return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_FOUND" }, 404);
-    }
-
-    const { detail } = parsedOrder;
-    if (detail.refunded || !isPaidState(detail.state)) {
+    const detail = parseZpayOrderQueryPayload(payload);
+    if (!detail.found || !detail.paid) {
       return redeemJson(c, { ok: false, errorCode: "ORDER_NOT_PAID" }, 409);
     }
-
-    const minAmountYuan = c.get("mianbaoduoMinAmountYuan");
-    const productMatch = c.get("mianbaoduoProductMatch");
-    if (detail.amountYuan < minAmountYuan || !matchesProduct(detail, productMatch)) {
+    if (
+      (detail.outTradeNo !== null && detail.outTradeNo !== order.outTradeNo) ||
+      (detail.pid !== null && detail.pid !== pid) ||
+      detail.moneyFen !== order.amountFen
+    ) {
       return redeemJson(c, { ok: false, errorCode: "ORDER_MISMATCH" }, 409);
     }
 
-    const redeemed = await c.get("storage").redeemMianbaoduoOrder({
-      orderId,
-      amountFen: Math.round(detail.amountYuan * 100),
-      productName: detail.productName,
-      nowMs: c.get("now")(),
+    const nowMs = c.get("now")();
+    const spec = ZPAY_CATALOG[order.planCode];
+    const expiresAtMs = spec.durationDays === null ? null : nowMs + spec.durationDays * DAY_MS;
+
+    const fulfilled = await storage.fulfillZpayOrder({
+      outTradeNo: order.outTradeNo,
+      tradeNo: detail.tradeNo,
+      licenseKey: newCnLicenseKey(),
+      offer: spec.offer,
+      expiresAtMs,
+      nowMs,
     });
-    if (!redeemed.ok) {
-      return redeemJson(c, { ok: false, errorCode: redeemed.errorCode }, 503);
+    if (!fulfilled.ok) {
+      return redeemJson(
+        c,
+        { ok: false, errorCode: fulfilled.errorCode },
+        fulfilled.errorCode === "LICENSE_REVOKED" ? 403 : 404,
+      );
     }
 
     return redeemJson(
       c,
       {
         ok: true,
-        licenseKey: redeemed.licenseKey,
+        licenseKey: fulfilled.licenseKey,
+        planCode: fulfilled.planCode,
+        expiresAtMs: fulfilled.expiresAtMs,
         region: "cn",
-        idempotent: redeemed.idempotent,
+        orderId: fulfilled.outTradeNo,
+        idempotent: fulfilled.idempotent,
       },
       200,
     );

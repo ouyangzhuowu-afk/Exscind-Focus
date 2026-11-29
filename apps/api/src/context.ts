@@ -1,4 +1,5 @@
 import type { CreemProductMap } from "./domain/creem";
+import type { ZpayChannel } from "./domain/zpay";
 import type { Storage } from "./storage/types";
 
 export type AppEnv = {
@@ -13,9 +14,13 @@ export type AppEnv = {
     creemProducts: CreemProductMap;
     creemFetch: typeof fetch;
     feedbackWebhookUrl: string;
-    mianbaoduoDeveloperKey: string;
-    mianbaoduoMinAmountYuan: number;
-    mianbaoduoProductMatch: string;
-    mianbaoduoFetch: typeof fetch;
+    zpayPid: string;
+    zpayKey: string;
+    zpayGatewayUrl: string;
+    zpayCid: string;
+    zpayChannels: readonly ZpayChannel[];
+    zpayFetch: typeof fetch;
+    apiPublicBaseUrl: string;
+    webPublicBaseUrl: string;
   };
 };

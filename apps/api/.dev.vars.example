@@ -4,4 +4,4 @@ BILLING_ENABLED=false
 # Set secrets out of band:
 #   wrangler secret put CREEM_WEBHOOK_SECRET
 #   wrangler secret put CREEM_API_KEY
-#   wrangler secret put MIANBAODUO_DEVELOPER_KEY
+#   wrangler secret put ZPAY_KEY

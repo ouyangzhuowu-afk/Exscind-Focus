@@ -7,7 +7,7 @@ import {
   YOUTUBE_HOME_RULE_V1,
   YOUTUBE_HOME_RULE_V2,
 } from "../domain/manifest";
-import { FEEDBACK_BURST_WINDOW_MS } from "../domain/time";
+import { DAY_MS, FEEDBACK_BURST_WINDOW_MS } from "../domain/time";
 import type { Env } from "../env";
 import { KEYS, T0, dayBucket, deviceHash } from "../test/harness";
 import { createCloudflareStorage } from "./cloudflare";
@@ -46,9 +46,13 @@ class SqliteStatement {
     return row as T;
   }
 
-  async run(): Promise<{ meta: { changes: number } }> {
+  runSync(): { meta: { changes: number } } {
     const result = this.sqlite.prepare(this.sql).run(...this.params);
     return { meta: { changes: Number(result.changes) } };
+  }
+
+  async run(): Promise<{ meta: { changes: number } }> {
+    return this.runSync();
   }
 
   async all<T>(): Promise<{ results: T[] }> {
@@ -63,6 +67,7 @@ function loadSchema(sqlite: DatabaseSync): void {
   sqlite.exec(readFileSync(new URL("0003_user_feedback.sql", dir), "utf8"));
   sqlite.exec(readFileSync(new URL("0004_mianbaoduo_orders.sql", dir), "utf8"));
   sqlite.exec(readFileSync(new URL("0005_creem_and_license_lifecycle.sql", dir), "utf8"));
+  sqlite.exec(readFileSync(new URL("0006_zpay_orders.sql", dir), "utf8"));
 }
 
 function createSqliteApi(): { storage: Storage; sqlite: DatabaseSync; dump: () => string } {
@@ -71,6 +76,20 @@ function createSqliteApi(): { storage: Storage; sqlite: DatabaseSync; dump: () =
   const database = {
     prepare(sql: string) {
       return new SqliteStatement(sqlite, sql);
+    },
+    async batch(statements: SqliteStatement[]) {
+      const results = [];
+      sqlite.exec("BEGIN");
+      try {
+        for (const stmt of statements) {
+          results.push(stmt.runSync());
+        }
+        sqlite.exec("COMMIT");
+      } catch (err) {
+        sqlite.exec("ROLLBACK");
+        throw err;
+      }
+      return results;
     },
   } as unknown as D1Database;
   const kv = {
@@ -311,5 +330,48 @@ describe("D1 anonymous feedback guard", () => {
       ipHash,
     });
     expect(later).toMatchObject({ ok: true, uniqueCount: 1, degraded: false });
+  });
+
+  it("issues exactly one license key under concurrent ZPAY fulfillment on D1", async () => {
+    const { storage, sqlite } = createSqliteApi();
+    const created = await storage.createZpayOrder({
+      outTradeNo: "20261129120000123456789012",
+      channel: "alipay",
+      planCode: "pro_annual",
+      amountFen: 5900,
+      money: "59.00",
+      productName: "Exscind 剔刃 Pro 年付（365天软件授权）",
+      ipHash: "aa".repeat(32),
+      nowMs: T0,
+      expiresAtMs: T0 + 30 * 60 * 1000,
+    });
+    expect(created.ok).toBe(true);
+
+    const [left, right] = await Promise.all([
+      storage.fulfillZpayOrder({
+        outTradeNo: "20261129120000123456789012",
+        tradeNo: "zpay_001",
+        licenseKey: "EXSCIND-CN-AAAA-BBBB-CCCC-DDDD",
+        offer: "regular",
+        expiresAtMs: T0 + 365 * DAY_MS,
+        nowMs: T0 + 1000,
+      }),
+      storage.fulfillZpayOrder({
+        outTradeNo: "20261129120000123456789012",
+        tradeNo: "zpay_001",
+        licenseKey: "EXSCIND-CN-EEEE-FFFF-GGGG-HHHH",
+        offer: "regular",
+        expiresAtMs: T0 + 365 * DAY_MS,
+        nowMs: T0 + 1000,
+      }),
+    ]);
+
+    expect(left.ok && right.ok).toBe(true);
+    if (left.ok && right.ok) {
+      expect(left.licenseKey).toBe(right.licenseKey);
+      expect([left.idempotent, right.idempotent].sort()).toEqual([false, true]);
+    }
+    const licCount = sqlite.prepare("SELECT COUNT(*) AS c FROM licenses").get() as { c: number };
+    expect(Number(licCount.c)).toBe(1);
   });
 });

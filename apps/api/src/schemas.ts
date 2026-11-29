@@ -109,12 +109,24 @@ export const upgradeCnSchema = z
 
 export const eligibilityKeySchema = licenseKeySchema;
 
-export const mianbaoduoRedeemSchema = z
+export const zpayCheckoutSchema = z
+  .object({
+    planCode: z.enum([
+      "pro_quarterly",
+      "pro_annual",
+      "pro_lifetime_early",
+      "pro_lifetime_regular",
+    ]),
+    channel: z.enum(["alipay", "wxpay"]),
+  })
+  .strict();
+
+export const zpayRedeemSchema = z
   .object({
     orderId: z
       .string()
       .trim()
-      .regex(/^[A-Za-z0-9]{32}$/),
+      .regex(/^[A-Za-z0-9_-]{12,40}$/),
   })
   .strict();
 

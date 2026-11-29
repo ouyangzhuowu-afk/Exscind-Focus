@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { CopyLocale } from "@aegis/core";
 import type { ModalsCopy } from "../copy/landing";
+import { readRecentZpayOrder } from "../lib/checkout";
 import { cx } from "../lib/cx";
 import {
   isValidCreemCheckoutId,
-  isValidMianbaoduoOrderId,
+  isValidZpayOrderId,
   submitCreemRedeem,
-  submitMianbaoduoRedeem,
+  submitZpayRedeem,
   type RedeemErrorCode,
 } from "../lib/redeem";
 import { apiBase } from "../lib/unbind";
 import { ModalShell } from "./ModalShell";
 
-export type RedeemChannel = "mbd" | "creem";
+export type RedeemChannel = "zpay" | "creem";
 
 interface RedeemDrawerProps {
   readonly open: boolean;
@@ -38,21 +39,22 @@ export function RedeemDrawer({
   locale = "zh-CN",
   initialOrderId = "",
   initialCheckoutId = "",
-  defaultChannel = "mbd",
+  defaultChannel = "zpay",
   onClose,
 }: RedeemDrawerProps) {
-  const allowMbd = locale === "zh-CN";
+  const allowZpay = locale === "zh-CN";
   const [channel, setChannel] = useState<RedeemChannel>(
-    !allowMbd
+    !allowZpay
       ? "creem"
       : initialCheckoutId.trim().length > 0
         ? "creem"
         : initialOrderId.trim().length > 0
-          ? "mbd"
+          ? "zpay"
           : defaultChannel,
   );
   const [orderId, setOrderId] = useState(initialOrderId);
   const [checkoutId, setCheckoutId] = useState(initialCheckoutId);
+  const [recentOrder] = useState(() => (allowZpay ? readRecentZpayOrder() : null));
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [pending, setPending] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -62,8 +64,8 @@ export function RedeemDrawer({
   const base = apiBase();
 
   useEffect(() => {
-    if (!allowMbd) setChannel("creem");
-  }, [allowMbd]);
+    if (!allowZpay) setChannel("creem");
+  }, [allowZpay]);
 
   useEffect(() => {
     live.current = true;
@@ -81,8 +83,8 @@ export function RedeemDrawer({
   const runRedeem = (targetChannel: RedeemChannel, rawValue: string) => {
     const trimmed = rawValue.trim();
     const valid =
-      targetChannel === "mbd"
-        ? isValidMianbaoduoOrderId(trimmed)
+      targetChannel === "zpay"
+        ? isValidZpayOrderId(trimmed)
         : isValidCreemCheckoutId(trimmed);
     if (!valid) {
       setStatus({ kind: "invalid" });
@@ -92,8 +94,8 @@ export function RedeemDrawer({
     setCopied(false);
     setCopyFailed(false);
     const req =
-      targetChannel === "mbd"
-        ? submitMianbaoduoRedeem(trimmed, base)
+      targetChannel === "zpay"
+        ? submitZpayRedeem(trimmed, base)
         : submitCreemRedeem(trimmed, base);
     void req.then((outcome) => {
       if (!live.current) return;
@@ -127,12 +129,12 @@ export function RedeemDrawer({
   useEffect(() => {
     if (!open || base === null) return;
     const trimmedOrder = initialOrderId.trim();
-    if (allowMbd && trimmedOrder.length > 0 && isValidMianbaoduoOrderId(trimmedOrder)) {
-      if (autoRedeemed.current === `mbd:${trimmedOrder}`) return;
-      autoRedeemed.current = `mbd:${trimmedOrder}`;
-      setChannel("mbd");
+    if (allowZpay && trimmedOrder.length > 0 && isValidZpayOrderId(trimmedOrder)) {
+      if (autoRedeemed.current === `zpay:${trimmedOrder}`) return;
+      autoRedeemed.current = `zpay:${trimmedOrder}`;
+      setChannel("zpay");
       setOrderId(trimmedOrder);
-      runRedeem("mbd", trimmedOrder);
+      runRedeem("zpay", trimmedOrder);
       return;
     }
     const trimmedCheckout = initialCheckoutId.trim();
@@ -162,7 +164,7 @@ export function RedeemDrawer({
     );
   };
 
-  const activeChannel: RedeemChannel = allowMbd ? channel : "creem";
+  const activeChannel: RedeemChannel = allowZpay ? channel : "creem";
   const errorText = errorMessage(status, activeChannel, copy);
 
   return (
@@ -174,7 +176,7 @@ export function RedeemDrawer({
       backdropLabel={copy.redeem.backdrop}
       onClose={onClose}
     >
-      {allowMbd ? (
+      {allowZpay ? (
         <div
           role="tablist"
           aria-label={copy.redeem.title}
@@ -183,10 +185,10 @@ export function RedeemDrawer({
           <button
             type="button"
             role="tab"
-            aria-selected={activeChannel === "mbd"}
-            tabIndex={activeChannel === "mbd" ? 0 : -1}
+            aria-selected={activeChannel === "zpay"}
+            tabIndex={activeChannel === "zpay" ? 0 : -1}
             onClick={() => {
-              setChannel("mbd");
+              setChannel("zpay");
               setStatus({ kind: "idle" });
             }}
             onKeyDown={(e) => {
@@ -198,10 +200,10 @@ export function RedeemDrawer({
             }}
             className={cx(
               "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-              activeChannel === "mbd" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+              activeChannel === "zpay" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
             )}
           >
-            {copy.redeem.mbdTab}
+            {copy.redeem.zpayTab}
           </button>
           <button
             type="button"
@@ -215,7 +217,7 @@ export function RedeemDrawer({
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
                 e.preventDefault();
-                setChannel("mbd");
+                setChannel("zpay");
                 setStatus({ kind: "idle" });
               }
             }}
@@ -230,20 +232,33 @@ export function RedeemDrawer({
       ) : null}
 
       <p className="mt-3 text-[13px] leading-6 text-zinc-400">
-        {activeChannel === "mbd" ? copy.redeem.lead : copy.redeem.creemLead}
+        {activeChannel === "zpay" ? copy.redeem.lead : copy.redeem.creemLead}
       </p>
       {base === null ? (
         <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.redeem.offlineNote}</p>
+      ) : null}
+
+      {activeChannel === "zpay" && recentOrder !== null && orderId.trim().length === 0 ? (
+        <button
+          type="button"
+          onClick={() => {
+            setOrderId(recentOrder.orderId);
+            runRedeem("zpay", recentOrder.orderId);
+          }}
+          className="mt-3 w-full rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-left text-[12.5px] text-zinc-200 transition-colors hover:border-white/30 hover:text-white"
+        >
+          找到本机最近订单（¥{recentOrder.money} · {recentOrder.orderId.slice(-8)}），点击一键查询激活码
+        </button>
       ) : null}
 
       <form
         className="mt-5 space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
-          runRedeem(activeChannel, activeChannel === "mbd" ? orderId : checkoutId);
+          runRedeem(activeChannel, activeChannel === "zpay" ? orderId : checkoutId);
         }}
       >
-        {activeChannel === "mbd" ? (
+        {activeChannel === "zpay" ? (
           <label className="block">
             <span className="mb-1 block text-[12px] text-zinc-400">
               {copy.redeem.orderIdLabel}
@@ -279,7 +294,7 @@ export function RedeemDrawer({
         >
           {pending
             ? copy.redeem.submitting
-            : activeChannel === "mbd"
+            : activeChannel === "zpay"
               ? copy.redeem.submit
               : copy.redeem.creemSubmit}
         </button>
@@ -312,7 +327,7 @@ export function RedeemDrawer({
             <p className="mt-2 text-[12px] text-zinc-400">{copy.redeem.copyFailed}</p>
           ) : null}
           <ol className="mt-3 space-y-1 text-[12.5px] leading-6 text-zinc-300">
-            {(status.channel === "mbd"
+            {(status.channel === "zpay"
               ? copy.redeem.activateSteps
               : copy.redeem.creemActivateSteps
             ).map((step) => (
@@ -337,7 +352,7 @@ function errorMessage(status: Status, channel: RedeemChannel, copy: ModalsCopy):
     case "ok":
       return null;
     case "invalid":
-      return channel === "mbd" ? copy.redeem.invalidOrderId : copy.redeem.invalidCheckoutId;
+      return channel === "zpay" ? copy.redeem.invalidOrderId : copy.redeem.invalidCheckoutId;
     case "offline":
       return copy.redeem.offlineResult;
     case "unavailable":

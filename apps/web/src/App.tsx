@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ComponentType } from "react";
-import type { CopyLocale, LicenseRegion } from "@aegis/core";
+import type { CopyLocale, LicensePlanCode, LicenseRegion } from "@aegis/core";
 import { FaqSection } from "./components/FaqSection";
 import { FocusShowcase } from "./components/FocusShowcase";
 import { Footer } from "./components/Footer";
@@ -10,24 +10,15 @@ import { PrivacySection } from "./components/PrivacySection";
 import { loadLandingCopy, loadModalsCopy, type LandingCopy, type ModalsCopy } from "./copy/landing";
 import { zhCN } from "./copy/zh";
 import { detectClientDevice, type ClientDevice } from "./lib/device";
-import { isPublicBeta, isRedeemPath } from "./lib/release";
+import { apiBase, isPublicBeta, isRedeemPath } from "./lib/release";
 import type { SubpageInitialData, SubpageViewProps } from "./pages/SubpageView";
 
 const LazySubpageView = lazy(() =>
   import("./pages/SubpageView").then((m) => ({ default: m.SubpageView })),
 );
 
-const InstallDrawer = lazy(() =>
-  import("./components/InstallDrawer").then((m) => ({ default: m.InstallDrawer })),
-);
-const FeedbackDrawer = lazy(() =>
-  import("./components/FeedbackDrawer").then((m) => ({ default: m.FeedbackDrawer })),
-);
-const RedeemDrawer = lazy(() =>
-  import("./components/RedeemDrawer").then((m) => ({ default: m.RedeemDrawer })),
-);
-const UnbindDrawer = lazy(() =>
-  import("./components/UnbindDrawer").then((m) => ({ default: m.UnbindDrawer })),
+const AppModals = lazy(() =>
+  import("./components/AppModals").then((m) => ({ default: m.AppModals })),
 );
 
 const LOCALE_STORAGE_KEY = "exscind.web.locale";
@@ -160,12 +151,13 @@ export function App({
 
   const [device, setDevice] = useState<ClientDevice>("desktop");
   const [activeModal, setActiveModal] = useState<
-    "install" | "feedback" | "redeem" | "unbind" | null
+    "install" | "feedback" | "redeem" | "unbind" | LicensePlanCode | null
   >(() => (shouldOpenRedeemFromLocation() ? "redeem" : null));
   const [initialOrderId] = useState<string>(readInitialOrderId);
   const [initialCheckoutId] = useState<string>(readInitialCheckoutId);
 
   const beta = isPublicBeta();
+  const hasApi = apiBase() !== null;
   const copy = copyCache[locale] ?? zhCN;
   const modals = modalsCache[locale];
   const isSubpage = !isHomeOrRedeem(pathname);
@@ -272,30 +264,22 @@ export function App({
     };
   }, [applyLocale]);
 
-  const drawers = (
-    <Suspense fallback={null}>
-      {activeModal === "install" && modals ? (
-        <InstallDrawer open copy={modals} device={device} onClose={closeModal} />
-      ) : null}
-      {activeModal === "feedback" ? (
-        <FeedbackDrawer open locale={locale} onClose={closeModal} />
-      ) : null}
-      {activeModal === "redeem" && modals ? (
-        <RedeemDrawer
-          open
-          copy={modals}
+  const drawers =
+    activeModal !== null ? (
+      <Suspense fallback={null}>
+        <AppModals
+          activeModal={activeModal}
+          beta={beta}
+          modals={modals}
           locale={locale}
+          region={region}
+          device={device}
           initialOrderId={initialOrderId}
           initialCheckoutId={initialCheckoutId}
-          defaultChannel={locale === "en-US" || initialCheckoutId.length > 0 ? "creem" : "mbd"}
           onClose={closeModal}
         />
-      ) : null}
-      {!beta && activeModal === "unbind" && modals ? (
-        <UnbindDrawer open copy={modals} region={region} onClose={closeModal} />
-      ) : null}
-    </Suspense>
-  );
+      </Suspense>
+    ) : null;
 
   if (isSubpage) {
     const SubpageComponent = subpageView ?? LazySubpageView;
@@ -353,6 +337,7 @@ export function App({
           onRegion={setRegion}
           showBeta={beta}
           onOpenInstall={openInstall}
+          onOpenCnCheckout={hasApi ? setActiveModal : undefined}
         />
         <FaqSection
           copy={copy}

@@ -1,4 +1,5 @@
 import type { LicenseRegion, LicenseUnbindErrorCode } from "@aegis/core";
+export { apiBase } from "./release";
 
 /** Body for `POST /v1/license/unbind`. */
 export interface WebUnbindRequest {
@@ -16,15 +17,6 @@ export type UnbindOutcome =
       unbindsRemaining?: number;
     }
   | { kind: "unavailable" };
-
-export function apiBase(
-  configured: string | undefined = import.meta.env.VITE_API_BASE_URL ?? import.meta.env.VITE_AEGIS_API_URL,
-): string | null {
-  if (configured === undefined) return null;
-  const trimmed = configured.trim();
-  if (trimmed.length === 0) return null;
-  return trimmed.replace(/\/$/, "");
-}
 
 function isErrorCode(value: unknown): value is LicenseUnbindErrorCode {
   return (
