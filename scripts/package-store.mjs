@@ -30,6 +30,8 @@ const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 const version = manifest.version;
 const storeZipName = `exscind-store-v${version}.zip`;
 const storeShaName = `exscind-store-v${version}.sha256.txt`;
+const chromeZipName = `exscind-chrome-store-v${version}.zip`;
+const chromeShaName = `exscind-chrome-store-v${version}.sha256.txt`;
 
 const bootstrapBytes = statSync(path.join(dist, "bootstrap.js"), { throwIfNoEntry: false })?.size ?? 0;
 if (bootstrapBytes === 0 || bootstrapBytes > 8192) {
@@ -51,6 +53,9 @@ if (existsSync(webDownloads)) {
 
 const storeZipPath = path.join(releaseDir, storeZipName);
 const storeShaPath = path.join(releaseDir, storeShaName);
+const chromeZipPath = path.join(releaseDir, chromeZipName);
+const chromeShaPath = path.join(releaseDir, chromeShaName);
+const chromeStageDir = path.join(releaseDir, ".chrome-en-stage");
 const unpackedPath = path.join(releaseDir, "exscind-unpacked");
 
 writeDeterministicZip(dist, storeZipPath);
@@ -64,11 +69,31 @@ try {
 }
 
 writeFileSync(storeShaPath, `${verified.sha256}  ${storeZipName}\n`, "utf8");
+
+// Build dedicated English-only Chrome Web Store package (omits _locales/zh_CN while keeping runtime UI bilingual).
+let chromeVerified;
+try {
+  cpSync(dist, chromeStageDir, { recursive: true });
+  rmSync(path.join(chromeStageDir, "_locales", "zh_CN"), { recursive: true, force: true });
+  writeDeterministicZip(chromeStageDir, chromeZipPath);
+  chromeVerified = verifyExtensionZip(chromeZipPath, { allowPlaceholder, locales: ["en"] });
+  writeFileSync(chromeShaPath, `${chromeVerified.sha256}  ${chromeZipName}\n`, "utf8");
+} catch (error) {
+  rmSync(chromeZipPath, { force: true });
+  fail(error instanceof Error ? error.message : String(error));
+} finally {
+  rmSync(chromeStageDir, { recursive: true, force: true });
+}
+
 cpSync(dist, unpackedPath, { recursive: true });
 
 console.log(
   `package-store: wrote release/${storeZipName} (${verified.sizeBytes} bytes, ${verified.entryCount} POSIX entries)`,
 );
 console.log(`package-store: wrote release/${storeShaName}`);
+console.log(
+  `package-store: wrote release/${chromeZipName} (${chromeVerified.sizeBytes} bytes, ${chromeVerified.entryCount} POSIX entries, EN-only _locales)`,
+);
+console.log(`package-store: wrote release/${chromeShaName}`);
 console.log(`package-store: synced release/exscind-unpacked/`);
 console.log(`package-store: sha256 ${verified.sha256}`);

@@ -239,7 +239,10 @@ function assertPngDimensions(buffer, expectedSize, label) {
 /**
  * Verify Chrome Web Store / Edge Add-ons MV3 submission compliance inside the ZIP.
  */
-export function verifyExtensionZip(zipPath, { allowPlaceholder = false } = {}) {
+export function verifyExtensionZip(
+  zipPath,
+  { allowPlaceholder = false, locales = ["en", "zh_CN"] } = {},
+) {
   const { files, sizeBytes, sha256 } = readZipEntries(zipPath);
   const names = [...files.keys()];
   if (names.length === 0) throw new Error(`${zipPath} is empty`);
@@ -270,7 +273,11 @@ export function verifyExtensionZip(zipPath, { allowPlaceholder = false } = {}) {
     throw new Error(`Expected version "${expectedVersion}", got ${manifest.version}`);
   }
 
-  for (const loc of ["en", "zh_CN"]) {
+  if (!locales.includes("zh_CN") && names.some((name) => name.startsWith("_locales/zh_CN/"))) {
+    throw new Error(`${zipPath} unexpectedly contains _locales/zh_CN/ in an English-only store build`);
+  }
+
+  for (const loc of locales) {
     const msgBuf = files.get(`_locales/${loc}/messages.json`);
     if (!msgBuf) throw new Error(`${zipPath} missing _locales/${loc}/messages.json`);
     const messages = JSON.parse(msgBuf.toString("utf8"));
