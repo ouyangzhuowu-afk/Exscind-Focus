@@ -3,8 +3,8 @@
 **Exscind**（中文名：**剔刃**）是一款面向 **B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram Web、LinkedIn 与 TikTok Web** 十大平台的 **浏览器净化与专注防走神扩展（Manifest V3）**。核心理念是**不封死网站，只精准切掉推荐算法、热榜诱饵、短视频连刷与无关侧栏，同时完整保留搜索、关注、播放、阅读与评论**，让信息获取回归主动。
 
 - **官网（中文 / English）**：[https://exscind.app/](https://exscind.app/) ｜ [https://exscind.app/en/](https://exscind.app/en/)
-- **商店渠道**：[Microsoft Edge Add-ons（已上架）](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim) ｜ Chrome Web Store（审核中）
-- **使用手册与 AI 可读摘要**：[官网手册 /docs/](https://exscind.app/docs/) ｜ [llms.txt](https://exscind.app/llms.txt) ｜ [新手指南（docs/user-guide.md）](docs/user-guide.md)
+- **商店渠道**：[Chrome Web Store（已上架 · 推荐）](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno) ｜ [Microsoft Edge Add-ons（已上架）](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)
+- **使用手册与 AI 可读摘要**：[官网手册 /docs/](https://exscind.app/docs/) ｜ [对比总览 /compare/](https://exscind.app/compare/) ｜ [llms.txt](https://exscind.app/llms.txt) ｜ [新手指南（docs/user-guide.md）](docs/user-guide.md)
 
 ---
 
@@ -13,9 +13,9 @@
 **Exscind** is a local-first Manifest V3 browser extension for Microsoft Edge and Google Chrome that removes algorithmic recommendation feeds across **10 major platforms** (**YouTube, X / Twitter, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin**) at `document_start` with zero visual flash—while keeping Search, Subscriptions, Following timelines, Playlists, DMs, and comments intact.
 
 - **Short-video binge guards**: Automatically redirects YouTube Shorts (`/shorts/<id>`) to standard `/watch?v=<id>` players; silences hidden lobbies and locks mouse-wheel / Up-Down arrow skipping on TikTok Web, Instagram Reels, and Douyin while keeping comment panels scrollable.
-- **High-friction Focus Lock**: 25/45/60-min locks and daily schedules; early unlocking requires 50 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
+- **High-friction Focus Lock**: 15/25/45/60-min locks and daily schedules; early unlocking requires 50 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
 - **v1.8 Intent Guard**: Set a session goal + exclusions; runs a zero-latency local classifier with optional one-shot keyword expansion via BYOK or local Ollama (`http://localhost:11434/v1/chat/completions`).
-- **Privacy & Licensing**: Zero browsing history uploads, zero ad tracking. 7-day no-card Pro trial on install, Free forever on any 2 chosen sites' home feeds, or Pro (Quarterly / Annual / V1.x Buyout) for up to 3 desktop devices.
+- **Privacy & Licensing**: Zero browsing history uploads, zero ad tracking. 7-day no-card Pro trial on install, Free forever on any 2 chosen sites' home feeds, or Pro (Quarterly / Annual / V1.x Buyout) for up to 3 desktop devices via Creem (USD) or ZPAY Alipay (CNY).
 
 ---
 
@@ -23,7 +23,7 @@
 
 ### 十站净化，保留核心操作
 
-Exscind 当前版本（`v1.8.2`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏、搜索、频道与导航净化（Free 版含 7 天免绑卡全功能试用，到期后任选 2 站首页永久免费；Pro 解锁全部 10 站深清、短视频防滑切、定时锁与无限次防走神）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，覆盖 **42 条页面路由（65 条声明式规则项）**，其中包含 **32** 条核心页面自动化验收项。
+Exscind 当前版本（`v1.8.4`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏、搜索、频道与导航净化（Free 版含 7 天免绑卡全功能试用，到期后任选 2 站首页永久免费；Pro 解锁全部 10 站深清、短视频防滑切、定时锁与无限次防走神）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，覆盖 **42 条页面路由（65 条声明式规则项）**，其中包含 **32** 条核心页面自动化验收项。
 
 | 站点与页面 | 净化范围 | 保留能力 |
 | --- | --- | --- |
@@ -153,12 +153,26 @@ pnpm --filter @aegis/rules emit-css
 
 该脚本是 `UPDATE_AEGIS_CSS=1 vitest run src/generateCss.test.ts`。
 
+打包商店发布 ZIP（自动校验权限、`_locales` 与构建产物完整性）：
+
+```bash
+VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
+```
+
+- Chrome Web Store 纯英包：`release/exscind-chrome-store-v1.8.4.zip`
+- Edge Add-ons 双语包：`release/exscind-store-v1.8.4.zip`
+
 ## 开发说明
 
-`docs/implementation-spec.md` 与 `.specs/` 蓝图目录记录核心实现规格与演进契约。十站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权均以规格与测试为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。
+`docs/implementation-spec.md` 与 `.specs/` 蓝图目录记录核心实现规格与演进契约。十站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权均以规格与测试为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。`store-kit/` 收录商店截图、宣传封面、小红书图文与演示视频素材；`docs/geo-eval-prompts.md` 与 `docs/store-submission-and-monetization.md` 记录上架材料与 SEO/GEO 分发清单。
 
-## 项目状态
+## 项目状态与最新进展（`v1.8.4`）
 
-`v1.8.2`。对外名称 **Exscind / 剔刃**。内部 workspace scope 为 `@aegis/*`。
+当前主线版本 **`v1.8.4`**，对外名称 **Exscind / 剔刃**，内部 workspace scope 为 `@aegis/*`。
 
-`@aegis/extension` 的包版本与构建写出的扩展清单版本为 `1.8.2`。根目录包名是私有包 `aegis`，`版本` 为 `0.0.0`。`@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 的 `版本` 也是 `0.0.0`。
+- **包版本**：`@aegis/extension` 包版本与构建清单版本为 `1.8.4`；根私有包 `aegis` 及 `@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 为 `0.0.0`。
+- **线上部署**：官网 [https://exscind.app](https://exscind.app)（28 个预渲染中英文专题/对比/文档/卸载页 + `sitemap.xml` + `llms.txt` / `llms-full.txt`）与后端 `https://api.exscind.app`（Cloudflare Workers / D1 / KV）已上线；Chrome Web Store 与 Microsoft Edge Add-ons 均已过审上架，Creem（USD）与支付宝 ZPAY（CNY）双渠道已接入。
+- **近期迭代（v1.8.3 – v1.8.4）**：
+  - 60 秒首次专注锁引导与各平台品牌卡片配色；
+  - 商店 SEO 关键词标题、第 6–7 天试用温和预告、场景触发升级提示、里程碑五星好评引导，以及 `/uninstall/`（`/en/uninstall/`）卸载原因问卷；
+  - 专注锁提前解锁说明统一精简为 **50 字**，并同步 60 秒冷静期前后台状态校验，确保到期按住确认后正确放行 10 分钟（含防关闭保护放行）。
