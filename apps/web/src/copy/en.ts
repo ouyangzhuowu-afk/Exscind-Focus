@@ -150,7 +150,7 @@ export const enUS = {
     body: "Exscind never blocks sites permanently. Unlocking asks for an honest note and one quiet minute so impulse fades first.",
     points: [
       "How to start: click the Exscind toolbar icon, pick 25 / 45 / 60 min, and click Start Focus Lock (or set daily auto-locks in Pro).",
-      "What it does: hides feeds strictly while running. Early unlock asks for 50 typed chars (150 late at night, repeat tries, or extensions page) plus a 60s active-tab wait.",
+      "What it does: hides feeds strictly while running. Early unlock asks for 50 typed chars plus a 60s active-tab wait.",
       "True emergencies: Pro includes 2 monthly emergency passes—confirm one to unlock for 10 minutes right away.",
     ],
     sheetTitle: "Quick unlock note (50 chars)",

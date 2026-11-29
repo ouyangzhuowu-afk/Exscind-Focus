@@ -40,7 +40,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     eyebrow: "客观选型对比 · 2026-11-29",
     h1: "去推荐算法插件、整站拦截器与油猴脚本怎么选？",
     answerFirst:
-      "如果你完全不想打开社交或视频网站，传统整站屏蔽器更干脆；如果你需要保留搜索、已关注动态、播放列表和评论区去查资料或学习，Exscind 剔刃通过 document_start 0ms 首帧规则同时覆盖 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 十站，并内置 50/150 字冷静解锁专注锁与 v1.8 意图过滤。",
+      "如果你完全不想打开社交或视频网站，传统整站屏蔽器更干脆；如果你需要保留搜索、已关注动态、播放列表和评论区去查资料或学习，Exscind 剔刃通过 document_start 0ms 首帧规则同时覆盖 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 十站，并内置 50 字冷静解锁专注锁与 v1.8 意图过滤。",
     colDimension: "对比维度",
     colExscind: "Exscind 剔刃",
     colAlternative: "传统方案（整站屏蔽 / 油猴 / 单站插件）",
@@ -67,7 +67,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "防破戒专注锁",
-        exscind: "25/45/60 分钟定时锁 + 写 50/150 字原因 + 60 秒激活窗口倒计时",
+        exscind: "25/45/60 分钟定时锁 + 写 50 字原因 + 60 秒激活窗口倒计时",
         alternative: "无锁或可随手点击暂停；部分硬拦截器需要完全锁死浏览器",
       },
       {
@@ -143,7 +143,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Anti-Impulse Friction",
-        exscind: "Focus Lock + 50/150-char typed reflection + 60s active-tab cooldown + Intent Guard",
+        exscind: "Focus Lock + 50-char typed reflection + 60s active-tab cooldown + Intent Guard",
         alternative: "Either easy one-click toggle off or hard OS-level lockout",
       },
       {
@@ -209,7 +209,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "解锁摩擦设计",
-        exscind: "写 50/150 字真实理由（禁粘贴/过滤水字）+ 60 秒注视倒计时",
+        exscind: "写 50 字真实理由（禁粘贴/过滤水字）+ 60 秒注视倒计时",
         alternative: "硬锁到期前不可解（Cold Turkey）或支持密码/随机字符解锁",
       },
       {
@@ -273,7 +273,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Friction When Unlocking",
-        exscind: "50/150-char hand-typed reason + 60s active-tab cooldown + 2 monthly passes",
+        exscind: "50-char hand-typed reason + 60s active-tab cooldown + 2 monthly passes",
         alternative: "Strict timer lockout (Cold Turkey) or password/random-string bypass",
       },
       {
@@ -337,7 +337,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Focus Lock & Schedules",
-        exscind: "Built-in 25/45/60m Focus Lock, daily schedules & 50/150-char cooldown unlock",
+        exscind: "Built-in 25/45/60m Focus Lock, daily schedules & 50-char cooldown unlock",
         alternative: "Simple toggle switches (can be flipped off in 1 click anytime)",
       },
       {
@@ -410,7 +410,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Anti-Impulse Focus Lock",
-        exscind: "Scheduled locks + 50/150-char typed reflection + 60s active-tab cooldown",
+        exscind: "Scheduled locks + 50-char typed reflection + 60s active-tab cooldown",
         alternative: "Per-site enable/disable/snooze toggles",
       },
       {

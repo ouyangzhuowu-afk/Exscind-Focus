@@ -14,7 +14,7 @@ export const enUS = {
     midnightTitle: (time: string) =>
       `It's ${time}. Late nights make impulse scrolling hard to resist.`,
     midnightEssay:
-      "If you really need to lift the guard, explain why to tomorrow-morning you in 150 characters.",
+      "If you really need to lift the guard, explain why to tomorrow-morning you in 50 characters.",
     dayEssay: (count) =>
       `If you really need to lift the guard, explain why to yourself in ${count} characters.`,
     duplicateHint:

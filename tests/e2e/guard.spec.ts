@@ -94,17 +94,17 @@ test.describe("focus lock, essay gate, and tamper redirect", () => {
     await guard.close();
   });
 
-  test("opens the 150-word tamper gate and reaches the cooldown step", async () => {
+  test("opens the 50-word tamper gate and reaches the cooldown step", async () => {
     const guard = await context.newPage();
     await guard.goto(extensionUrl(extensionId, "guard.html?reason=extensions_tamper"), { waitUntil: "domcontentloaded" });
     await expect(guard.getByText("高危管理路径保护 · 扩展管理页")).toBeVisible();
-    await expect(guard.getByText(/请用 150 字向(?:明早的)?自己说明原因/)).toBeVisible();
+    await expect(guard.getByText(/请用 50 字向(?:明早的)?自己说明原因/)).toBeVisible();
     const essay = guard.getByRole("textbox", { name: "解锁原因" });
     await essay.fill("测试测试测试");
-    await expect(guard.getByText("2 / 150")).toBeVisible();
+    await expect(guard.getByText("2 / 50")).toBeVisible();
     await expect(guard.getByRole("button", { name: "进入 60 秒冷静期" })).toBeDisabled();
-    await essay.fill(uniqueEssay(150));
-    await expect(guard.getByText("150 / 150")).toBeVisible();
+    await essay.fill(uniqueEssay(50));
+    await expect(guard.getByText("50 / 50")).toBeVisible();
     await guard.getByRole("button", { name: "进入 60 秒冷静期" }).click();
     await expect(guard.locator(".ring-time")).toBeVisible();
     await expect(guard.locator(".ring-time")).toHaveText(/00:5\d|01:00/);

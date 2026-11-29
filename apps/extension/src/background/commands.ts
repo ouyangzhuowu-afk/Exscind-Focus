@@ -74,8 +74,14 @@ export const MAX_COOLDOWN_TICK_MS = 2_500;
 
 function tamperPassBlockedMessage(locale: CopyLocale): string {
   return locale === "en-US"
-    ? "Emergency passes are off on the browser extensions page. Write 150 characters and wait 60 seconds instead."
-    : "扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。";
+    ? "Emergency passes are off on the browser extensions page. Write 50 characters and wait 60 seconds instead."
+    : "扩展管理页不能用紧急通行证，请写 50 字说明并等待 60 秒。";
+}
+
+function cooldownNotFinishedMessage(locale: CopyLocale): string {
+  return locale === "en-US"
+    ? "A few seconds remain in the 60s pause — keep this tab active briefly and try again."
+    : "60 秒冷静期还差几秒完成，请保持在当前页面稍等片刻再确认。";
 }
 
 function cmdText(locale: CopyLocale) {
@@ -754,7 +760,7 @@ export async function handleCommand(
         accepted: essay.accepted,
       });
       if (reduced.error) return fail(state, explain(reduced.error, locale));
-      return ok(applyEffects(state, reduced, nowMs));
+      return ok({ ...applyEffects(state, reduced, nowMs), lastCooldownTickAtMs: nowMs });
     }
     case "guard-tick": {
       if (state.focus.phase.kind === "cooldown") {
@@ -791,6 +797,9 @@ export async function handleCommand(
       return ok(applyEffects(state, reduced, nowMs));
     }
     case "guard-confirm": {
+      if (state.focus.phase.kind === "cooldown") {
+        return fail(state, cooldownNotFinishedMessage(locale));
+      }
       const reduced = reduceFocus(state.focus, { type: "confirm_release", nowMs });
       if (reduced.error) return fail(state, explain(reduced.error, locale));
       return ok(applyEffects(state, reduced, nowMs));

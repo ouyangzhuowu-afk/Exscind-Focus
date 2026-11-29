@@ -103,6 +103,16 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
     let runner = createGuardRunner(ACTIVE_FOCUS_COOLDOWN_MS, performance.now(), seededElapsed);
     let frame = 0;
     let lastSent = runner.clock.elapsedMs;
+    let catchupTimer: number | null = null;
+    const syncRemaining = () => {
+      if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+      void dispatch({
+        type: "guard-tick",
+        deltaMs: 500,
+        tabVisible: true,
+        windowFocused: true,
+      });
+    };
     const loop = (now: number) => {
       const attentive = document.visibilityState === "visible" && document.hasFocus();
       runner = runGuardFrame(runner, now, attentive);
@@ -117,7 +127,12 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
           windowFocused: true,
         });
       }
-      if (runner.clock.elapsedMs < runner.clock.requiredMs) frame = requestAnimationFrame(loop);
+      if (runner.clock.elapsedMs < runner.clock.requiredMs) {
+        frame = requestAnimationFrame(loop);
+      } else if (catchupTimer === null) {
+        // If wall-clock clamping left the service worker slightly short of 60s, finish syncing it.
+        catchupTimer = window.setInterval(syncRemaining, 500);
+      }
     };
     const markAway = () => {
       if (document.visibilityState === "visible" && document.hasFocus()) return;
@@ -129,6 +144,7 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      if (catchupTimer !== null) window.clearInterval(catchupTimer);
       document.removeEventListener("visibilitychange", markAway);
       window.removeEventListener("blur", markAway);
     };
@@ -242,7 +258,7 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
   if (targetSite) meta.push(t.targetSiteLabel(targetSite));
   if (remainingLock > 0) meta.push(t.remainingFocus(formatHms(remainingLock)));
   const phase = snapshot.focus.phase;
-  const tier = phase.kind === "writing" ? phase.essayTier : night || tamper ? 150 : 50;
+  const tier = phase.kind === "writing" ? phase.essayTier : 50;
   const title = intentDrift
     ? driftGoal
       ? t.driftGoalLabel(driftGoal)
@@ -263,8 +279,11 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
   });
   const passBlocked = tamper || snapshot.focus.extensionsTamper;
   const passEnabled = !passBlocked && pass.available;
-  const cooldownDone =
-    phase.kind === "confirm" || (clock !== null && clock.elapsedMs >= clock.requiredMs && phase.kind === "cooldown");
+  const cooldownDone = phase.kind === "confirm";
+  const cooldownRemainingMs =
+    phase.kind === "cooldown" && clock !== null
+      ? Math.max(clock.elapsedMs >= clock.requiredMs ? 1000 : 0, clock.requiredMs - clock.elapsedMs)
+      : 0;
   const passesAfterConfirm = Math.max(0, snapshot.focus.lock.passesRemaining - 1);
 
   if (intentDrift) {
@@ -348,7 +367,7 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
               {phase.kind === "cooldown" && !cooldownDone && clock ? (
                 <FocusRing
                   totalMs={clock.requiredMs}
-                  remainingMs={Math.max(0, clock.requiredMs - clock.elapsedMs)}
+                  remainingMs={cooldownRemainingMs}
                   paused={clock.paused}
                   locale={locale}
                 />
@@ -446,7 +465,7 @@ export function GuardApp({ snapshot, tamper, intentDrift = false, dispatch }: Gu
         {phase.kind === "cooldown" && !cooldownDone && clock ? (
           <FocusRing
             totalMs={clock.requiredMs}
-            remainingMs={Math.max(0, clock.requiredMs - clock.elapsedMs)}
+            remainingMs={cooldownRemainingMs}
             paused={clock.paused}
             locale={locale}
           />

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { FREE_COUNTDOWN_MS, TEMP_RELEASE_MS, reduceFocus } from "@aegis/core";
+import { ACTIVE_FOCUS_COOLDOWN_MS, FREE_COUNTDOWN_MS, TEMP_RELEASE_MS, isFocusLocked, reduceFocus } from "@aegis/core";
 import { handleCommand } from "./commands";
 import type { CommandContext } from "./commands";
+import { tamperRedirect } from "./tamper";
 import { createPersisted, type Persisted } from "../shared/model";
 
 const NOW = Date.parse("2026-11-25T03:00:00.000Z");
@@ -137,7 +138,7 @@ describe("extensions tamper pass", () => {
 
   it("rejects an emergency pass while the extensions tamper flow is active", async () => {
     const outcome = await handleCommand(proState(true), { type: "guard-pass" }, ctx(NOW));
-    expect(outcome.error).toBe("扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。");
+    expect(outcome.error).toBe("扩展管理页不能用紧急通行证，请写 50 字说明并等待 60 秒。");
     expect(outcome.state.focus.lock.passesRemaining).toBe(2);
     expect(outcome.state.focus.lock.releaseUntilMs).toBeNull();
     expect(outcome.state.focus.extensionsTamper).toBe(true);
@@ -325,5 +326,56 @@ describe("focus lock enforcement against bypass commands", () => {
     );
     expect(gentleDrift.redirectUrl).toBe("");
     expect(gentleDrift.banner).not.toBeNull();
+  });
+
+  it("initializes lastCooldownTickAtMs on guard-submit, rejects early guard-confirm cleanly, and releases lock + tamper after 60s", async () => {
+    const startRes = await handleCommand(
+      lockedPersisted(NOW),
+      { type: "guard-open", tamper: true },
+      ctx(NOW),
+    );
+    expect(startRes.state.focus.phase).toMatchObject({ kind: "writing", essayTier: 50 });
+
+    const submitRes = await handleCommand(
+      startRes.state,
+      {
+        type: "guard-submit",
+        text: "一二三四五六七八九十甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥金木水火土东西南北中上下左右前后内外",
+      },
+      ctx(NOW),
+    );
+    expect(submitRes.error).toBe("");
+    expect(submitRes.state.focus.phase).toEqual({ kind: "cooldown", elapsedMs: 0 });
+    expect(submitRes.state.lastCooldownTickAtMs).toBe(NOW);
+
+    const earlyConfirm = await handleCommand(submitRes.state, { type: "guard-confirm" }, ctx(NOW + 5_000));
+    expect(earlyConfirm.error).toBe("60 秒冷静期还差几秒完成，请保持在当前页面稍等片刻再确认。");
+
+    let cur = submitRes.state;
+    const attention = { tabVisible: true, windowFocused: true };
+    for (let sec = 1; sec <= 60; sec += 1) {
+      const tickRes = await handleCommand(
+        cur,
+        { type: "guard-tick", deltaMs: 1_000, tabVisible: true, windowFocused: true },
+        ctx(NOW + sec * 1_000, attention),
+      );
+      cur = tickRes.state;
+    }
+    expect(cur.focus.phase.kind).toBe("confirm");
+
+    const releaseNow = NOW + ACTIVE_FOCUS_COOLDOWN_MS;
+    const confirmed = await handleCommand(cur, { type: "guard-confirm" }, ctx(releaseNow));
+    expect(confirmed.error).toBe("");
+    expect(confirmed.state.focus.lock.releaseUntilMs).toBe(releaseNow + TEMP_RELEASE_MS);
+    expect(isFocusLocked(confirmed.state.focus.lock, releaseNow)).toBe(false);
+    expect(
+      tamperRedirect({
+        url: "chrome://extensions/",
+        lock: confirmed.state.focus.lock,
+        nowMs: releaseNow,
+        guardUrl: "chrome-extension://id/guard.html?reason=extensions_tamper",
+        tier: confirmed.state.focus.tier,
+      }),
+    ).toBeNull();
   });
 });

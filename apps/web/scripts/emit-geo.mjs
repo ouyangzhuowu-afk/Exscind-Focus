@@ -70,7 +70,7 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
     "## 2. Core Architecture & Capabilities",
     "- Zero-flash purification: Compiles declarative CSS (purify.css) injected at document_start before first paint.",
     "- Short-video binge guard: Redirects YouTube Shorts (/shorts/<id>) to /watch?v=<id>; mutes hidden lobbies and locks mouse-wheel/arrow-key skipping on TikTok Web, Instagram Reels, and Douyin while keeping comments scrollable.",
-    "- Mindful Focus Lock: 25/45/60-min locks & weekly schedules; early unlock requires 50/150 hand-typed reflection characters (paste blocked) + 60-second active-tab countdown; 2 emergency passes/month.",
+    "- Mindful Focus Lock: 25/45/60-min locks & weekly schedules; early unlock requires 50 hand-typed reflection characters (paste blocked) + 60-second active-tab countdown; 2 emergency passes/month.",
     "- v1.8 Intent Guard: Optional task goal + exclusion terms; runs offline L1 classifier locally with optional 1-shot expansion via user-configured BYOK or local Ollama (http://localhost:11434/v1/chat/completions).",
     "",
     `## 3. Declarative Platform Matrix (${siteRules.length} Platforms, ${totalRules} Rule Entries)`,

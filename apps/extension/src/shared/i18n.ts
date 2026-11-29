@@ -579,7 +579,7 @@ const zhExtensionCopy: ExtensionCopy = {
     remainingFocus: (hms) => `还剩专注 ${hms}`,
     nowIs: (clock) => `现在是 ${clock}。`,
     idleNotice: "现在没有开启中的专注锁。",
-    tamperPassHint: "为了防误关，扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。",
+    tamperPassHint: "为了防误关，扩展管理页不能用紧急通行证，请写 50 字说明并等待 60 秒。",
     passConfirmText: (remainingAfter) =>
       `确定用掉 1 张紧急通行证吗？本次直接放行 10 分钟，本月还剩 ${remainingAfter} 张`,
     passCancel: "算了",
@@ -1157,7 +1157,7 @@ const enExtensionCopy: ExtensionCopy = {
     nowIs: (clock) => `It is ${clock}.`,
     idleNotice: "No focus lock is running right now.",
     tamperPassHint:
-      "Emergency passes are off on the browser extensions page—write 150 characters and wait 60 seconds instead.",
+      "Emergency passes are off on the browser extensions page—write 50 characters and wait 60 seconds instead.",
     passConfirmText: (remainingAfter) =>
       `Use 1 emergency pass for a 10-minute unlock? You'll have ${remainingAfter} left this month.`,
     passCancel: "Cancel",
@@ -1464,7 +1464,7 @@ const enExtensionCopy: ExtensionCopy = {
       {
         id: "lock",
         title: "3. Focus Lock, Daily Schedules & 60s Pause",
-        desc: "Start 25/45/60-min Focus Locks from the popup or automate hours under Daily Schedules. Early unlock requires 50/150 typed chars plus a 60s pause.",
+        desc: "Start 25/45/60-min Focus Locks from the popup or automate hours under Daily Schedules. Early unlock requires 50 typed chars plus a 60s pause.",
         target: "schedule",
         cta: "Set daily schedules",
       },
