@@ -13,7 +13,7 @@
 **Exscind** is a local-first Manifest V3 browser extension for Microsoft Edge and Google Chrome that removes algorithmic recommendation feeds across **10 major platforms** (**YouTube, X / Twitter, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin**) at `document_start` with zero visual flash—while keeping Search, Subscriptions, Following timelines, Playlists, DMs, and comments intact.
 
 - **Short-video binge guards**: Automatically redirects YouTube Shorts (`/shorts/<id>`) to standard `/watch?v=<id>` players; silences hidden lobbies and locks mouse-wheel / Up-Down arrow skipping on TikTok Web, Instagram Reels, and Douyin while keeping comment panels scrollable.
-- **High-friction Focus Lock**: 25/45/60-min locks and daily schedules; early unlocking requires 50/150 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
+- **High-friction Focus Lock**: 25/45/60-min locks and daily schedules; early unlocking requires 50 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
 - **v1.8 Intent Guard**: Set a session goal + exclusions; runs a zero-latency local classifier with optional one-shot keyword expansion via BYOK or local Ollama (`http://localhost:11434/v1/chat/completions`).
 - **Privacy & Licensing**: Zero browsing history uploads, zero ad tracking. 7-day no-card Pro trial on install, Free forever on any 2 chosen sites' home feeds, or Pro (Quarterly / Annual / V1.x Buyout) for up to 3 desktop devices.
 

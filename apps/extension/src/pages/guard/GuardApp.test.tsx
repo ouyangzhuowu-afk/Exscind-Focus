@@ -6,7 +6,7 @@ import { createPersisted, toSnapshot } from "../../shared/model";
 import { GuardApp } from "./GuardApp";
 
 const NOW = 1_700_000_000_000;
-const TAMPER_PASS_HINT = "为了防误关，扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。";
+const TAMPER_PASS_HINT = "为了防误关，扩展管理页不能用紧急通行证，请写 50 字说明并等待 60 秒。";
 
 afterEach(() => {
   cleanup();
@@ -83,7 +83,7 @@ describe("guard app", () => {
   it("shows backend errors inline", async () => {
     const dispatch = vi.fn(async () => ({
       ok: false,
-      error: "为了防误关，扩展管理页不能用紧急通行证，请写 150 字说明并等待 60 秒。",
+      error: "为了防误关，扩展管理页不能用紧急通行证，请写 50 字说明并等待 60 秒。",
       snapshot: baseSnapshot(),
       exportText: "",
       banner: null,
@@ -153,5 +153,21 @@ describe("guard app", () => {
     expect(screen.queryByRole("button", { name: "结束本次任务" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /申请临时解锁/ }));
     expect(dispatch).toHaveBeenCalledWith({ type: "guard-open", tamper: false });
+  });
+
+  it("does not expose confirmRelease while backend phase is still cooldown", () => {
+    const started = reduceFocus(
+      createFocusMachine({ tier: "pro", timeZone: "Asia/Shanghai", nowMs: NOW }),
+      { type: "start_ad_hoc", nowMs: NOW, durationMs: 25 * 60_000 },
+    ).state;
+    const cooldownSnapshot = {
+      ...baseSnapshot(),
+      focus: {
+        ...started,
+        phase: { kind: "cooldown" as const, elapsedMs: 59_500 },
+      },
+    };
+    render(<GuardApp snapshot={cooldownSnapshot} tamper={false} dispatch={vi.fn(async () => reply())} />);
+    expect(screen.queryByRole("button", { name: zhCN.unlock.confirmRelease })).toBeNull();
   });
 });

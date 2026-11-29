@@ -13,7 +13,7 @@ export const zhCN = {
   unlock: {
     midnightTitle: (time: string) =>
       `现在是凌晨 ${time}，夜深人静时很容易不知不觉多刷一会儿。`,
-    midnightEssay: "如果确实需要临时解除防御，请用 150 字向明早的自己说明原因。",
+    midnightEssay: "如果确实需要临时解除防御，请用 50 字向明早的自己说明原因。",
     dayEssay: (count) =>
       `如果确实需要临时解除防御，请用 ${count} 字向自己说明原因。`,
     duplicateHint: "检测到较多重复内容，请补充具体的解锁原因。",

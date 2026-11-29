@@ -157,7 +157,7 @@ describe("focus lock state machine", () => {
     expect(isFocusLocked(ended.lock, Date.UTC(2026, 10, 19, 22, 0, 0))).toBe(false);
   });
 
-  it("chooses 150 words for night, repeats, tamper, and synced offline unlocks", () => {
+  it("keeps 50 words for night, repeats, tamper, and synced offline unlocks", () => {
     const day = Date.UTC(2026, 10, 19, 10, 0, 0);
     const night = Date.UTC(2026, 10, 19, 23, 30, 0);
     expect(isNightProtection(zonedParts(Date.UTC(2026, 10, 19, 6, 0, 0), UTC))).toBe(false);
@@ -176,7 +176,7 @@ describe("focus lock state machine", () => {
       essayTier: 50,
       reasons: ["standard"],
     });
-    expect(resolveUnlockTier({ ...base, nowMs: night }).essayTier).toBe(150);
+    expect(resolveUnlockTier({ ...base, nowMs: night }).essayTier).toBe(50);
     expect(resolveUnlockTier({ ...base, nowMs: day, unlocksToday: 1 }).reasons).toContain(
       "repeat_day",
     );
@@ -186,7 +186,7 @@ describe("focus lock state machine", () => {
     expect(
       resolveUnlockTier({ ...base, nowMs: day, extensionsTamper: true, mode: "extensions_tamper" })
         .essayTier,
-    ).toBe(150);
+    ).toBe(50);
     expect(
       resolveUnlockTier({
         ...base,
@@ -285,7 +285,7 @@ describe("focus lock state machine", () => {
     const again = reduceFocus(confirmed.state, { type: "begin_unlock", nowMs: later });
     expect(again.state.phase.kind).toBe("writing");
     if (again.state.phase.kind !== "writing") return;
-    expect(again.state.phase.essayTier).toBe(150);
+    expect(again.state.phase.essayTier).toBe(50);
     expect(again.state.phase.reasons).toContain("repeat_day");
   });
 
@@ -342,7 +342,7 @@ describe("focus lock state machine", () => {
     state = reduceFocus(state, { type: "begin_unlock", nowMs: now }).state;
     expect(state.phase.kind).toBe("writing");
     if (state.phase.kind !== "writing") return;
-    expect(state.phase.essayTier).toBe(150);
+    expect(state.phase.essayTier).toBe(50);
     state = reduceFocus(state, { type: "submit_essay", nowMs: now, accepted: true }).state;
     state = reduceFocus(state, {
       type: "focus_tick",
@@ -355,7 +355,7 @@ describe("focus lock state machine", () => {
     expect(confirmed.state.offlineQueue).toHaveLength(1);
     expect(confirmed.state.offlineQueue[0]).toMatchObject({
       date: "2026-11-19",
-      essayTier: 150,
+      essayTier: 50,
       mode: "regular",
     });
     expect(confirmed.effects.some((effect) => effect.type === "queue_unlock")).toBe(true);

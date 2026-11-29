@@ -63,7 +63,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         heading: "3. 高摩擦专注锁与每日定时",
         body: [
           "在工具栏弹窗支持随时开启 25 / 45 / 60 分钟专注锁，Pro 用户可在设置「每日定时」配置工作日或深夜自动锁定区间。",
-          "若锁期内确实有急事需要提前解锁，冷静页要求亲手输入 50 字（深夜或多次解锁升级为 150 字，禁止粘贴并自动过滤重复水字）并等待 60 秒倒计时——计时器只在当前冷静页激活可见时走动；每月另赠 2 张紧急通行证用于突发直放 10 分钟。",
+          "若锁期内确实有急事需要提前解锁，冷静页要求亲手输入 50 字（禁止粘贴并自动过滤重复水字）并等待 60 秒倒计时——计时器只在当前冷静页激活可见时走动；每月另赠 2 张紧急通行证用于突发直放 10 分钟。",
         ],
       },
       {
@@ -128,7 +128,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         heading: "3. High-Friction Focus Lock & Daily Schedules",
         body: [
           "Start a 25, 45, or 60-minute Focus Lock from the toolbar popup, or configure automated workday/nighttime schedules in Pro Settings.",
-          "Breaking a lock early routes to the cooldown guard page, requiring 50 hand-typed characters (150 late at night or on repeated unlocks, with paste blocked and repetitive characters discounted) plus a 60-second timer that only ticks while the tab stays active. Pro also grants 2 emergency 10-minute passes per month.",
+          "Breaking a lock early routes to the cooldown guard page, requiring 50 hand-typed characters (with paste blocked and repetitive characters discounted) plus a 60-second timer that only ticks while the tab stays active. Pro also grants 2 emergency 10-minute passes per month.",
         ],
       },
       {

@@ -81,7 +81,7 @@ export interface OfflineUnlockEvent {
   readonly date: string;
   readonly scheduleIds: readonly string[];
   readonly atMs: number;
-  readonly essayTier: 150;
+  readonly essayTier: EssayTier;
   readonly mode: "regular";
 }
 
@@ -392,7 +392,7 @@ export function resolveUnlockTier(input: UnlockTierInput): UnlockTierDecision {
   if (reasons.length === 0) {
     return { essayTier: 50, reasons: ["standard"] };
   }
-  return { essayTier: 150, reasons };
+  return { essayTier: 50, reasons };
 }
 
 export function emergencyPassAvailability(input: {
@@ -580,7 +580,7 @@ function queueOfflineUnlock(state: FocusMachineState, nowMs: number): {
     date: formatLocalDate(parts),
     scheduleIds: [...state.lock.activeScheduleIds],
     atMs: nowMs,
-    essayTier: 150,
+    essayTier: 50,
     mode: "regular",
   };
   return {

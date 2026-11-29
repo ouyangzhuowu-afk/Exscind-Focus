@@ -22,7 +22,7 @@ describe("copy catalogs", () => {
       "现在是凌晨 00:42，夜深人静时很容易不知不觉多刷一会儿。",
     );
     expect(zhCN.unlock.midnightEssay).toBe(
-      "如果确实需要临时解除防御，请用 150 字向明早的自己说明原因。",
+      "如果确实需要临时解除防御，请用 50 字向明早的自己说明原因。",
     );
     expect(zhCN.unlock.duplicateHint).toBe(
       "检测到较多重复内容，请补充具体的解锁原因。",
