@@ -7,6 +7,7 @@ export interface PrerenderRouteEntry {
   readonly priority: "1.0" | "0.9" | "0.8" | "0.7" | "0.5";
   readonly altZhPath: string | null;
   readonly altEnPath: string | null;
+  readonly noindex?: boolean;
 }
 
 export const PRERENDER_ROUTES: readonly PrerenderRouteEntry[] = [
@@ -43,6 +44,8 @@ export const PRERENDER_ROUTES: readonly PrerenderRouteEntry[] = [
   { out: "terms/index.html", pathname: "/terms/", locale: "zh-CN", priority: "0.5", altZhPath: "/terms/", altEnPath: "/en/terms/" },
   { out: "en/privacy/index.html", pathname: "/en/privacy/", locale: "en-US", priority: "0.5", altZhPath: "/privacy/", altEnPath: "/en/privacy/" },
   { out: "en/terms/index.html", pathname: "/en/terms/", locale: "en-US", priority: "0.5", altZhPath: "/terms/", altEnPath: "/en/terms/" },
+  { out: "uninstall/index.html", pathname: "/uninstall/", locale: "zh-CN", priority: "0.5", altZhPath: "/uninstall/", altEnPath: "/en/uninstall/", noindex: true },
+  { out: "en/uninstall/index.html", pathname: "/en/uninstall/", locale: "en-US", priority: "0.5", altZhPath: "/uninstall/", altEnPath: "/en/uninstall/", noindex: true },
 ];
 
 const ROUTE_BY_PATH = new Map<string, PrerenderRouteEntry>(

@@ -29,7 +29,8 @@ export type MatchedRoute =
   | { readonly kind: "platform"; readonly locale: CopyLocale; readonly platform: SeoPlatformSlug }
   | { readonly kind: "compare"; readonly locale: CopyLocale; readonly slug: CompareSlug }
   | { readonly kind: "docs"; readonly locale: CopyLocale; readonly docsKind: DocsKind }
-  | { readonly kind: "legal"; readonly locale: CopyLocale; readonly legalKind: "privacy" | "terms" };
+  | { readonly kind: "legal"; readonly locale: CopyLocale; readonly legalKind: "privacy" | "terms" }
+  | { readonly kind: "uninstall"; readonly locale: CopyLocale };
 
 function normalizeCanonicalPath(rawPath: string): string {
   const withoutQuery = rawPath.split(/[?#]/, 1)[0] ?? "/";
@@ -59,6 +60,8 @@ export function matchRoute(rawPathname: string): MatchedRoute | null {
   if (c === "/terms/") return { kind: "legal", locale: "zh-CN", legalKind: "terms" };
   if (c === "/en/privacy/") return { kind: "legal", locale: "en-US", legalKind: "privacy" };
   if (c === "/en/terms/") return { kind: "legal", locale: "en-US", legalKind: "terms" };
+  if (c === "/uninstall/") return { kind: "uninstall", locale: "zh-CN" };
+  if (c === "/en/uninstall/") return { kind: "uninstall", locale: "en-US" };
   if (c === "/docs/") return { kind: "docs", locale: "zh-CN", docsKind: "docs" };
   if (c === "/en/docs/") return { kind: "docs", locale: "en-US", docsKind: "docs" };
   if (c === "/changelog/") return { kind: "docs", locale: "zh-CN", docsKind: "changelog" };
@@ -95,6 +98,8 @@ const BILINGUAL_PAIRS: Record<string, [string, string]> = {
   "/en/privacy/": ["/privacy/", "/en/privacy/"],
   "/terms/": ["/terms/", "/en/terms/"],
   "/en/terms/": ["/terms/", "/en/terms/"],
+  "/uninstall/": ["/uninstall/", "/en/uninstall/"],
+  "/en/uninstall/": ["/uninstall/", "/en/uninstall/"],
 };
 
 export function resolveLocaleRoute(currentPathname: string, targetLocale: CopyLocale): string {

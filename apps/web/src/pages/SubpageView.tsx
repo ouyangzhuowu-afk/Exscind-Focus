@@ -17,6 +17,7 @@ import { ComparePage } from "./ComparePage";
 import { DocsHubPage } from "./DocsHubPage";
 import { LegalPage } from "./LegalPage";
 import { PlatformLandingPage } from "./PlatformLandingPage";
+import { UninstallPage } from "./UninstallPage";
 
 export interface SubpageInitialData {
   readonly seoPage?: PlatformSeoPageCopy | undefined;
@@ -96,6 +97,7 @@ export function SubpageView({
     : undefined;
 
   const legalKind = matched?.kind === "legal" ? matched.legalKind : null;
+  const uninstallRoute = matched?.kind === "uninstall" ? matched : null;
   const modals = modalsCache[locale];
 
   useEffect(() => {
@@ -190,8 +192,13 @@ export function SubpageView({
       document.title = copy.meta.privacyTitle;
     } else if (legalKind === "terms") {
       document.title = copy.meta.termsTitle;
+    } else if (uninstallRoute) {
+      document.title =
+        uninstallRoute.locale === "en-US"
+          ? "Exscind — Quick Uninstall Feedback"
+          : "Exscind 剔刃 — 10 秒卸载反馈";
     }
-  }, [seoPage, currentComparePage, currentDocsPage, legalKind, copy.meta]);
+  }, [seoPage, currentComparePage, currentDocsPage, legalKind, uninstallRoute, copy.meta]);
 
   if (seoPlatform !== null && seoPage) {
     return (
@@ -251,6 +258,23 @@ export function SubpageView({
         copy={copy}
         modals={modals}
         locale={locale}
+        device={device}
+        onLocale={onLocale}
+        onOpenInstall={onOpenInstall}
+        onOpenFeedback={onOpenFeedback}
+        onUnbind={onUnbind}
+        onRedeem={onRedeem}
+        onNavigate={onNavigate}
+        showUnbind={showUnbind}
+      />
+    );
+  }
+
+  if (uninstallRoute !== null) {
+    return (
+      <UninstallPage
+        locale={uninstallRoute.locale}
+        copy={copy}
         device={device}
         onLocale={onLocale}
         onOpenInstall={onOpenInstall}

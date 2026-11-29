@@ -68,7 +68,9 @@ export type ExtRequest =
   | { type: "set-sync"; enabled: boolean }
   | { type: "set-all-sites"; enabled: boolean }
   | { type: "export-ledger"; format: "json" | "csv" }
-  | { type: "purified-view"; route: string };
+  | { type: "purified-view"; route: string }
+  | { type: "set-review-prompt"; status: "rated" | "dismissed" }
+  | { type: "dismiss-trial-reminder" };
 
 export interface CommandReply {
   ok: boolean;

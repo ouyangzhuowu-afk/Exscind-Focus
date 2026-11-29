@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowRight,
   BarChart3,
+  CalendarClock,
   Lock,
   MessageSquarePlus,
   Moon,
@@ -14,19 +15,28 @@ import {
   ShieldOff,
   SlidersHorizontal,
   Sparkles,
+  Star,
   Sun,
+  X,
 } from "lucide-react";
 import type { ExtRequest } from "../../shared/messages";
 import type { PublicSnapshot } from "../../shared/model";
 import { todayEntry } from "../../shared/model";
 import { normalizePage } from "../../shared/feedback";
 import { formatHms } from "../../shared/format";
+import {
+  pricingPageUrl,
+  shouldShowReviewNudge,
+  shouldShowTrialEndingBanner,
+  storeReviewUrl,
+} from "../../shared/growth";
 import { extensionCopyFor, localeSiteOrder, siteName } from "../../shared/i18n";
 import { resolveLocale } from "../../shared/locale";
 import { isPublicBeta } from "../../shared/release";
 import { SiteIcon } from "../../ui/SiteIcons";
 import { resolveTheme } from "../../ui/theme";
 import { ExscindToggle } from "../../ui/Toggle";
+import { UpgradePromptCard } from "../../ui/UpgradePromptCard";
 import { Wordmark } from "../../ui/BladeMark";
 
 export function PauseValve({
@@ -97,7 +107,10 @@ interface PopupViewProps {
   onLedger: () => void;
   onSettings: () => void;
   onSites?: () => void;
+  onSchedule?: () => void;
+  onLicense?: () => void;
   onFeedback?: () => void;
+  onOpenUrl?: (url: string) => void;
   onUnlock: () => void;
 }
 
@@ -149,7 +162,10 @@ export function PopupView({
   onLedger,
   onSettings,
   onSites,
+  onSchedule,
+  onLicense,
   onFeedback,
+  onOpenUrl,
   onUnlock,
 }: PopupViewProps) {
   const [minutes, setMinutes] = useState<25 | 45 | 60>(25);
@@ -157,6 +173,7 @@ export function PopupView({
   const [intentMode, setIntentMode] = useState<"gentle" | "strict">("gentle");
   const [showExclude, setShowExclude] = useState(false);
   const [exclude, setExclude] = useState("");
+  const [upgradeReason, setUpgradeReason] = useState<"third_site" | "schedule" | null>(null);
   const locale = resolveLocale(snapshot.settings.locale);
   const t = extensionCopyFor(locale);
   const core = copyFor(locale);
@@ -213,6 +230,30 @@ export function PopupView({
     snapshot.intentActive && !intentTimed
       ? Math.max(0, nowMs - (snapshot.intentStartedAtMs ?? nowMs))
       : 0;
+  const showTrialBanner =
+    upgradeReason === null &&
+    shouldShowTrialEndingBanner({
+      publicBeta: isPublicBeta(),
+      licenseTier: snapshot.license.tier,
+      trialActive: snapshot.trialActive,
+      trialDaysRemaining: snapshot.trialDaysRemaining,
+      dismissed: snapshot.trialReminderDismissed,
+    });
+  const showReviewNudge = shouldShowReviewNudge({
+    locked,
+    reviewPromptStatus: snapshot.reviewPromptStatus,
+    completedFocusLocks: snapshot.completedFocusLocks,
+    activeDaysCount: snapshot.activeDaysCount,
+    streakDays: snapshot.ledger.streakDays,
+    suppressForHigherPriority: showTrialBanner || upgradeReason !== null,
+  });
+  const openExternal = (url: string) => {
+    if (onOpenUrl) {
+      onOpenUrl(url);
+      return;
+    }
+    window.open?.(url, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <div className="popup">
@@ -267,6 +308,39 @@ export function PopupView({
           <AlertCircle className="icon-sm" />
           <span>{error}</span>
         </p>
+      ) : null}
+      {showTrialBanner ? (
+        <div className="trial-nudge" role="region" aria-label={t.popup.trialNudgeTitle(snapshot.trialDaysRemaining)}>
+          <div className="trial-nudge-head">
+            <span className="trial-nudge-title">{t.popup.trialNudgeTitle(snapshot.trialDaysRemaining)}</span>
+            <button
+              type="button"
+              className="upgrade-card-close"
+              aria-label={t.popup.trialNudgeDismissAria}
+              onClick={() => dispatch({ type: "dismiss-trial-reminder" })}
+            >
+              <X className="icon-sm" />
+            </button>
+          </div>
+          <p className="trial-nudge-body">{t.popup.trialNudgeBody(snapshot.weekElementsHidden)}</p>
+          <div className="trial-nudge-actions">
+            <a
+              className="upgrade-card-cta"
+              href={pricingPageUrl(locale)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t.popup.trialNudgeCta}
+            </a>
+            <button
+              type="button"
+              className="upgrade-card-secondary"
+              onClick={onLicense ?? onSettings}
+            >
+              {t.popup.trialNudgeKey}
+            </button>
+          </div>
+        </div>
       ) : null}
       <div className="stack">
         <section className="card">
@@ -323,12 +397,17 @@ export function PopupView({
                     className="site-pill"
                     disabled={locked && enabled}
                     title={locked && enabled ? t.popup.lockedControlHint : undefined}
-                    onClick={() =>
+                    onClick={() => {
+                      if (!pro && !enabled && activeSites.length >= FREE_MAX_SITES) {
+                        setUpgradeReason("third_site");
+                        return;
+                      }
+                      if (upgradeReason === "third_site") setUpgradeReason(null);
                       dispatch({
                         type: "save-sites",
                         sites: toggleSite(activeSites, site),
-                      })
-                    }
+                      });
+                    }}
                   >
                     <SiteIcon site={site} className="icon-sm" />
                     <span>{labelText}</span>
@@ -349,6 +428,15 @@ export function PopupView({
               </button>
             ) : null}
           </div>
+          {upgradeReason === "third_site" && !pro ? (
+            <UpgradePromptCard
+              reason="third_site"
+              locale={locale}
+              compact
+              onOpenLicense={onLicense ?? onSettings}
+              onDismiss={() => setUpgradeReason(null)}
+            />
+          ) : null}
         </section>
         <section className={locked ? "card locked" : "card"}>
           <div className="card-head">
@@ -394,6 +482,31 @@ export function PopupView({
                 <Lock className="icon-sm" />
                 <span>{t.popup.startLock}</span>
               </button>
+              <div className="lock-schedule-row">
+                <button
+                  type="button"
+                  className="link-subtle"
+                  onClick={() => {
+                    if (pro) {
+                      (onSchedule ?? onSettings)();
+                      return;
+                    }
+                    setUpgradeReason((prev) => (prev === "schedule" ? null : "schedule"));
+                  }}
+                >
+                  <CalendarClock className="icon-sm" />
+                  <span>{pro ? t.popup.scheduleTriggerPro : t.popup.scheduleTriggerFree}</span>
+                </button>
+              </div>
+              {upgradeReason === "schedule" && !pro ? (
+                <UpgradePromptCard
+                  reason="schedule"
+                  locale={locale}
+                  compact
+                  onOpenLicense={onLicense ?? onSettings}
+                  onDismiss={() => setUpgradeReason(null)}
+                />
+              ) : null}
             </>
           )}
         </section>
@@ -539,6 +652,34 @@ export function PopupView({
           ) : null}
         </section>
       </div>
+      {showReviewNudge ? (
+        <div className="review-nudge" role="region" aria-label={t.popup.reviewNudgeCta}>
+          <span className="review-nudge-copy">
+            <Star className="icon-sm" />
+            <span>{t.popup.reviewNudgeText}</span>
+          </span>
+          <span className="review-nudge-actions">
+            <button
+              type="button"
+              className="review-nudge-link"
+              onClick={() => {
+                dispatch({ type: "set-review-prompt", status: "rated" });
+                openExternal(storeReviewUrl());
+              }}
+            >
+              {t.popup.reviewNudgeCta}
+            </button>
+            <button
+              type="button"
+              className="upgrade-card-close"
+              aria-label={t.popup.reviewNudgeDismissAria}
+              onClick={() => dispatch({ type: "set-review-prompt", status: "dismissed" })}
+            >
+              <X className="icon-sm" />
+            </button>
+          </span>
+        </div>
+      ) : null}
       <footer className="footer">
         <PauseValve
           visible={!locked && active}

@@ -2371,3 +2371,166 @@ a:focus-visible {
   align-items: flex-start;
   gap: 10px;
 }
+
+/* ── Conversion Nudges, Contextual Upgrade Card & Review Bar ──────────── */
+
+.trial-nudge,
+.upgrade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--aegis-ochre-ring);
+  background: var(--aegis-ochre-soft);
+}
+
+.upgrade-card {
+  margin-top: 10px;
+}
+
+.upgrade-card.is-compact {
+  margin-top: 8px;
+  padding: 10px 12px;
+}
+
+.trial-nudge-head,
+.upgrade-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trial-nudge-title,
+.upgrade-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--aegis-text);
+}
+
+.upgrade-card-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--aegis-text-secondary);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.upgrade-card-close:hover {
+  background: var(--aegis-surface-hover);
+  color: var(--aegis-text);
+}
+
+.trial-nudge-body,
+.upgrade-card-body {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--aegis-text-secondary);
+}
+
+.upgrade-card-price {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--aegis-ochre);
+}
+
+.trial-nudge-actions,
+.upgrade-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.upgrade-card-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--aegis-text);
+  color: var(--aegis-canvas);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.upgrade-card-cta:hover {
+  opacity: 0.9;
+}
+
+.upgrade-card-secondary {
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  color: var(--aegis-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.upgrade-card-secondary:hover {
+  color: var(--aegis-text);
+}
+
+.lock-schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.review-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-subtle);
+}
+
+.review-nudge-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--aegis-text-secondary);
+}
+
+.review-nudge-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.review-nudge-link {
+  border: 0;
+  background: transparent;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--aegis-text);
+  white-space: nowrap;
+}
+
+.review-nudge-link:hover {
+  background: var(--aegis-surface-hover);
+}

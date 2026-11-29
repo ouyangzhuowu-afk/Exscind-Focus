@@ -64,7 +64,9 @@ for (const route of PRERENDER_ROUTES) {
   const ogImageUrl = `${origin}${rendered.ogImagePath}`;
   const zhUrl = rendered.altZhPath ? `${origin}${rendered.altZhPath}` : null;
   const enUrl = rendered.altEnPath ? `${origin}${rendered.altEnPath}` : null;
-  sitemapUrls.push({ loc: canonicalUrl, priority: route.priority });
+  if (!route.noindex) {
+    sitemapUrls.push({ loc: canonicalUrl, priority: route.priority });
+  }
 
   const preloads = [];
   if (interLatin) {
@@ -92,7 +94,8 @@ for (const route of PRERENDER_ROUTES) {
       `<script type="application/ld+json">${JSON.stringify(entry).replaceAll("</", "<\\/")}</script>`,
   );
 
-  const headInject = [...preloads, ...alternates, ...jsonLdScripts].join("\n    ");
+  const robotsMeta = route.noindex ? ['<meta name="robots" content="noindex, nofollow" />'] : [];
+  const headInject = [...robotsMeta, ...preloads, ...alternates, ...jsonLdScripts].join("\n    ");
 
   const pageHtml = template
     .replace(/<html lang="[^"]*"/, `<html lang="${rendered.lang}"`)

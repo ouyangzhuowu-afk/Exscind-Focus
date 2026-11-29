@@ -45,7 +45,7 @@ function isHomeOrRedeem(pathname: string): boolean {
   return norm === "/" || norm === "/en" || isRedeemPath(stripEnPrefix(pathname));
 }
 
-const PAIRED_BASE_RE = /^\/(?:youtube|compare(?:\/website-blockers)?|docs|changelog|privacy|terms)?$/;
+const PAIRED_BASE_RE = /^\/(?:youtube|compare(?:\/website-blockers)?|docs|changelog|privacy|terms|uninstall)?$/;
 
 function switchLocalePath(pathname: string, targetLocale: CopyLocale): string {
   const base = stripEnPrefix(pathname);

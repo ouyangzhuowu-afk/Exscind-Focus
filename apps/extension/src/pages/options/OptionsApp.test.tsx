@@ -220,4 +220,28 @@ describe("options app", () => {
     fireEvent.click(screen.getByRole("button", { name: "换到深色外观" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "set-theme", themeMode: "dark" });
   });
+
+  it("opens contextual upgrade cards in SitesPanel and SchedulePanel for free post-trial users", () => {
+    const dispatch = mockDispatch();
+    const freeSnap = {
+      ...baseSnapshot(),
+      trialActive: false,
+      trialDaysRemaining: 0,
+      effectiveTier: "free" as const,
+      effectiveSites: ["bilibili", "youtube"] as ("bilibili" | "youtube")[],
+    };
+    window.location.hash = "#sites";
+    render(<OptionsApp snapshot={freeSnap} error="" dispatch={dispatch} />);
+
+    fireEvent.click(screen.getByRole("tab", { name: "知乎" }));
+    fireEvent.click(screen.getByRole("switch", { name: "知乎清理总开关" }));
+    expect(screen.getByRole("region", { name: "免费版已选满 2 个网站" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("switch", { name: "知乎右侧相关推荐" }));
+    expect(screen.getByRole("region", { name: "分场景清理与滚轮锁属于 Pro" })).toBeTruthy();
+    expect(dispatch).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "每日定时" }));
+    expect(screen.getByRole("region", { name: "每日定时自动专注属于 Pro" })).toBeTruthy();
+  });
 });

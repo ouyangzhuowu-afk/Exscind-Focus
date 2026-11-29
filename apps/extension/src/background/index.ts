@@ -27,7 +27,8 @@ import {
   withLocalCapabilities,
 } from "../shared/model";
 import { extensionCopyFor } from "../shared/i18n";
-import { detectBrowserLocale } from "../shared/locale";
+import { detectBrowserLocale, resolveLocale } from "../shared/locale";
+import { buildUninstallUrl } from "../shared/growth";
 import { MIRROR_STORAGE_KEY } from "../shared/mirror";
 import { PRESET_SITE_HOSTS } from "../shared/hosts";
 import { randomHex, sha256Hex } from "../shared/hash";
@@ -288,6 +289,7 @@ async function onAlarm(name: string): Promise<void> {
     finalize: async (outcome) => {
       if (name === "startup") {
         await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+        await syncUninstallUrl(outcome.state);
       }
     },
   });
@@ -338,6 +340,18 @@ function ensurePortalInjected(tabId: number | undefined, route: string | null | 
     .catch(() => undefined);
 }
 
+function syncUninstallUrl(state: Persisted): Promise<void> {
+  try {
+    const runtime = chrome?.runtime;
+    if (!runtime?.setUninstallURL) return Promise.resolve();
+    const version = runtime.getManifest?.()?.version ?? "1.8.4";
+    const url = buildUninstallUrl(resolveLocale(state.settings.locale), version);
+    return Promise.resolve(runtime.setUninstallURL(url)).catch(() => undefined);
+  } catch {
+    return Promise.resolve();
+  }
+}
+
 function install(): void {
   chrome.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
     if (changeInfo.status !== "complete" || !tab.url) return;
@@ -350,6 +364,7 @@ function install(): void {
       const state = await readPersisted();
       await writePersisted(state, nowMs);
       await scheduleAlarms(state, nowMs);
+      await syncUninstallUrl(state);
       if (details.reason === "install") {
         await chrome.tabs.create({ url: chrome.runtime.getURL("onboarding.html") });
       }
@@ -385,6 +400,9 @@ function install(): void {
       finalize: async (outcome, nowMs) => {
         if (message.type === "set-all-sites") {
           await syncOptionalIntentFromChrome(outcome.state.settings.allSitesOptIn);
+        }
+        if (message.type === "set-locale") {
+          await syncUninstallUrl(outcome.state);
         }
         const portalRoute =
           message.type === "purified-view"

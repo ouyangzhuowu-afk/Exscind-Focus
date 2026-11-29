@@ -68,7 +68,7 @@ export type RecordTempPauseResult =
 
 export interface UserFeedbackRecord {
   id: string;
-  kind: "leak" | "false_positive" | "ux_suggestion";
+  kind: "leak" | "false_positive" | "ux_suggestion" | "uninstall";
   site:
     | "bilibili"
     | "youtube"
