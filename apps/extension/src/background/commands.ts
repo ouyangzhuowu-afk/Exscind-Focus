@@ -239,7 +239,12 @@ function project(state: Persisted, ctx: CommandContext): Persisted {
         ledger: recordLedger(next.ledger, todayOf(next, ctx.nowMs), { focusMinutes: minutes }),
       };
     }
-    next = { ...next, focusAccrualFromMs: null };
+    const completedNaturally = next.focus.lock.releaseUntilMs === null && minutes >= 1;
+    next = {
+      ...next,
+      focusAccrualFromMs: null,
+      ...(completedNaturally ? { completedFocusLocks: (next.completedFocusLocks ?? 0) + 1 } : {}),
+    };
   }
   if (next.intentSession && !isIntentSessionActive(next.intentSession, ctx.nowMs)) {
     next = { ...next, intentSession: null };
@@ -1124,6 +1129,10 @@ export async function handleCommand(
         }),
       });
     }
+    case "set-review-prompt":
+      return ok({ ...state, reviewPromptStatus: command.status });
+    case "dismiss-trial-reminder":
+      return ok({ ...state, trialReminderDismissedAtMs: nowMs });
     default: {
       const unexpected: never = command;
       return fail(state, `${msg.unknownCommand} ${JSON.stringify(unexpected)}`);

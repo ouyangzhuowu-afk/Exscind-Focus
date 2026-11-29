@@ -1,8 +1,8 @@
 import type { LicenseRegion } from "@aegis/core";
 
-export const APP_VERSION = "1.8.2";
+export const APP_VERSION = "1.8.4";
 export const APP_VERSION_TAG = `v${APP_VERSION}`;
-export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.8.2.zip";
+export const BETA_ZIP_FALLBACK = "/downloads/exscind-v1.8.4.zip";
 export const CHROME_STORE_DEFAULT_URL =
   "https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno";
 export const EDGE_STORE_DEFAULT_URL =

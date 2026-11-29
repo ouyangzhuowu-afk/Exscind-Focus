@@ -399,6 +399,18 @@ describe("POST /v1/feedback/temp-pause", () => {
     }, feedbackIp(3));
     expect(redditReport.status).toBe(200);
     expect(redditReport.body?.["ok"]).toBe(true);
+
+    const uninstallReport = await postJson(app, "/v1/feedback/report", {
+      kind: "uninstall",
+      site: "youtube",
+      route: "uninstall.not_clean",
+      message: "Feeds weren't fully hidden",
+      extensionVersion: "1.8.4",
+      clientSurface: "web",
+    }, feedbackIp(4));
+    expect(uninstallReport.status).toBe(200);
+    expect(uninstallReport.body?.["ok"]).toBe(true);
+    expect(String(uninstallReport.body?.["id"])).toMatch(/^fb_[0-9a-f]{16}$/);
     vi.unstubAllGlobals();
   });
 });

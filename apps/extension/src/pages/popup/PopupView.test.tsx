@@ -317,4 +317,92 @@ describe("popup view", () => {
     );
     expect(screen.getByRole("button", { name: "查看当前套餐与会员状态" }).textContent).toBe("Pro 季卡");
   });
+
+  it("shows Day 6-7 trial ending reminder with weekly hidden count and dispatches dismiss", () => {
+    const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const snap = {
+      ...baseSnapshot(),
+      trialActive: true,
+      trialDaysRemaining: 1,
+      weekElementsHidden: 42,
+      trialReminderDismissed: false,
+    };
+    render(
+      <PopupView
+        snapshot={snap}
+        tabUrl="https://www.bilibili.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    expect(screen.getByText("7 天体验还剩最后 1 天")).toBeTruthy();
+    expect(screen.getByText(/本周已帮你挡住 42 次分心推荐/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭试用提醒" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "dismiss-trial-reminder" });
+  });
+
+  it("shows in-place contextual upgrade cards for 3rd site and schedule clicks after trial expiry", () => {
+    const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const expired = {
+      ...baseSnapshot(),
+      trialActive: false,
+      trialDaysRemaining: 0,
+      effectiveTier: "free" as const,
+      effectiveSites: ["bilibili", "youtube"] as ("bilibili" | "youtube")[],
+    };
+    render(
+      <PopupView
+        snapshot={expired}
+        tabUrl="https://www.bilibili.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole("switch", { name: "知乎" }));
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "save-sites" }));
+    expect(screen.getByRole("region", { name: "免费版已选满 2 个网站" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "每日定时自动锁 · Pro" }));
+    expect(screen.getByRole("region", { name: "每日定时自动专注属于 Pro" })).toBeTruthy();
+  });
+
+  it("shows milestone 5-star review nudge after 3 completed locks and dispatches status on rate or dismiss", () => {
+    const dispatch = vi.fn<(command: ExtRequest) => void>();
+    const onOpenUrl = vi.fn();
+    const milestoneSnap = {
+      ...baseSnapshot(),
+      completedFocusLocks: 3,
+      reviewPromptStatus: "pending" as const,
+    };
+    render(
+      <PopupView
+        snapshot={milestoneSnap}
+        tabUrl="https://www.bilibili.com/"
+        tabId={1}
+        nowMs={NOW}
+        error=""
+        dispatch={dispatch}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onOpenUrl={onOpenUrl}
+        onUnlock={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "去给好评 →" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "set-review-prompt", status: "rated" });
+    expect(onOpenUrl).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "暂不评价" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "set-review-prompt", status: "dismissed" });
+  });
 });

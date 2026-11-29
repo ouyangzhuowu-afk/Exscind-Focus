@@ -39,6 +39,7 @@ import { SiteIcon } from "../../ui/SiteIcons";
 import { Wordmark } from "../../ui/BladeMark";
 import { resolveTheme } from "../../ui/theme";
 import { ExscindToggle } from "../../ui/Toggle";
+import { UpgradePromptCard } from "../../ui/UpgradePromptCard";
 import { scheduleWeekdayLabel } from "./scheduleLabels";
 
 type OptionsCopy = ExtensionCopy["options"];
@@ -231,12 +232,14 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
       </nav>
       <main className="options-main">
         {error ? <p className="alert">{error}</p> : null}
-        {section === "sites" ? <SitesPanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} /> : null}
+        {section === "sites" ? (
+          <SitesPanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} onUpgrade={() => open("license")} />
+        ) : null}
         {section === "ledger" ? (
           <LedgerPanel snapshot={snapshot} dispatch={dispatch} t={t} core={core} onUpgrade={() => open("license")} />
         ) : null}
         {section === "schedule" ? (
-          <SchedulePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} />
+          <SchedulePanel snapshot={snapshot} dispatch={dispatch} locale={locale} t={t} onUpgrade={() => open("license")} />
         ) : null}
         {section === "intent" ? <IntentPanel snapshot={snapshot} dispatch={dispatch} t={t} /> : null}
         {section === "license" ? (
@@ -255,14 +258,17 @@ function SitesPanel({
   dispatch,
   locale,
   t,
+  onUpgrade,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
   locale: CopyLocale;
   t: OptionsCopy;
+  onUpgrade: () => void;
 }) {
   const orderedSites = localeSiteOrder(locale);
   const [activeSite, setActiveSite] = useState<SiteId>(() => orderedSites[0] ?? "bilibili");
+  const [upgradeReason, setUpgradeReason] = useState<"third_site" | "scenes" | null>(null);
   const pro = localPro(snapshot.effectiveTier);
   const locked = isFocusLocked(snapshot.focus.lock, snapshot.nowMs);
   const activeSites = pro ? snapshot.settings.enabledSites : snapshot.effectiveSites;
@@ -272,6 +278,11 @@ function SitesPanel({
   const meta = t.siteLabels[activeSite];
 
   function toggleSiteMaster(enabled: boolean) {
+    if (!pro && enabled && !activeSites.includes(activeSite) && activeSites.length >= FREE_MAX_SITES) {
+      setUpgradeReason("third_site");
+      return;
+    }
+    if (upgradeReason === "third_site") setUpgradeReason(null);
     const next = enabled
       ? Array.from(new Set([...activeSites, activeSite]))
       : activeSites.filter((item) => item !== activeSite);
@@ -279,6 +290,10 @@ function SitesPanel({
   }
 
   function toggleCategory(category: RuleCategory) {
+    if (!pro && category !== "home") {
+      setUpgradeReason("scenes");
+      return;
+    }
     const has = categories.includes(category);
     const next = has
       ? categories.filter((item) => item !== category)
@@ -344,6 +359,15 @@ function SitesPanel({
             onChange={toggleSiteMaster}
           />
         </div>
+
+        {upgradeReason !== null && !pro ? (
+          <UpgradePromptCard
+            reason={upgradeReason}
+            locale={locale}
+            onOpenLicense={onUpgrade}
+            onDismiss={() => setUpgradeReason(null)}
+          />
+        ) : null}
 
         <div className="scene-grid">
           {RULE_CATEGORIES.map((category) => {
@@ -568,11 +592,13 @@ function SchedulePanel({
   dispatch,
   locale,
   t,
+  onUpgrade,
 }: {
   snapshot: PublicSnapshot;
   dispatch: OptionsProps["dispatch"];
   locale: CopyLocale;
   t: OptionsCopy;
+  onUpgrade: () => void;
 }) {
   const pro = localPro(snapshot.effectiveTier);
   const [weekdays, setWeekdays] = useState<Weekday[]>([1, 2, 3, 4, 5]);
@@ -614,7 +640,7 @@ function SchedulePanel({
         <h1 className="panel-title">{t.scheduleTitle}</h1>
         <p className="panel-desc">{t.scheduleDesc}</p>
       </div>
-      {!pro ? <p className="lede">{t.scheduleFreeNote}</p> : null}
+      {!pro ? <UpgradePromptCard reason="schedule" locale={locale} onOpenLicense={onUpgrade} /> : null}
 
       {pro && schedules.length === 0 ? (
         <div className="schedule-empty">

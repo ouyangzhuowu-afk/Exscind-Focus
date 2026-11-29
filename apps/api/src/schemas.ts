@@ -39,7 +39,7 @@ export const tempPauseSchema = z
 
 export const userFeedbackSchema = z
   .object({
-    kind: z.enum(["leak", "false_positive", "ux_suggestion"]),
+    kind: z.enum(["leak", "false_positive", "ux_suggestion", "uninstall"]),
     site: z.enum([
       "bilibili",
       "youtube",

@@ -41,6 +41,9 @@ import type { SyncMirror } from "./mirror";
 import { ALL_SITES, normalizeSiteCategories } from "./mirror";
 import { normalizeLocalePreference, resolveLocale, type LocalePreference } from "./locale";
 import { capabilityTier } from "./release";
+import { countActiveDays, sumRecentHidden, type ReviewPromptStatus } from "./growth";
+
+export type { ReviewPromptStatus } from "./growth";
 
 export type ThemeMode = "auto" | "light" | "dark";
 export type ByokProvider = "off" | "openai" | "deepseek" | "ollama";
@@ -121,6 +124,12 @@ export interface Persisted {
   lastCooldownTickAtMs: number | null;
   /** Epoch ms when the 7-day no-card Pro trial ends. */
   trialEndsAtMs?: number | null;
+  /** Number of focus lock sessions that ran to natural completion. */
+  completedFocusLocks?: number;
+  /** Status of the one-time milestone store review prompt. */
+  reviewPromptStatus?: ReviewPromptStatus;
+  /** Epoch ms when the user dismissed the Day 6-7 trial ending reminder. */
+  trialReminderDismissedAtMs?: number | null;
 }
 
 export interface PublicSnapshot {
@@ -135,6 +144,11 @@ export interface PublicSnapshot {
   trialActive: boolean;
   trialEndsAtMs: number | null;
   trialDaysRemaining: number;
+  trialReminderDismissed: boolean;
+  completedFocusLocks: number;
+  activeDaysCount: number;
+  weekElementsHidden: number;
+  reviewPromptStatus: ReviewPromptStatus;
   effectiveSites: SiteId[];
   intentGoal: string;
   intentExclude: string;
@@ -200,6 +214,9 @@ export function createPersisted(nowMs: number, timeZone: string): Persisted {
     focusAccrualFromMs: null,
     lastCooldownTickAtMs: null,
     trialEndsAtMs: nowMs + PRO_TRIAL_MS,
+    completedFocusLocks: 0,
+    reviewPromptStatus: "pending",
+    trialReminderDismissedAtMs: null,
   };
 }
 
@@ -347,6 +364,11 @@ export function effectiveTierForState(
   return capabilityTier("free", mode, trialOn);
 }
 
+function normalizeReviewStatus(value: unknown): ReviewPromptStatus {
+  if (value === "rated" || value === "dismissed" || value === "pending") return value;
+  return "pending";
+}
+
 export function withLocalCapabilities(
   state: Persisted,
   mode: string | undefined = import.meta.env.VITE_RELEASE_MODE,
@@ -360,8 +382,29 @@ export function withLocalCapabilities(
       : { ...normalized, intentSession: normalizedIntent };
   const trialEndsAtMs =
     withIntent.trialEndsAtMs === undefined ? nowMs + PRO_TRIAL_MS : withIntent.trialEndsAtMs;
+  const completedFocusLocks =
+    typeof withIntent.completedFocusLocks === "number" && Number.isFinite(withIntent.completedFocusLocks)
+      ? Math.max(0, Math.floor(withIntent.completedFocusLocks))
+      : 0;
+  const reviewPromptStatus = normalizeReviewStatus(withIntent.reviewPromptStatus);
+  const trialReminderDismissedAtMs =
+    typeof withIntent.trialReminderDismissedAtMs === "number" &&
+    Number.isFinite(withIntent.trialReminderDismissedAtMs)
+      ? withIntent.trialReminderDismissedAtMs
+      : null;
   const withTrial: Persisted =
-    trialEndsAtMs === withIntent.trialEndsAtMs ? withIntent : { ...withIntent, trialEndsAtMs };
+    trialEndsAtMs === withIntent.trialEndsAtMs &&
+    completedFocusLocks === withIntent.completedFocusLocks &&
+    reviewPromptStatus === withIntent.reviewPromptStatus &&
+    trialReminderDismissedAtMs === withIntent.trialReminderDismissedAtMs
+      ? withIntent
+      : {
+          ...withIntent,
+          trialEndsAtMs,
+          completedFocusLocks,
+          reviewPromptStatus,
+          trialReminderDismissedAtMs,
+        };
   const effective = effectiveTierForState(withTrial, nowMs, mode);
 
   if (effective !== "free" && withTrial.focus.tier === "free") {
@@ -438,6 +481,11 @@ export function toSnapshot(state: Persisted, nowMs: number): PublicSnapshot {
     trialActive,
     trialEndsAtMs,
     trialDaysRemaining: trialDaysRemaining(trialEndsAtMs, nowMs),
+    trialReminderDismissed: effectiveState.trialReminderDismissedAtMs !== null,
+    completedFocusLocks: effectiveState.completedFocusLocks ?? 0,
+    activeDaysCount: countActiveDays(effectiveState.ledger.days),
+    weekElementsHidden: sumRecentHidden(effectiveState.ledger.days, today, 7),
+    reviewPromptStatus: effectiveState.reviewPromptStatus ?? "pending",
     effectiveSites: effectiveSitesForTier(effectiveState.settings.enabledSites, effectiveTier),
     intentGoal: active && session ? session.goal : "",
     intentExclude: active && session?.exclude ? session.exclude : "",

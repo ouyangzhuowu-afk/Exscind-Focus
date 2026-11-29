@@ -554,6 +554,53 @@ describe("Exscind landing", () => {
     );
   });
 
+  it("renders bilingual /uninstall and /en/uninstall surveys and submits kind=uninstall", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(unbind, "apiBase").mockReturnValue("https://api.exscind.app");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response(JSON.stringify({ ok: true, id: "fb_1122334455667788" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    window.history.pushState({}, "", "/uninstall/?v=1.8.4");
+    const zhView = render(<App initialPathname="/uninstall/" />);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "临走前点一下：哪一件事让你决定卸载？" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /推荐没藏干净/ }));
+    await user.click(screen.getByRole("button", { name: "YouTube" }));
+    await user.click(screen.getByRole("button", { name: "提交这 1 题反馈" }));
+    await vi.waitFor(() =>
+      expect(screen.getByRole("heading", { level: 2, name: "收到，谢谢你留下的反馈" })).toBeInTheDocument(),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.exscind.app/v1/feedback/report",
+      expect.objectContaining({
+        method: "POST",
+        body: expect.stringContaining('"kind":"uninstall"'),
+      }),
+    );
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toContain('"route":"uninstall.not_clean"');
+    expect(fetchMock.mock.calls[0]?.[1]?.body).toContain('"site":"youtube"');
+    zhView.unmount();
+
+    window.history.pushState({}, "", "/en/uninstall/?v=1.8.4");
+    render(<App initialLocale="en-US" initialPathname="/en/uninstall/" initialCopy={enUS} />);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Before you go: what made you uninstall?" }),
+    ).toBeInTheDocument();
+    assertNoHanOutsideLangSwitch();
+    await user.click(screen.getByRole("radio", { name: /Free 2-site limit/ }));
+    await user.click(screen.getByRole("button", { name: "Send 1-click feedback" }));
+    await vi.waitFor(() =>
+      expect(screen.getByRole("heading", { level: 2, name: "Thank you — feedback received" })).toBeInTheDocument(),
+    );
+    expect(fetchMock.mock.calls[1]?.[1]?.body).toContain('"route":"uninstall.free_limit"');
+    assertNoHanOutsideLangSwitch();
+  });
+
   it("resets copy timer cleanly on unmount", () => {
     vi.useFakeTimers();
     vi.spyOn(release, "opensInstallGuide").mockReturnValue(true);

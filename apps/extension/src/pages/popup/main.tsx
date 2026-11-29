@@ -131,6 +131,15 @@ export function PopupRoot() {
       onSites={() => {
         void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#sites") });
       }}
+      onSchedule={() => {
+        void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#schedule") });
+      }}
+      onLicense={() => {
+        void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#license") });
+      }}
+      onOpenUrl={(url) => {
+        void chrome.tabs.create({ url });
+      }}
       onFeedback={() => {
         const hit = classifyUrl(tab.url);
         const query = hit

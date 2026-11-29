@@ -1,9 +1,9 @@
-# Exscind 上架材料包与审核清单（v1.8.3）
+# Exscind 上架材料包与审核清单（v1.8.4）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
-> **语言策略（重要）**：Chrome Web Store 全语言/全地区**统一只发纯英语**（`exscind-chrome-store-v1.8.3.zip` + 英文文案 + `en-01..06.png` + 英文品牌封面图）；Microsoft Edge Add-ons 可按区保留简体中文与英文双版本（`exscind-store-v1.8.3.zip`）。
+> **语言策略（重要）**：Chrome Web Store 全语言/全地区**统一只发纯英语**（`exscind-chrome-store-v1.8.4.zip` + 英文文案 + `en-01..06.png` + 英文品牌封面图）；Microsoft Edge Add-ons 可按区保留简体中文与英文双版本（`exscind-store-v1.8.4.zip`）。
 >
-> **线上商店状态**：`v1.8.2` 已线上发布，当前待提审更新版本为 **`v1.8.3`**。Chrome Web Store（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
+> **线上商店状态**：`v1.8.2` 已线上发布，当前待提审更新版本为 **`v1.8.4`**。Chrome Web Store（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
 
 ## 打包命令与提审压缩包
 
@@ -11,8 +11,8 @@
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- **Chrome Web Store 专用上传包（纯英语 `_locales/en`）**：`release/exscind-chrome-store-v1.8.3.zip`（校验摘要：`release/exscind-chrome-store-v1.8.3.sha256.txt`；仅含英文元数据，插件打开后依然支持用户在内页切换中英界面）
-- **Edge Add-ons / 双语商店上传包**：`release/exscind-store-v1.8.3.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/en` + `_locales/zh_CN`，内置完整性校验；校验摘要：`release/exscind-store-v1.8.3.sha256.txt`）
+- **Chrome Web Store 专用上传包（纯英语 `_locales/en`）**：`release/exscind-chrome-store-v1.8.4.zip`（校验摘要：`release/exscind-chrome-store-v1.8.4.sha256.txt`；仅含英文元数据，插件打开后依然支持用户在内页切换中英界面）
+- **Edge Add-ons / 双语商店上传包**：`release/exscind-store-v1.8.4.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/en` + `_locales/zh_CN`，内置完整性校验；校验摘要：`release/exscind-store-v1.8.4.sha256.txt`）
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图与封面图目录：`store-kit/screenshots/`
   - **Chrome Web Store（统一英语）**：6 张英文截图 `en-01-before-after.png` .. `en-06-free-privacy.png`（1280×800）、小宣传磁贴 `promo-tile-440x280.png`（440×280）、大横幅封面 `marquee-promo-1400x560.png`（1400×560）
@@ -30,9 +30,9 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ### 中文商店页（简体中文 · Week 1 转化重构版）
 
-- **扩展名称**：`Exscind 剔刃 — 藏起 B站/YouTube 推荐，专治一刷停不下来`
+- **扩展名称（29 字，≤45 字符上限，与包内 `_locales/zh_CN` 同步）**：`Exscind 剔刃：B站/YouTube 去推荐与专注锁`
 - **备选扩展名称**：`Exscind 剔刃 — 不封网站的防刷专注锁（去B站/知乎推荐流）`
-- **一句话简介（≤132 字，实测 65 字）**：`打开B站查资料却连刷两小时？不封死网站，只藏起首页推荐和热榜，保留搜索与收藏。想提前解锁先写50字理由等1分钟，帮自己踩一脚刹车。`
+- **一句话简介（≤132 字，实测 56 字，与包内 `_locales/zh_CN` 同步）**：`打开B站查资料却连刷两小时？不封死网站，只藏起首页推荐和热榜，保留搜索与收藏。想提前解锁先写50字理由等1分钟。`
 - **商店详情描述**：
   > 打开 B 站本来只想找一节课程或报错教程，结果被首页封面吸引，一抬头两小时没了。
   > 试过把网站整个封死，可写作业、查资料又不得不解封，每次刚点开“临时关闭”，手指又顺手滑进了推荐流。
@@ -70,10 +70,10 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ### 英文商店页（Chrome Web Store 全语言唯一标准 · Edge 国际区同步）
 
-> **Chrome Web Store 发布注意**：后台商店详情页所有语言一律使用本英文版，并搭配 `en-01..06.png`、`promo-tile-440x280.png` 与 `marquee-promo-1400x560.png`，上传 `release/exscind-chrome-store-v1.8.3.zip`。
+> **Chrome Web Store 发布注意**：后台商店详情页所有语言一律使用本英文版，并搭配 `en-01..06.png`、`promo-tile-440x280.png` 与 `marquee-promo-1400x560.png`，上传 `release/exscind-chrome-store-v1.8.4.zip`（扩展名称与简介已同步写入 `_locales/en/messages.json`，传包即更新商店标题）。
 
-- **Extension Name**: `Exscind — Hide YouTube Feeds, Not the Site (Mindful Focus Lock)`
-- **Short Summary (≤132 chars, 113 chars)**: `Stop losing hours to YouTube feeds. Hide home feeds while keeping Search, with a 60s + 50-char unlock friction.`
+- **Extension Name (45 chars, max 45)**: `Exscind: Hide YouTube Shorts, X, Reddit Feeds`
+- **Short Summary (124 chars, max 132)**: `Hide YouTube Shorts, home feeds & trending on 10 sites while keeping Search. Mindful Focus Lock with 60s + 50-char cooldown.`
 - **Store Description**:
   > Opened YouTube or Reddit to look up one tutorial and lost two hours to the home feed?
   > Tried hard site blockers, only to disable them the moment you actually needed to search for something?
@@ -112,7 +112,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
   - **Remote code（远程代码）**：选择 **`No, I am not using Remote code`**（所有 JS/CSS 均随包静态下发，无 `eval` / `new Function` / 远程脚本执行）。
   - **Data usage checkboxes（数据收集勾选项）**：**全部保持不勾选（Unchecked）** —— Does NOT collect browsing history, cookies, form inputs, personal identity, or payment details.
   - **补充说明（Privacy rationale / 可附在隐私补充栏）**：
-    - Remote network requests only occur when the user explicitly submits the optional feedback form or configures their own BYOK AI endpoint in Settings.
+    - Remote network requests only occur when the user explicitly submits the optional feedback form, opens the optional post-uninstall 1-question survey (`setUninstallURL` passes only `?v=<extensionVersion>` with zero user or browsing identifiers), or configures their own BYOK AI endpoint in Settings.
     - No remote executable code is loaded or evaluated (`eval` / `new Function` / remote scripts are absent).
 
 ---

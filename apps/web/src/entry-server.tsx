@@ -192,24 +192,47 @@ export function renderPage(
 
   const isPrivacy = matched?.kind === "legal" && matched.legalKind === "privacy";
   const isTerms = matched?.kind === "legal" && matched.legalKind === "terms";
+  const isUninstall = matched?.kind === "uninstall";
 
   const title = isPrivacy
     ? copy.meta.privacyTitle
     : isTerms
       ? copy.meta.termsTitle
-      : copy.meta.homeTitle;
+      : isUninstall
+        ? isEn
+          ? "Exscind — Quick Uninstall Feedback"
+          : "Exscind 剔刃 — 10 秒卸载反馈"
+        : copy.meta.homeTitle;
   const description = isPrivacy
     ? copy.meta.privacyDescription
     : isTerms
       ? copy.meta.termsDescription
-      : copy.meta.homeDescription;
+      : isUninstall
+        ? isEn
+          ? "One-click anonymous uninstall feedback to help improve Exscind."
+          : "一题匿名卸载原因反馈，帮助我们改进 Exscind 剔刃。"
+        : copy.meta.homeDescription;
 
-  const altZhPath = isPrivacy ? "/privacy/" : isTerms ? "/terms/" : "/";
-  const altEnPath = isPrivacy ? "/en/privacy/" : isTerms ? "/en/terms/" : "/en/";
+  const altZhPath = isPrivacy
+    ? "/privacy/"
+    : isTerms
+      ? "/terms/"
+      : isUninstall
+        ? "/uninstall/"
+        : "/";
+  const altEnPath = isPrivacy
+    ? "/en/privacy/"
+    : isTerms
+      ? "/en/terms/"
+      : isUninstall
+        ? "/en/uninstall/"
+        : "/en/";
   const canonicalPath = isEn ? altEnPath : altZhPath;
 
   const jsonLd =
-    isPrivacy || isTerms
+    isUninstall
+      ? []
+      : isPrivacy || isTerms
       ? [
           breadcrumbSchema(ORIGIN, [
             homeCrumb,

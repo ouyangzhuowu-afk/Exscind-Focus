@@ -106,6 +106,50 @@ describe("extension EN i18n zero-Han guarantees", () => {
     );
     assertNoHanOutsideLocaleControls(container, "PopupView locked + unlimited intent");
 
+    rerender(
+      <PopupView
+        snapshot={enSnapshot({
+          trialActive: true,
+          trialDaysRemaining: 1,
+          weekElementsHidden: 25,
+          trialReminderDismissed: false,
+        })}
+        tabUrl="https://www.youtube.com/"
+        tabId={2}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    assertNoHanOutsideLocaleControls(container, "PopupView trial nudge");
+
+    rerender(
+      <PopupView
+        snapshot={enSnapshot({
+          trialActive: false,
+          trialDaysRemaining: 0,
+          effectiveTier: "free",
+          effectiveSites: ["youtube", "x"],
+          completedFocusLocks: 3,
+          reviewPromptStatus: "pending",
+        })}
+        tabUrl="https://www.youtube.com/"
+        tabId={2}
+        nowMs={NOW}
+        error=""
+        dispatch={() => undefined}
+        onLedger={() => undefined}
+        onSettings={() => undefined}
+        onUnlock={() => undefined}
+      />,
+    );
+    assertNoHanOutsideLocaleControls(container, "PopupView review nudge");
+    fireEvent.click(container.querySelector('button[data-site="reddit"]')!);
+    assertNoHanOutsideLocaleControls(container, "PopupView upgrade card");
+
     const lockedSnap = enSnapshot({ focus: lockedMachine });
     const { container: optContainer } = render(
       <OptionsApp

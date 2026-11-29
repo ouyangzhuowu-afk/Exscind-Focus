@@ -167,6 +167,29 @@ export interface ExtensionCopy {
     readonly footerFeedbackAria: string;
     readonly footerLedgerAria: string;
     readonly footerSettingsAria: string;
+    readonly trialNudgeTitle: (days: number) => string;
+    readonly trialNudgeBody: (hiddenCount: number) => string;
+    readonly trialNudgeCta: string;
+    readonly trialNudgeKey: string;
+    readonly trialNudgeDismissAria: string;
+    readonly scheduleTriggerPro: string;
+    readonly scheduleTriggerFree: string;
+    readonly reviewNudgeText: string;
+    readonly reviewNudgeCta: string;
+    readonly reviewNudgeDismissAria: string;
+  };
+  readonly upgrade: {
+    readonly cta: string;
+    readonly enterKey: string;
+    readonly dismissAria: string;
+    readonly reasons: Record<
+      "third_site" | "scenes" | "schedule",
+      {
+        readonly title: string;
+        readonly body: string;
+        readonly price: string;
+      }
+    >;
   };
   readonly guard: {
     readonly documentTitle: string;
@@ -512,6 +535,39 @@ const zhExtensionCopy: ExtensionCopy = {
     footerFeedbackAria: "快速反馈",
     footerLedgerAria: "我的专注记录",
     footerSettingsAria: "设置",
+    trialNudgeTitle: (days) => (days <= 1 ? "7 天体验还剩最后 1 天" : `7 天体验还剩 ${days} 天`),
+    trialNudgeBody: (hiddenCount) =>
+      `本周已帮你挡住 ${hiddenCount} 次分心推荐，早鸟买断折合每天不到 ¥0.3（年付每天 ¥0.16）。`,
+    trialNudgeCta: "保留全部 10 站 →",
+    trialNudgeKey: "激活码",
+    trialNudgeDismissAria: "关闭试用提醒",
+    scheduleTriggerPro: "每日定时锁 →",
+    scheduleTriggerFree: "每日定时自动锁 · Pro",
+    reviewNudgeText: "用着顺手的话，去商店给个五星好评",
+    reviewNudgeCta: "去给好评 →",
+    reviewNudgeDismissAria: "暂不评价",
+  },
+  upgrade: {
+    cta: "查看升级方案 →",
+    enterKey: "已有激活码",
+    dismissAria: "收起升级卡片",
+    reasons: {
+      third_site: {
+        title: "免费版已选满 2 个网站",
+        body: "升级 Pro 即可同时开启全部 10 个平台、分场景深清、每日定时锁与抖音/TikTok 滚轮锁。",
+        price: "年付 ¥59（每天 ¥0.16）· 早鸟买断 ¥99（3 台设备）",
+      },
+      scenes: {
+        title: "分场景清理与滚轮锁属于 Pro",
+        body: "免费版永久保留首页推荐清理；升级 Pro 可关闭侧边栏、热榜、频道页与短视频滚轮连播。",
+        price: "年付 ¥59（每天 ¥0.16）· 早鸟买断 ¥99（3 台设备）",
+      },
+      schedule: {
+        title: "每日定时自动专注属于 Pro",
+        body: "设好工作或深夜时段自动上锁，无需每次手动点击，帮自己稳稳管住手。",
+        price: "年付 ¥59（每天 ¥0.16）· 早鸟买断 ¥99（3 台设备）",
+      },
+    },
   },
   guard: {
     documentTitle: "Exscind 剔刃 — 专注解锁冷静期",
@@ -1055,6 +1111,40 @@ const enExtensionCopy: ExtensionCopy = {
     footerFeedbackAria: "Quick Feedback",
     footerLedgerAria: "Focus History",
     footerSettingsAria: "Settings",
+    trialNudgeTitle: (days) =>
+      days <= 1 ? "Last day of your 7-day Pro trial" : `${days} days left in your Pro trial`,
+    trialNudgeBody: (hiddenCount) =>
+      `Blocked ${hiddenCount} feed distractions this week. Pro starts at $0.07/day or a $39 V1.x buyout.`,
+    trialNudgeCta: "Keep all 10 sites →",
+    trialNudgeKey: "Have a key?",
+    trialNudgeDismissAria: "Dismiss trial reminder",
+    scheduleTriggerPro: "Daily schedules →",
+    scheduleTriggerFree: "Daily auto-schedule · Pro",
+    reviewNudgeText: "Finding Exscind helpful? A 5-star review helps others find us",
+    reviewNudgeCta: "Rate 5★ →",
+    reviewNudgeDismissAria: "Dismiss review prompt",
+  },
+  upgrade: {
+    cta: "See Pro plans →",
+    enterKey: "Enter license key",
+    dismissAria: "Dismiss upgrade card",
+    reasons: {
+      third_site: {
+        title: "Free 2-site limit reached",
+        body: "Upgrade to Pro to protect all 10 platforms, deep page zones, daily focus schedules, and short-video scroll lock.",
+        price: "$24/yr ($0.07/day) · $39 V1.x early-bird buyout (3 devices)",
+      },
+      scenes: {
+        title: "Deep scenes & scroll lock are Pro",
+        body: "Free always keeps home feeds clean. Upgrade to Pro for sidebars, trending tabs, and TikTok/Reels/Douyin scroll lock.",
+        price: "$24/yr ($0.07/day) · $39 V1.x early-bird buyout (3 devices)",
+      },
+      schedule: {
+        title: "Daily focus schedules are Pro",
+        body: "Auto-lock distractions during work blocks or late nights without having to remember each time.",
+        price: "$24/yr ($0.07/day) · $39 V1.x early-bird buyout (3 devices)",
+      },
+    },
   },
   guard: {
     documentTitle: "Exscind — Calm Unlock Gate",
