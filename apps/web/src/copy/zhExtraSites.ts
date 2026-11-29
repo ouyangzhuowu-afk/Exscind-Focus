@@ -109,7 +109,7 @@ export const zhExtraSites: ExtraSitesCopy = {
         items: [
           { title: "“关闭 ‘为你推荐’ 默认页之后，每天刷 X 的时间从 70 分钟降到了 8 分钟，但重要更新一条没漏。”", author: "@chen_indie", meta: "3 小时前", tag: "关注者" },
           { title: "周末整理完了过去半年的书签，按专题归档比盲目点赞有用太多。", author: "@yuri_notes", meta: "5 小时前", tag: "关注者" },
-          { title: "新版本更新说明已同步到 GitHub，安装包可直接在官网下载。", author: "@exscind_app", meta: "昨天", tag: "更新公告" },
+          { title: "新版本更新说明已同步到官网更新日志，可在官方扩展商店一键安装。", author: "@exscind_app", meta: "昨天", tag: "更新公告" },
         ],
       },
     ],

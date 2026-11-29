@@ -396,7 +396,7 @@ export interface ExtensionCopy {
     readonly feedbackPreviewPrefix: string;
     readonly feedbackBusy: string;
     readonly feedbackSubmit: string;
-    readonly feedbackGithubLink: string;
+    readonly feedbackEmailLink: string;
     readonly feedbackMinLenErr: string;
     readonly feedbackSentOk: (id: string) => string;
     readonly feedbackRateLimited: string;
@@ -845,12 +845,12 @@ const zhExtensionCopy: ExtensionCopy = {
     feedbackPreviewPrefix: "本次只会发送：",
     feedbackBusy: "发送中…",
     feedbackSubmit: "提交反馈",
-    feedbackGithubLink: "想贴截图？去 GitHub 提交 →",
+    feedbackEmailLink: "想贴截图？发邮件给支持邮箱 →",
     feedbackMinLenErr: "请至少填写 2 个字的简要描述。",
     feedbackSentOk: (id) => `已收到，反馈编号 ${id}`,
-    feedbackRateLimited: "提交过于频繁，请 1 小时后再试或前往 GitHub 提交截图。",
-    feedbackServiceErr: "暂时未能送达反馈服务，请稍后重试或附截图提交 GitHub Issue。",
-    feedbackNetErr: "网络不可用或服务未响应，请稍后重试或通过 GitHub 提交。",
+    feedbackRateLimited: "提交过于频繁，请 1 小时后再试或发邮件至 support@exscind.app。",
+    feedbackServiceErr: "暂时未能送达反馈服务，请稍后重试或附截图发送至 support@exscind.app。",
+    feedbackNetErr: "网络不可用或服务未响应，请稍后重试或发送邮件至 support@exscind.app。",
   },
   portal: {
     badgeAria: "访问 Exscind 剔刃官网",
@@ -1394,12 +1394,12 @@ const enExtensionCopy: ExtensionCopy = {
     feedbackPreviewPrefix: "Will send only: ",
     feedbackBusy: "Sending…",
     feedbackSubmit: "Send Feedback",
-    feedbackGithubLink: "Want to attach a screenshot? Open GitHub →",
+    feedbackEmailLink: "Want to attach a screenshot? Email support →",
     feedbackMinLenErr: "Please enter at least 2 characters describing the issue.",
     feedbackSentOk: (id) => `Thanks! Received (ref: ${id})`,
-    feedbackRateLimited: "Too many messages right now. Please try again in an hour or use GitHub.",
-    feedbackServiceErr: "Could not reach the feedback service right now. Please retry or use GitHub.",
-    feedbackNetErr: "Network unavailable. Please retry or send via GitHub.",
+    feedbackRateLimited: "Too many messages right now. Please try again in an hour or email support@exscind.app.",
+    feedbackServiceErr: "Could not reach the feedback service right now. Please retry or email support@exscind.app.",
+    feedbackNetErr: "Network unavailable. Please retry or email support@exscind.app.",
   },
   portal: {
     badgeAria: "Visit Exscind website",

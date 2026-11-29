@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { CopyLocale } from "@aegis/core";
-import { REPO_URL } from "../copy/landing";
-import { APP_VERSION } from "../lib/release";
+import { SUPPORT_EMAIL } from "../copy/landing";
+import { APP_VERSION, supportEmail } from "../lib/release";
 import { apiBase } from "../lib/unbind";
 import { ModalShell } from "./ModalShell";
 
@@ -30,7 +30,7 @@ const COPY = {
     title: "5 秒快速反馈（不传隐私）",
     close: "关闭",
     backdrop: "关闭反馈窗口",
-    subtitle: "不传账号、Cookie 或个人完整网址，只发送你选的平台、页面位置和反馈内容。想贴截图可点下方去 GitHub 提交。",
+    subtitle: "不传账号、Cookie 或个人完整网址，只发送你选的平台、页面位置和反馈内容。想附截图可直接发邮件给我们。",
     kindLabel: "问题类型",
     kinds: {
       leak: "没藏干净：还看得到推荐 / 广告 / 连播",
@@ -57,17 +57,17 @@ const COPY = {
     tooShort: "请至少输入 2 个字，让我们知道具体情况。",
     sending: "提交中…",
     submit: "提交反馈",
-    github: "需要发截图？点这里去 GitHub",
+    emailCta: "需要发截图？发邮件给支持邮箱",
     sent: (id: string) => `已收到你的反馈（编号 ${id}），非常感谢！`,
-    offline: "当前处于本地预览模式，没有连接反馈服务器，你可以直接通过下方 GitHub 链接提交。",
-    rateLimited: "提交太频繁啦，请过 1 小时再试，或通过 GitHub 提交。",
-    failed: "暂时没能连上反馈服务，请稍后重试或通过 GitHub 提交。",
+    offline: "当前处于本地预览模式，没有连接反馈服务器，你可以直接通过下方支持邮箱联系我们。",
+    rateLimited: "提交太频繁啦，请过 1 小时再试，或通过下方支持邮箱联系我们。",
+    failed: "暂时没能连上反馈服务，请稍后重试或通过下方支持邮箱联系我们。",
   },
   en: {
     title: "Quick Private Feedback",
     close: "Close",
     backdrop: "Close feedback drawer",
-    subtitle: "We never collect cookies, personal URLs, or account info—only the site, page area, and your note. Use GitHub if you'd like to attach screenshots.",
+    subtitle: "We never collect cookies, personal URLs, or account info—only the site, page area, and your note. Email us if you'd like to attach screenshots.",
     kindLabel: "What happened?",
     kinds: {
       leak: "Missed something: recommendations / ads still show",
@@ -94,11 +94,11 @@ const COPY = {
     tooShort: "Please enter at least 2 characters.",
     sending: "Sending...",
     submit: "Send feedback",
-    github: "Attach screenshot via GitHub",
+    emailCta: "Attach screenshot via email",
     sent: (id: string) => `Received (ref ${id}). Thank you for helping make Exscind better!`,
-    offline: "Feedback service isn't active in this local preview — you can submit via GitHub below.",
-    rateLimited: "Too many messages right now — please wait an hour or use GitHub.",
-    failed: "Could not reach the feedback service right now — please try again or use GitHub.",
+    offline: "Feedback service isn't active in this local preview — you can email support below.",
+    rateLimited: "Too many messages right now — please wait an hour or email support below.",
+    failed: "Could not reach the feedback service right now — please try again or email support below.",
   },
 } as const;
 
@@ -248,12 +248,10 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
             {busy ? t.sending : t.submit}
           </button>
           <a
-            href={`${REPO_URL}/issues/new/choose`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`mailto:${supportEmail() ?? SUPPORT_EMAIL}?subject=${encodeURIComponent("Exscind Feedback")}`}
             className="text-[12.5px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
           >
-            {t.github}
+            {t.emailCta}
           </a>
         </div>
       </form>

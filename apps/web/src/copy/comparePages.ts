@@ -433,9 +433,9 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
           "Injecting static declarative CSS before the browser paints prevents the half-second visual flash of trending cards that often triggers a click before a script removes them.",
       },
       {
-        question: "Is Exscind private like open-source feed removers?",
+        question: "Does Exscind keep my browsing data local and private?",
         answer:
-          "Yes. All hide rules are declarative JSON/CSS with zero remote scripts, zero browsing history logging, and public source code.",
+          "Yes. All hide rules are compiled into local declarative CSS with zero remote scripts, zero analytics, and zero browsing history or cookie uploads.",
       },
     ],
     related: [

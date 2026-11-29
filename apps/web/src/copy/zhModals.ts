@@ -49,7 +49,7 @@ export const zhModals: ModalsCopy = {
       },
     ],
     supportLabel: "客服支持邮箱：",
-    supportFallback: "反馈与支持请通过 support@exscind.app 或 GitHub Issues 联系。",
+    supportFallback: "反馈与支持请通过 support@exscind.app 或官网反馈表单联系。",
   },
   installGuide: {
     title: "安装 Exscind 剔刃",
