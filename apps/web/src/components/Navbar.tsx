@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CopyLocale } from "@aegis/core";
-import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
 import type { ClientDevice } from "../lib/device";
@@ -160,27 +160,25 @@ export function Navbar({
                     : "十大平台去推荐算法、短视频防滑切与专注锁"}
                 </p>
               </a>
-              <a
-                href="https://exscind.tech/"
-                target="_blank"
-                rel="noopener noreferrer"
+              <div
                 role="menuitem"
-                onClick={() => setSuiteOpen(false)}
-                className="mt-1 block rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
+                aria-disabled="true"
+                className="mt-1 block cursor-default rounded-lg border border-dashed border-white/10 px-3 py-2.5 text-left opacity-80"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-white">Exscind Brief</span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300">
-                    <span>exscind.tech</span>
-                    <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span className="text-[13px] font-semibold text-zinc-200">
+                    {isEn ? "Coming soon" : "敬请期待"}
+                  </span>
+                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+                    {isEn ? "Exscind Suite" : "Exscind 系列"}
                   </span>
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-zinc-400">
+                <p className="mt-1 text-[12px] leading-snug text-zinc-500">
                   {isEn
-                    ? "Nightly form checks & Monday briefs for web studios"
-                    : "面向建站工作室的表单夜间巡检与周一客户简报"}
+                    ? "More Exscind Suite products are on the way"
+                    : "更多 Exscind 系列产品筹备中，敬请期待"}
                 </p>
-              </a>
+              </div>
             </div>
           ) : null}
         </div>
@@ -303,19 +301,12 @@ export function Navbar({
                 {copy.nav.feedback}
               </button>
             ) : null}
-            <a
-              href="https://exscind.tech/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMenuOpen(false)}
-              className="col-span-2 inline-flex items-center justify-between rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
-            >
-              <span>Exscind Brief</span>
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
-                <span>exscind.tech</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <div className="col-span-2 inline-flex items-center justify-between rounded-md border border-dashed border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-400">
+              <span>{isEn ? "Exscind Suite" : "Exscind 产品线"}</span>
+              <span className="font-mono text-[11px] text-zinc-500">
+                {isEn ? "Coming soon" : "敬请期待"}
               </span>
-            </a>
+            </div>
             <InstallAction
               label={installLabel}
               device={device}

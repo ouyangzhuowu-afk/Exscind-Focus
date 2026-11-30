@@ -601,7 +601,7 @@ describe("Exscind landing", () => {
     assertNoHanOutsideLangSwitch();
   });
 
-  it("renders Exscind Suite header switcher and footer cross-link to exscind.tech in ZH and EN", async () => {
+  it("renders Exscind Suite header switcher and coming-soon placeholder in ZH and EN", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
 
@@ -609,15 +609,9 @@ describe("Exscind landing", () => {
     await user.click(zhSuiteTrigger);
     const zhMenu = screen.getByRole("menu", { name: "Exscind 产品系列" });
     expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/");
-    expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Brief/ })).toHaveAttribute(
-      "href",
-      "https://exscind.tech/",
-    );
+    expect(within(zhMenu).getByRole("menuitem", { name: /敬请期待/ })).toHaveAttribute("aria-disabled", "true");
     const footer = screen.getByRole("contentinfo");
-    expect(within(footer).getByRole("link", { name: /Brief \(exscind\.tech\)/ })).toHaveAttribute(
-      "href",
-      "https://exscind.tech/",
-    );
+    expect(within(footer).getByText("敬请期待")).toBeInTheDocument();
     unmount();
 
     render(<App initialLocale="en-US" initialPathname="/en/" initialCopy={enUS} />);
@@ -625,14 +619,8 @@ describe("Exscind landing", () => {
     await user.click(enSuiteTrigger);
     const enMenu = screen.getByRole("menu", { name: "Exscind products" });
     expect(within(enMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/en/");
-    expect(within(enMenu).getByRole("menuitem", { name: /Exscind Brief/ })).toHaveAttribute(
-      "href",
-      "https://exscind.tech/",
-    );
-    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: /Brief \(exscind\.tech\)/ })).toHaveAttribute(
-      "href",
-      "https://exscind.tech/",
-    );
+    expect(within(enMenu).getByRole("menuitem", { name: /Coming soon/ })).toHaveAttribute("aria-disabled", "true");
+    expect(within(screen.getByRole("contentinfo")).getByText("Coming soon")).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
   });
 

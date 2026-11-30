@@ -7,7 +7,7 @@ export interface BreadcrumbItem {
 }
 
 export function organizationSchema(origin: string, locale: CopyLocale) {
-  const sameAs = [chromeStoreUrl(), edgeStoreUrl(), "https://exscind.tech/"];
+  const sameAs = [chromeStoreUrl(), edgeStoreUrl()];
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
