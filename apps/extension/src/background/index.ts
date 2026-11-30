@@ -204,6 +204,7 @@ export async function applySerializedCommand(
     const nowMs = ctx.nowMs;
     const loaded = await store.read();
     const prepared = extras?.prepare ? await extras.prepare(loaded, nowMs) : loaded;
+    const prevMirror = store.broadcast ? JSON.stringify(mirrorFromState(prepared, nowMs)) : "";
     const guardAttention = extras?.attention ? await extras.attention() : ctx.guardAttention;
     const outcome = await handleCommand(prepared, command, {
       nowMs,
@@ -213,7 +214,9 @@ export async function applySerializedCommand(
     });
     await store.write(outcome.state, nowMs);
     if (store.schedule) await store.schedule(outcome.state, nowMs);
-    if (store.broadcast) await store.broadcast(outcome.state, nowMs);
+    if (store.broadcast && JSON.stringify(mirrorFromState(outcome.state, nowMs)) !== prevMirror) {
+      await store.broadcast(outcome.state, nowMs);
+    }
     if (store.sweep && focusLockEngaged(loaded.focus.lock, outcome.state.focus.lock, nowMs)) {
       await store.sweep(outcome.state, nowMs);
     }

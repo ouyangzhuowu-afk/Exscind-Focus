@@ -237,6 +237,7 @@ export interface ExtensionCopy {
     readonly doneUnlockedHeading: string;
     readonly doneLockedBadge: (hms: string) => string;
     readonly doneHint: string;
+    readonly previewSitesLabel: string;
     readonly openSiteCta: (siteName: string) => string;
     readonly incognitoOptionalLabel: string;
     readonly closeStep: string;
@@ -630,8 +631,9 @@ const zhExtensionCopy: ExtensionCopy = {
     doneLockedHeading: "已经开始护航了",
     doneUnlockedHeading: "推荐清理已生效",
     doneLockedBadge: (hms) => `专注锁生效中 · 剩余 ${hms}`,
-    doneHint: "点下方按钮直接打开刚才选的网站，亲眼看看首页是不是只剩搜索框和关注。",
-    openSiteCta: (name) => `去 ${name} 看看干净后的首页 →`,
+    doneHint: "清理规则已开启。你可以直接关掉这页开始工作，或自选下面任意已开启的网站看看效果：",
+    previewSitesLabel: "自选网站预览（可选）",
+    openSiteCta: (name) => `打开 ${name} →`,
     incognitoOptionalLabel: "顺手防无痕窗口偷刷",
     closeStep: "完成并关闭",
     prevStep: "上一步",
@@ -1208,10 +1210,11 @@ const enExtensionCopy: ExtensionCopy = {
     doneLockedHeading: "Focus Lock is live",
     doneUnlockedHeading: "Feed cleanup is active",
     doneLockedBadge: (hms) => `Focus Lock active · ${hms} left`,
-    doneHint: "Open one of your selected sites now to see Search & Subscriptions without the feed.",
-    openSiteCta: (name) => `Open ${name} & see the clean feed →`,
+    doneHint: "Your cleanup rules are active. Close this page to get started, or pick any enabled site below to preview:",
+    previewSitesLabel: "Optional preview",
+    openSiteCta: (name) => `Open ${name} →`,
     incognitoOptionalLabel: "Optional: protect private windows",
-    closeStep: "Done",
+    closeStep: "Done & close",
     prevStep: "Back",
     nextStep: "Continue →",
   },

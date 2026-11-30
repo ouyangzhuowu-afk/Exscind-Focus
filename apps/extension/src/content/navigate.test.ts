@@ -142,7 +142,7 @@ describe("bootstrap navigation", () => {
     expect(hits).toBe(1);
   });
 
-  it("purifies a section page and swaps scene marks without leaving the page", () => {
+  it("purifies a section page and swaps scene marks without leaving the page", async () => {
     const explore = planNavigation("https://www.xiaohongshu.com/", active);
     expect(explore.route).toBe("xiaohongshu.explore");
     expect(explore.active).toBe(true);
@@ -200,6 +200,16 @@ describe("bootstrap navigation", () => {
       expect(youtube.route).toBe("youtube.section");
       expect(root.getAttribute("data-aegis-site")).toBe("youtube");
       expect(root.getAttribute("data-aegis-cat-home")).toBe("1");
+
+      let mutations = 0;
+      const obs = new MutationObserver((list) => {
+        mutations += list.length;
+      });
+      obs.observe(root, { attributes: true });
+      applyNavigationPlan(root, youtube);
+      await Promise.resolve();
+      obs.disconnect();
+      expect(mutations).toBe(0);
     } finally {
       style.remove();
       document.body.replaceChildren();

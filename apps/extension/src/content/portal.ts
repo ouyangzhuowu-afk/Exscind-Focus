@@ -1010,6 +1010,20 @@ export function startPortal(win: Window): void {
 
   let bodyObserver: MutationObserver | null = null;
   let scheduled = false;
+  let pendingFrame: number | null = null;
+  let pendingViaRaf = false;
+
+  const cancelScheduled = () => {
+    if (pendingFrame !== null) {
+      if (pendingViaRaf && typeof win.cancelAnimationFrame === "function") {
+        win.cancelAnimationFrame(pendingFrame);
+      } else {
+        win.clearTimeout(pendingFrame);
+      }
+      pendingFrame = null;
+    }
+    scheduled = false;
+  };
 
   const ensureBodyObserver = () => {
     const root = win.document.documentElement;
@@ -1022,6 +1036,7 @@ export function startPortal(win: Window): void {
         siteAttr === "bilibili" ||
         siteAttr === "youtube");
     if (!want) {
+      cancelScheduled();
       if (bodyObserver) {
         bodyObserver.disconnect();
         bodyObserver = null;
@@ -1034,12 +1049,15 @@ export function startPortal(win: Window): void {
       scheduled = true;
       const tick = () => {
         scheduled = false;
+        pendingFrame = null;
         syncPortal(win.document);
       };
       if (typeof win.requestAnimationFrame === "function") {
-        win.requestAnimationFrame(tick);
+        pendingViaRaf = true;
+        pendingFrame = win.requestAnimationFrame(tick);
       } else {
-        win.setTimeout(tick, 16);
+        pendingViaRaf = false;
+        pendingFrame = win.setTimeout(tick, 16);
       }
     });
     bodyObserver.observe(win.document.body, { childList: true, subtree: true });
