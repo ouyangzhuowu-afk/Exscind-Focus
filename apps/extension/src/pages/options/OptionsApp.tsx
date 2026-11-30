@@ -155,6 +155,7 @@ export function OptionsApp({ snapshot, error, dispatch }: OptionsProps) {
                 type="button"
                 className="icon-btn"
                 data-locale-control="true"
+                translate="no"
                 style={{ width: "auto", minWidth: 28, height: 28, padding: "0 8px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
                 aria-label={ext.common.switchToLocaleLabel}
                 onClick={() =>

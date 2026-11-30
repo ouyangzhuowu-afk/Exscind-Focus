@@ -5,6 +5,7 @@ import { detectBrowserLocale } from "../shared/locale";
 import { readMirror } from "../shared/mirror";
 import { todayEntry, type PublicSnapshot } from "../shared/model";
 import { syncFeedFilter, syncSearchCardFilter } from "./feedFilter";
+import { markUntranslatable } from "./untranslatable";
 
 const HOST_ID = "exscind-calm-portal";
 const TOAST_HOST_ID = "exscind-scroll-lock-toast";
@@ -521,18 +522,22 @@ function showScrollLockToast(win: Window, state: ScrollLockState): void {
   }
   const host = doc.getElementById(TOAST_HOST_ID) ?? doc.createElement("div");
   host.id = TOAST_HOST_ID;
+  const locale = portalLocale(doc);
+  markUntranslatable(host, locale);
   host.style.cssText =
     "position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;";
   if (!host.parentElement) {
     body.appendChild(host);
   }
   const shadow = host.shadowRoot ?? host.attachShadow({ mode: "open" });
-  const portalCopy = extensionCopyFor(portalLocale(doc)).portal;
+  const portalCopy = extensionCopyFor(locale).portal;
   const text = state.mode === "live" ? portalCopy.scrollToastLive : portalCopy.scrollToastVideo;
   const dark = isDarkPage(doc);
   shadow.innerHTML = `<style>
     .pill{padding:9px 15px;border-radius:999px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:0 12px 32px rgba(0,0,0,0.32);border:1px solid ${dark ? "rgba(255,255,255,0.14)" : "rgba(9,9,11,0.12)"};background:${dark ? "rgba(18,18,22,0.94)" : "rgba(255,255,255,0.96)"};color:${dark ? "#EDEDED" : "#09090B"};}
   </style><div class="pill" role="status" aria-live="polite">${text}</div>`;
+  const pill = shadow.querySelector(".pill");
+  if (pill) markUntranslatable(pill, locale);
 
   state.toastTimer = win.setTimeout(() => {
     state.toastTimer = null;
@@ -875,6 +880,7 @@ export function syncPortal(doc: Document): void {
   const host = existing ?? doc.createElement("div");
   host.id = HOST_ID;
   host.setAttribute("data-exscind-site", site);
+  markUntranslatable(host, locale);
   if (!existing) {
     body.appendChild(host);
   }
@@ -900,10 +906,12 @@ export function syncPortal(doc: Document): void {
 
   const wrap = doc.createElement("div");
   wrap.className = "wrap";
+  markUntranslatable(wrap, locale);
 
   const card = doc.createElement("section");
   card.className = "card";
   card.setAttribute("aria-label", meta.name);
+  markUntranslatable(card, locale);
 
   const top = doc.createElement("div");
   top.className = "top";
@@ -938,6 +946,7 @@ export function syncPortal(doc: Document): void {
     a.className = "chip";
     a.href = item.href;
     a.textContent = item.label;
+    markUntranslatable(a, locale);
     links.appendChild(a);
   }
 

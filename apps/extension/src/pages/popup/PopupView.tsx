@@ -272,6 +272,7 @@ export function PopupView({
             type="button"
             className="icon-btn"
             data-locale-control="true"
+            translate="no"
             style={{ width: "auto", minWidth: 26, height: 26, padding: "0 7px", borderRadius: 999, fontSize: 11, fontWeight: 600 }}
             aria-label={t.common.switchToLocaleLabel}
             onClick={() =>
