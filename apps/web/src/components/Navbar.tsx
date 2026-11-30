@@ -169,7 +169,7 @@ export function Navbar({
                 className="mt-1 block rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-white">Exscind Monitor</span>
+                  <span className="text-[13px] font-semibold text-white">Exscind Brief</span>
                   <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300">
                     <span>exscind.tech</span>
                     <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
@@ -310,7 +310,7 @@ export function Navbar({
               onClick={() => setMenuOpen(false)}
               className="col-span-2 inline-flex items-center justify-between rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
             >
-              <span>Exscind Monitor</span>
+              <span>Exscind Brief</span>
               <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
                 <span>exscind.tech</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />

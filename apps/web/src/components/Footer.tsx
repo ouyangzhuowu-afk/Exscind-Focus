@@ -183,7 +183,7 @@ export function Footer({
               rel="noopener noreferrer"
               className="transition-colors hover:text-white"
             >
-              Monitor (exscind.tech) ↗
+              Brief (exscind.tech) ↗
             </a>
           </div>
         </div>

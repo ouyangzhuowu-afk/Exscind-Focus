@@ -609,12 +609,12 @@ describe("Exscind landing", () => {
     await user.click(zhSuiteTrigger);
     const zhMenu = screen.getByRole("menu", { name: "Exscind 产品系列" });
     expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/");
-    expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Monitor/ })).toHaveAttribute(
+    expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Brief/ })).toHaveAttribute(
       "href",
       "https://exscind.tech/",
     );
     const footer = screen.getByRole("contentinfo");
-    expect(within(footer).getByRole("link", { name: /Monitor \(exscind\.tech\)/ })).toHaveAttribute(
+    expect(within(footer).getByRole("link", { name: /Brief \(exscind\.tech\)/ })).toHaveAttribute(
       "href",
       "https://exscind.tech/",
     );
@@ -625,11 +625,11 @@ describe("Exscind landing", () => {
     await user.click(enSuiteTrigger);
     const enMenu = screen.getByRole("menu", { name: "Exscind products" });
     expect(within(enMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/en/");
-    expect(within(enMenu).getByRole("menuitem", { name: /Exscind Monitor/ })).toHaveAttribute(
+    expect(within(enMenu).getByRole("menuitem", { name: /Exscind Brief/ })).toHaveAttribute(
       "href",
       "https://exscind.tech/",
     );
-    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: /Monitor \(exscind\.tech\)/ })).toHaveAttribute(
+    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: /Brief \(exscind\.tech\)/ })).toHaveAttribute(
       "href",
       "https://exscind.tech/",
     );
