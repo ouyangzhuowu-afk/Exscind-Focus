@@ -36,7 +36,7 @@ export const ZPAY_CATALOG: Record<LicensePlanCode, ZpayPlanSpec> = {
     offer: "regular",
     amountFen: 1990,
     money: "19.90",
-    productName: "Exscind 剔刃 Pro 季卡（90天软件授权）",
+    productName: "Exscind Focus 剔刃 Pro 季卡（90天软件授权）",
     durationDays: 90,
   },
   pro_annual: {
@@ -44,7 +44,7 @@ export const ZPAY_CATALOG: Record<LicensePlanCode, ZpayPlanSpec> = {
     offer: "regular",
     amountFen: 5900,
     money: "59.00",
-    productName: "Exscind 剔刃 Pro 年付（365天软件授权）",
+    productName: "Exscind Focus 剔刃 Pro 年付（365天软件授权）",
     durationDays: 365,
   },
   pro_lifetime_early: {
@@ -52,7 +52,7 @@ export const ZPAY_CATALOG: Record<LicensePlanCode, ZpayPlanSpec> = {
     offer: "early_bird",
     amountFen: 9900,
     money: "99.00",
-    productName: "Exscind 剔刃 Pro V1.x 早鸟买断授权",
+    productName: "Exscind Focus 剔刃 Pro V1.x 早鸟买断授权",
     durationDays: null,
   },
   pro_lifetime_regular: {
@@ -60,7 +60,7 @@ export const ZPAY_CATALOG: Record<LicensePlanCode, ZpayPlanSpec> = {
     offer: "regular",
     amountFen: 14900,
     money: "149.00",
-    productName: "Exscind 剔刃 Pro V1.x 买断授权",
+    productName: "Exscind Focus 剔刃 Pro V1.x 买断授权",
     durationDays: null,
   },
 };

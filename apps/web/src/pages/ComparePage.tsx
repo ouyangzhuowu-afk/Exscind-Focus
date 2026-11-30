@@ -143,7 +143,7 @@ export function ComparePage({
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               <article className="rounded-xl border border-emerald-500/20 bg-[#0B0B0E] p-6">
                 <h3 className="text-[16px] font-medium text-emerald-300">
-                  {isEn ? "Choose Exscind when..." : "更适合选 Exscind 剔刃的场景"}
+                  {isEn ? "Choose Exscind Focus when..." : "更适合选 Exscind Focus 剔刃的场景"}
                 </h3>
                 <ul className="mt-3 space-y-2.5 text-[14px] leading-[1.7] text-zinc-300">
                   {page.bestForExscind.map((item) => (

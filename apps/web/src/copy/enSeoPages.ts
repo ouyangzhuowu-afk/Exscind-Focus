@@ -54,16 +54,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     platform: "youtube",
     sandboxSite: "youtube",
     slug: "/en/youtube/",
-    title: "Hide YouTube Home Feed, Shorts & Sidebars — Exscind",
+    title: "Hide YouTube Home Feed, Shorts & Sidebars — Exscind Focus",
     description:
       "Hide YouTube home recommendations, Shorts shelves, watch-page sidebars, and end-screen autoplay at document_start with zero flash. Keep search, subscriptions, playlists, and chapters.",
     eyebrow: "YouTube Focus Mode · Chrome & Edge",
     h1Lead: "Use YouTube for learning.",
     h1Accent: "Hide the rabbit hole.",
     subtitle:
-      "Exscind removes the home recommendation grid, Shorts shelves, watch-page related videos, and autoplay end screens the instant pages open—leaving Search, Subscriptions, Playlists, and video chapters intact.",
+      "Exscind Focus removes the home recommendation grid, Shorts shelves, watch-page related videos, and autoplay end screens the instant pages open—leaving Search, Subscriptions, Playlists, and video chapters intact.",
     answerFirst:
-      "Exscind hides YouTube's home feed, Shorts shelves, watch-page related sidebar, and end-screen autoplay at document_start (0ms before paint), automatically redirects /shorts/<id> to /watch?v=<id>, and keeps Search, Subscriptions, Playlists, chapters, and YouTube Studio intact with 100% local privacy.",
+      "Exscind Focus hides YouTube's home feed, Shorts shelves, watch-page related sidebar, and end-screen autoplay at document_start (0ms before paint), automatically redirects /shorts/<id> to /watch?v=<id>, and keeps Search, Subscriptions, Playlists, chapters, and YouTube Studio intact with 100% local privacy.",
     badge: "YouTube + 9 more platforms · 100% local",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on YouTube.",
@@ -103,12 +103,12 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Why don't YouTube thumbnails flash for a split second on load?",
         answer:
-          "Exscind injects CSS at document_start before the browser paints the feed container, rather than deleting DOM cards after load—so recommendations never flicker onto screen.",
+          "Exscind Focus injects CSS at document_start before the browser paints the feed container, rather than deleting DOM cards after load—so recommendations never flicker onto screen.",
       },
       {
         question: "What happens if someone sends me a YouTube Shorts link?",
         answer:
-          "Exscind strips tracking parameters and redirects /shorts/<id> directly to /watch?v=<id> with normal scrubbing, playback speed, and zero vertical swipe queue.",
+          "Exscind Focus strips tracking parameters and redirects /shorts/<id> directly to /watch?v=<id> with normal scrubbing, playback speed, and zero vertical swipe queue.",
       },
       {
         question: "Will Playlists, Subscriptions, or YouTube Studio break?",
@@ -124,7 +124,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     relatedLabel: "More platform guides",
     related: [
       { href: "/en/", label: "All 10 Platforms Overview" },
-      { href: "/en/compare/unhook/", label: "Exscind vs Unhook" },
+      { href: "/en/compare/unhook/", label: "Exscind Focus vs Unhook" },
       { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
       { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
       { href: "/en/tiktok/", label: "TikTok Web Focus Guard" },
@@ -135,16 +135,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     platform: "x",
     sandboxSite: "x",
     slug: "/en/x/",
-    title: "Hide X For You Feed & Trending Sidebar — Exscind",
+    title: "Hide X For You Feed & Trending Sidebar — Exscind Focus",
     description:
       "Remove the algorithmic 'For You' timeline, Trending sidebar, and 'Who to follow' prompts on X (Twitter) while keeping Following, Bookmarks, Lists, and Search.",
     eyebrow: "X (Twitter) Clean Mode · Chrome & Edge",
     h1Lead: "Keep X Search & Following.",
     h1Accent: "Cut For You outrage.",
     subtitle:
-      "Exscind hides the algorithmic For You timeline, right-rail Trends, Explore bait, Grok/Premium nags, and 'More Tweets' under threads—while keeping your Following tab, Bookmarks, Lists, and direct search fast and quiet.",
+      "Exscind Focus hides the algorithmic For You timeline, right-rail Trends, Explore bait, Grok/Premium nags, and 'More Tweets' under threads—while keeping your Following tab, Bookmarks, Lists, and direct search fast and quiet.",
     answerFirst:
-      "Exscind hides X's default For You timeline, right-rail Trends, 'Who to follow', Explore wall, and 'More Tweets' under threads on both x.com and twitter.com at document_start, while keeping Following, Bookmarks, Lists, DMs, and Search completely usable.",
+      "Exscind Focus hides X's default For You timeline, right-rail Trends, 'Who to follow', Explore wall, and 'More Tweets' under threads on both x.com and twitter.com at document_start, while keeping Following, Bookmarks, Lists, DMs, and Search completely usable.",
     badge: "Works on x.com & twitter.com · 0 tracking",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on X.",
@@ -187,14 +187,14 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
           "Yes. While the default 'For You' tab is hidden, clicking the Following tab immediately reveals your clean chronological Following timeline.",
       },
       {
-        question: "Does Exscind hide bookmarked posts or private Lists?",
+        question: "Does Exscind Focus hide bookmarked posts or private Lists?",
         answer:
           "Never. Bookmarks (/i/bookmarks), Lists, direct post permalinks, and replies remain visible while promoted ads and Trending sidebars stay suppressed.",
       },
       {
         question: "Does it work on both x.com and legacy twitter.com redirects?",
         answer:
-          "Yes. Exscind registers rules on both x.com and twitter.com hosts so redirects and bookmarks behave consistently.",
+          "Yes. Exscind Focus registers rules on both x.com and twitter.com hosts so redirects and bookmarks behave consistently.",
       },
       {
         question: "Can I add a Focus Lock so I don't pause cleanup late at night?",
@@ -216,16 +216,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     platform: "reddit",
     sandboxSite: "reddit",
     slug: "/en/reddit/",
-    title: "Hide Reddit Home Feed, Popular & Promoted Posts — Exscind",
+    title: "Hide Reddit Home Feed, Popular & Promoted Posts — Exscind Focus",
     description:
       "Turn Reddit back into a focused search and community archive. Hide Home, r/popular, r/all, right-rail recommendations, and promoted posts at document_start.",
     eyebrow: "Reddit Clean Archive · Chrome & Edge",
     h1Lead: "Search Reddit answers.",
     h1Accent: "Skip r/popular.",
     subtitle:
-      "Exscind suppresses Reddit's Home feed, r/popular, r/all, related-communities sidebars, and promoted ad posts at load time—leaving Search, specific subreddit discussions, comments, and post threads completely usable.",
+      "Exscind Focus suppresses Reddit's Home feed, r/popular, r/all, related-communities sidebars, and promoted ad posts at load time—leaving Search, specific subreddit discussions, comments, and post threads completely usable.",
     answerFirst:
-      "Exscind hides Reddit's algorithmic Home feed, r/popular, r/all, promoted posts, and right-rail recommended communities across www, old, and sh.reddit.com at document_start, while keeping Search, joined subreddits, and Google-linked comment threads fully readable.",
+      "Exscind Focus hides Reddit's algorithmic Home feed, r/popular, r/all, promoted posts, and right-rail recommended communities across www, old, and sh.reddit.com at document_start, while keeping Search, joined subreddits, and Google-linked comment threads fully readable.",
     badge: "Works on www, old & sh.reddit.com · 100% local",
     tableEyebrow: "Precision Surface Map",
     tableHeading: "What disappears vs. what stays on Reddit.",
@@ -270,15 +270,15 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Can I still browse a specific technical subreddit like r/rust?",
         answer:
-          "Yes. Exscind hides r/popular, r/all, and the algorithmic homepage, while deliberate visits to /r/<subname> keep community posts accessible without ad clutter.",
+          "Yes. Exscind Focus hides r/popular, r/all, and the algorithmic homepage, while deliberate visits to /r/<subname> keep community posts accessible without ad clutter.",
       },
       {
-        question: "Does Exscind work across New Reddit and old.reddit.com?",
+        question: "Does Exscind Focus work across New Reddit and old.reddit.com?",
         answer:
           "Yes. Rules target shreddit-* custom elements, data-testid selectors, and old.reddit.com frontpage tables consistently.",
       },
       {
-        question: "Does Exscind read my Reddit account or send browsing history?",
+        question: "Does Exscind Focus read my Reddit account or send browsing history?",
         answer:
           "Never. Rules run locally inside your desktop browser with zero account login, zero analytics, and zero uploaded URLs.",
       },
@@ -286,7 +286,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     relatedLabel: "More platform guides",
     related: [
       { href: "/en/", label: "All 10 Platforms Overview" },
-      { href: "/en/compare/website-blockers/", label: "Exscind vs Website Blockers" },
+      { href: "/en/compare/website-blockers/", label: "Exscind Focus vs Website Blockers" },
       { href: "/en/youtube/", label: "YouTube Distraction Blocker" },
       { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
       { href: "/en/docs/", label: "Full Rule Architecture Docs" },
@@ -296,16 +296,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     locale: "en-US",
     platform: "instagram",
     slug: "/en/instagram/",
-    title: "Hide Instagram Home Feed, Stories & Reels on Desktop — Exscind",
+    title: "Hide Instagram Home Feed, Stories & Reels on Desktop — Exscind Focus",
     description:
       "Clean Instagram Web on desktop without losing Direct messages or creator profiles. Hide Home articles, Stories bar, Explore grid, and Reels feed at document_start.",
     eyebrow: "Instagram Web Clean Mode · Chrome & Edge",
     h1Lead: "Keep Instagram DMs & Profiles.",
     h1Accent: "Hide Reels & Explore.",
     subtitle:
-      "Exscind removes the Instagram Web home feed, Stories tray, Suggested for you rail, Explore grid, and Reels discovery hub before paint—leaving Direct messages, Search, notifications, and specific creator grids intact.",
+      "Exscind Focus removes the Instagram Web home feed, Stories tray, Suggested for you rail, Explore grid, and Reels discovery hub before paint—leaving Direct messages, Search, notifications, and specific creator grids intact.",
     answerFirst:
-      "Exscind hides Instagram Web's home feed, Stories tray, Explore grid, Reels swipe hall, and 'Suggested for you' cards at document_start while muting background media. Direct Messages (/direct/*), Search, notifications, single posts, and profile grids remain fully accessible.",
+      "Exscind Focus hides Instagram Web's home feed, Stories tray, Explore grid, Reels swipe hall, and 'Suggested for you' cards at document_start while muting background media. Direct Messages (/direct/*), Search, notifications, single posts, and profile grids remain fully accessible.",
     badge: "Works on instagram.com desktop · Media silenced",
     previewBeforeItems: [
       "Home algorithmic feed articles & Stories tray",
@@ -362,10 +362,10 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "What happens when someone shares a direct Reel link with me?",
         answer:
-          "A single /reel/<shortcode> link still plays normally with comments, while Exscind's scroll-switch lock prevents mouse wheels or arrow keys from pulling you into a Reels binge.",
+          "A single /reel/<shortcode> link still plays normally with comments, while Exscind Focus's scroll-switch lock prevents mouse wheels or arrow keys from pulling you into a Reels binge.",
       },
       {
-        question: "Does Exscind work without brittle obfuscated CSS class names?",
+        question: "Does Exscind Focus work without brittle obfuscated CSS class names?",
         answer:
           "Yes. Instagram rules rely on stable ARIA landmarks, roles, and route patterns rather than fragile generated hash classes, and never collect cookies or login tokens.",
       },
@@ -387,16 +387,16 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
     locale: "en-US",
     platform: "linkedin",
     slug: "/en/linkedin/",
-    title: "Hide LinkedIn Feed & News While Keeping Jobs & Messages — Exscind",
+    title: "Hide LinkedIn Feed & News While Keeping Jobs & Messages — Exscind Focus",
     description:
       "Remove LinkedIn's algorithmic home feed, LinkedIn News, Games, and People Also Viewed sidebars at document_start while keeping Jobs, Messaging, Search, and Profiles intact.",
     eyebrow: "LinkedIn Professional Mode · Chrome & Edge",
     h1Lead: "Keep LinkedIn Jobs & Messaging.",
     h1Accent: "Cut the cringe feed.",
     subtitle:
-      "Exscind hides LinkedIn's home feed, LinkedIn News sidebar, Games prompts, and Premium upsells on load—so you can search candidates, check /jobs/, and reply in /messaging/ without scrolling engagement bait.",
+      "Exscind Focus hides LinkedIn's home feed, LinkedIn News sidebar, Games prompts, and Premium upsells on load—so you can search candidates, check /jobs/, and reply in /messaging/ without scrolling engagement bait.",
     answerFirst:
-      "Exscind hides LinkedIn's home feed (/feed/), LinkedIn News sidebar, Games entries, Premium upsells, and promoted banners at document_start while preserving Search, Jobs (/jobs/*), Messaging (/messaging/*), My Network, company pages, and individual post permalinks (/feed/update/*).",
+      "Exscind Focus hides LinkedIn's home feed (/feed/), LinkedIn News sidebar, Games entries, Premium upsells, and promoted banners at document_start while preserving Search, Jobs (/jobs/*), Messaging (/messaging/*), My Network, company pages, and individual post permalinks (/feed/update/*).",
     badge: "Works on linkedin.com · Jobs & DMs protected",
     previewBeforeItems: [
       "Main home feed updates (/ & /feed/) & follow prompts",
@@ -448,7 +448,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Will hiding /feed/ accidentally break direct links to a shared post?",
         answer:
-          "No. Exscind's route classifier matches /^\\/(?:feed\\/?)?$/ strictly for the home feed and explicitly preserves /feed/update/* permalink posts.",
+          "No. Exscind Focus's route classifier matches /^\\/(?:feed\\/?)?$/ strictly for the home feed and explicitly preserves /feed/update/* permalink posts.",
       },
       {
         question: "Are LinkedIn Recruiter, Jobs search, and Messaging affected?",
@@ -458,10 +458,10 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Can I pair LinkedIn cleanup with a task goal while job hunting?",
         answer:
-          "Yes. Exscind's Intent Guard lets you enter a goal like 'Backend engineer job applications' and nudges or blocks you if you drift onto unrelated entertainment tabs.",
+          "Yes. Exscind Focus's Intent Guard lets you enter a goal like 'Backend engineer job applications' and nudges or blocks you if you drift onto unrelated entertainment tabs.",
       },
       {
-        question: "Does Exscind inspect my LinkedIn messages or profile data?",
+        question: "Does Exscind Focus inspect my LinkedIn messages or profile data?",
         answer:
           "Never. Rules are declarative CSS hide lists executed locally inside your browser with zero account reading and zero telemetry.",
       },
@@ -471,23 +471,23 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       { href: "/en/", label: "All 10 Platforms Overview" },
       { href: "/en/x/", label: "X / Twitter Clean Feed Guide" },
       { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
-      { href: "/en/compare/website-blockers/", label: "Exscind vs Website Blockers" },
+      { href: "/en/compare/website-blockers/", label: "Exscind Focus vs Website Blockers" },
     ],
   },
   tiktok: {
     locale: "en-US",
     platform: "tiktok",
     slug: "/en/tiktok/",
-    title: "Hide TikTok For You Feed & Disable Scroll-Switching on Web — Exscind",
+    title: "Hide TikTok For You Feed & Disable Scroll-Switching on Web — Exscind Focus",
     description:
       "Stop endless TikTok Web scrolling without blocking creator profiles or search. Hide For You, Explore, and Live hubs, mute lobby audio, and lock wheel/arrow video switching.",
     eyebrow: "TikTok Web Focus Guard · Chrome & Edge",
     h1Lead: "Stop TikTok autoplay loops.",
     h1Accent: "Keep Search & Following.",
     subtitle:
-      "Exscind hides TikTok Web's For You, Explore, and Live discovery feeds at document_start, silences hidden lobby video audio, and locks wheel and arrow-key video skipping on single videos and Following—while keeping comments scrollable.",
+      "Exscind Focus hides TikTok Web's For You, Explore, and Live discovery feeds at document_start, silences hidden lobby video audio, and locks wheel and arrow-key video skipping on single videos and Following—while keeping comments scrollable.",
     answerFirst:
-      "Exscind hides TikTok Web's For You, Explore, and Live halls at document_start, silences background media on hidden home tabs, and locks mouse-wheel and Up/Down arrow video switching on /@*/video/*, Following, Friends, and live rooms—while preserving Search, creator profile grids, and comment scrolling.",
+      "Exscind Focus hides TikTok Web's For You, Explore, and Live halls at document_start, silences background media on hidden home tabs, and locks mouse-wheel and Up/Down arrow video switching on /@*/video/*, Following, Friends, and live rooms—while preserving Search, creator profile grids, and comment scrolling.",
     badge: "Works on tiktok.com · Scroll-lock & media silence",
     previewBeforeItems: [
       "For You (/foryou), Explore (/explore) & Live (/live) recommendation streams",
@@ -539,12 +539,12 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Can I still scroll through comments when wheel-switching is locked?",
         answer:
-          "Yes. Exscind detects scrollable comment and live-chat containers so you can scroll comments freely without accidentally flipping to the next video—even at the top or bottom edge.",
+          "Yes. Exscind Focus detects scrollable comment and live-chat containers so you can scroll comments freely without accidentally flipping to the next video—even at the top or bottom edge.",
       },
       {
         question: "Does hidden For You video audio keep playing in the background?",
         answer:
-          "No. Exscind runs media silencing on hidden TikTok home/explore/live lobbies so background audio never leaks behind the clean portal card.",
+          "No. Exscind Focus runs media silencing on hidden TikTok home/explore/live lobbies so background audio never leaks behind the clean portal card.",
       },
       {
         question: "If I want to see more videos from one creator, how do I pick one?",
@@ -552,9 +552,9 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
           "Click the creator's profile link (/@username) to open their profile grid cleanly and choose specific videos intentionally.",
       },
       {
-        question: "How does Exscind handle Shorts and Reels on other platforms?",
+        question: "How does Exscind Focus handle Shorts and Reels on other platforms?",
         answer:
-          "Exscind uses the same binge-guard approach across platforms: YouTube Shorts redirect to normal /watch?v= players, while TikTok, Instagram Reels, and Douyin lock scroll-switching.",
+          "Exscind Focus uses the same binge-guard approach across platforms: YouTube Shorts redirect to normal /watch?v= players, while TikTok, Instagram Reels, and Douyin lock scroll-switching.",
       },
     ],
     relatedLabel: "More platform guides",

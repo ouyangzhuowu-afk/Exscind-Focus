@@ -118,7 +118,7 @@ describe("options app", () => {
   it("switches platforms including douyin, toggles per-site scene categories, and links logo to official site", () => {
     const dispatch = mockDispatch();
     render(<OptionsApp snapshot={baseSnapshot()} error="" dispatch={dispatch} />);
-    const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
+    const brandLink = screen.getByRole("link", { name: "访问 Exscind Focus 剔刃官网" });
     expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
 
     fireEvent.click(screen.getByRole("button", { name: "网站清理" }));

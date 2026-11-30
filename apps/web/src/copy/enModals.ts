@@ -4,7 +4,7 @@ export const enModals: ModalsCopy = {
   legal: {
     backHome: "← Back to home",
     privacyHeading: "The data stays on this device.",
-    privacyLead: "Exscind keeps your browsing activity on your own computer. Below is a clear summary of our permissions, rare network checks, and payment handling.",
+    privacyLead: "Exscind Focus keeps your browsing activity on your own computer. Below is a clear summary of our permissions, rare network checks, and payment handling.",
     privacyUpdated: "Last updated: 2026-11-29",
     privacySections: [
       {
@@ -13,15 +13,15 @@ export const enModals: ModalsCopy = {
       },
       {
         heading: "2. Only Runs on the 10 Supported Sites",
-        body: "By default, Exscind only runs on YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin to hide distracting feeds—it cannot read all the other websites you visit.",
+        body: "By default, Exscind Focus only runs on YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin to hide distracting feeds—it cannot read all the other websites you visit.",
       },
       {
         heading: "3. Network Requests Only When You Ask",
-        body: "Exscind only goes online when you activate a license, move a license off an old device, submit quick private feedback (site name, page area, and your note only), or connect your own AI key.",
+        body: "Exscind Focus only goes online when you activate a license, move a license off an old device, submit quick private feedback (site name, page area, and your note only), or connect your own AI key.",
       },
       {
         heading: "4. Payments, Receipts & Refunds (Creem)",
-        body: "Global purchases, taxes, receipts, and refunds are handled securely by our payment partner Creem (acting as Merchant of Record). Exscind never sees or stores your card details, billing address, or personal email.",
+        body: "Global purchases, taxes, receipts, and refunds are handled securely by our payment partner Creem (acting as Merchant of Record). Exscind Focus never sees or stores your card details, billing address, or personal email.",
       },
     ],
   },
@@ -33,11 +33,11 @@ export const enModals: ModalsCopy = {
     sections: [
       {
         heading: "1. License & Device Scope",
-        body: "Exscind offers a Free plan and Pro options (90-day Quarterly, 365-day Annual, and a one-time V1.x Pass). Each Pro key works on up to 3 desktop browsers at the same time, and you can move it off an old device up to 3 times every 30 days. The V1.x Pass is a one-time payment covering the full V1.x release series and ongoing website layout updates.",
+        body: "Exscind Focus offers a Free plan and Pro options (90-day Quarterly, 365-day Annual, and a one-time V1.x Pass). Each Pro key works on up to 3 desktop browsers at the same time, and you can move it off an old device up to 3 times every 30 days. The V1.x Pass is a one-time payment covering the full V1.x release series and ongoing website layout updates.",
       },
       {
         heading: "2. Private, Local-First Operation",
-        body: "Feed cleanup, focus locks, built-in check-ins, and your focus history run locally inside your browser. Exscind never collects browsing history, cookies, or login details.",
+        body: "Feed cleanup, focus locks, built-in check-ins, and your focus history run locally inside your browser. Exscind Focus never collects browsing history, cookies, or login details.",
       },
       {
         heading: "3. 7-Day Refund Policy",
@@ -45,15 +45,15 @@ export const enModals: ModalsCopy = {
       },
       {
         heading: "4. Independent Tool Notice",
-        body: "Exscind is an independent productivity tool and has no affiliation with YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin. If a site redesign breaks a rule, we push updates to fix it.",
+        body: "Exscind Focus is an independent productivity tool and has no affiliation with YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin. If a site redesign breaks a rule, we push updates to fix it.",
       },
     ],
     supportLabel: "Customer support: ",
     supportFallback: "Reach support via support@exscind.app or the feedback form on exscind.app.",
   },
   installGuide: {
-    title: "Install Exscind",
-    lead: "Exscind distributes exclusively through official browser stores for automatic updates and security.",
+    title: "Install Exscind Focus",
+    lead: "Exscind Focus distributes exclusively through official browser stores for automatic updates and security.",
     chromeStoreBadge: "Chrome Web Store · Recommended",
     chromeStoreTitle: "One-click install on Google Chrome",
     chromeStoreBody:
@@ -70,7 +70,7 @@ export const enModals: ModalsCopy = {
       "All local Pro features are unlocked free in this build — install directly with no payment.",
     mobileTitle: "Browsing on a phone or tablet",
     mobileBody:
-      "Exscind is a desktop browser extension. Copy this link and open it on your computer.",
+      "Exscind Focus is a desktop browser extension. Copy this link and open it on your computer.",
     copySiteUrl: "Copy website link",
     copiedSiteUrl: "Website link copied — open it in your desktop browser",
     copyFailed: "Couldn't copy automatically — please visit exscind.app on desktop.",
@@ -125,12 +125,12 @@ export const enModals: ModalsCopy = {
     copied: "Copied",
     copyFailed: "Couldn't copy automatically. Please highlight and copy the code above.",
     activateSteps: [
-      "1. Click the Exscind icon in your browser toolbar -> Settings -> Plan & Devices.",
+      "1. Click the Exscind Focus icon in your browser toolbar -> Settings -> Plan & Devices.",
       "2. Pick Global, paste the code above, and click Activate.",
       "3. Switching to a new computer later? Remove an old device right in Settings or at the bottom of our site.",
     ],
     creemActivateSteps: [
-      "1. Click the Exscind icon in your browser toolbar -> Settings -> Plan & Devices.",
+      "1. Click the Exscind Focus icon in your browser toolbar -> Settings -> Plan & Devices.",
       "2. Pick Global, paste the code above, and click Activate.",
       "3. Switching to a new computer later? Remove an old device right in Settings or at the bottom of our site.",
     ],
@@ -141,7 +141,7 @@ export const enModals: ModalsCopy = {
       UPSTREAM_UNAVAILABLE: "Couldn't reach the payment provider just now. Please try again in a few seconds.",
       ORDER_NOT_FOUND: "We couldn't find that order ID. Please double-check and try again.",
       ORDER_NOT_PAID: "This order wasn't paid or has already been refunded.",
-      ORDER_MISMATCH: "This order doesn't match Exscind Pro. Email support@exscind.app for help.",
+      ORDER_MISMATCH: "This order doesn't match Exscind Focus Pro. Email support@exscind.app for help.",
       OUT_OF_STOCK: "We're temporarily out of activation codes. Email support@exscind.app for help.",
       LICENSE_REVOKED: "This activation code was turned off because the order was refunded or disputed.",
     },

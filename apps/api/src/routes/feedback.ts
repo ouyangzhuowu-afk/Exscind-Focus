@@ -86,7 +86,7 @@ export function registerFeedbackRoutes(app: Hono<AppEnv>): void {
         body: JSON.stringify({
           msg_type: "text",
           content: {
-            text: `[Exscind ${parsed.data.kind}] (${parsed.data.site}/${parsed.data.route} · v${parsed.data.extensionVersion} · ${parsed.data.clientSurface})\n${parsed.data.message}\n# ${result.id}`,
+            text: `[Exscind Focus ${parsed.data.kind}] (${parsed.data.site}/${parsed.data.route} · v${parsed.data.extensionVersion} · ${parsed.data.clientSurface})\n${parsed.data.message}\n# ${result.id}`,
           },
           report: { id: result.id, ...parsed.data },
         }),

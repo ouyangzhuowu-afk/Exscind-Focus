@@ -383,7 +383,7 @@ export function UninstallPage({
                   {busy ? t.submitting : t.submit}
                 </button>
                 <a
-                  href={`mailto:${email}?subject=${encodeURIComponent("Exscind Uninstall Feedback")}`}
+                  href={`mailto:${email}?subject=${encodeURIComponent("Exscind Focus Uninstall Feedback")}`}
                   className="text-[13px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
                 >
                   {t.emailLink}

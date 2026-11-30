@@ -61,7 +61,7 @@ export function renderPage(
   const isEn = locale === "en-US";
   const homeCrumb = { name: isEn ? "Home" : "首页", path: isEn ? "/en/" : "/" };
   const ogImagePath = isEn ? "/og-card-en.png" : "/og-card.png";
-  const ogSiteName = isEn ? "Exscind" : "Exscind 剔刃";
+  const ogSiteName = isEn ? "Exscind Focus" : "Exscind Focus 剔刃";
   const ogLocale = isEn ? "en_US" : "zh_CN";
 
   const seoPage =
@@ -200,8 +200,8 @@ export function renderPage(
       ? copy.meta.termsTitle
       : isUninstall
         ? isEn
-          ? "Exscind — Quick Uninstall Feedback"
-          : "Exscind 剔刃 — 10 秒卸载反馈"
+          ? "Exscind Focus — Quick Uninstall Feedback"
+          : "Exscind Focus 剔刃 — 10 秒卸载反馈"
         : copy.meta.homeTitle;
   const description = isPrivacy
     ? copy.meta.privacyDescription
@@ -209,8 +209,8 @@ export function renderPage(
       ? copy.meta.termsDescription
       : isUninstall
         ? isEn
-          ? "One-click anonymous uninstall feedback to help improve Exscind."
-          : "一题匿名卸载原因反馈，帮助我们改进 Exscind 剔刃。"
+          ? "One-click anonymous uninstall feedback to help improve Exscind Focus."
+          : "一题匿名卸载原因反馈，帮助我们改进 Exscind Focus 剔刃。"
         : copy.meta.homeDescription;
 
   const altZhPath = isPrivacy

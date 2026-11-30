@@ -14,7 +14,7 @@ test.describe("MV3 extension load", () => {
     await context.close();
   });
 
-  test("boots the service worker and names the extension Exscind 剔刃", async () => {
+  test("boots the service worker and names the extension Exscind Focus 剔刃", async () => {
     const errors: string[] = [];
     worker.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -31,8 +31,8 @@ test.describe("MV3 extension load", () => {
     });
     expect(manifest).toEqual({
       manifest_version: 3,
-      name: "Exscind 剔刃",
-      short_name: "Exscind",
+      name: "Exscind Focus 剔刃",
+      short_name: "Exscind Focus",
       serviceWorker: "background.js",
       type: "module",
     });

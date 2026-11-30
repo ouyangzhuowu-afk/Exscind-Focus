@@ -33,16 +33,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "zh-CN",
     slug: "/compare/",
     compareKey: "hub",
-    title: "去推荐流与专注工具对比总览 — Exscind 剔刃",
+    title: "去推荐流与专注工具对比总览 — Exscind Focus 剔刃",
     description:
-      "客观对比 Exscind 剔刃与整站屏蔽器（Cold Turkey / Freedom）、单平台去推荐插件（Unhook）以及油猴用户脚本在首帧防闪烁、短视频防滑切、专注锁和隐私上的差异。",
+      "客观对比 Exscind Focus 剔刃与整站屏蔽器（Cold Turkey / Freedom）、单平台去推荐插件（Unhook）以及油猴用户脚本在首帧防闪烁、短视频防滑切、专注锁和隐私上的差异。",
     updatedAt: "2026-11-29",
     eyebrow: "客观选型对比 · 2026-11-29",
     h1: "去推荐算法插件、整站拦截器与油猴脚本怎么选？",
     answerFirst:
-      "如果你完全不想打开社交或视频网站，传统整站屏蔽器更干脆；如果你需要保留搜索、已关注动态、播放列表和评论区去查资料或学习，Exscind 剔刃通过 document_start 0ms 首帧规则同时覆盖 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 十站，并内置 50 字冷静解锁专注锁与 v1.8 意图过滤。",
+      "如果你完全不想打开社交或视频网站，传统整站屏蔽器更干脆；如果你需要保留搜索、已关注动态、播放列表和评论区去查资料或学习，Exscind Focus 剔刃通过 document_start 0ms 首帧规则同时覆盖 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 十站，并内置 50 字冷静解锁专注锁与 v1.8 意图过滤。",
     colDimension: "对比维度",
-    colExscind: "Exscind 剔刃",
+    colExscind: "Exscind Focus 剔刃",
     colAlternative: "传统方案（整站屏蔽 / 油猴 / 单站插件）",
     rows: [
       {
@@ -84,7 +84,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     bestForAlternative: [
       "你处于备考/冲刺阶段，根本不需要任何视频或社区搜索，只想把域名彻底封死（选 Cold Turkey / LeechBlock）。",
       "你是重度开发者，只针对某一个冷门小站想自己写几行 CSS 或 Tampermonkey 脚本完全魔改页面布局。",
-      "你需要手机 App 端（iOS / Android）屏幕时间控制，而 Exscind 目前专注桌面端 Chrome / Edge 浏览器。",
+      "你需要手机 App 端（iOS / Android）屏幕时间控制，而 Exscind Focus 目前专注桌面端 Chrome / Edge 浏览器。",
     ],
     faqs: [
       {
@@ -93,15 +93,15 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
           "因为绝大多数学习与工作场景都需要打开它们查问题、看教程或回私信。整站封锁会逼你在查资料时亲手关掉拦截器，往往导致报复性刷屏。",
       },
       {
-        question: "Exscind 和只屏蔽广告的 uBlock Origin 冲突吗？",
+        question: "Exscind Focus 和只屏蔽广告的 uBlock Origin 冲突吗？",
         answer:
-          "不冲突。uBlock Origin 擅长拦截网络层广告与追踪器，Exscind 专注藏起平台自带的算法推荐流、Shorts 货架与专注锁，两者配合使用很干净。",
+          "不冲突。uBlock Origin 擅长拦截网络层广告与追踪器，Exscind Focus 专注藏起平台自带的算法推荐流、Shorts 货架与专注锁，两者配合使用很干净。",
       },
     ],
     related: [
       { href: "/compare/website-blockers/", label: "对比 Cold Turkey / Freedom 整站屏蔽" },
       { href: "/compare/userscripts/", label: "对比油猴 Tampermonkey 脚本" },
-      { href: "/en/compare/unhook/", label: "Exscind vs Unhook (EN)" },
+      { href: "/en/compare/unhook/", label: "Exscind Focus vs Unhook (EN)" },
       { href: "/docs/", label: "查看完整使用手册" },
     ],
   },
@@ -109,16 +109,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "en-US",
     slug: "/en/compare/",
     compareKey: "hub",
-    title: "Compare Feed Purifiers, Website Blockers & YouTube Extensions — Exscind",
+    title: "Compare Feed Purifiers, Website Blockers & YouTube Extensions — Exscind Focus",
     description:
-      "An honest comparison of Exscind vs website blockers (Cold Turkey, Freedom, LeechBlock) and single-site feed removers (Unhook, News Feed Eradicator).",
+      "An honest comparison of Exscind Focus vs website blockers (Cold Turkey, Freedom, LeechBlock) and single-site feed removers (Unhook, News Feed Eradicator).",
     updatedAt: "2026-11-29",
     eyebrow: "Objective Tool Comparison · Updated 2026-11-29",
     h1: "Feed purifiers vs. website blockers vs. single-site extensions.",
     answerFirst:
-      "Hard website blockers cut off entire domains—breaking search and tutorials. Single-site extensions only clean one site at a time. Exscind sits in the middle: it hides algorithmic feeds across 10 platforms at document_start with zero flash, locks short-video binge loops, and adds a reflective Focus Lock—while keeping Search, Subscriptions, and comments intact.",
+      "Hard website blockers cut off entire domains—breaking search and tutorials. Single-site extensions only clean one site at a time. Exscind Focus sits in the middle: it hides algorithmic feeds across 10 platforms at document_start with zero flash, locks short-video binge loops, and adds a reflective Focus Lock—while keeping Search, Subscriptions, and comments intact.",
     colDimension: "Dimension",
-    colExscind: "Exscind",
+    colExscind: "Exscind Focus",
     colAlternative: "Website Blockers / Single-Site Tools",
     rows: [
       {
@@ -160,7 +160,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     bestForAlternative: [
       "You want zero access to any social or video domain across mobile + desktop (choose Freedom or Cold Turkey).",
       "You only ever need YouTube cleaned and want a 100% free single-site toggle (choose Unhook).",
-      "You need mobile iOS/Android app blocking; Exscind focuses on desktop Chrome and Edge.",
+      "You need mobile iOS/Android app blocking; Exscind Focus focuses on desktop Chrome and Edge.",
     ],
     faqs: [
       {
@@ -169,15 +169,15 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
           "Hard blockers work great until you need to watch one lecture on YouTube or look up a bug thread on Reddit—forcing you to pause the blocker and reopening the whole feed.",
       },
       {
-        question: "Does Exscind work alongside uBlock Origin?",
+        question: "Does Exscind Focus work alongside uBlock Origin?",
         answer:
-          "Yes. uBlock Origin handles network-level ads and trackers; Exscind removes first-party algorithmic feeds, Shorts/Reels loops, and enforces Focus Locks.",
+          "Yes. uBlock Origin handles network-level ads and trackers; Exscind Focus removes first-party algorithmic feeds, Shorts/Reels loops, and enforces Focus Locks.",
       },
     ],
     related: [
-      { href: "/en/compare/unhook/", label: "Exscind vs Unhook" },
-      { href: "/en/compare/news-feed-eradicator/", label: "Exscind vs News Feed Eradicator" },
-      { href: "/en/compare/website-blockers/", label: "Exscind vs Website Blockers" },
+      { href: "/en/compare/unhook/", label: "Exscind Focus vs Unhook" },
+      { href: "/en/compare/news-feed-eradicator/", label: "Exscind Focus vs News Feed Eradicator" },
+      { href: "/en/compare/website-blockers/", label: "Exscind Focus vs Website Blockers" },
       { href: "/en/docs/", label: "Read Architecture & Intent Guard Docs" },
     ],
   },
@@ -185,16 +185,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "zh-CN",
     slug: "/compare/website-blockers/",
     compareKey: "website-blockers",
-    title: "Exscind 剔刃 vs 整站网站屏蔽器（Cold Turkey / LeechBlock）— Exscind 剔刃",
+    title: "Exscind Focus 剔刃 vs 整站网站屏蔽器（Cold Turkey / LeechBlock）— Exscind Focus 剔刃",
     description:
-      "为什么学习与工作场景下「只切掉推荐流」比「整站拉黑」更有效？客观对比 Exscind 剔刃与 Cold Turkey、Freedom、LeechBlock 的适用边界。",
+      "为什么学习与工作场景下「只切掉推荐流」比「整站拉黑」更有效？客观对比 Exscind Focus 剔刃与 Cold Turkey、Freedom、LeechBlock 的适用边界。",
     updatedAt: "2026-11-29",
     eyebrow: "深度对比 · 2026-11-29",
     h1: "只切推荐算法 vs 整站屏蔽器：哪种更容易长期坚持？",
     answerFirst:
-      "整站屏蔽器（Cold Turkey、Freedom、LeechBlock）会在设定时段直接把 B 站、YouTube、知乎封成 403/拦截页，适合完全不需要上网查资料的考前闭关；但当你必须用它们搜教程、看关注更新或查报错时，Exscind 剔刃只隐藏推荐与热榜并保留搜索，避免你因为查资料而解封整个网站。",
+      "整站屏蔽器（Cold Turkey、Freedom、LeechBlock）会在设定时段直接把 B 站、YouTube、知乎封成 403/拦截页，适合完全不需要上网查资料的考前闭关；但当你必须用它们搜教程、看关注更新或查报错时，Exscind Focus 剔刃只隐藏推荐与热榜并保留搜索，避免你因为查资料而解封整个网站。",
     colDimension: "对比维度",
-    colExscind: "Exscind 剔刃",
+    colExscind: "Exscind Focus 剔刃",
     colAlternative: "整站屏蔽器（Cold Turkey / Freedom / LeechBlock）",
     rows: [
       {
@@ -228,14 +228,14 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     ],
     faqs: [
       {
-        question: "开启 Exscind 的专注锁之后，会不会一不小心又切去无痕模式刷？",
+        question: "开启 Exscind Focus 的专注锁之后，会不会一不小心又切去无痕模式刷？",
         answer:
           "我们在引导第 3 步会提示你在浏览器扩展详情中开启「在无痕模式下启用」；同时在专注锁期间访问扩展管理页也会被直接拦截到冷静页，防止随手卸载或暂停。",
       },
       {
         question: "能不能两者一起用？",
         answer:
-          "完全可以。许多用户白天工作用 Exscind 保留检索、夜间 23 点后用定时专注锁或系统屏蔽器配合。",
+          "完全可以。许多用户白天工作用 Exscind Focus 保留检索、夜间 23 点后用定时专注锁或系统屏蔽器配合。",
       },
     ],
     related: [
@@ -249,16 +249,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "en-US",
     slug: "/en/compare/website-blockers/",
     compareKey: "website-blockers",
-    title: "Exscind vs Website Blockers (Cold Turkey, Freedom, LeechBlock)",
+    title: "Exscind Focus vs Website Blockers (Cold Turkey, Freedom, LeechBlock)",
     description:
-      "Should you block the entire website or remove the recommendation feed? Compare Exscind against Cold Turkey, Freedom, and LeechBlock for research and study workflows.",
+      "Should you block the entire website or remove the recommendation feed? Compare Exscind Focus against Cold Turkey, Freedom, and LeechBlock for research and study workflows.",
     updatedAt: "2026-11-29",
     eyebrow: "Comparison · Updated 2026-11-29",
-    h1: "Exscind vs. Hard Website Blockers (Cold Turkey / Freedom / LeechBlock).",
+    h1: "Exscind Focus vs. Hard Website Blockers (Cold Turkey / Freedom / LeechBlock).",
     answerFirst:
-      "Hard website blockers shine when you want zero access to a domain across desktop and mobile. Exscind is built for knowledge workers and students who still need YouTube lectures, Reddit troubleshooting threads, X search, or LinkedIn Jobs—cutting the algorithmic feed at document_start while keeping intentional search intact.",
+      "Hard website blockers shine when you want zero access to a domain across desktop and mobile. Exscind Focus is built for knowledge workers and students who still need YouTube lectures, Reddit troubleshooting threads, X search, or LinkedIn Jobs—cutting the algorithmic feed at document_start while keeping intentional search intact.",
     colDimension: "Comparison Point",
-    colExscind: "Exscind",
+    colExscind: "Exscind Focus",
     colAlternative: "Hard Website Blockers (Cold Turkey / Freedom)",
     rows: [
       {
@@ -292,20 +292,20 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     ],
     faqs: [
       {
-        question: "Can someone bypass Exscind's Focus Lock via chrome://extensions?",
+        question: "Can someone bypass Exscind Focus's Focus Lock via chrome://extensions?",
         answer:
-          "During an active Focus Lock, Exscind intercepts navigation to extension management pages with the cooldown guard page, and recommends enabling Incognito permission during onboarding.",
+          "During an active Focus Lock, Exscind Focus intercepts navigation to extension management pages with the cooldown guard page, and recommends enabling Incognito permission during onboarding.",
       },
       {
         question: "What if I want to block a distraction site completely?",
         answer:
-          "Exscind keeps 10 major platforms usable without algorithmic feeds; if you need system-wide nuclear blocking of non-feed websites, pairing with LeechBlock or Cold Turkey works seamlessly.",
+          "Exscind Focus keeps 10 major platforms usable without algorithmic feeds; if you need system-wide nuclear blocking of non-feed websites, pairing with LeechBlock or Cold Turkey works seamlessly.",
       },
     ],
     related: [
       { href: "/en/compare/", label: "All Comparisons" },
-      { href: "/en/compare/unhook/", label: "Exscind vs Unhook" },
-      { href: "/en/compare/news-feed-eradicator/", label: "Exscind vs News Feed Eradicator" },
+      { href: "/en/compare/unhook/", label: "Exscind Focus vs Unhook" },
+      { href: "/en/compare/news-feed-eradicator/", label: "Exscind Focus vs News Feed Eradicator" },
       { href: "/en/reddit/", label: "Reddit Calm Mode Guide" },
     ],
   },
@@ -313,16 +313,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "en-US",
     slug: "/en/compare/unhook/",
     compareKey: "unhook",
-    title: "Exscind vs Unhook: Multi-Platform Focus vs YouTube-Only — Exscind",
+    title: "Exscind Focus vs Unhook: Multi-Platform Focus vs YouTube-Only — Exscind Focus",
     description:
       "Looking for an Unhook alternative that covers YouTube plus X, Reddit, Instagram, LinkedIn, and TikTok with zero flicker and a Focus Lock? See the side-by-side comparison.",
     updatedAt: "2026-11-29",
     eyebrow: "Unhook Alternative · Updated 2026-11-29",
-    h1: "Exscind vs. Unhook for YouTube and beyond.",
+    h1: "Exscind Focus vs. Unhook for YouTube and beyond.",
     answerFirst:
-      "Unhook is a popular free extension dedicated strictly to hiding YouTube distractions. Exscind covers the same YouTube surfaces (Home, Shorts redirect to /watch, Watch Sidebar, End Screens) at document_start, and extends that unified architecture across 9 more platforms (X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, Douyin) with a built-in Focus Lock and Intent Guard.",
+      "Unhook is a popular free extension dedicated strictly to hiding YouTube distractions. Exscind Focus covers the same YouTube surfaces (Home, Shorts redirect to /watch, Watch Sidebar, End Screens) at document_start, and extends that unified architecture across 9 more platforms (X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, Douyin) with a built-in Focus Lock and Intent Guard.",
     colDimension: "Feature",
-    colExscind: "Exscind",
+    colExscind: "Exscind Focus",
     colAlternative: "Unhook",
     rows: [
       {
@@ -360,19 +360,19 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     ],
     faqs: [
       {
-        question: "Can I use Exscind for free just on YouTube?",
+        question: "Can I use Exscind Focus for free just on YouTube?",
         answer:
           "Yes. After the 7-day no-card Pro trial, the Free plan keeps unlimited home-feed hiding on any 2 platforms you choose (such as YouTube + Reddit) forever.",
       },
       {
-        question: "Does Exscind break YouTube video chapters, captions, or Playlists?",
+        question: "Does Exscind Focus break YouTube video chapters, captions, or Playlists?",
         answer:
-          "No. Exscind preserves the player controls, chapters, subtitles, playlists, subscriptions, and YouTube Studio.",
+          "No. Exscind Focus preserves the player controls, chapters, subtitles, playlists, subscriptions, and YouTube Studio.",
       },
     ],
     related: [
       { href: "/en/youtube/", label: "YouTube Focus Mode Guide" },
-      { href: "/en/compare/news-feed-eradicator/", label: "Exscind vs News Feed Eradicator" },
+      { href: "/en/compare/news-feed-eradicator/", label: "Exscind Focus vs News Feed Eradicator" },
       { href: "/en/compare/", label: "Compare All Tools" },
       { href: "/en/docs/", label: "3-Minute Setup Guide" },
     ],
@@ -381,16 +381,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "en-US",
     slug: "/en/compare/news-feed-eradicator/",
     compareKey: "news-feed-eradicator",
-    title: "Exscind vs News Feed Eradicator — Zero-Flash & Short-Video Guard",
+    title: "Exscind Focus vs News Feed Eradicator — Zero-Flash & Short-Video Guard",
     description:
-      "Compare Exscind and News Feed Eradicator across supported sites (TikTok, Instagram Reels, Shorts, Bilibili), document_start flicker prevention, and Focus Lock.",
+      "Compare Exscind Focus and News Feed Eradicator across supported sites (TikTok, Instagram Reels, Shorts, Bilibili), document_start flicker prevention, and Focus Lock.",
     updatedAt: "2026-11-29",
     eyebrow: "Feed Remover Comparison · Updated 2026-11-29",
-    h1: "Exscind vs. News Feed Eradicator.",
+    h1: "Exscind Focus vs. News Feed Eradicator.",
     answerFirst:
-      "News Feed Eradicator replaces social feeds with an inspirational quote and supports major Western networks like Facebook, X, Reddit, LinkedIn, and YouTube. Exscind focuses on zero-flash document_start CSS injection across 10 platforms (adding TikTok, Instagram Reels, Bilibili, Zhihu, Xiaohongshu, Douyin), short-video scroll locking, direct search/subscription portals, and a high-friction Focus Lock.",
+      "News Feed Eradicator replaces social feeds with an inspirational quote and supports major Western networks like Facebook, X, Reddit, LinkedIn, and YouTube. Exscind Focus focuses on zero-flash document_start CSS injection across 10 platforms (adding TikTok, Instagram Reels, Bilibili, Zhihu, Xiaohongshu, Douyin), short-video scroll locking, direct search/subscription portals, and a high-friction Focus Lock.",
     colDimension: "Feature",
-    colExscind: "Exscind",
+    colExscind: "Exscind Focus",
     colAlternative: "News Feed Eradicator",
     rows: [
       {
@@ -428,12 +428,12 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     ],
     faqs: [
       {
-        question: "Why does Exscind use document_start CSS instead of only JS DOM replacement?",
+        question: "Why does Exscind Focus use document_start CSS instead of only JS DOM replacement?",
         answer:
           "Injecting static declarative CSS before the browser paints prevents the half-second visual flash of trending cards that often triggers a click before a script removes them.",
       },
       {
-        question: "Does Exscind keep my browsing data local and private?",
+        question: "Does Exscind Focus keep my browsing data local and private?",
         answer:
           "Yes. All hide rules are compiled into local declarative CSS with zero remote scripts, zero analytics, and zero browsing history or cookie uploads.",
       },
@@ -449,16 +449,16 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     locale: "zh-CN",
     slug: "/compare/userscripts/",
     compareKey: "userscripts",
-    title: "Exscind 剔刃 vs 油猴（Tampermonkey）去推荐脚本 — Exscind 剔刃",
+    title: "Exscind Focus 剔刃 vs 油猴（Tampermonkey）去推荐脚本 — Exscind Focus 剔刃",
     description:
-      "对比 Exscind 剔刃与油猴脚本在 B 站、知乎、小红书、抖音去推荐上的区别：首帧无闪烁、十站规则统一维护、抖音锁滚轮留评论与不可随手关的专注锁。",
+      "对比 Exscind Focus 剔刃与油猴脚本在 B 站、知乎、小红书、抖音去推荐上的区别：首帧无闪烁、十站规则统一维护、抖音锁滚轮留评论与不可随手关的专注锁。",
     updatedAt: "2026-11-29",
     eyebrow: "方案对比 · 2026-11-29",
     h1: "专门的净化扩展 vs 油猴（Tampermonkey）脚本：差在哪里？",
     answerFirst:
-      "油猴脚本适合极客针对单个冷门页面做高度定制，但多站脚本往往互相冲突、容易出现首帧闪屏，且在 Tampermonkey 面板点一下就能直接关掉。Exscind 剔刃将 10 站 42 条路由编译为首帧 0ms 静态 CSS，并配齐抖音/TikTok 防误滑、专注锁与防走神提醒。",
+      "油猴脚本适合极客针对单个冷门页面做高度定制，但多站脚本往往互相冲突、容易出现首帧闪屏，且在 Tampermonkey 面板点一下就能直接关掉。Exscind Focus 剔刃将 10 站 42 条路由编译为首帧 0ms 静态 CSS，并配齐抖音/TikTok 防误滑、专注锁与防走神提醒。",
     colDimension: "对比维度",
-    colExscind: "Exscind 剔刃",
+    colExscind: "Exscind Focus 剔刃",
     colAlternative: "油猴 / Violentmonkey 脚本",
     rows: [
       {
@@ -492,7 +492,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
     ],
     faqs: [
       {
-        question: "Exscind 会像某些油猴脚本那样误伤搜索结果或评论区吗？",
+        question: "Exscind Focus 会像某些油猴脚本那样误伤搜索结果或评论区吗？",
         answer:
           "每条站点规则都有明确的正向保留清单（如 B 站分 P/评论、知乎正文目录、抖音评论区独立滚动），避免为藏推荐而破坏正常操作。",
       },

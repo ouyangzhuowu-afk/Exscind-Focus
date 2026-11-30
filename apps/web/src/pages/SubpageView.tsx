@@ -195,8 +195,8 @@ export function SubpageView({
     } else if (uninstallRoute) {
       document.title =
         uninstallRoute.locale === "en-US"
-          ? "Exscind — Quick Uninstall Feedback"
-          : "Exscind 剔刃 — 10 秒卸载反馈";
+          ? "Exscind Focus — Quick Uninstall Feedback"
+          : "Exscind Focus 剔刃 — 10 秒卸载反馈";
     }
   }, [seoPage, currentComparePage, currentDocsPage, legalKind, uninstallRoute, copy.meta]);
 

@@ -1,8 +1,9 @@
-# Exscind（剔刃）
+# Exscind Focus（剔刃）
 
-**Exscind**（中文名：**剔刃**）是一款面向 **B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram Web、LinkedIn 与 TikTok Web** 十大平台的 **浏览器净化与专注防走神扩展（Manifest V3）**。核心理念是**不封死网站，只精准切掉推荐算法、热榜诱饵、短视频连刷与无关侧栏，同时完整保留搜索、关注、播放、阅读与评论**，让信息获取回归主动。
+**Exscind Focus**（中文名：**Exscind Focus 剔刃**）是 **Exscind 产品系列（Exscind Suite）** 成员之一（姐妹产品为面向建站工作室的网页巡检工具 [Exscind Monitor](https://exscind.tech/)），是一款面向 **B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram Web、LinkedIn 与 TikTok Web** 十大平台的 **浏览器净化与专注防走神扩展（Manifest V3）**。核心理念是**不封死网站，只精准切掉推荐算法、热榜诱饵、短视频连刷与无关侧栏，同时完整保留搜索、关注、播放、阅读与评论**，让信息获取回归主动。
 
 - **官网（中文 / English）**：[https://exscind.app/](https://exscind.app/) ｜ [https://exscind.app/en/](https://exscind.app/en/)
+- **Exscind 产品系列**：[Exscind Monitor（exscind.tech）](https://exscind.tech/)
 - **商店渠道**：[Chrome Web Store（已上架 · 推荐）](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno) ｜ [Microsoft Edge Add-ons（已上架）](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)
 - **使用手册与 AI 可读摘要**：[官网手册 /docs/](https://exscind.app/docs/) ｜ [对比总览 /compare/](https://exscind.app/compare/) ｜ [llms.txt](https://exscind.app/llms.txt) ｜ [新手指南（docs/user-guide.md）](docs/user-guide.md)
 
@@ -10,7 +11,7 @@
 
 ## English Overview
 
-**Exscind** is a local-first Manifest V3 browser extension for Microsoft Edge and Google Chrome that removes algorithmic recommendation feeds across **10 major platforms** (**YouTube, X / Twitter, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin**) at `document_start` with zero visual flash—while keeping Search, Subscriptions, Following timelines, Playlists, DMs, and comments intact.
+**Exscind Focus** (part of the **Exscind Suite** alongside [Exscind Monitor](https://exscind.tech/)) is a local-first Manifest V3 browser extension for Microsoft Edge and Google Chrome that removes algorithmic recommendation feeds across **10 major platforms** (**YouTube, X / Twitter, Reddit, Instagram Web, LinkedIn, TikTok Web, Bilibili, Zhihu, Xiaohongshu, and Douyin**) at `document_start` with zero visual flash—while keeping Search, Subscriptions, Following timelines, Playlists, DMs, and comments intact.
 
 - **Short-video binge guards**: Automatically redirects YouTube Shorts (`/shorts/<id>`) to standard `/watch?v=<id>` players; silences hidden lobbies and locks mouse-wheel / Up-Down arrow skipping on TikTok Web, Instagram Reels, and Douyin while keeping comment panels scrollable.
 - **High-friction Focus Lock**: 15/25/45/60-min locks and daily schedules; early unlocking requires 50 hand-typed reflection characters (paste blocked) and a 60-second active-tab countdown.
@@ -168,7 +169,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ## 项目状态与最新进展（`v1.8.4`）
 
-当前主线版本 **`v1.8.4`**，对外名称 **Exscind / 剔刃**，内部 workspace scope 为 `@aegis/*`。
+当前主线版本 **`v1.8.4`**，对外名称 **Exscind Focus / 剔刃**（与 [https://exscind.tech](https://exscind.tech) 的 Exscind Monitor 同属 Exscind 产品系列），内部 workspace scope 为 `@aegis/*`。
 
 - **包版本**：`@aegis/extension` 包版本与构建清单版本为 `1.8.4`；根私有包 `aegis` 及 `@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 为 `0.0.0`。
 - **线上部署**：官网 [https://exscind.app](https://exscind.app)（28 个预渲染中英文专题/对比/文档/卸载页 + `sitemap.xml` + `llms.txt` / `llms-full.txt`）与后端 `https://api.exscind.app`（Cloudflare Workers / D1 / KV）已上线；Chrome Web Store 与 Microsoft Edge Add-ons 均已过审上架，Creem（USD）与支付宝 ZPAY（CNY）双渠道已接入。

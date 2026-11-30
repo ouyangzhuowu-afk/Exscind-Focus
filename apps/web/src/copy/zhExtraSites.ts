@@ -98,7 +98,7 @@ export const zhExtraSites: ExtraSitesCopy = {
         count: "直达",
         items: [
           { title: "专注模式草稿箱已就绪：无需浏览首页“为你推荐”，即可直接发布工作记录或书签总结。", author: "个人工作区", meta: "零干扰发帖", tag: "主动输出" },
-          { title: "提示：已自动屏蔽趋势栏与“你可能喜欢”的弹窗提醒，专注完成表达。", author: "Exscind 保护中", meta: "本地草稿", tag: "草稿" },
+          { title: "提示：已自动屏蔽趋势栏与“你可能喜欢”的弹窗提醒，专注完成表达。", author: "Exscind Focus 保护中", meta: "本地草稿", tag: "草稿" },
           { title: "支持快捷站内精确关键词检索，只查你想看的一手讨论。", author: "站内直达", meta: "检索入口", tag: "搜索" },
         ],
       },

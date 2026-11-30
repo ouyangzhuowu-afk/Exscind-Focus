@@ -98,7 +98,7 @@ export const enExtraSites: ExtraSitesCopy = {
         count: "Direct",
         items: [
           { title: "Focus composer ready: publish updates or save links without scrolling through \"For You\" outrage feeds.", author: "Your composer", meta: "Distraction-free", tag: "Compose" },
-          { title: "Right-rail Trends and \"Who to follow\" prompts remain completely hidden.", author: "Exscind active", meta: "Clean view", tag: "Shielded" },
+          { title: "Right-rail Trends and \"Who to follow\" prompts remain completely hidden.", author: "Exscind Focus active", meta: "Clean view", tag: "Shielded" },
           { title: "Run exact keyword lookups directly from the search bar above.", author: "Direct lookup", meta: "Clean search", tag: "Search" },
         ],
       },
@@ -109,7 +109,7 @@ export const enExtraSites: ExtraSitesCopy = {
         items: [
           { title: "Stopping the 'For You' tab cut my daily X time from 70 minutes to 8 — and I miss nothing important.", author: "@chen_indie", meta: "3h ago", tag: "Following" },
           { title: "Sorted six months of Bookmarks into topic folders this weekend. Way better than doomscrolling.", author: "@yuri_notes", meta: "5h ago", tag: "Following" },
-          { title: "Exscind keeps feeds clean across 10 platforms with clear plain-language controls.", author: "@exscind_app", meta: "Today", tag: "Focus" },
+          { title: "Exscind Focus keeps feeds clean across 10 platforms with clear plain-language controls.", author: "@exscind_app", meta: "Today", tag: "Focus" },
         ],
       },
     ],

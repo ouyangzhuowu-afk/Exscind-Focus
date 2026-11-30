@@ -138,7 +138,7 @@ describe("popup view", () => {
         onUnlock={() => undefined}
       />,
     );
-    const brandLink = screen.getByRole("link", { name: "访问 Exscind 剔刃官网" });
+    const brandLink = screen.getByRole("link", { name: "访问 Exscind Focus 剔刃官网" });
     expect(brandLink.getAttribute("href")).toBe("https://exscind.app");
     expect(brandLink.getAttribute("target")).toBe("_blank");
 

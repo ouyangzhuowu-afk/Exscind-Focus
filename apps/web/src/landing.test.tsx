@@ -56,7 +56,7 @@ describe("Exscind landing", () => {
     expect(screen.getByText(/当前页面有 11 处让人刷停不下来的推荐内容/)).toBeInTheDocument();
     expect(screen.getByTestId("noise-layer")).toHaveAttribute("data-state", "exposed");
 
-    await user.click(screen.getByRole("switch", { name: "开启剔刃净化" }));
+    await user.click(screen.getByRole("switch", { name: "开启 Exscind Focus 净化" }));
     expect(screen.getByTestId("denoise-sandbox")).toHaveAttribute("data-denoised", "true");
     expect(screen.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
     expect(screen.getByText(/已藏起 11 处推荐与热榜 · 一打开就干净 · 数据未离开本机/)).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("Exscind landing", () => {
     expect(calm).toHaveAttribute("data-state", "on");
     expect(calm).toHaveAttribute("aria-hidden", "false");
 
-    await user.click(screen.getByRole("switch", { name: "开启剔刃净化" }));
+    await user.click(screen.getByRole("switch", { name: "开启 Exscind Focus 净化" }));
     expect(screen.getByTestId("noise-layer")).toHaveAttribute("data-state", "exposed");
 
     const slider = screen.getByRole("slider", { name: zhCN.sandbox.dragLabel });
@@ -265,7 +265,7 @@ describe("Exscind landing", () => {
     setUa("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15");
     const desktopRender = render(<App />);
     await user.click(screen.getByRole("button", { name: "添加到 Chrome · 推荐" }));
-    const installDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
+    const installDialog = await screen.findByRole("dialog", { name: "安装 Exscind Focus 剔刃" });
     const storeLinks = within(installDialog).getAllByRole("link");
     expect(storeLinks[0]).toHaveTextContent("去 Chrome 官方商店安装");
     expect(storeLinks[0]).toHaveAttribute("href", release.CHROME_STORE_DEFAULT_URL);
@@ -281,7 +281,7 @@ describe("Exscind landing", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     render(<App />);
     await user.click(screen.getByRole("button", { name: "把链接发到电脑安装" }));
-    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind 剔刃" });
+    const mobileDialog = await screen.findByRole("dialog", { name: "安装 Exscind Focus 剔刃" });
     await user.click(within(mobileDialog).getByRole("button", { name: "复制官网链接" }));
     expect(writeText).toHaveBeenCalledWith("https://exscind.app/");
   });
@@ -429,9 +429,9 @@ describe("Exscind landing", () => {
 
     for (const [pathname, isEn, headingPattern] of [
       ["/compare/", false, /去推荐算法插件/],
-      ["/en/compare/unhook/", true, /Exscind vs\. Unhook/i],
+      ["/en/compare/unhook/", true, /Exscind Focus vs\. Unhook/i],
       ["/docs/", false, /使用手册与本地意图过滤指南/],
-      ["/en/docs/", true, /Exscind Guide/i],
+      ["/en/docs/", true, /Exscind Focus Guide/i],
       ["/changelog/", false, /版本更新记录/],
       ["/en/changelog/", true, /Release Changelog/i],
     ] as const) {
@@ -598,6 +598,41 @@ describe("Exscind landing", () => {
       expect(screen.getByRole("heading", { level: 2, name: "Thank you — feedback received" })).toBeInTheDocument(),
     );
     expect(fetchMock.mock.calls[1]?.[1]?.body).toContain('"route":"uninstall.free_limit"');
+    assertNoHanOutsideLangSwitch();
+  });
+
+  it("renders Exscind Suite header switcher and footer cross-link to exscind.tech in ZH and EN", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    const zhSuiteTrigger = screen.getByRole("button", { name: "切换 Exscind 产品系列" });
+    await user.click(zhSuiteTrigger);
+    const zhMenu = screen.getByRole("menu", { name: "Exscind 产品系列" });
+    expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/");
+    expect(within(zhMenu).getByRole("menuitem", { name: /Exscind Monitor/ })).toHaveAttribute(
+      "href",
+      "https://exscind.tech/",
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: /Monitor \(exscind\.tech\)/ })).toHaveAttribute(
+      "href",
+      "https://exscind.tech/",
+    );
+    unmount();
+
+    render(<App initialLocale="en-US" initialPathname="/en/" initialCopy={enUS} />);
+    const enSuiteTrigger = screen.getByRole("button", { name: "Switch Exscind product" });
+    await user.click(enSuiteTrigger);
+    const enMenu = screen.getByRole("menu", { name: "Exscind products" });
+    expect(within(enMenu).getByRole("menuitem", { name: /Exscind Focus/ })).toHaveAttribute("href", "/en/");
+    expect(within(enMenu).getByRole("menuitem", { name: /Exscind Monitor/ })).toHaveAttribute(
+      "href",
+      "https://exscind.tech/",
+    );
+    expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: /Monitor \(exscind\.tech\)/ })).toHaveAttribute(
+      "href",
+      "https://exscind.tech/",
+    );
     assertNoHanOutsideLangSwitch();
   });
 
