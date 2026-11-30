@@ -47,8 +47,8 @@ for (const size of [16, 32, 48, 128]) {
 }
 
 const LOCALES_EN = {
-  extName: { message: "Exscind: Hide YouTube Shorts, X, Reddit Feeds" },
-  extShortName: { message: "Exscind" },
+  extName: { message: "Exscind Focus: Hide Shorts, X & Reddit Feeds" },
+  extShortName: { message: "Exscind Focus" },
   extDescription: {
     message:
       "Hide YouTube Shorts, home feeds & trending on 10 sites while keeping Search. Mindful Focus Lock with 60s + 50-char cooldown.",
@@ -56,8 +56,8 @@ const LOCALES_EN = {
 };
 
 const LOCALES_ZH = {
-  extName: { message: "Exscind 剔刃：B站/YouTube 去推荐与专注锁" },
-  extShortName: { message: "Exscind" },
+  extName: { message: "Exscind Focus 剔刃：B站/YouTube 去推荐与专注锁" },
+  extShortName: { message: "Exscind Focus" },
   extDescription: {
     message: "打开B站查资料却连刷两小时？不封死网站，只藏起首页推荐和热榜，保留搜索与收藏。想提前解锁先写50字理由等1分钟。",
   },

@@ -16,12 +16,13 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
   const totalRules = siteRules.reduce((sum, s) => sum + (s.rules?.length ?? 0), 0);
 
   const llmsTxtLines = [
-    "# Exscind (剔刃)",
+    "# Exscind Focus (剔刃)",
     "",
     "> Browser feed purifier & focus lock (Edge & Chrome MV3). Keep search, subscriptions, playlists, and comments while hiding algorithmic feeds, Shorts/Reels/Douyin loops, and trending clutter at document_start (0ms before paint). 100% local privacy.",
     "",
     `- Version: v${geoPayload.version}`,
     `- Official Website: ${origin}/ (ZH) | ${origin}/en/ (EN)`,
+    `- Exscind Suite: [Exscind Monitor](https://exscind.tech/) (nightly client form checks & Monday briefs for web studios)`,
     `- Chrome Web Store (Live, Recommended): ${geoPayload.chromeStoreUrl}`,
     `- Microsoft Edge Add-ons (Live): ${geoPayload.edgeStoreUrl}`,
     `- Supported Platforms (${siteRules.length}): ${siteRules.map((s) => s.siteId).join(", ")}`,
@@ -56,13 +57,14 @@ export function emitGeoFiles({ distDir, repoRoot, origin, lastMod, geoPayload })
   }
 
   const llmsFullLines = [
-    `# Exscind (剔刃) — Complete Fact Sheet & 10-Site Rule Matrix (v${geoPayload.version})`,
+    `# Exscind Focus (剔刃) — Complete Fact Sheet & 10-Site Rule Matrix (v${geoPayload.version})`,
     `Last-Modified: ${lastMod}`,
     "",
     "## 1. Product Identity & Store Availability",
-    `- Name: Exscind (Chinese: 剔刃)`,
+    `- Name: Exscind Focus (Chinese: Exscind Focus 剔刃)`,
     `- Category: Productivity / Focus Browser Extension (Manifest V3)`,
     `- Website: ${origin}/ (zh-CN) | ${origin}/en/ (en-US)`,
+    `- Exscind Suite Sister Product: Exscind Monitor (https://exscind.tech/) — nightly client form checks & Monday briefs for web studios`,
     `- Chrome Web Store (Live, Recommended): ${geoPayload.chromeStoreUrl}`,
     `- Edge Add-ons (Live): ${geoPayload.edgeStoreUrl}`,
     "- Contact: support@exscind.app",

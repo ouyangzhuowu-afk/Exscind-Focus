@@ -25,7 +25,7 @@ describe("md5 and ZPAY protocol helpers", () => {
       out_trade_no: "20261129120000123456789012",
       notify_url: "https://api.exscind.app/v1/webhooks/zpay",
       return_url: "https://exscind.app/redeem",
-      name: "Exscind 剔刃 Pro 年付（365天软件授权）",
+      name: "Exscind Focus 剔刃 Pro 年付（365天软件授权）",
       money: "59.00",
       param: "pro_annual",
       cid: "",
@@ -35,7 +35,7 @@ describe("md5 and ZPAY protocol helpers", () => {
 
     const str = buildZpaySignString(params);
     expect(str).toBe(
-      "money=59.00&name=Exscind 剔刃 Pro 年付（365天软件授权）&notify_url=https://api.exscind.app/v1/webhooks/zpay&out_trade_no=20261129120000123456789012&param=pro_annual&pid=2026112913411623&return_url=https://exscind.app/redeem&type=alipay",
+      "money=59.00&name=Exscind Focus 剔刃 Pro 年付（365天软件授权）&notify_url=https://api.exscind.app/v1/webhooks/zpay&out_trade_no=20261129120000123456789012&param=pro_annual&pid=2026112913411623&return_url=https://exscind.app/redeem&type=alipay",
     );
 
     const key = "secret_zpay_key_123";

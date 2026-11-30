@@ -95,7 +95,7 @@ const COPY = {
     sending: "Sending...",
     submit: "Send feedback",
     emailCta: "Attach screenshot via email",
-    sent: (id: string) => `Received (ref ${id}). Thank you for helping make Exscind better!`,
+    sent: (id: string) => `Received (ref ${id}). Thank you for helping make Exscind Focus better!`,
     offline: "Feedback service isn't active in this local preview — you can email support below.",
     rateLimited: "Too many messages right now — please wait an hour or email support below.",
     failed: "Could not reach the feedback service right now — please try again or email support below.",
@@ -248,7 +248,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
             {busy ? t.sending : t.submit}
           </button>
           <a
-            href={`mailto:${supportEmail() ?? SUPPORT_EMAIL}?subject=${encodeURIComponent("Exscind Feedback")}`}
+            href={`mailto:${supportEmail() ?? SUPPORT_EMAIL}?subject=${encodeURIComponent("Exscind Focus Feedback")}`}
             className="text-[12.5px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
           >
             {t.emailCta}

@@ -4,7 +4,7 @@ export const zhModals: ModalsCopy = {
   legal: {
     backHome: "← 返回首页",
     privacyHeading: "数据留在这台设备上。",
-    privacyLead: "Exscind 剔刃把所有记录都留在你的电脑里。下面是软件权限、联网时机和收款说明的简单汇总。",
+    privacyLead: "Exscind Focus 剔刃把所有记录都留在你的电脑里。下面是软件权限、联网时机和收款说明的简单汇总。",
     privacyUpdated: "最后更新：2026-11-29",
     privacySections: [
       {
@@ -21,7 +21,7 @@ export const zhModals: ModalsCopy = {
       },
       {
         heading: "4. 付款、发票与退款（Creem / ZPAY）",
-        body: "海外订单由合作收款平台 Creem 作为收款方（Merchant of Record）统一处理付款、税费、电子收据和退款；中国大陆订单通过 ZPAY 支付宝通道收款并在核验后自动发码。Exscind 不会保存你的银行卡号、账单地址或个人邮箱。",
+        body: "海外订单由合作收款平台 Creem 作为收款方（Merchant of Record）统一处理付款、税费、电子收据和退款；中国大陆订单通过 ZPAY 支付宝通道收款并在核验后自动发码。Exscind Focus 不会保存你的银行卡号、账单地址或个人邮箱。",
       },
     ],
   },
@@ -33,7 +33,7 @@ export const zhModals: ModalsCopy = {
     sections: [
       {
         heading: "1. 会员授权与设备数量",
-        body: "Exscind 剔刃提供免费基础版，以及季卡（90 天）、年付（365 天）和 1.x 一次买断方案。一个 Pro 激活码最多同时在 3 台电脑浏览器上使用，每 30 天可以自助换绑 3 次；1.x 买断版买一次就能用完整个 1.x 大版本，包含期间的功能升级和网站改版适配。",
+        body: "Exscind Focus 剔刃提供免费基础版，以及季卡（90 天）、年付（365 天）和 1.x 一次买断方案。一个 Pro 激活码最多同时在 3 台电脑浏览器上使用，每 30 天可以自助换绑 3 次；1.x 买断版买一次就能用完整个 1.x 大版本，包含期间的功能升级和网站改版适配。",
       },
       {
         heading: "2. 隐私保护与本地运行",
@@ -45,14 +45,14 @@ export const zhModals: ModalsCopy = {
       },
       {
         heading: "4. 非官方合作声明",
-        body: "Exscind 是一款独立的专注工具，和 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 没有任何官方关联或赞助关系。如果这些网站改版导致个别区域暂时没藏住，我们会尽快通过规则更新跟进修复。",
+        body: "Exscind Focus 是一款独立的专注工具，和 B 站、YouTube、知乎、X、小红书、抖音、Reddit、Instagram、LinkedIn、TikTok 没有任何官方关联或赞助关系。如果这些网站改版导致个别区域暂时没藏住，我们会尽快通过规则更新跟进修复。",
       },
     ],
     supportLabel: "客服支持邮箱：",
     supportFallback: "反馈与支持请通过 support@exscind.app 或官网反馈表单联系。",
   },
   installGuide: {
-    title: "安装 Exscind 剔刃",
+    title: "安装 Exscind Focus 剔刃",
     lead: "仅通过浏览器官方商店安装与自动更新，官网不提供压缩包下载。",
     chromeStoreBadge: "Chrome 官方商店 · 推荐安装",
     chromeStoreTitle: "Chrome 浏览器一键安装（推荐）",
@@ -121,12 +121,12 @@ export const zhModals: ModalsCopy = {
     copied: "已复制",
     copyFailed: "自动复制失败了，请长按或全选上面的激活码手动复制。",
     activateSteps: [
-      "1. 点浏览器工具栏的 Exscind 图标 → 设置 → 授权与设备。",
+      "1. 点浏览器工具栏的 Exscind Focus 图标 → 设置 → 授权与设备。",
       "2. 地区选「中国大陆」，把上面的激活码粘进去点「激活」。",
       "3. 换新电脑时，可以在设置或网站最下方点「换电脑解绑」。",
     ],
     creemActivateSteps: [
-      "1. 点浏览器工具栏的 Exscind 图标 → 设置 → 授权与设备。",
+      "1. 点浏览器工具栏的 Exscind Focus 图标 → 设置 → 授权与设备。",
       "2. 地区选「海外（Global）」，把上面的激活码粘进去点「激活」。",
       "3. 换新电脑时，可以在设置或网站最下方点「换电脑解绑」。",
     ],
@@ -137,7 +137,7 @@ export const zhModals: ModalsCopy = {
       UPSTREAM_UNAVAILABLE: "订单核验接口暂时波动，请几秒后重新点击查询。",
       ORDER_NOT_FOUND: "未查询到这笔订单，请确认单号是否复制完整。",
       ORDER_NOT_PAID: "该订单当前未支付成功或已退款，无法领取激活码。",
-      ORDER_MISMATCH: "该订单金额或商品与 Exscind Pro 不匹配，请联系 support@exscind.app。",
+      ORDER_MISMATCH: "该订单金额或商品与 Exscind Focus Pro 不匹配，请联系 support@exscind.app。",
       OUT_OF_STOCK: "当前批次卡密已发完，请联系 support@exscind.app 立即补充库存。",
       LICENSE_REVOKED: "该订单关联的激活码因退款或争议已被停用。",
     },

@@ -5,10 +5,10 @@ import { zhCN } from "./zh-CN";
 
 describe("copy catalogs", () => {
   it("uses the official product name", () => {
-    expect(zhCN.productName).toBe("剔刃");
-    expect(enUS.productName).toBe("Exscind");
-    expect(copyFor("zh-CN").productName).toBe("剔刃");
-    expect(copyFor("en-US").productName).toBe("Exscind");
+    expect(zhCN.productName).toBe("Exscind Focus 剔刃");
+    expect(enUS.productName).toBe("Exscind Focus");
+    expect(copyFor("zh-CN").productName).toBe("Exscind Focus 剔刃");
+    expect(copyFor("en-US").productName).toBe("Exscind Focus");
   });
 
   it("uses the spec's deviation, midnight, duplicate, offline, and focus-paused prompts", () => {

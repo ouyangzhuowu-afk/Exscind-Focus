@@ -474,7 +474,7 @@ export interface ExtensionCopy {
 
 const zhExtensionCopy: ExtensionCopy = {
   common: {
-    wordmarkAria: "访问 Exscind 剔刃官网",
+    wordmarkAria: "访问 Exscind Focus 剔刃官网",
     brandSub: "剔刃",
     switchToLocaleLabel: "Switch language to English",
     switchButtonText: "EN",
@@ -484,8 +484,8 @@ const zhExtensionCopy: ExtensionCopy = {
     betaLabelEn: PUBLIC_BETA_LABEL_EN,
   },
   popup: {
-    documentTitle: "Exscind 剔刃 — 藏起刷屏推荐与专注锁",
-    loadingTitle: "正在唤醒剔刃…",
+    documentTitle: "Exscind Focus 剔刃 — 藏起刷屏推荐与专注锁",
+    loadingTitle: "正在唤醒 Exscind Focus…",
     loadingBody: "正在读取你电脑上的清理规则和专注状态，不联网。",
     failedTitle: "扩展刚休眠，暂时没连上",
     failedBody: "点一下下方按钮就能重新唤醒它。",
@@ -571,7 +571,7 @@ const zhExtensionCopy: ExtensionCopy = {
     },
   },
   guard: {
-    documentTitle: "Exscind 剔刃 — 专注解锁冷静期",
+    documentTitle: "Exscind Focus 剔刃 — 专注解锁冷静期",
     fallbackError: "刚才没有操作成功，请稍后再试。",
     releasedTitle: "已临时放行 10 分钟",
     releasedBodyPrefix: "本次放行将在",
@@ -599,7 +599,7 @@ const zhExtensionCopy: ExtensionCopy = {
     driftRequestUnlockBtn: "真有急事 · 申请临时解锁",
   },
   onboarding: {
-    documentTitle: "Exscind 剔刃 — 3 步快速设置",
+    documentTitle: "Exscind Focus 剔刃 — 3 步快速设置",
     pickSitesHeading: "先选 1–2 个最容易让你刷停不下来的网站",
     pickSitesHint: "不封网站，只把首页推荐藏起来；搜索、关注和收藏夹全都留着。",
     sites: [
@@ -640,7 +640,7 @@ const zhExtensionCopy: ExtensionCopy = {
     nextStep: "选好了，下一步 →",
   },
   options: {
-    documentTitle: "Exscind 剔刃 — 设置与专注记录",
+    documentTitle: "Exscind Focus 剔刃 — 设置与专注记录",
     loadingTitle: "正在打开设置…",
     loadingBody: "正在读取电脑上的规则和专注记录。",
     failedTitle: "扩展刚休眠，暂时没连上",
@@ -737,7 +737,7 @@ const zhExtensionCopy: ExtensionCopy = {
     ledgerCopyShare: "复制本周成绩单",
     ledgerCopiedShare: "已复制成绩单",
     ledgerShareText: (focusMins, resisted, streakDays, base) =>
-      `Exscind 剔刃 · 本周专注成绩单：专注 ${focusMins} 分钟 · 抵御分心 ${resisted} 次 · 连续 ${streakDays} 天 ${base}`,
+      `Exscind Focus 剔刃 · 本周专注成绩单：专注 ${focusMins} 分钟 · 抵御分心 ${resisted} 次 · 连续 ${streakDays} 天 ${base}`,
     ledgerExportRow: "导出数据备份 (CSV · JSON)",
     ledgerUnlockPro: "解锁 Pro 永久保存记录",
     scheduleAria: "专注排期",
@@ -895,7 +895,7 @@ const zhExtensionCopy: ExtensionCopy = {
     guideChecklistDesc: "建议首次在浏览器扩展「详情」打开「允许在无痕模式下运行」，并把小图标固定在工具栏上；以后随时可以点这里重看引导或去官网试玩演示。",
     guideOpenLedger: "看我的专注记录",
     guideOpenOnboarding: "重看 3 步引导",
-    guideOpenSite: "打开 Exscind 官网",
+    guideOpenSite: "打开 Exscind Focus 官网",
     feedbackAria: "快速反馈",
     feedbackTitle: "5 秒快速反馈（不传隐私）",
     feedbackDesc: "如果遇到推荐没藏住、正常按钮被挡住了，或者有改进建议，直接在这里留言；不会传你的 Cookie、完整网址或账号。",
@@ -925,8 +925,8 @@ const zhExtensionCopy: ExtensionCopy = {
     feedbackNetErr: "网络不可用或服务未响应，请稍后重试或发送邮件至 support@exscind.app。",
   },
   portal: {
-    badgeAria: "访问 Exscind 剔刃官网",
-    badgeText: "EXSCIND 剔刃 · 纯净模式",
+    badgeAria: "访问 Exscind Focus 剔刃官网",
+    badgeText: "EXSCIND FOCUS 剔刃 · 纯净模式",
     statDefault: "推荐区已收起",
     statToday: (hiddenCount) => `今天已挡掉 ${hiddenCount} 处推荐`,
     searchButton: "直接去搜索",
@@ -1051,7 +1051,7 @@ const zhExtensionCopy: ExtensionCopy = {
 
 const enExtensionCopy: ExtensionCopy = {
   common: {
-    wordmarkAria: "Visit Exscind website",
+    wordmarkAria: "Visit Exscind Focus website",
     brandSub: "",
     switchToLocaleLabel: "切换为简体中文",
     switchButtonText: "中",
@@ -1061,8 +1061,8 @@ const enExtensionCopy: ExtensionCopy = {
     betaLabelEn: PUBLIC_BETA_LABEL_EN,
   },
   popup: {
-    documentTitle: "Exscind — Feed Cleaner & Focus Lock",
-    loadingTitle: "Waking up Exscind…",
+    documentTitle: "Exscind Focus — Feed Cleaner & Focus Lock",
+    loadingTitle: "Waking up Exscind Focus…",
     loadingBody: "Loading your settings and focus state from this device.",
     failedTitle: "Extension just woke up — click to reconnect",
     failedBody: "It went idle in the background for a moment. Click below to reconnect.",
@@ -1122,7 +1122,7 @@ const enExtensionCopy: ExtensionCopy = {
     trialNudgeDismissAria: "Dismiss trial reminder",
     scheduleTriggerPro: "Daily schedules →",
     scheduleTriggerFree: "Daily auto-schedule · Pro",
-    reviewNudgeText: "Finding Exscind helpful? A 5-star review helps others find us",
+    reviewNudgeText: "Finding Exscind Focus helpful? A 5-star review helps others find us",
     reviewNudgeCta: "Rate 5★ →",
     reviewNudgeDismissAria: "Dismiss review prompt",
   },
@@ -1149,7 +1149,7 @@ const enExtensionCopy: ExtensionCopy = {
     },
   },
   guard: {
-    documentTitle: "Exscind — Calm Unlock Gate",
+    documentTitle: "Exscind Focus — Calm Unlock Gate",
     fallbackError: "That didn't go through. Please try again shortly.",
     releasedTitle: "Unlocked for 10 minutes",
     releasedBodyPrefix: "This temporary break ends at",
@@ -1178,7 +1178,7 @@ const enExtensionCopy: ExtensionCopy = {
     driftRequestUnlockBtn: "Request Temporary Unlock",
   },
   onboarding: {
-    documentTitle: "Exscind — 3-Step Quick Setup",
+    documentTitle: "Exscind Focus — 3-Step Quick Setup",
     pickSitesHeading: "Pick 1–2 sites that pull you into endless scrolling",
     pickSitesHint: "We never block the site—just hide the home feed while keeping Search and Subscriptions.",
     sites: [
@@ -1219,7 +1219,7 @@ const enExtensionCopy: ExtensionCopy = {
     nextStep: "Continue →",
   },
   options: {
-    documentTitle: "Exscind — Settings & Focus History",
+    documentTitle: "Exscind Focus — Settings & Focus History",
     loadingTitle: "Loading settings…",
     loadingBody: "Reading your local settings and focus history.",
     failedTitle: "Extension just woke up — click to reconnect",
@@ -1320,7 +1320,7 @@ const enExtensionCopy: ExtensionCopy = {
     ledgerCopyShare: "Copy Summary",
     ledgerCopiedShare: "Copied",
     ledgerShareText: (focusMins, resisted, streakDays, base) =>
-      `Exscind · Weekly Focus: ${focusMins} min focused · ${resisted} impulses resisted · ${streakDays}-day streak ${base}`,
+      `Exscind Focus · Weekly Focus: ${focusMins} min focused · ${resisted} impulses resisted · ${streakDays}-day streak ${base}`,
     ledgerExportRow: "Export Backup (CSV · JSON)",
     ledgerUnlockPro: "Unlock Pro Lifetime History",
     scheduleAria: "Focus Schedules",
@@ -1364,7 +1364,7 @@ const enExtensionCopy: ExtensionCopy = {
     intentL2Aria: "Connect your own AI",
     intentOllamaNote: "Runs right on your computer. Nothing goes over the internet.",
     intentConsentText:
-      "I understand: when calling an AI service above, Exscind sends only my current goal, clean page address without personal links, page title, summary, and up to 500 characters of opening text — never cookies, passwords, forms, or browsing history.",
+      "I understand: when calling an AI service above, Exscind Focus sends only my current goal, clean page address without personal links, page title, summary, and up to 500 characters of opening text — never cookies, passwords, forms, or browsing history.",
     intentProviderLabel: "AI Service",
     intentProviderOff: "Off",
     intentProviderOpenai: "OpenAI Compatible",
@@ -1482,10 +1482,10 @@ const enExtensionCopy: ExtensionCopy = {
     guideChecklistKicker: "QUICK CHECKLIST",
     guideChecklistTitle: "Helpful Tips & Shortcuts",
     guideChecklistDesc:
-      "Tip: allow Incognito access on your browser extensions page and pin Exscind to your toolbar. You can reopen setup or try the live demo website anytime.",
+      "Tip: allow Incognito access on your browser extensions page and pin Exscind Focus to your toolbar. You can reopen setup or try the live demo website anytime.",
     guideOpenLedger: "Open Focus History",
     guideOpenOnboarding: "Reopen 3-Step Setup",
-    guideOpenSite: "Visit Exscind Website",
+    guideOpenSite: "Visit Exscind Focus Website",
     feedbackAria: "Quick Feedback",
     feedbackTitle: "Quick Private Feedback",
     feedbackDesc:
@@ -1517,8 +1517,8 @@ const enExtensionCopy: ExtensionCopy = {
     feedbackNetErr: "Network unavailable. Please retry or email support@exscind.app.",
   },
   portal: {
-    badgeAria: "Visit Exscind website",
-    badgeText: "EXSCIND · CALM MODE",
+    badgeAria: "Visit Exscind Focus website",
+    badgeText: "EXSCIND FOCUS · CALM MODE",
     statDefault: "Feeds hidden right from load",
     statToday: (hiddenCount) => `${hiddenCount} distractions blocked today`,
     searchButton: "Jump to Search Bar",

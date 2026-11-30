@@ -4,15 +4,15 @@ const TEN_SITES_ZH = "B 站、YouTube、知乎、X、小红书、抖音、Reddit
 
 export const zhCN = {
   meta: {
-    homeTitle: "Exscind 剔刃 — 不封网站，只切掉推荐算法",
+    homeTitle: "Exscind Focus 剔刃 — 不封网站，只切掉推荐算法",
     homeDescription:
       `支持 ${TEN_SITES_ZH} 十大平台：打开网页瞬间藏起首页推荐与热榜，只留搜索与关注；搭配冷静专注锁，所有记录只留在本机。`,
-    privacyTitle: "隐私说明 — Exscind 剔刃",
+    privacyTitle: "隐私说明 — Exscind Focus 剔刃",
     privacyDescription:
-      "Exscind 剔刃隐私说明：所有记录只留在本机、只在 10 大常用平台运行，以及 Creem 收款与客服邮箱 support@exscind.app。",
-    termsTitle: "服务条款与退款说明 — Exscind 剔刃",
+      "Exscind Focus 剔刃隐私说明：所有记录只留在本机、只在 10 大常用平台运行，以及 Creem 收款与客服邮箱 support@exscind.app。",
+    termsTitle: "服务条款与退款说明 — Exscind Focus 剔刃",
     termsDescription:
-      "Exscind 剔刃会员可用 3 台电脑、支持 7 天退款，由 Creem 提供海外收款与收据服务。",
+      "Exscind Focus 剔刃会员可用 3 台电脑、支持 7 天退款，由 Creem 提供海外收款与收据服务。",
   },
   beta: {
     label: "全部本地能力免费体验",
@@ -50,7 +50,7 @@ export const zhCN = {
     sitesLabel: "切换体验网站",
     exposed: "刷屏推荐显示中",
     active: "推荐已自动藏起",
-    toggle: "开启剔刃净化",
+    toggle: "开启 Exscind Focus 净化",
     calm: "搜索框与你的订阅都在，乱七八糟的推荐已经看不到了。",
     sanctuaryBadge: "纯净直达入口",
     dragLabel: "左右拖拽或用方向键对比净化前后",
@@ -149,9 +149,9 @@ export const zhCN = {
   focus: {
     eyebrow: "专注锁 · 先写几句 · 冷静一分钟",
     title: "硬拦截只会让人愤怒卸载。",
-    body: "剔刃不死板封站。想提前开锁时先写清理由并等一分钟，帮你从冲动切回清醒。",
+    body: "Exscind Focus 剔刃不死板封站。想提前开锁时先写清理由并等一分钟，帮你从冲动切回清醒。",
     points: [
-      "怎么开：点右上角剔刃图标，选 25 / 45 / 60 分钟点「开启专注锁」（Pro 可设每日自动锁）。",
+      "怎么开：点右上角 Exscind Focus 图标，选 25 / 45 / 60 分钟点「开启专注锁」（Pro 可设每日自动锁）。",
       "锁后效果：禁关屏蔽或暂停；提前解锁需亲手写 50 字并等 60 秒（切走暂停）。",
       "急事放行：Pro 每月送 2 张紧急通行证，确认使用即可直接放行 10 分钟。",
     ],
@@ -292,6 +292,6 @@ export const zhCN = {
     changelog: "更新日志",
     contact: "联系反馈",
     disclaimer:
-      `Exscind 为独立效率工具，与 ${TEN_SITES_ZH} 均无任何隶属或官方合作关系。`,
+      `Exscind Focus 为独立效率工具，与 ${TEN_SITES_ZH} 均无任何隶属或官方合作关系。`,
   },
 } as const satisfies LandingCopy;

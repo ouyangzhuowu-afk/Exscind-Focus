@@ -2,15 +2,15 @@ import type { LandingCopy } from "./types";
 
 export const enUS = {
   meta: {
-    homeTitle: "Exscind — Keep the sites. Cut the algorithm.",
+    homeTitle: "Exscind Focus — Keep the sites. Cut the algorithm.",
     homeDescription:
       "Hide home feeds, Shorts, and trending clutter on YouTube, X, Reddit, and 7 more sites the moment they open. Keep search and subscriptions, paired with a mindful focus lock. 100% private on your device.",
-    privacyTitle: "Privacy Notes — Exscind",
+    privacyTitle: "Privacy Notes — Exscind Focus",
     privacyDescription:
-      "Exscind privacy details: everything stays on your computer, limited 10-site scope, Creem payment handling, and support@exscind.app.",
-    termsTitle: "Terms of Service & Refund Policy — Exscind",
+      "Exscind Focus privacy details: everything stays on your computer, limited 10-site scope, Creem payment handling, and support@exscind.app.",
+    termsTitle: "Terms of Service & Refund Policy — Exscind Focus",
     termsDescription:
-      "Exscind licensing scope (3 devices, V1.x buyout), 7-day refund policy, and Creem billing terms.",
+      "Exscind Focus licensing scope (3 devices, V1.x buyout), 7-day refund policy, and Creem billing terms.",
   },
   beta: {
     label: "All local features free during public beta",
@@ -47,10 +47,10 @@ export const enUS = {
     label: "Live Demo",
     sitesLabel: "Switch website",
     exposed: "Distracting feeds visible",
-    active: "Exscind active",
-    toggle: "Turn on Exscind",
+    active: "Exscind Focus active",
+    toggle: "Turn on Exscind Focus",
     calm: "Search and subscriptions stay intact—the noisy feeds are gone.",
-    sanctuaryBadge: "EXSCIND CLEAN VIEW",
+    sanctuaryBadge: "EXSCIND FOCUS CLEAN VIEW",
     dragLabel: "Drag or use arrow keys to compare before and after",
     dragHint: "Drag to compare",
     searchShortcut: "Focus search bar",
@@ -147,9 +147,9 @@ export const enUS = {
   focus: {
     eyebrow: "Focus lock · Write a quick note · Pause 60s",
     title: "A hard wall just makes you uninstall the app.",
-    body: "Exscind never blocks sites permanently. Unlocking asks for an honest note and one quiet minute so impulse fades first.",
+    body: "Exscind Focus never blocks sites permanently. Unlocking asks for an honest note and one quiet minute so impulse fades first.",
     points: [
-      "How to start: click the Exscind toolbar icon, pick 25 / 45 / 60 min, and click Start Focus Lock (or set daily auto-locks in Pro).",
+      "How to start: click the Exscind Focus toolbar icon, pick 25 / 45 / 60 min, and click Start Focus Lock (or set daily auto-locks in Pro).",
       "What it does: hides feeds strictly while running. Early unlock asks for 50 typed chars plus a 60s active-tab wait.",
       "True emergencies: Pro includes 2 monthly emergency passes—confirm one to unlock for 10 minutes right away.",
     ],
@@ -238,7 +238,7 @@ export const enUS = {
     proCta: "Get V1.x Early-Bird Buyout",
     buyoutFeatures: [
       "Identical Pro features included: all 10 sites × 5 zones, Shorts/Reels/TikTok/Douyin binge guards, daily schedules, unlimited check-ins & CSV/JSON export",
-      "One-time payment covers the entire Exscind V1.x generation with zero recurring fees",
+      "One-time payment covers the entire Exscind Focus V1.x generation with zero recurring fees",
       "Includes all V1.x platform redesign fixes, new cleanup rules & local V1.x feature updates",
       "Works on up to 3 computers simultaneously with easy self-service device switching (3 per 30 days)",
       "Scope note: covers all local V1.x capabilities permanently; separate future V2 major releases or optional paid cloud sync are not included",
@@ -260,17 +260,17 @@ export const enUS = {
       {
         question: "What gets hidden on YouTube, X, and Reddit — will normal features break?",
         answer:
-          "Not at all. Exscind hides home recommendation grids, YouTube Shorts shelves, X For You / Trends sidebars, Reddit r/popular & promoted cards, and autoplay feeds while keeping Search, Subscriptions, Following, Subreddits, and Watch Later working. YouTube Shorts switch to the clean watch page; Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin are cleaned up the same way.",
+          "Not at all. Exscind Focus hides home recommendation grids, YouTube Shorts shelves, X For You / Trends sidebars, Reddit r/popular & promoted cards, and autoplay feeds while keeping Search, Subscriptions, Following, Subreddits, and Watch Later working. YouTube Shorts switch to the clean watch page; Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, and Douyin are cleaned up the same way.",
       },
       {
         question: "What happens after the 7-day no-card Pro trial ends?",
         answer:
-          "Nothing is ever charged—there's no card on file. On day 8, Exscind switches to the Free plan: unlimited home-feed cleanup on any 2 sites forever, with all your preferences and focus history 100% preserved.",
+          "Nothing is ever charged—there's no card on file. On day 8, Exscind Focus switches to the Free plan: unlimited home-feed cleanup on any 2 sites forever, with all your preferences and focus history 100% preserved.",
       },
       {
         question: "How do I briefly look at the normal home feed?",
         answer:
-          "Click the Exscind icon and hit Pause this page for 15 minutes at the bottom. Clean mode turns right back on afterward, or you can toggle specific areas per site in Settings.",
+          "Click the Exscind Focus icon and hit Pause this page for 15 minutes at the bottom. Clean mode turns right back on afterward, or you can toggle specific areas per site in Settings.",
       },
       {
         question: "How do purchase, activation, 7-day refunds, and moving computers work?",
@@ -280,7 +280,7 @@ export const enUS = {
       {
         question: "Why don't feeds flash briefly before disappearing like other blockers?",
         answer:
-          "Many blockers wait for the page to finish drawing before deleting items, causing an annoying flicker. Exscind hides distraction zones the moment the page starts opening—and everything stays inside your browser with zero tracking.",
+          "Many blockers wait for the page to finish drawing before deleting items, causing an annoying flicker. Exscind Focus hides distraction zones the moment the page starts opening—and everything stays inside your browser with zero tracking.",
       },
     ],
   },
@@ -292,6 +292,6 @@ export const enUS = {
     changelog: "Changelog",
     contact: "Feedback",
     disclaimer:
-      "Exscind is an independent productivity tool and is not affiliated with or endorsed by YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin.",
+      "Exscind Focus is an independent productivity tool and is not affiliated with or endorsed by YouTube, X, Reddit, Instagram, LinkedIn, TikTok, Bilibili, Zhihu, Xiaohongshu, or Douyin.",
   },
 } as const satisfies LandingCopy;

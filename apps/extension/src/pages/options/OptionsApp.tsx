@@ -1496,7 +1496,7 @@ function FeedbackPanel({ t }: { t: OptionsCopy }) {
           </button>
           <a
             className="btn-line"
-            href="mailto:support@exscind.app?subject=Exscind%20Feedback"
+            href="mailto:support@exscind.app?subject=Exscind%20Focus%20Feedback"
             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
           >
             {t.feedbackEmailLink}

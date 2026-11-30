@@ -2,7 +2,7 @@ import type { CopyCatalog } from "./catalog";
 
 export const zhCN = {
   locale: "zh-CN",
-  productName: "剔刃",
+  productName: "Exscind Focus 剔刃",
   deviation: {
     body: (goal: string) =>
       `检测到当前页面与《${goal}》关联度较低。需要帮你直接关闭它，回到刚才的思路吗？`,

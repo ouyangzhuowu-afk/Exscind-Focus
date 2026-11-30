@@ -2,7 +2,7 @@ import type { CopyCatalog } from "./catalog";
 
 export const enUS = {
   locale: "en-US",
-  productName: "Exscind",
+  productName: "Exscind Focus",
   deviation: {
     body: (goal: string) =>
       `This page sits loosely against “${goal}”. Close it and return to what you were doing?`,

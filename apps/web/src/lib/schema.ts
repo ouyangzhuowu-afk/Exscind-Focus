@@ -7,7 +7,7 @@ export interface BreadcrumbItem {
 }
 
 export function organizationSchema(origin: string, locale: CopyLocale) {
-  const sameAs = [chromeStoreUrl(), edgeStoreUrl()];
+  const sameAs = [chromeStoreUrl(), edgeStoreUrl(), "https://exscind.tech/"];
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -27,7 +27,7 @@ export function websiteSchema(origin: string, locale: CopyLocale) {
     "@type": "WebSite",
     "@id": `${origin}/#website`,
     url: locale === "en-US" ? `${origin}/en/` : `${origin}/`,
-    name: locale === "en-US" ? "Exscind" : "Exscind 剔刃",
+    name: locale === "en-US" ? "Exscind Focus" : "Exscind Focus 剔刃",
     inLanguage: locale,
     publisher: { "@id": `${origin}/#org` },
   };
@@ -47,8 +47,8 @@ export function softwareAppSchema(
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: isEn ? "Exscind" : "Exscind 剔刃",
-    ...(isEn ? {} : { alternateName: "Exscind" }),
+    name: isEn ? "Exscind Focus" : "Exscind Focus 剔刃",
+    alternateName: isEn ? "Exscind" : "Exscind Focus",
     applicationCategory: "BrowserApplication",
     operatingSystem: "Windows, macOS, Linux",
     browserRequirements: "Google Chrome (recommended), Microsoft Edge (Chromium Manifest V3)",

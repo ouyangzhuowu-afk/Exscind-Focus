@@ -34,7 +34,7 @@ export function Wordmark({ locale = "zh-CN" }: { locale?: CopyLocale }) {
       aria-label={copy.wordmarkAria}
     >
       <BladeMark />
-      <span className="lockup-name">EXSCIND</span>
+      <span className="lockup-name">EXSCIND FOCUS</span>
       {copy.brandSub ? <span className="lockup-cn">{copy.brandSub}</span> : null}
     </a>
   );

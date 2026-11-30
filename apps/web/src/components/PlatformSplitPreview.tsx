@@ -45,7 +45,7 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
           onClick={() => setDenoised((prev) => !prev)}
           className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-[#050506] py-1 pl-3 pr-1.5 text-[12.5px] font-medium text-zinc-100 transition-colors hover:border-white/25"
         >
-          <span>{isEn ? "Exscind Cleanup" : "剔刃净化"}</span>
+          <span>{isEn ? "Exscind Focus Cleanup" : "Exscind Focus 净化"}</span>
           <span
             className={cx(
               "inline-flex h-5 w-9 items-center rounded-full border p-0.5 transition-colors",

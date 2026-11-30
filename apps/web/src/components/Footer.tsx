@@ -51,7 +51,7 @@ export function Footer({
             className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-85"
           >
             <BladeMark size={18} className="text-white" />
-            <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND</span>
+            <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND FOCUS</span>
             {locale === "zh-CN" ? (
               <span className="text-[14px] font-medium text-zinc-400">剔刃</span>
             ) : null}
@@ -141,24 +141,51 @@ export function Footer({
             )}
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/[0.06] pt-4 text-[12.5px] text-zinc-400">
-          <span className="font-mono text-[11.5px] text-zinc-500">
-            {isEn ? "Guides:" : "指南:"}
-          </span>
-          {footerGuides.map(([href, text]) => (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/[0.06] pt-4 text-[12.5px] text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-mono text-[11.5px] text-zinc-500">
+              {isEn ? "Guides:" : "指南:"}
+            </span>
+            {footerGuides.map(([href, text]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={(event) => {
+                  if (!onNavigate) return;
+                  event.preventDefault();
+                  onNavigate(href);
+                }}
+                className="transition-colors hover:text-white"
+              >
+                {text}
+              </a>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="font-mono text-[11.5px] text-zinc-500">
+              {isEn ? "Exscind Suite:" : "Exscind 产品线:"}
+            </span>
             <a
-              key={href}
-              href={href}
+              href={homeHref}
               onClick={(event) => {
                 if (!onNavigate) return;
                 event.preventDefault();
-                onNavigate(href);
+                onNavigate(homeHref);
               }}
+              className="text-zinc-200 transition-colors hover:text-white"
+            >
+              {isEn ? "Focus" : "Focus 剔刃"}
+            </a>
+            <span aria-hidden="true" className="text-zinc-600">·</span>
+            <a
+              href="https://exscind.tech/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="transition-colors hover:text-white"
             >
-              {text}
+              Monitor (exscind.tech) ↗
             </a>
-          ))}
+          </div>
         </div>
         <p className="mt-6 border-t border-white/[0.06] pt-5 text-[12.5px] leading-relaxed text-zinc-400">
           {copy.footer.disclaimer}

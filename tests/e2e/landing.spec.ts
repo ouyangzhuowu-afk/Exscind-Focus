@@ -18,8 +18,8 @@ test.describe("official landing page", () => {
     expect(pageErrors.get(page) ?? []).toEqual([]);
   });
 
-  test("shows Exscind / 剔刃 and the interactive de-noise sandbox", async ({ page }) => {
-    await expect(page).toHaveTitle("Exscind 剔刃 — 不封网站，只切掉推荐算法");
+  test("shows Exscind Focus / 剔刃 and the interactive de-noise sandbox", async ({ page }) => {
+    await expect(page).toHaveTitle("Exscind Focus 剔刃 — 不封网站，只切掉推荐算法");
     await expect(page.getByText("剔刃", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("EXSCIND").first()).toBeVisible();
     await expect(page.getByText(/新装免费送 7 天 Pro 试用/)).toBeVisible();
@@ -32,7 +32,7 @@ test.describe("official landing page", () => {
       await expect(page.getByRole("tab", { name, exact: true })).toHaveAttribute("aria-selected", "true");
       await expect(sandbox.locator("input")).toBeVisible();
     }
-    await page.getByRole("switch", { name: "开启剔刃净化" }).click();
+    await page.getByRole("switch", { name: "开启 Exscind Focus 净化" }).click();
     await expect(sandbox).toHaveAttribute("data-denoised", "true");
     await expect(page.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
     await expect(page.getByText(/已藏起 11 处推荐与热榜 · 一打开就干净/)).toBeVisible();
@@ -128,7 +128,7 @@ test.describe("official landing page", () => {
       await expect(sandbox).toHaveAttribute("data-site", item.site);
       await expect(page.getByRole("textbox", { name: item.search })).toBeVisible();
     }
-    await page.getByRole("switch", { name: "开启剔刃净化" }).click();
+    await page.getByRole("switch", { name: "开启 Exscind Focus 净化" }).click();
     await expect(sandbox).toHaveAttribute("data-denoised", "true");
     await expect(page.getByTestId("noise-layer")).toHaveAttribute("data-state", "dissolved");
 
@@ -167,9 +167,9 @@ test.describe("official landing page", () => {
     await expect(page.getByTestId("platform-split-preview")).toHaveAttribute("data-site", "instagram");
 
     await page.goto("/en/compare/unhook/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind vs\. Unhook/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind Focus vs\. Unhook/i);
 
     await page.goto("/en/docs/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind Guide/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Exscind Focus Guide/i);
   });
 });
