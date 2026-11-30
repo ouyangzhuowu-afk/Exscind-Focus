@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFocusMachine, reduceFocus } from "@aegis/core";
+import { extensionCopyFor } from "./i18n";
 import { createPersisted, toSnapshot, type PublicSnapshot } from "./model";
 import { PopupView } from "../pages/popup/PopupView";
 import { OptionsApp } from "../pages/options/OptionsApp";
@@ -309,6 +310,18 @@ describe("extension EN i18n zero-Han guarantees", () => {
       const text = host?.shadowRoot?.textContent ?? "";
       expect(text.length, `${entry.url} portal missing`).toBeGreaterThan(20);
       expect(text.match(HAN), `${entry.url} leaked Han in: ${text}`).toBeNull();
+      expect(host?.getAttribute("translate")).toBe("no");
+      expect(host?.classList.contains("notranslate")).toBe(true);
+      expect(host?.getAttribute("lang")).toBe("en");
+      const card = host?.shadowRoot?.querySelector(".card");
+      expect(card?.getAttribute("translate")).toBe("no");
+      expect(card?.classList.contains("notranslate")).toBe(true);
+      expect(card?.getAttribute("lang")).toBe("en");
+      for (const chip of host?.shadowRoot?.querySelectorAll("a.chip") ?? []) {
+        expect(chip.getAttribute("translate")).toBe("no");
+        expect(chip.classList.contains("notranslate")).toBe(true);
+        expect(chip.getAttribute("lang")).toBe("en");
+      }
     }
 
     document.body.innerHTML = "";
@@ -325,5 +338,39 @@ describe("extension EN i18n zero-Han guarantees", () => {
     const toastText = toastHost?.shadowRoot?.textContent ?? "";
     expect(toastText).toContain("Video locked");
     expect(toastText.match(HAN)).toBeNull();
+    expect(toastHost?.getAttribute("translate")).toBe("no");
+    expect(toastHost?.classList.contains("notranslate")).toBe(true);
+    expect(toastHost?.getAttribute("lang")).toBe("en");
+    const pill = toastHost?.shadowRoot?.querySelector(".pill");
+    expect(pill?.getAttribute("translate")).toBe("no");
+    expect(pill?.classList.contains("notranslate")).toBe(true);
+    expect(pill?.getAttribute("lang")).toBe("en");
+  });
+
+  it("keeps every string in enExtensionCopy free of Han outside explicit locale switchers", () => {
+    const allowedPaths = new Set([
+      "common.switchToLocaleLabel",
+      "common.switchButtonText",
+      "common.betaLabelZh",
+      "options.privacyLanguageOptions.zh-CN",
+    ]);
+    const walk = (value: unknown, path: string): void => {
+      if (allowedPaths.has(path)) return;
+      if (typeof value === "string") {
+        const match = value.match(HAN);
+        expect(match, `enExtensionCopy.${path} leaked Han "${match?.[0] ?? ""}" in: ${value}`).toBeNull();
+        return;
+      }
+      if (Array.isArray(value)) {
+        value.forEach((item, index) => walk(item, `${path}[${index}]`));
+        return;
+      }
+      if (value && typeof value === "object") {
+        for (const [key, nested] of Object.entries(value)) {
+          walk(nested, path ? `${path}.${key}` : key);
+        }
+      }
+    };
+    walk(extensionCopyFor("en-US"), "");
   });
 });

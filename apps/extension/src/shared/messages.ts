@@ -1,4 +1,5 @@
 import type {
+  CopyLocale,
   FocusSchedule,
   IntentEnforcementMode,
   LicenseRegion,
@@ -13,6 +14,7 @@ export interface DeviationBanner {
   primary: string;
   secondary: string;
   dismiss: string;
+  locale?: CopyLocale;
 }
 
 export type ExtRequest =

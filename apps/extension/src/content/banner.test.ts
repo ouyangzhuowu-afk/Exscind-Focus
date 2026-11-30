@@ -95,4 +95,27 @@ describe("deviation banner", () => {
       expect(document.getElementById("aegis-l1-host")).toBeNull();
     }
   });
+
+  it("marks the deviation banner host and shadow bar as untranslatable in EN mode", () => {
+    mountDeviationBanner(
+      document,
+      {
+        body: "This page looks off-topic.",
+        primary: "Back to focus",
+        secondary: "Allow site 15m",
+        dismiss: "End session",
+        locale: "en-US",
+      },
+      () => undefined,
+    );
+    const host = document.getElementById("aegis-l1-host");
+    const bar = host?.shadowRoot?.querySelector(".bar");
+    expect(host?.getAttribute("translate")).toBe("no");
+    expect(host?.classList.contains("notranslate")).toBe(true);
+    expect(host?.getAttribute("lang")).toBe("en");
+    expect(bar?.getAttribute("translate")).toBe("no");
+    expect(bar?.classList.contains("notranslate")).toBe(true);
+    expect(bar?.getAttribute("lang")).toBe("en");
+    unmountDeviationBanner(document);
+  });
 });

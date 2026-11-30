@@ -519,6 +519,7 @@ function deviation(goal: string, locale: CopyLocale): DeviationBanner {
     primary: copy.deviation.primary,
     secondary: copy.deviation.secondary,
     dismiss: copy.deviation.dismiss,
+    locale,
   };
 }
 
