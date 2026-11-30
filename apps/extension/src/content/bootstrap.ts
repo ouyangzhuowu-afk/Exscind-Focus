@@ -50,7 +50,9 @@ export function startBootstrap(win: Window): void {
   }, 1000);
 
   const api = browser();
+  let sawSyncMessage = false;
   api?.storage?.local.get(MIRROR_STORAGE_KEY, (stored) => {
+    if (sawSyncMessage) return;
     const raw = stored[MIRROR_STORAGE_KEY];
     if (typeof raw !== "string") return;
     writeMirror(win.localStorage, readMirror({ getItem: () => raw }));
@@ -58,11 +60,12 @@ export function startBootstrap(win: Window): void {
   });
   api?.runtime.onMessage.addListener((message: { type?: string; mirror?: SyncMirror }, _sender, sendResponse) => {
     if (message?.type === "sync-mirror" && message.mirror) {
+      sawSyncMessage = true;
       writeMirror(win.localStorage, message.mirror);
       sync();
+      sendResponse({ ok: true });
     }
-    sendResponse({ ok: true });
-    return true;
+    return false;
   });
 }
 

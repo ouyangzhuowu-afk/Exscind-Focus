@@ -45,9 +45,10 @@ describe("OnboardingApp 60s first focus lock", () => {
     }
   });
 
-  it("guides the user to start a 15-min Focus Lock in step 2 and open their primary clean site in step 3", async () => {
+  it("guides the user to start a 15-min Focus Lock in step 2 and gives optional site preview or finish in step 3", async () => {
     const onStartLock = vi.fn().mockResolvedValue(undefined);
     const onOpenSite = vi.fn();
+    const onFinish = vi.fn();
     const { container } = render(
       <OnboardingApp
         incognito={false}
@@ -55,7 +56,7 @@ describe("OnboardingApp 60s first focus lock", () => {
         onOpenIncognito={() => undefined}
         onStartLock={onStartLock}
         onOpenSite={onOpenSite}
-        onFinish={() => undefined}
+        onFinish={onFinish}
       />,
     );
 
@@ -71,13 +72,19 @@ describe("OnboardingApp 60s first focus lock", () => {
     expect(await screen.findByRole("heading", { name: "已经开始护航了" })).toBeTruthy();
     expect(container.querySelector(".onboard-lock-status")).not.toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "去 B 站 看看干净后的首页 →" }));
-    expect(onOpenSite).toHaveBeenCalledWith("https://www.bilibili.com/");
+    // User can choose any selected site or finish directly without forced redirect.
+    expect(screen.getByRole("button", { name: "打开 B 站 →" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "打开 知乎 →" }));
+    expect(onOpenSite).toHaveBeenCalledWith("https://www.zhihu.com/");
+
+    fireEvent.click(screen.getByRole("button", { name: "完成并关闭" }));
+    expect(onFinish).toHaveBeenCalledWith(["bilibili", "zhihu"], true);
   });
 
-  it("supports skipping the lock in step 2 and launching YouTube in EN step 3", async () => {
+  it("supports skipping the lock in step 2 and choosing any selected site in EN step 3", async () => {
     const onSkipLock = vi.fn().mockResolvedValue(undefined);
     const onOpenSite = vi.fn();
+    const onFinish = vi.fn();
     render(
       <OnboardingApp
         incognito
@@ -85,7 +92,7 @@ describe("OnboardingApp 60s first focus lock", () => {
         onOpenIncognito={() => undefined}
         onSkipLock={onSkipLock}
         onOpenSite={onOpenSite}
-        onFinish={() => undefined}
+        onFinish={onFinish}
       />,
     );
 
@@ -97,8 +104,12 @@ describe("OnboardingApp 60s first focus lock", () => {
     });
     expect(await screen.findByRole("heading", { name: "Feed cleanup is active" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Open YouTube & see the clean feed →" }));
-    expect(onOpenSite).toHaveBeenCalledWith("https://www.youtube.com/");
+    expect(screen.getByRole("button", { name: "Open YouTube →" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open Reddit →" }));
+    expect(onOpenSite).toHaveBeenCalledWith("https://www.reddit.com/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Done & close" }));
+    expect(onFinish).toHaveBeenCalledWith(["youtube", "reddit"], false);
   });
 
   it("keeps per-platform brand accent selectors in sync across pills, tabs, and onboarding cards", () => {

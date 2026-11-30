@@ -88,7 +88,7 @@ export function OnboardingApp({
     return () => window.clearInterval(timer);
   }, [lockedActive, lockUntilMs]);
 
-  const primarySite = t.sites.find((item) => sites.includes(item.id)) ?? t.sites[0]!;
+  const selectedSites = t.sites.filter((item) => sites.includes(item.id));
   const remainingMs = lockUntilMs === null ? 0 : Math.max(0, lockUntilMs - nowMs);
 
   async function handleStartLock() {
@@ -306,19 +306,37 @@ export function OnboardingApp({
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => {
-                  const targetUrl = SITE_HOME_URL[primarySite.id];
-                  if (onOpenSite) {
-                    onOpenSite(targetUrl);
-                  } else {
-                    onFinish?.(sites, tonight);
-                  }
-                }}
+                onClick={() => onFinish?.(sites, tonight)}
               >
-                <SiteIcon site={primarySite.id} className="icon-sm" />
-                <span>{t.openSiteCta(primarySite.name)}</span>
+                {t.closeStep}
               </button>
             </div>
+
+            {selectedSites.length > 0 ? (
+              <div className="onboard-preview-box">
+                <p className="subline" style={{ margin: 0 }}>{t.previewSitesLabel}</p>
+                <div className="onboard-preview-chips">
+                  {selectedSites.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="btn-line onboard-preview-chip"
+                      onClick={() => {
+                        const targetUrl = SITE_HOME_URL[item.id];
+                        if (onOpenSite) {
+                          onOpenSite(targetUrl);
+                        } else {
+                          onFinish?.(sites, tonight);
+                        }
+                      }}
+                    >
+                      <SiteIcon site={item.id} className="icon-sm" />
+                      <span>{t.openSiteCta(item.name)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             <div className={incognito ? "incognito" : "incognito warn"}>
               <p className="subline" style={{ marginBottom: incognito ? 8 : 10 }}>
@@ -345,13 +363,7 @@ export function OnboardingApp({
               ) : (
                 <span />
               )}
-              <button
-                type="button"
-                className="ghost"
-                onClick={() => onFinish?.(sites, tonight)}
-              >
-                {t.closeStep}
-              </button>
+              <span />
             </div>
           </>
         ) : null}

@@ -58,19 +58,27 @@ export function planNavigation(href: string, context: NavigationContext): Naviga
   };
 }
 
+function syncAttr(root: HTMLElement, name: string, value: string | null): void {
+  if (value === null) {
+    if (root.hasAttribute(name)) root.removeAttribute(name);
+    return;
+  }
+  if (root.getAttribute(name) !== value) {
+    root.setAttribute(name, value);
+  }
+}
+
 export function applyNavigationPlan(root: HTMLElement, plan: NavigationPlan): void {
-  if (plan.site) root.dataset.aegisSite = plan.site;
-  else delete root.dataset.aegisSite;
-  if (plan.route) root.dataset.aegisRoute = plan.route;
-  else delete root.dataset.aegisRoute;
-  if (plan.active) root.dataset.aegisActive = "1";
-  else delete root.dataset.aegisActive;
-  if (plan.locale) root.dataset.aegisLocale = plan.locale;
-  else delete root.dataset.aegisLocale;
+  syncAttr(root, "data-aegis-site", plan.site);
+  syncAttr(root, "data-aegis-route", plan.route);
+  syncAttr(root, "data-aegis-active", plan.active ? "1" : null);
+  syncAttr(root, "data-aegis-locale", plan.locale ?? null);
   for (const category of SCENE_CATEGORIES) {
-    const name = `data-aegis-cat-${category}`;
-    if (plan.categories.includes(category)) root.setAttribute(name, "1");
-    else root.removeAttribute(name);
+    syncAttr(
+      root,
+      `data-aegis-cat-${category}`,
+      plan.categories.includes(category) ? "1" : null,
+    );
   }
 }
 

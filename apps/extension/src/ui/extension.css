@@ -1708,6 +1708,29 @@ a:focus-visible {
   font-weight: 600;
 }
 
+.onboard-preview-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--aegis-radius-sm);
+  border: 1px solid var(--aegis-border);
+  background: var(--aegis-surface-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.onboard-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.onboard-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (max-width: 860px) {
   .options-shell {
     grid-template-columns: 1fr;
