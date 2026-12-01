@@ -1,9 +1,9 @@
-# Exscind 上架材料包与审核清单（v1.8.4）
+# Exscind 上架材料包与审核清单（v1.8.5）
 
 > 精简原则：面向用户的商店文案只讲「解决什么问题、怎么用、安不安全」，不写技术实现术语；面向审核员只给可直接粘贴的一句话用途与权限依据。
-> **语言策略（重要）**：Chrome Web Store 全语言/全地区**统一只发纯英语**（`exscind-chrome-store-v1.8.4.zip` + 英文文案 + `en-01..06.png` + 英文品牌封面图）；Microsoft Edge Add-ons 可按区保留简体中文与英文双版本（`exscind-store-v1.8.4.zip`）。
+> **语言策略（重要）**：Chrome Web Store 全语言/全地区**统一只发纯英语**（`exscind-chrome-store-v1.8.5.zip` + 英文文案 + `en-01..06.png` + 英文品牌封面图）；Microsoft Edge Add-ons 可按区保留简体中文与英文双版本（`exscind-store-v1.8.5.zip`）。
 >
-> **线上商店状态**：`v1.8.2` 已线上发布，当前待提审更新版本为 **`v1.8.4`**。Chrome Web Store（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
+> **线上商店状态**：`v1.8.4` 已线上发布，当前待提审更新版本为 **`v1.8.5`**。Chrome Web Store（官网首选推荐）：[Exscind - Chrome Web Store](https://chromewebstore.google.com/detail/exscind/jljohpnngjgchmabmaofcconaeppkhno)；Microsoft Edge Add-ons：[Exscind 剔刃 - Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/exscind-%E5%89%94%E5%88%83/hkdnibigpfifkodjpimdhiinnkgjjoim)。
 
 ## 打包命令与提审压缩包
 
@@ -11,8 +11,8 @@
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- **Chrome Web Store 专用上传包（纯英语 `_locales/en`）**：`release/exscind-chrome-store-v1.8.4.zip`（校验摘要：`release/exscind-chrome-store-v1.8.4.sha256.txt`；仅含英文元数据，插件打开后依然支持用户在内页切换中英界面）
-- **Edge Add-ons / 双语商店上传包**：`release/exscind-store-v1.8.4.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/en` + `_locales/zh_CN`，内置完整性校验；校验摘要：`release/exscind-store-v1.8.4.sha256.txt`）
+- **Chrome Web Store 专用上传包（纯英语 `_locales/en`）**：`release/exscind-chrome-store-v1.8.5.zip`（校验摘要：`release/exscind-chrome-store-v1.8.5.sha256.txt`；仅含英文元数据，插件打开后依然支持用户在内页切换中英界面）
+- **Edge Add-ons / 双语商店上传包**：`release/exscind-store-v1.8.5.zip`（纯 POSIX `/` 路径，根目录直接包含 `manifest.json` 与 `_locales/en` + `_locales/zh_CN`，内置完整性校验；校验摘要：`release/exscind-store-v1.8.5.sha256.txt`）
 - 本地解压版：`release/exscind-unpacked/`（与压缩包同源构建，可直接开发者模式加载）
 - 宣传截图与封面图目录：`store-kit/screenshots/`
   - **Chrome Web Store（统一英语）**：6 张英文截图 `en-01-before-after.png` .. `en-06-free-privacy.png`（1280×800）、小宣传磁贴 `promo-tile-440x280.png`（440×280）、大横幅封面 `marquee-promo-1400x560.png`（1400×560）
@@ -57,9 +57,9 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
   > - 顺手防漏细节：YouTube Shorts 自动转为普通横屏播放页；抖音、TikTok 与 IG Reels 可锁住滚轮防手滑连播，同时保留评论区正常上下翻看；需要临时逛 15 分钟原首页时，可在弹窗一键临时放行。
   >
   > 【定价与免费边界】
-  > - 免费版永久可用：无需绑卡、无需注册，永久免费任选 2 个网站开启首页推荐清理与基础专注锁。
+  > - 免费版永久可用：无需绑卡、无需注册，永久免费任选 1 个网站开启首页推荐清理与基础专注锁。
   > - 7 天完整体验：新安装自带 7 天全功能试用，可同时开启全部 10 个平台、每日定时锁与分场景细调。
-  > - 试用期结束后不会强制扣费或锁死界面，你可以继续免费使用自选的 2 个核心站点；如需全部 10 站与跨设备支持，再按需选择季卡 / 年卡或早鸟买断。
+  > - 试用期结束后不会强制扣费或锁死界面，你可以继续免费使用自选的 1 个核心站点；如需全部 10 站与跨设备支持，再按需选择季卡 / 年卡或早鸟买断。
   >
   > 【隐私承诺】
   > - 不收集浏览历史、不读取网页账号 Cookie、不上传你搜索或观看的内容。
@@ -70,7 +70,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
 
 ### 英文商店页（Chrome Web Store 全语言唯一标准 · Edge 国际区同步）
 
-> **Chrome Web Store 发布注意**：后台商店详情页所有语言一律使用本英文版，并搭配 `en-01..06.png`、`promo-tile-440x280.png` 与 `marquee-promo-1400x560.png`，上传 `release/exscind-chrome-store-v1.8.4.zip`（扩展名称与简介已同步写入 `_locales/en/messages.json`，传包即更新商店标题）。
+> **Chrome Web Store 发布注意**：后台商店详情页所有语言一律使用本英文版，并搭配 `en-01..06.png`、`promo-tile-440x280.png` 与 `marquee-promo-1400x560.png`，上传 `release/exscind-chrome-store-v1.8.5.zip`（扩展名称与简介已同步写入 `_locales/en/messages.json`，传包即更新商店标题）。
 
 - **Extension Name (45 chars, max 45)**: `Exscind: Hide YouTube Shorts, X, Reddit Feeds`
 - **Short Summary (124 chars, max 132)**: `Hide YouTube Shorts, home feeds & trending on 10 sites while keeping Search. Mindful Focus Lock with 60s + 50-char cooldown.`
@@ -85,7 +85,7 @@ VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build &
   > - Anyone who keeps turning off rigid full-site blockers when work requires looking something up.
   >
   > **How it works**
-  > 1. Pick your 1–2 biggest distraction sites (free forever for any 2 sites; 7-day full 10-site trial with no card required).
+  > 1. Pick your biggest distraction sites (7-day full 10-site trial with no card required; afterward keep any 1 site free forever).
   > 2. Start a 15 / 25 / 45 / 60-minute Focus Lock in one click before studying or working (or set nightly auto-lock hours).
   > 3. Need to disable protection early? Type a 50-character reflection without copy-paste and wait through a 60-second active-tab cooldown.
   >

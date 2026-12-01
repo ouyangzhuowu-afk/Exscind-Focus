@@ -31,8 +31,8 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     title: "Exscind Focus 剔刃使用手册：3 分钟上手、10 站规则与 v1.8 意图过滤",
     description:
       "Exscind Focus 剔刃完整指南：Chrome / Edge 安装步骤、10 大平台 42 条路由净化逻辑、抖音/TikTok 锁滚轮机制、写字冷静专注锁，以及 v1.8 防走神意图过滤与本机 Ollama 配置。",
-    updatedAt: "2026-11-30",
-    eyebrow: "官方文档中心 · v1.8.4",
+    updatedAt: "2026-12-02",
+    eyebrow: "官方文档中心 · v1.8.5",
     h1: "Exscind Focus 剔刃使用手册与本地意图过滤指南",
     lead:
       "不封死网站，只关掉算法推荐：Exscind Focus 通过 Manifest V3 在 document_start 阶段隐藏 10 大平台 42 条路由中的推荐流与热榜，所有专注统计与意图配置只留在你自己的浏览器里。",
@@ -42,7 +42,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         heading: "1. 浏览器安装与试用说明",
         body: [
           "推荐优先在 Chrome 官方商店（Chrome Web Store）一键安装并自动接收规则更新；Microsoft Edge 官方商店也已同步上架，双端功能完全一致。官网不提供手动压缩包下载，请统一从官方商店安装。",
-          "新安装即附带 7 天免绑卡全功能 Pro 体验；第 8 天自动切换回 Free 基础版，永不扣费，并可任选 2 站永久免费隐藏首页推荐。",
+          "新安装即附带 7 天免绑卡全功能 Pro 体验；第 8 天自动切换回 Free 基础版，永不扣费，并可任选 1 站永久免费隐藏首页推荐。",
         ],
       },
       {
@@ -96,8 +96,8 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     title: "Exscind Focus Docs: Setup, 10-Site Rule Architecture & Intent Guard",
     description:
       "Official Exscind Focus documentation: Chrome & Edge install guide, 10-platform declarative CSS rules, Shorts & TikTok binge guards, Focus Lock cooldowns, and v1.8 Intent Guard with local Ollama.",
-    updatedAt: "2026-11-30",
-    eyebrow: "Official Documentation · v1.8.4",
+    updatedAt: "2026-12-02",
+    eyebrow: "Official Documentation · v1.8.5",
     h1: "Exscind Focus Guide: Setup, Rules & Intent Guard",
     lead:
       "Keep the sites, cut the algorithm. Exscind Focus injects declarative CSS at document_start across 10 platforms (42 route patterns) and keeps your focus stats, typed reflections, and settings 100% inside your desktop browser.",
@@ -107,7 +107,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
         heading: "1. Installation & Free Trial",
         body: [
           "Google Chrome via the official Chrome Web Store is our recommended install with one-click setup and automatic rule updates. Microsoft Edge Add-ons is also live with identical features. We do not ship manual zip packages outside official stores.",
-          "Every new install starts with a 7-day no-card Pro trial across all 10 platforms, then transitions cleanly to the Free plan (any 2 sites' home feeds cleaned forever).",
+          "Every new install starts with a 7-day no-card Pro trial across all 10 platforms, then transitions cleanly to the Free plan (any 1 site's home feed cleaned forever).",
         ],
       },
       {
@@ -158,14 +158,21 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "zh-CN",
     docsKind: "changelog",
     slug: "/changelog/",
-    title: "Exscind Focus 剔刃更新日志（v1.0 – v1.8.4）",
+    title: "Exscind Focus 剔刃更新日志（v1.0 – v1.8.5）",
     description:
       "查看 Exscind Focus 剔刃各版本核心更新：10 站扩展、抖音与 TikTok 防滑切、Creem 与支付宝双渠道收款、v1.8 意图过滤与专注锁优化。",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-02",
     eyebrow: "版本演进 · Changelog",
     h1: "Exscind Focus 剔刃版本更新记录",
     lead: "聚焦每一次真实影响使用体验的能力升级、平台适配与隐私防线加固。",
     sections: [
+      {
+        id: "v1.8.5",
+        heading: "v1.8.5 — 免费版到期保留规则调整为任选 1 站永久免费",
+        body: [
+          "新装仍保留 7 天免绑卡全功能 Pro 试用；第 8 天到期后 Free 基础版调整为任选 1 个核心平台永久免费隐藏首页推荐（可在弹窗随时切换），原有设置与专注记录 100% 保留。",
+        ],
+      },
       {
         id: "v1.8.4",
         heading: "v1.8.4 — 50 字专注锁统一与冷静期状态同步、转化留存闭环",
@@ -226,14 +233,21 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "en-US",
     docsKind: "changelog",
     slug: "/en/changelog/",
-    title: "Exscind Focus Changelog & Release Milestones (v1.0 – v1.8.4)",
+    title: "Exscind Focus Changelog & Release Milestones (v1.0 – v1.8.5)",
     description:
       "Release history for Exscind Focus: 10-site expansion, TikTok and Instagram Reels binge guards, v1.8 Intent Guard, 50-char Focus Lock, and Edge/Chrome Store launches.",
-    updatedAt: "2026-11-30",
+    updatedAt: "2026-12-02",
     eyebrow: "Release History · Changelog",
     h1: "Exscind Focus Release Changelog",
     lead: "Key engineering milestones, newly supported platforms, and focus-guard improvements.",
     sections: [
+      {
+        id: "v1.8.5",
+        heading: "v1.8.5 — Post-Trial Free Tier Updated to 1 Forever-Free Site",
+        body: [
+          "New installs continue to receive a 7-day no-card full Pro trial; starting on day 8, the Free tier now includes unlimited home-feed cleanup on any 1 chosen platform (swappable anytime in the popup) while preserving all settings and focus history.",
+        ],
+      },
       {
         id: "v1.8.4",
         heading: "v1.8.4 — Unified 50-Char Focus Lock & Conversion Loop",

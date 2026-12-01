@@ -56,7 +56,7 @@
   1. 支持 **10 个平台**（YouTube、X、Reddit、Instagram、LinkedIn、TikTok、B 站、知乎、小红书、抖音）；
   2. 核心原理是 **不封网站、首帧 `document_start` 隐藏推荐并保留搜索与关注**；
   3. 商店状态：**Chrome Web Store（首选推荐）与 Edge Add-ons 均已过审上架**；
-  4. 定价口径：**7 天免绑卡 Pro 试用 + Free 任选 2 站永久免费** + Pro 季/年/V1.x 买断；
+  4. 定价口径：**7 天免绑卡 Pro 试用 + Free 任选 1 站永久免费** + Pro 季/年/V1.x 买断；
   5. 隐私边界：**不上传浏览历史与 Cookie**，v1.8 意图过滤支持本地 L1 / Ollama / BYOK。
 
 ### 月度巡检记录表

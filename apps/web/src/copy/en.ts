@@ -41,7 +41,7 @@ export const enUS = {
     installChrome: "Add to Chrome · Free",
     installMobile: "Send link to desktop",
     focus: "Try the focus lock",
-    trustLine: "Free 7-day Pro trial on install · No card needed · Keep 2 sites free forever",
+    trustLine: "Free 7-day Pro trial on install · No card needed · Keep 1 site free forever",
   },
   sandbox: {
     label: "Live Demo",
@@ -208,7 +208,7 @@ export const enUS = {
     freeCta: "Install Free (7-day Pro trial)",
     freeFeatures: [
       "7-day free Pro trial on install: test all 10 sites, deep cleanups & daily schedules with zero card required (returns cleanly to Free on day 8)",
-      "Unlimited home-feed hiding on any 2 sites forever: pick or swap your 2 websites anytime from the toolbar popup",
+      "Unlimited home-feed hiding on any 1 site forever: pick or swap your free website anytime from the toolbar popup",
       "Manual Focus Lock (up to 60 min): start from the popup to keep feeds locked; early unlock asks for a written note + wait",
       "1 daily Stay-on-Track check-in + 7-day local focus stats: write a task in the popup to get gentle detour nudges",
       "Not included in Free: video sidebars/trends/search cleanup, Shorts normal view, Douyin swipe-lock, daily auto-schedules & CSV/JSON export",
@@ -265,7 +265,7 @@ export const enUS = {
       {
         question: "What happens after the 7-day no-card Pro trial ends?",
         answer:
-          "Nothing is ever charged—there's no card on file. On day 8, Exscind Focus switches to the Free plan: unlimited home-feed cleanup on any 2 sites forever, with all your preferences and focus history 100% preserved.",
+          "Nothing is ever charged—there's no card on file. On day 8, Exscind Focus switches to the Free plan: unlimited home-feed cleanup on any 1 site forever, with all your preferences and focus history 100% preserved.",
       },
       {
         question: "How do I briefly look at the normal home feed?",

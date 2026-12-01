@@ -78,11 +78,11 @@ describe("public beta release gate", () => {
     expect(expiredSnap.trialActive).toBe(false);
     expect(expiredSnap.trialDaysRemaining).toBe(0);
     expect(expiredSnap.effectiveTier).toBe("free");
-    expect(expiredSnap.effectiveSites).toEqual(["bilibili", "youtube"]);
+    expect(expiredSnap.effectiveSites).toEqual(["bilibili"]);
     expect(expiredSnap.settings.enabledSites).toHaveLength(10);
 
     const expiredMirror = mirrorFromState(state, afterExpiry);
-    expect(expiredMirror.enabledSites).toEqual(["bilibili", "youtube"]);
+    expect(expiredMirror.enabledSites).toEqual(["bilibili"]);
     expect(expiredMirror.siteCategories.bilibili).toEqual(["home"]);
     expect(expiredMirror.siteCategories.douyin).toEqual(["home"]);
   });

@@ -346,14 +346,14 @@ describe("popup view", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "dismiss-trial-reminder" });
   });
 
-  it("shows in-place contextual upgrade cards for 3rd site and schedule clicks after trial expiry", () => {
+  it("shows in-place contextual upgrade cards for 2nd site and schedule clicks after trial expiry", () => {
     const dispatch = vi.fn<(command: ExtRequest) => void>();
     const expired = {
       ...baseSnapshot(),
       trialActive: false,
       trialDaysRemaining: 0,
       effectiveTier: "free" as const,
-      effectiveSites: ["bilibili", "youtube"] as ("bilibili" | "youtube")[],
+      effectiveSites: ["bilibili"] as ("bilibili")[],
     };
     render(
       <PopupView
@@ -370,7 +370,7 @@ describe("popup view", () => {
     );
     fireEvent.click(screen.getByRole("switch", { name: "知乎" }));
     expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "save-sites" }));
-    expect(screen.getByRole("region", { name: "免费版已选满 2 个网站" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "免费版已选满 1 个网站" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "每日定时自动锁 · Pro" }));
     expect(screen.getByRole("region", { name: "每日定时自动专注属于 Pro" })).toBeTruthy();

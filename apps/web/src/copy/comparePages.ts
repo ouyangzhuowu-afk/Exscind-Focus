@@ -148,7 +148,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Pricing & Privacy",
-        exscind: "7-day no-card Pro trial + 2 sites free forever; optional $39 V1.x buyout; 100% local",
+        exscind: "7-day no-card Pro trial + 1 site free forever; optional $39 V1.x buyout; 100% local",
         alternative: "Free single-site OSS tools or $39–$99 subscriptions for multi-device blockers",
       },
     ],
@@ -347,7 +347,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       },
       {
         dimension: "Pricing",
-        exscind: "Free forever for any 2 platforms (home feed) · 7-day Pro trial · Pro from $24/yr or $39 buyout",
+        exscind: "Free forever for any 1 platform (home feed) · 7-day Pro trial · Pro from $24/yr or $39 buyout",
         alternative: "100% Free",
       },
     ],
@@ -362,7 +362,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       {
         question: "Can I use Exscind Focus for free just on YouTube?",
         answer:
-          "Yes. After the 7-day no-card Pro trial, the Free plan keeps unlimited home-feed hiding on any 2 platforms you choose (such as YouTube + Reddit) forever.",
+          "Yes. After the 7-day no-card Pro trial, the Free plan keeps unlimited home-feed hiding on any 1 platform you choose (such as YouTube) forever.",
       },
       {
         question: "Does Exscind Focus break YouTube video chapters, captions, or Playlists?",
@@ -499,7 +499,7 @@ export const COMPARE_PAGES: Record<string, ComparePageCopy> = {
       {
         question: "Free 版支持哪几个站？",
         answer:
-          "新装送 7 天全功能 Pro 试用；到期后 Free 版可在 10 个支持站点中任选 2 站永久免费隐藏首页推荐。",
+          "新装送 7 天全功能 Pro 试用；到期后 Free 版可在 10 个支持站点中任选 1 站永久免费隐藏首页推荐。",
       },
     ],
     related: [

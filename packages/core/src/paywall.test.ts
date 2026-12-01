@@ -28,7 +28,7 @@ describe("v1.5 paywall contracts", () => {
     expect(isTrialActive(undefined, start)).toBe(false);
   });
 
-  it("caps Free sites at 2 and Free scenes at home while preserving Pro access", () => {
+  it("caps Free sites at 1 and Free scenes at home while preserving Pro access", () => {
     const sites = [
       "bilibili",
       "youtube",
@@ -41,10 +41,10 @@ describe("v1.5 paywall contracts", () => {
       "linkedin",
       "tiktok",
     ] as const;
-    expect(FREE_MAX_SITES).toBe(2);
+    expect(FREE_MAX_SITES).toBe(1);
     expect(FREE_ALLOWED_CATEGORIES).toEqual(["home"]);
 
-    expect(effectiveSitesForTier(sites, "free")).toEqual(["bilibili", "youtube"]);
+    expect(effectiveSitesForTier(sites, "free")).toEqual(["bilibili"]);
     expect(effectiveSitesForTier(sites, "pro")).toEqual([...sites]);
     expect(effectiveSitesForTier(sites, "pro_ai")).toEqual([...sites]);
 

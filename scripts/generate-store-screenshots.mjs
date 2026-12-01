@@ -645,13 +645,13 @@ function shot06(zh) {
         <div style="display:flex; flex-direction:column; gap:11px;">
           ${(zh
             ? [
-                ["免费版永久任选 2 个网站", "¥0 · 不绑卡"],
+                ["免费版永久任选 1 个网站", "¥0 · 不绑卡"],
                 ["新安装赠送 7 天全部 10 站完整体验", "免注册"],
                 ["浏览历史与账号 Cookie", "永不读取"],
                 ["50 字解锁理由与专注时长记录", "仅存本机"],
               ]
             : [
-                ["Pick any 2 sites free forever", "$0 · No card"],
+                ["Pick any 1 site free forever", "$0 · No card"],
                 ["7-day full 10-site trial on install", "No signup"],
                 ["Browsing history & site cookies", "Never read"],
                 ["Typed reflections & focus stats", "100% local"],
@@ -668,7 +668,7 @@ function shot06(zh) {
         </div>
 
         <div style="font-size:13px; color:#a1a1aa;">
-          ${zh ? "仅在主用 B 站和知乎？装好选定 2 站即可永久免费使用。" : "Mostly use YouTube & Reddit? Free covers your top 2 platforms forever."}
+          ${zh ? "仅主用 B 站或知乎？装好选定 1 站即可永久免费使用。" : "Mostly use YouTube or Reddit? Free covers your #1 platform forever."}
         </div>
       </div>
     </div>`;
@@ -677,7 +677,7 @@ function shot06(zh) {
     lang: zh ? "zh-CN" : "en",
     brandLabel: zh ? "· 剔刃" : "",
     chipLabel: zh ? "免费边界与本地隐私" : "FREE TIER & PRIVACY",
-    headline: zh ? "永久免费选 2 站 · 零浏览记录上传" : "2 sites free forever · 100% local privacy.",
+    headline: zh ? "永久免费选 1 站 · 零浏览记录上传" : "1 site free forever · 100% local privacy.",
     subline: zh
       ? "不用注册账号、不绑卡，新装赠 7 天全部 10 站体验，所有专注记录仅保存在当前浏览器"
       : "No account or credit card required. 7-day full trial included; history and notes never leave your device",

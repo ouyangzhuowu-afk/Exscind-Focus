@@ -404,8 +404,8 @@ export interface TempPauseFeedbackPayload {
 
 export type CopyLocale = "zh-CN" | "en-US";
 
-/** Free tier allows choosing up to 2 preset sites with unlimited home-feed cleanup. */
-export const FREE_MAX_SITES = 2;
+/** Free tier allows choosing 1 preset site with unlimited home-feed cleanup. */
+export const FREE_MAX_SITES = 1;
 
 /** Free tier cleans home feeds only; deep scenes belong to Pro. */
 export const FREE_ALLOWED_CATEGORIES: readonly RuleCategory[] = ["home"];
