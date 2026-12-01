@@ -89,7 +89,10 @@ function cmdText(locale: CopyLocale) {
   return locale === "en-US"
     ? {
         invalidCategories: "Could not save settings for this website.",
-        freeSiteLimit: `Free includes up to ${FREE_MAX_SITES} websites with unlimited home-feed cleanup. Upgrade to Pro for all 10.`,
+        freeSiteLimit:
+          FREE_MAX_SITES === 1
+            ? "Free includes 1 website with unlimited home-feed cleanup. Upgrade to Pro for all 10."
+            : `Free includes up to ${FREE_MAX_SITES} websites with unlimited home-feed cleanup. Upgrade to Pro for all 10.`,
         freeSceneLimit:
           "Extra page areas and Douyin scroll-lock belong to Pro. Free always keeps home-feed cleanup.",
         unrecognizedPage: "Could not identify the current page.",

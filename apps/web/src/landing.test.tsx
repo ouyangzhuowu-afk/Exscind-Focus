@@ -592,7 +592,7 @@ describe("Exscind landing", () => {
       await screen.findByRole("heading", { level: 1, name: "Before you go: what made you uninstall?" }),
     ).toBeInTheDocument();
     assertNoHanOutsideLangSwitch();
-    await user.click(screen.getByRole("radio", { name: /Free 2-site limit/ }));
+    await user.click(screen.getByRole("radio", { name: /Free 1-site limit/ }));
     await user.click(screen.getByRole("button", { name: "Send 1-click feedback" }));
     await vi.waitFor(() =>
       expect(screen.getByRole("heading", { level: 2, name: "Thank you — feedback received" })).toBeInTheDocument(),

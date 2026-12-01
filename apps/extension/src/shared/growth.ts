@@ -22,7 +22,7 @@ export function buildUninstallUrl(locale: CopyLocale, version: string, siteBase?
   const trimmedVersion = version.trim();
   const safeVersion = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(trimmedVersion)
     ? trimmedVersion
-    : "1.8.4";
+    : "1.8.5";
   const path = locale === "en-US" ? "/en/uninstall/" : "/uninstall/";
   return `${base}${path}?v=${encodeURIComponent(safeVersion)}`;
 }

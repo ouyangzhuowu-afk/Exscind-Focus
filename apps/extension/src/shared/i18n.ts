@@ -554,7 +554,7 @@ const zhExtensionCopy: ExtensionCopy = {
     dismissAria: "收起升级卡片",
     reasons: {
       third_site: {
-        title: "免费版已选满 2 个网站",
+        title: "免费版已选满 1 个网站",
         body: "升级 Pro 即可同时开启全部 10 个平台、分场景深清、每日定时锁与抖音/TikTok 滚轮锁。",
         price: "年付 ¥59（每天 ¥0.16）· 早鸟买断 ¥99（3 台设备）",
       },
@@ -615,7 +615,7 @@ const zhExtensionCopy: ExtensionCopy = {
       { id: "tiktok", name: "TikTok", keeps: "保留搜索、关注与个人主页" },
     ],
     selectionSummary: (count) =>
-      `免费版可永久任选 2 站 · 新装前 7 天解锁全部 10 站（已选 ${count} 站）`,
+      `免费版到期后可永久任选 1 站 · 新装前 7 天解锁全部 10 站（已选 ${count} 站）`,
     pickAtLeastOne: "请至少选择 1 个网站再继续",
     lockHeading: "现在就给自己踩一脚刹车",
     lockHint: "开启后不能顺手关掉净化；真有急事，亲手写满 50 字再等 60 秒就能临时解锁。",
@@ -795,7 +795,7 @@ const zhExtensionCopy: ExtensionCopy = {
     licenseDesc: "查看当前套餐或试用天数，粘贴激活码解锁全部功能，并管理绑定的最多 3 台电脑。",
     licenseCoverageTitle: "套餐包含与换机说明",
     licenseCoverageRows: [
-      "免费版（¥0）：任选 2 个网站藏首页（弹窗随时换）+ 手动专注锁 + 每天 1 次防走神 + 7 天记录。",
+      "免费版（¥0）：任选 1 个网站藏首页（弹窗随时换）+ 手动专注锁 + 每天 1 次防走神 + 7 天记录。",
       "Pro 版（季卡 / 年付 / V1.x 买断功能相同）：全 10 站 5 处深清、短视频防刷、每日定时、无限防走神与终身导出，1 码用 3 台电脑。",
       "换机方法：在下面列表点「解绑旧设备」即可腾出名额（每 30 天可自主解绑 3 次）。",
     ],
@@ -863,7 +863,7 @@ const zhExtensionCopy: ExtensionCopy = {
     guideCards: [
       {
         id: "purify",
-        title: "1. 十大平台打开即干净（免费 2 站 · Pro 全 10 站）",
+        title: "1. 十大平台打开即干净（免费 1 站 · Pro 全 10 站）",
         desc: "打开网站自动藏起首页推荐和热榜，保留搜索和关注；临时想看原页面点弹窗底部「暂停 15 分钟」。",
         target: "sites",
         cta: "调整各网站清理开关",
@@ -1132,7 +1132,7 @@ const enExtensionCopy: ExtensionCopy = {
     dismissAria: "Dismiss upgrade card",
     reasons: {
       third_site: {
-        title: "Free 2-site limit reached",
+        title: "Free 1-site limit reached",
         body: "Upgrade to Pro to protect all 10 platforms, deep page zones, daily focus schedules, and short-video scroll lock.",
         price: "$24/yr ($0.07/day) · $39 V1.x early-bird buyout (3 devices)",
       },
@@ -1194,7 +1194,7 @@ const enExtensionCopy: ExtensionCopy = {
       { id: "douyin", name: "Douyin", keeps: "Keeps search & following" },
     ],
     selectionSummary: (count) =>
-      `Free forever for any 2 sites · 7-day full 10-site trial (${count} selected)`,
+      `Free forever for any 1 site · 7-day full 10-site trial (${count} selected)`,
     pickAtLeastOne: "Pick at least 1 website to continue",
     lockHeading: "Start your first mindful Focus Lock",
     lockHint: "Cleanup stays locked on—unlocking early asks for 50 hand-typed chars plus a 60s cooldown.",
@@ -1293,7 +1293,7 @@ const enExtensionCopy: ExtensionCopy = {
     sitesDesc:
       "Pick a website tab to toggle its Master Switch or individual distraction zones, then reload the page.",
     sitesFreeNote: (max) =>
-      `Free plan includes home-feed cleanup on any ${max} sites. Video sidebars, trends, Shorts redirect & Douyin swipe-lock unlock with Pro.`,
+      `Free plan includes home-feed cleanup on any ${max === 1 ? "1 site" : `${max} sites`}. Video sidebars, trends, Shorts redirect & Douyin swipe-lock unlock with Pro.`,
     sitesLockedNote:
       "Focus Lock is on: enabled websites and switches can't be turned off until you unlock.",
     sitesTabsAria: "Choose website",
@@ -1379,7 +1379,7 @@ const enExtensionCopy: ExtensionCopy = {
     licenseDesc: "View your plan status, activate a license key, and manage up to 3 linked computers.",
     licenseCoverageTitle: "Plan Coverage & Device Transfers",
     licenseCoverageRows: [
-      "Free ($0): unlimited home-feed hiding on any 2 sites (swap in popup) + manual Focus Lock + 1 daily check-in + 7-day history.",
+      "Free ($0): unlimited home-feed hiding on any 1 site (swap in popup) + manual Focus Lock + 1 daily check-in + 7-day history.",
       "Pro (Quarterly, Annual & V1.x Pass): all 10 sites × 5 zones, binge guards, daily schedules, unlimited check-ins & lifetime export on 3 computers.",
       "Switching computers: click Remove device below to free a slot (3 self-service transfers per 30 days).",
     ],
@@ -1452,7 +1452,7 @@ const enExtensionCopy: ExtensionCopy = {
     guideCards: [
       {
         id: "purify",
-        title: "1. Ten Sites Clean Out of the Box (Free picks 2 · Pro unlocks all 10)",
+        title: "1. Ten Sites Clean Out of the Box (Free picks 1 · Pro unlocks all 10)",
         desc: "Hides home feeds and hot lists automatically while keeping search and subscriptions. Toggle pills in the popup or pause a page for 15 minutes.",
         target: "sites",
         cta: "Adjust website switches",

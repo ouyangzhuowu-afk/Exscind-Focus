@@ -235,7 +235,7 @@ describe("license request contract", () => {
     const expiredState = { ...activeState, trialEndsAtMs: NOW - 1 };
     expect(licenseLifecycleForState(expiredState, expiredAt)).toBe("expired");
     expect(effectiveTierForState(expiredState, expiredAt, "ga")).toBe("free");
-    expect(mirrorFromState(expiredState, expiredAt).enabledSites).toHaveLength(2);
+    expect(mirrorFromState(expiredState, expiredAt).enabledSites).toHaveLength(1);
     expect(expiredState.settings.enabledSites).toHaveLength(10);
 
     // Monotonic clock guard prevents turning system clock back after seeing a later timestamp

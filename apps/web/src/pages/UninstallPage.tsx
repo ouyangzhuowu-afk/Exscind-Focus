@@ -85,7 +85,7 @@ const COPY = {
     reasons: [
       { id: "not_clean", label: "推荐没藏干净（还能看到推荐流 / 热榜 / 短视频）" },
       { id: "broke_ui", label: "挡到了正常要用的按钮或页面功能" },
-      { id: "free_limit", label: "免费版 2 个网站不够用" },
+      { id: "free_limit", label: "免费版 1 个网站不够用" },
       { id: "too_expensive", label: "Pro 付费版价格超出预算" },
       { id: "focus_lock", label: "专注锁太严，或暂时没用上" },
       { id: "other", label: "只是随便试试 / 其他原因" },
@@ -115,7 +115,7 @@ const COPY = {
     reasons: [
       { id: "not_clean", label: "Feeds weren't fully hidden (recommendations or Shorts still showed)" },
       { id: "broke_ui", label: "Hid a button or broke part of a site I needed" },
-      { id: "free_limit", label: "Free 2-site limit wasn't enough" },
+      { id: "free_limit", label: "Free 1-site limit wasn't enough" },
       { id: "too_expensive", label: "Pro pricing felt too high" },
       { id: "focus_lock", label: "Focus Lock felt too strict or I didn't need it" },
       { id: "other", label: "Just trying it out / Other reason" },

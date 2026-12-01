@@ -348,7 +348,7 @@ function syncUninstallUrl(state: Persisted): Promise<void> {
   try {
     const runtime = chrome?.runtime;
     if (!runtime?.setUninstallURL) return Promise.resolve();
-    const version = runtime.getManifest?.()?.version ?? "1.8.4";
+    const version = runtime.getManifest?.()?.version ?? "1.8.5";
     const url = buildUninstallUrl(resolveLocale(state.settings.locale), version);
     return Promise.resolve(runtime.setUninstallURL(url)).catch(() => undefined);
   } catch {

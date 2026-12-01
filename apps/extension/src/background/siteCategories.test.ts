@@ -148,24 +148,24 @@ describe("site scene switches", () => {
     expect(sixSiteUpgrade.knownSites).toHaveLength(10);
   });
 
-  it("enforces Free 2-site and home-only limits after the 7-day trial expires", async () => {
+  it("enforces Free 1-site and home-only limits after the 7-day trial expires", async () => {
     const base = createPersisted(NOW, "UTC");
     const expired = { ...base, trialEndsAtMs: NOW - 1 };
 
     const tooManySites = await handleCommand(
       expired,
-      { type: "save-sites", sites: ["bilibili", "youtube", "zhihu"] },
+      { type: "save-sites", sites: ["bilibili", "youtube"] },
       { nowMs: NOW, online: true, fetchImpl: fetch },
     );
-    expect(tooManySites.error).toContain("2 个网站");
+    expect(tooManySites.error).toContain("1 个网站");
 
-    const twoSitesOk = await handleCommand(
+    const oneSiteOk = await handleCommand(
       expired,
-      { type: "save-sites", sites: ["douyin", "xiaohongshu"] },
+      { type: "save-sites", sites: ["douyin"] },
       { nowMs: NOW, online: true, fetchImpl: fetch },
     );
-    expect(twoSitesOk.error).toBe("");
-    expect(twoSitesOk.state.settings.enabledSites).toEqual(["douyin", "xiaohongshu"]);
+    expect(oneSiteOk.error).toBe("");
+    expect(oneSiteOk.state.settings.enabledSites).toEqual(["douyin"]);
 
     const deepSceneBlocked = await handleCommand(
       expired,

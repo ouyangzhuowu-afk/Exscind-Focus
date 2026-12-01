@@ -71,7 +71,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "只用 B 站和知乎的话可以一直免费吗？",
         answer:
-          "可以。新装免费赠送 7 天免绑卡全功能 Pro 试用；第 8 天自动回 Free 基础版，支持从 10 个平台中任选 2 站（例如 B 站 + 知乎）永久免费隐藏首页推荐。",
+          "可以。新装免费赠送 7 天免绑卡全功能 Pro 试用；第 8 天自动回 Free 基础版，支持从 10 个平台中任选 1 站（例如 B 站）永久免费隐藏首页推荐。",
       },
     ],
     relatedLabel: "更多平台与对比指南",
@@ -233,7 +233,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "如果平时主要用电脑看小红书和 B 站，需要付费吗？",
         answer:
-          "Free 基础版即可在 10 站中任选 2 站永久免费隐藏首页推荐（例如小红书 + B 站）；新装还自带 7 天免绑卡 Pro 试用体验全部细节场景净化。",
+          "Free 基础版即可在 10 站中任选 1 站永久免费隐藏首页推荐（例如小红书）；新装还自带 7 天免绑卡 Pro 试用体验全部细节场景净化。",
       },
     ],
     relatedLabel: "更多平台与对比指南",
@@ -395,7 +395,7 @@ export const ZH_SEO_PAGES: Record<ZhSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Free 免费版能在 YouTube 上长期用吗？",
         answer:
-          "可以。装好自带 7 天全功能 Pro 体验，第 8 天后可以在 Free 版中任选 2 站（如 YouTube + B 站）永久免费隐藏首页推荐。",
+          "可以。装好自带 7 天全功能 Pro 体验，第 8 天后可以在 Free 版中任选 1 站（如 YouTube）永久免费隐藏首页推荐。",
       },
     ],
     relatedLabel: "更多平台与对比指南",

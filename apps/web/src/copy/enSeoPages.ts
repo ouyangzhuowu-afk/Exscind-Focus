@@ -118,7 +118,7 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
       {
         question: "Is there a free plan if I only care about YouTube and X?",
         answer:
-          "Yes. Install gets a 7-day no-card Pro trial across all 10 platforms, then Free keeps unlimited home-feed cleanup on any 2 platforms you pick forever.",
+          "Yes. Install gets a 7-day no-card Pro trial across all 10 platforms, then Free keeps unlimited home-feed cleanup on any 1 platform you pick forever.",
       },
     ],
     relatedLabel: "More platform guides",
@@ -370,9 +370,9 @@ export const EN_SEO_PAGES: Record<EnSeoPlatform, PlatformSeoPageCopy> = {
           "Yes. Instagram rules rely on stable ARIA landmarks, roles, and route patterns rather than fragile generated hash classes, and never collect cookies or login tokens.",
       },
       {
-        question: "Can I include Instagram in the 2-site Free plan?",
+        question: "Can I pick Instagram as my 1 forever-free site?",
         answer:
-          "Yes. Every install includes a 7-day no-card Pro trial across all 10 platforms, and afterward Free lets you pick any 2 platforms—including Instagram—for unlimited home-feed cleanup.",
+          "Yes. Every install includes a 7-day no-card Pro trial across all 10 platforms, and afterward Free lets you pick any 1 platform—including Instagram—for unlimited home-feed cleanup.",
       },
     ],
     relatedLabel: "More platform guides",
