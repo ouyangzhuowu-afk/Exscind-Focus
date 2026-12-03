@@ -19,7 +19,7 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
       data-testid="platform-split-preview"
       data-site={page.platform}
       data-denoised={denoised ? "true" : "false"}
-      className="airy-window overflow-hidden rounded-[20px]"
+      className="stage-window overflow-hidden rounded-[18px]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-[#F6F8FA] px-5 py-3">
         <div className="flex items-center gap-2.5">

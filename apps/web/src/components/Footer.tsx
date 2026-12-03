@@ -51,44 +51,39 @@ export function Footer({
     <div className="airy-dark-band">
       {showClosingCta && onOpenInstall ? (
         <section className="airy-closing-spotlight border-b border-white/[0.08]">
-          <div className="mx-auto w-full max-w-[900px] px-5 py-20 text-center sm:px-8 sm:py-28">
-            <h2 className="text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] text-white sm:text-[44px]">
+          <div className="mx-auto w-full max-w-[900px] px-5 py-24 text-center sm:px-8 sm:py-32">
+            <h2 className="text-[32px] font-medium leading-[1.2] tracking-[-0.025em] text-white sm:text-[46px]">
               {isEn ? "Take back a calmer browser." : "还自己一个安静的浏览器。"}
             </h2>
-            <p className="mx-auto mt-4 max-w-[540px] text-[15.5px] leading-[1.7] text-slate-300">
-              {isEn
-                ? "Install in one click on Chrome or Edge. Free 7-day Pro trial with no card required, then keep 1 site clean forever."
-                : "Chrome 与 Edge 官方商店一键安装，新装赠 7 天免绑卡 Pro 试用，到期后任选 1 站永久免费。"}
-            </p>
-            <div className="mt-8 flex justify-center">
+            <div className="mt-9 flex justify-center">
               <InstallAction
                 label={closingCtaLabel}
                 device={device}
                 onOpen={onOpenInstall}
-                className="btn-tactile inline-flex h-12 items-center justify-center rounded-full bg-white px-8 text-[14.5px] font-semibold text-[#0B0F17] shadow-[0_14px_34px_-12px_rgba(255,255,255,0.45)] hover:bg-slate-100"
+                className="btn-tactile inline-flex h-[50px] items-center justify-center rounded-full bg-white px-8 text-[15px] font-medium text-[#09090D] hover:bg-neutral-100"
               />
             </div>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12.5px] text-slate-400">
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-neutral-400">
               <a
                 href={chromeStoreUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"
               >
-                Chrome Web Store ↗
+                Chrome
               </a>
-              <span aria-hidden="true" className="text-slate-700">·</span>
+              <span aria-hidden="true" className="text-neutral-700">·</span>
               <a
                 href={edgeStoreUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"
               >
-                Microsoft Edge Add-ons ↗
+                Edge
               </a>
-              <span aria-hidden="true" className="text-slate-700">·</span>
-              <span>{isEn ? "10 Platforms" : "覆盖 10 大平台"}</span>
-              <span aria-hidden="true" className="text-slate-700">·</span>
+              <span aria-hidden="true" className="text-neutral-700">·</span>
+              <span>{isEn ? "10 Platforms" : "10 大平台"}</span>
+              <span aria-hidden="true" className="text-neutral-700">·</span>
               <span>{isEn ? "100% Local Privacy" : "100% 本地隐私"}</span>
             </div>
           </div>

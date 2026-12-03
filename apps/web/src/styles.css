@@ -9,20 +9,19 @@
 :root {
   color-scheme: light;
   --ex-canvas: #ffffff;
-  --ex-surface-soft: #f7f8fa;
-  --ex-ink: #111318;
-  --ex-ink-muted: #525866;
-  --ex-ink-subtle: #64748b;
-  --ex-accent: #0f766e;
-  --ex-accent-bright: #0d9488;
-  --ex-border: rgba(15, 23, 42, 0.08);
+  --ex-surface: #f7f7f8;
+  --ex-surface-hover: #f0f1f3;
+  --ex-ink: #111111;
+  --ex-ink-secondary: #5c6068;
+  --ex-ink-muted: #767b84;
+  --ex-hairline: rgba(17, 17, 17, 0.08);
 }
 
 @layer base {
   html {
     background-color: var(--ex-canvas);
     color: var(--ex-ink);
-    font-family: "Inter Variable", "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-family: "Inter Variable", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
     scroll-behavior: smooth;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
@@ -54,11 +53,12 @@
   font-feature-settings: "kern" 1, "liga" 1;
 }
 
+/* Light, unhurried display type — never heavy clunky bold */
 .hero-title {
-  font-size: clamp(32px, 4.4vw, 56px);
-  line-height: 1.14;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  font-size: clamp(32px, 4.3vw, 56px);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+  font-weight: 500;
   color: var(--ex-ink);
 }
 
@@ -66,70 +66,73 @@
   font-size: clamp(26px, 3vw, 40px);
   line-height: 1.2;
   letter-spacing: -0.025em;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ex-ink);
 }
 
-/* Soft airy pastel stages (Sider-inspired calm mist-teal & morning sage) */
-.airy-hero-stage {
-  background:
-    radial-gradient(60% 80% at 15% 15%, rgba(167, 243, 208, 0.42), transparent 65%),
-    radial-gradient(55% 75% at 88% 20%, rgba(186, 230, 253, 0.48), transparent 68%),
-    radial-gradient(50% 60% at 50% 100%, rgba(204, 251, 241, 0.45), transparent 70%),
-    linear-gradient(135deg, #e7f4f3 0%, #edf4fa 52%, #eef6f4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.78),
-    0 24px 60px -36px rgba(15, 23, 42, 0.14);
-}
-
-.airy-sage-stage {
-  background:
-    radial-gradient(65% 75% at 18% 12%, rgba(204, 251, 241, 0.55), transparent 65%),
-    radial-gradient(60% 70% at 88% 85%, rgba(224, 242, 254, 0.48), transparent 65%),
-    linear-gradient(145deg, #eaf5f2 0%, #f2f5f9 55%, #f5f2eb 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 24px 60px -36px rgba(15, 23, 42, 0.12);
-}
-
-/* Floating glass pill navbar */
-.airy-pill-nav {
-  background: rgba(255, 255, 255, 0.86);
+/* Soft floating translucent light-gray pill navbar (matches Sider's weightless chrome) */
+.sider-pill-nav {
+  background: rgba(246, 247, 249, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.08),
-    0 10px 30px -14px rgba(15, 23, 42, 0.12);
 }
 
-/* Crisp elevated light window & cards */
-.airy-window {
-  background: #ffffff;
-  box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.07),
-    0 24px 56px -22px rgba(15, 23, 42, 0.18),
-    0 4px 12px -2px rgba(15, 23, 42, 0.05);
+/* Luminous atmospheric pastel stages — color lives ONLY in product stages, never in UI chrome */
+.stage-horizon {
+  background:
+    radial-gradient(62% 78% at 14% 12%, rgba(165, 180, 252, 0.52), transparent 64%),
+    radial-gradient(58% 72% at 88% 18%, rgba(186, 230, 253, 0.62), transparent 66%),
+    radial-gradient(50% 60% at 54% 96%, rgba(221, 214, 254, 0.36), transparent 68%),
+    linear-gradient(135deg, #dce6fc 0%, #e7eefa 52%, #e0eff8 100%);
 }
 
-.airy-card {
+.stage-apricot {
+  background:
+    radial-gradient(60% 75% at 16% 18%, rgba(254, 215, 170, 0.55), transparent 65%),
+    radial-gradient(58% 72% at 86% 82%, rgba(252, 207, 218, 0.48), transparent 65%),
+    linear-gradient(140deg, #faeae1 0%, #f6eee9 54%, #eef0f8 100%);
+}
+
+.stage-sky {
+  background:
+    radial-gradient(64% 76% at 18% 16%, rgba(147, 197, 253, 0.5), transparent 66%),
+    radial-gradient(55% 70% at 86% 80%, rgba(196, 181, 253, 0.34), transparent 66%),
+    linear-gradient(140deg, #dfeafc 0%, #e9f1fc 55%, #eff4fb 100%);
+}
+
+/* Single elevated window shadow (shadow ONLY, no competing 1px ghost border) */
+.stage-window {
   background: #ffffff;
   box-shadow:
-    0 0 0 1px rgba(15, 23, 42, 0.07),
-    0 12px 32px -18px rgba(15, 23, 42, 0.1);
+    0 24px 64px -22px rgba(15, 23, 42, 0.16),
+    0 6px 18px -6px rgba(15, 23, 42, 0.06);
+}
+
+/* Flat neutral card surface — zero border, zero shadow */
+.flat-card {
+  background: var(--ex-surface);
+}
+
+/* Highlighted pricing card — pure white with ONE crisp soft shadow */
+.lifted-card {
+  background: #ffffff;
+  box-shadow:
+    0 22px 54px -24px rgba(17, 17, 17, 0.16),
+    0 4px 14px -4px rgba(17, 17, 17, 0.05);
 }
 
 /* Dark closing spotlight & footer with isolated dark color-scheme */
 .airy-dark-band {
   color-scheme: only dark;
-  background-color: #090d14;
+  background-color: #09090d;
   color: #f8fafc;
 }
 
 .airy-closing-spotlight {
   color-scheme: only dark;
   background:
-    radial-gradient(52% 62% at 50% 0%, rgba(20, 184, 166, 0.28), rgba(14, 116, 144, 0.09) 46%, transparent 74%),
-    linear-gradient(180deg, #0b111a 0%, #090d14 100%);
+    radial-gradient(44% 58% at 50% 0%, rgba(129, 140, 248, 0.34), rgba(99, 102, 241, 0.09) 46%, transparent 74%),
+    linear-gradient(180deg, #0b0b14 0%, #09090d 100%);
   color: #f8fafc;
 }
 
@@ -148,15 +151,16 @@
 
 .library-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(15, 23, 42, 0.2) transparent;
+  scrollbar-color: rgba(17, 17, 17, 0.16) transparent;
 }
 
 .library-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .library-scroll::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.18);
+  background: rgba(17, 17, 17, 0.14);
   border-radius: 99px;
 }
 
@@ -176,11 +180,10 @@
 .blade-line {
   background: linear-gradient(
     180deg,
-    rgba(13, 148, 136, 0.25),
-    rgba(13, 148, 136, 0.95) 50%,
-    rgba(13, 148, 136, 0.25)
+    rgba(17, 17, 17, 0.15),
+    rgba(17, 17, 17, 0.85) 50%,
+    rgba(17, 17, 17, 0.15)
   );
-  box-shadow: 0 0 14px rgba(13, 148, 136, 0.28);
 }
 
 .calm-line {
@@ -245,9 +248,10 @@
 }
 
 @media (forced-colors: active) {
-  .airy-pill-nav,
-  .airy-window,
-  .airy-card {
+  .sider-pill-nav,
+  .stage-window,
+  .flat-card,
+  .lifted-card {
     border: 1px solid CanvasText;
   }
 }

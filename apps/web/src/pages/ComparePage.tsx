@@ -119,7 +119,7 @@ export function ComparePage({
             <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-[#111318] sm:text-[28px]">
               {isEn ? "Side-by-side comparison" : "核心能力逐项对照"}
             </h2>
-            <div className="airy-card mt-6 overflow-x-auto rounded-[22px]">
+            <div className="lifted-card mt-6 overflow-x-auto rounded-[20px]">
               <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-[#FAFBFD] font-mono text-[12px] uppercase tracking-[0.06em] text-slate-500">

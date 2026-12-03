@@ -265,7 +265,7 @@ export function UninstallPage({
           {submitted ? (
             <section
               aria-live="polite"
-              className="airy-card mt-8 rounded-[24px] p-6 sm:p-8"
+              className="flat-card mt-8 rounded-[24px] p-6 sm:p-8"
             >
               <h2 className="text-[20px] font-semibold text-[#111318]">{t.doneTitle}</h2>
               {submitted.id ? (
@@ -296,7 +296,7 @@ export function UninstallPage({
             </section>
           ) : (
             <form
-              className="airy-card mt-8 space-y-5 rounded-[24px] p-6 sm:p-7"
+              className="flat-card mt-8 space-y-5 rounded-[24px] p-6 sm:p-7"
               onSubmit={(e) => void onSubmit(e)}
             >
               <div className="grid gap-2.5" role="radiogroup" aria-label={t.title}>

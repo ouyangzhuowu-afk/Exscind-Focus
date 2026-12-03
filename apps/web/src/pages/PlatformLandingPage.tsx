@@ -136,11 +136,13 @@ export function PlatformLandingPage({
               </div>
             </div>
 
-            <div className="airy-hero-stage mt-12 rounded-[26px] p-3 sm:mt-14 sm:rounded-[30px] sm:p-6">
+            <div className="mt-12 sm:mt-14">
               {page.sandboxSite ? (
                 <DenoiseSandbox copy={copy} locale={page.locale} initialSite={page.sandboxSite} />
               ) : (
-                <PlatformSplitPreview page={page} />
+                <div className="stage-horizon rounded-[26px] p-4 sm:p-7">
+                  <PlatformSplitPreview page={page} />
+                </div>
               )}
             </div>
           </div>
@@ -155,7 +157,7 @@ export function PlatformLandingPage({
               {page.tableHeading}
             </h2>
 
-            <div className="airy-card mt-8 overflow-x-auto rounded-[22px]">
+            <div className="lifted-card mt-8 overflow-x-auto rounded-[20px]">
               <table className="w-full min-w-[600px] border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-slate-200/80 bg-[#FAFBFD] font-mono text-[12px] uppercase tracking-[0.06em] text-slate-500">

@@ -45,25 +45,22 @@ export function PricingSection({
 
   return (
     <section id="pricing" className="scroll-mt-20 bg-white">
-      <div className="mx-auto w-full max-w-[1160px] px-5 py-20 sm:px-8 sm:py-28">
-        <FadeUp className="mx-auto max-w-[680px] text-center">
-          <p className="font-mono text-[12px] font-medium text-teal-700">{copy.pricing.eyebrow}</p>
-          <h2 className="section-title mt-3">{copy.pricing.title}</h2>
+      <div className="mx-auto w-full max-w-[1160px] px-5 py-24 sm:px-8 sm:py-32">
+        <FadeUp className="mx-auto max-w-[640px] text-center">
+          <h2 className="section-title">{copy.pricing.title}</h2>
           {showBeta ? (
             <div
               data-testid="public-beta-pricing"
-              className="mx-auto mt-4 max-w-[640px] rounded-2xl border border-teal-200/80 bg-teal-50/70 px-4 py-3 text-[14px] leading-7 text-slate-700"
+              className="flat-card mx-auto mt-5 max-w-[600px] rounded-2xl px-5 py-3.5 text-[14px] leading-7 text-[#4B5563]"
             >
-              <span className="mb-1 inline-flex rounded-full bg-teal-600/10 px-2.5 py-0.5 font-mono text-[12px] font-medium text-teal-800">
-                {copy.beta.label}
-              </span>
-              <p className="mt-1">{copy.pricing.betaLead}</p>
+              <span className="font-medium text-[#111111]">{copy.beta.label}</span>
+              <p className="mt-0.5">{copy.pricing.betaLead}</p>
             </div>
           ) : null}
           {showCnComingSoon ? (
             <div
               data-testid="cn-checkout-coming-soon"
-              className="mx-auto mt-4 max-w-[640px] rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-[13.5px] leading-7 text-slate-700"
+              className="flat-card mx-auto mt-5 max-w-[600px] rounded-2xl px-5 py-3.5 text-[13.5px] leading-7 text-[#4B5563]"
             >
               <p>{copy.pricing.cnComingSoonLead}</p>
             </div>
@@ -74,7 +71,7 @@ export function PricingSection({
               <div
                 role="tablist"
                 aria-label={copy.pricing.regionLabel}
-                className="inline-flex flex-wrap gap-1 rounded-full border border-slate-200 bg-slate-100/90 p-1"
+                className="inline-flex flex-wrap gap-1 rounded-full bg-[#F3F4F6] p-1"
               >
                 <RegionTab
                   selected={effectiveRegion === "cn"}
@@ -93,52 +90,52 @@ export function PricingSection({
           ) : null}
         </FadeUp>
 
-        <div className="mt-11 grid gap-6 md:grid-cols-3">
-          {/* Tier 1: Free */}
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {/* Tier 1: Free — flat neutral surface, zero border */}
           <article
             data-testid="tier-free"
-            className="flex flex-col justify-between rounded-[26px] border border-slate-200/90 bg-[#F8FAFC] p-7 sm:p-8"
+            className="flat-card flex flex-col justify-between rounded-[24px] p-8"
           >
             <div>
-              <h3 className="text-[17px] font-semibold text-[#111318]">{copy.pricing.freeName}</h3>
+              <h3 className="text-[16.5px] font-medium text-[#111111]">{copy.pricing.freeName}</h3>
               <p
                 data-testid="price-free"
-                className="mt-5 font-mono text-[40px] font-semibold leading-none tracking-tight text-[#111318] tabular-nums"
+                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
               >
                 {prices.free}
               </p>
-              <p className="mt-2.5 text-[13.5px] text-slate-500">{copy.pricing.forever}</p>
+              <p className="mt-2.5 text-[13.5px] text-[#6B7280]">{copy.pricing.forever}</p>
               <FeatureList items={copy.pricing.freeFeatures} />
             </div>
-            <div className="mt-8 pt-2">
+            <div className="mt-8">
               <InstallAction
                 label={copy.pricing.freeCta}
                 device={device}
                 onOpen={onOpenInstall}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-[13.5px] font-medium text-[#111318] shadow-xs hover:border-slate-400 hover:bg-slate-50"
+                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[13.5px] font-medium text-[#111111] hover:bg-neutral-50"
               />
             </div>
           </article>
 
-          {/* Tier 2: Pro (Featured) */}
+          {/* Tier 2: Pro — lifted pure white card with soft shadow (NO thick green border!) */}
           <article
             data-testid="tier-annual"
-            className="order-first flex flex-col justify-between rounded-[26px] border-2 border-teal-600 bg-white p-7 shadow-[0_24px_64px_-24px_rgba(13,148,136,0.22)] sm:p-8 md:order-none"
+            className="lifted-card order-first flex flex-col justify-between rounded-[24px] p-8 md:order-none"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[17px] font-semibold text-[#111318]">
+                  <h3 className="text-[16.5px] font-medium text-[#111111]">
                     {billingCycle === "annual" ? copy.pricing.annualName : copy.pricing.subName}
                   </h3>
-                  <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-teal-800 ring-1 ring-teal-200">
+                  <span className="rounded-full bg-[#111111] px-2.5 py-0.5 text-[11px] font-medium text-white">
                     {copy.pricing.subBadge}
                   </span>
                 </div>
                 <div
                   role="group"
                   aria-label={copy.pricing.subName}
-                  className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-0.5"
+                  className="inline-flex items-center rounded-full bg-[#F3F4F6] p-0.5"
                 >
                   <button
                     type="button"
@@ -146,10 +143,10 @@ export function PricingSection({
                     aria-pressed={billingCycle === "annual"}
                     onClick={() => setBillingCycle("annual")}
                     className={cx(
-                      "rounded-full px-2.5 py-0.5 font-mono text-[11.5px] transition-colors",
+                      "rounded-full px-2.5 py-0.5 text-[11.5px] transition-colors",
                       billingCycle === "annual"
-                        ? "bg-white font-semibold text-[#111318] shadow-xs"
-                        : "text-slate-500 hover:text-[#111318]",
+                        ? "bg-white font-medium text-[#111111]"
+                        : "text-neutral-500 hover:text-[#111111]",
                     )}
                   >
                     {copy.pricing.billingAnnual}
@@ -160,10 +157,10 @@ export function PricingSection({
                     aria-pressed={billingCycle === "quarterly"}
                     onClick={() => setBillingCycle("quarterly")}
                     className={cx(
-                      "rounded-full px-2.5 py-0.5 font-mono text-[11.5px] transition-colors",
+                      "rounded-full px-2.5 py-0.5 text-[11.5px] transition-colors",
                       billingCycle === "quarterly"
-                        ? "bg-white font-semibold text-[#111318] shadow-xs"
-                        : "text-slate-500 hover:text-[#111318]",
+                        ? "bg-white font-medium text-[#111111]"
+                        : "text-neutral-500 hover:text-[#111111]",
                     )}
                   >
                     {copy.pricing.billingQuarterly}
@@ -172,16 +169,16 @@ export function PricingSection({
               </div>
               <p
                 data-testid="price-annual"
-                className="mt-5 font-mono text-[40px] font-semibold leading-none tracking-tight text-[#111318] tabular-nums"
+                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
               >
                 {billingCycle === "annual" ? prices.annual : prices.quarterly}
               </p>
-              <p className="mt-2.5 text-[13.5px] text-slate-600">
+              <p className="mt-2.5 text-[13.5px] text-[#6B7280]">
                 {billingCycle === "annual" ? prices.annualNote : copy.pricing.quarterlyNote}
               </p>
-              <FeatureList items={copy.pricing.subFeatures} accent />
+              <FeatureList items={copy.pricing.subFeatures} />
             </div>
-            <div className="mt-8 pt-2">
+            <div className="mt-8">
               <PlanAction
                 href={subCheckout}
                 onSelect={
@@ -196,44 +193,41 @@ export function PricingSection({
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-[#111318] px-4 text-[13.5px] font-medium text-white shadow-[0_12px_28px_-10px_rgba(17,19,24,0.45)] hover:bg-[#272B36]"
-                disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-4 text-[13.5px] font-medium text-slate-400"
+                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-[#111111] px-4 text-[13.5px] font-medium text-white hover:bg-[#2a2a2e]"
+                disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EBECEE] px-4 text-[13.5px] font-medium text-neutral-400"
               />
             </div>
           </article>
 
-          {/* Tier 3: V1.x Buyout */}
+          {/* Tier 3: V1.x Buyout — flat neutral surface */}
           <article
             data-testid="tier-pro"
-            className="flex flex-col justify-between rounded-[26px] border border-slate-200/90 bg-white p-7 shadow-[0_12px_36px_-22px_rgba(15,23,42,0.12)] sm:p-8"
+            className="flat-card flex flex-col justify-between rounded-[24px] p-8"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[17px] font-semibold text-[#111318]">{copy.pricing.proName}</h3>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11.5px] font-medium text-slate-700">
-                  {copy.pricing.proBadge}
-                </span>
+                <h3 className="text-[16.5px] font-medium text-[#111111]">{copy.pricing.proName}</h3>
+                <span className="text-[12px] text-[#6B7280]">{copy.pricing.proBadge}</span>
               </div>
-              <div className="mt-5 flex items-baseline gap-3">
+              <div className="mt-5 flex items-baseline gap-2.5">
                 <span
                   data-testid="price-early"
-                  className="font-mono text-[40px] font-semibold leading-none tracking-tight text-[#111318] tabular-nums"
+                  className="text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
                 >
                   {prices.early}
                 </span>
                 <span
                   data-testid="price-regular"
                   aria-label={copy.pricing.regular}
-                  className="font-mono text-[16px] text-slate-400 line-through tabular-nums"
+                  className="text-[16px] text-neutral-400 line-through tabular-nums"
                 >
                   {prices.regular}
                 </span>
               </div>
-              <p className="mt-2.5 text-[13.5px] font-medium text-teal-800">{copy.pricing.proAnchor}</p>
-              <p className="mt-1 text-[12.5px] text-slate-500">{copy.pricing.buyoutNote}</p>
+              <p className="mt-2.5 text-[13.5px] text-[#4B5563]">{copy.pricing.proAnchor}</p>
               <FeatureList items={copy.pricing.buyoutFeatures} />
             </div>
-            <div className="mt-8 pt-2">
+            <div className="mt-8">
               <PlanAction
                 href={lifetimeCheckout}
                 onSelect={zpayAvailable ? () => onOpenCnCheckout("pro_lifetime_early") : undefined}
@@ -241,8 +235,8 @@ export function PricingSection({
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-[13.5px] font-medium text-[#111318] hover:border-[#111318] hover:bg-slate-50"
-                disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full border border-slate-200 bg-slate-100 px-4 text-[13.5px] font-medium text-slate-400"
+                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[13.5px] font-medium text-[#111111] hover:bg-neutral-50"
+                disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EBECEE] px-4 text-[13.5px] font-medium text-neutral-400"
               />
             </div>
           </article>
@@ -317,10 +311,10 @@ function RegionTab({
         }
       }}
       className={cx(
-        "btn-tactile rounded-full px-4 py-1.5 text-left text-[12.5px] font-medium transition-all",
+        "btn-tactile rounded-full px-4 py-1.5 text-left text-[13px] transition-colors",
         selected
-          ? "bg-white font-semibold text-[#111318] shadow-xs"
-          : "text-slate-500 hover:text-[#111318]",
+          ? "bg-white font-medium text-[#111111]"
+          : "text-neutral-500 hover:text-[#111111]",
       )}
     >
       {label}
@@ -328,21 +322,12 @@ function RegionTab({
   );
 }
 
-function FeatureList({
-  items,
-  accent = false,
-}: {
-  readonly items: readonly string[];
-  readonly accent?: boolean;
-}) {
+function FeatureList({ items }: { readonly items: readonly string[] }) {
   return (
-    <ul className="mt-6 space-y-3 border-t border-slate-200/80 pt-5">
+    <ul className="mt-6 space-y-3 border-t border-black/[0.06] pt-6">
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.65] text-slate-600">
-          <Check
-            className={cx("mt-1 h-4 w-4 shrink-0", accent ? "text-teal-600" : "text-slate-700")}
-            aria-hidden="true"
-          />
+        <li key={item} className="flex items-start gap-2.5 text-[14px] leading-[1.6] text-[#4B5563]">
+          <Check className="mt-1 h-4 w-4 shrink-0 text-[#111111]" aria-hidden="true" />
           <span>{item}</span>
         </li>
       ))}
