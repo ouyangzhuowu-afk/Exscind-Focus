@@ -102,27 +102,27 @@ export function ZpayCheckoutDrawer({ open, planCode, onClose }: ZpayCheckoutDraw
       backdropLabel="关闭订单确认弹窗"
       onClose={onClose}
     >
-      <div className="mt-4 rounded-xl border border-white/10 bg-[#050506] p-4">
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-[15px] font-medium text-white">{summary.title}</span>
-          <span className="font-mono text-[24px] font-medium text-white tabular-nums">
+          <span className="text-[15px] font-semibold text-[#111318]">{summary.title}</span>
+          <span className="font-mono text-[24px] font-semibold text-[#111318] tabular-nums">
             {summary.price}
           </span>
         </div>
-        <p className="mt-2 text-[12.5px] leading-6 text-zinc-400">{summary.note}</p>
+        <p className="mt-2 text-[12.5px] leading-6 text-slate-600">{summary.note}</p>
       </div>
 
       <div className="mt-4">
-        <p className="text-[12px] text-zinc-400">支付方式</p>
-        <div className="mt-2 flex items-center justify-between rounded-lg border border-white/25 bg-white/[0.05] px-3.5 py-2.5">
-          <span className="text-[13.5px] font-medium text-white">支付宝（扫码 / App 直付）</span>
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+        <p className="text-[12px] font-medium text-slate-600">支付方式</p>
+        <div className="mt-2 flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/50 px-3.5 py-2.5">
+          <span className="text-[13.5px] font-semibold text-[#111318]">支付宝（扫码 / App 直付）</span>
+          <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal-800 ring-1 ring-teal-200">
             即时发码
           </span>
         </div>
       </div>
 
-      <p className="mt-4 text-[12.5px] leading-6 text-zinc-400">
+      <p className="mt-4 text-[12.5px] leading-6 text-slate-600">
         点击下方按钮将前往支付宝收银台完成付款，付完会自动跳回官网并显示专属激活码；同一订单也可随时在页脚「订单找回激活码」查询。
       </p>
 
@@ -130,13 +130,13 @@ export function ZpayCheckoutDrawer({ open, planCode, onClose }: ZpayCheckoutDraw
         type="button"
         disabled={pending}
         onClick={handlePay}
-        className="btn-tactile mt-5 h-11 w-full rounded-full bg-white text-[14px] font-medium text-black hover:bg-zinc-200 disabled:opacity-60"
+        className="btn-tactile mt-5 h-11 w-full rounded-full bg-[#111318] text-[14px] font-medium text-white hover:bg-[#272B36] disabled:opacity-60"
       >
         {pending ? "正在前往支付宝收银台…" : `前往支付宝付款 · ${summary.price}`}
       </button>
 
       {error !== null ? (
-        <p className="mt-3 text-[13px] leading-6 text-zinc-400" role="status">
+        <p className="mt-3 text-[13px] leading-6 text-amber-700" role="status">
           {error}
         </p>
       ) : null}

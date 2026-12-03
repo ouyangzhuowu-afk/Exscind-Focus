@@ -86,9 +86,9 @@ export function Navbar({
   const installLabel = installCtaLabel(copy, device, true);
 
   return (
-    <header translate="no" className="geist-nav notranslate sticky top-0 z-40">
-      <div className="mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 border-x border-white/[0.08] px-3.5 sm:gap-4 sm:px-7">
-        <div ref={suiteRef} className="relative flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+    <header translate="no" className="notranslate sticky top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div className="airy-pill-nav mx-auto flex h-14 w-full max-w-[1120px] items-center justify-between gap-2 rounded-full px-3.5 sm:gap-4 sm:px-5">
+        <div ref={suiteRef} className="relative flex min-w-0 shrink-0 items-center gap-1 sm:gap-1.5">
           <a
             href={homeHref}
             aria-label={isEn ? "Exscind Focus home" : "Exscind Focus 剔刃首页"}
@@ -98,14 +98,16 @@ export function Navbar({
               event.preventDefault();
               onGoHome();
             }}
-            className="flex shrink-0 items-center gap-1.5 text-white transition-opacity hover:opacity-85 sm:gap-2.5"
+            className="flex shrink-0 items-center gap-2 text-[#111318] transition-opacity hover:opacity-80"
           >
-            <BladeMark size={20} className="text-white" />
-            <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-white sm:text-[12px] sm:tracking-[0.18em]">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#111318] text-white shadow-sm">
+              <BladeMark size={15} className="text-white" />
+            </span>
+            <span className="font-mono text-[11.5px] font-semibold tracking-[0.14em] text-[#111318] sm:text-[12px]">
               EXSCIND
             </span>
           </a>
-          <span className="font-mono text-[11px] text-zinc-600 sm:text-[12px]" aria-hidden="true">/</span>
+          <span className="font-mono text-[11px] text-slate-300 sm:text-[12px]" aria-hidden="true">/</span>
           <button
             type="button"
             aria-haspopup="menu"
@@ -113,17 +115,17 @@ export function Navbar({
             aria-controls="exscind-suite-menu"
             aria-label={isEn ? "Switch Exscind product" : "切换 Exscind 产品系列"}
             onClick={() => setSuiteOpen((prev) => !prev)}
-            className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md px-1 py-1 text-[12px] font-medium text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white sm:gap-1 sm:px-1.5 sm:text-[13px]"
+            className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full px-2 py-1 text-[12px] font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#111318] sm:gap-1 sm:text-[13px]"
           >
-            <span className="font-mono text-[11.5px] font-semibold tracking-[0.04em] sm:text-[12px] sm:tracking-[0.06em]">
+            <span className="font-mono text-[11.5px] font-semibold tracking-[0.04em] text-[#111318] sm:text-[12px]">
               Focus
             </span>
             {!isEn ? (
-              <span className="hidden text-[13px] font-medium text-zinc-400 sm:inline">剔刃</span>
+              <span className="hidden text-[13px] font-medium text-slate-500 sm:inline">剔刃</span>
             ) : null}
             <ChevronDown
               className={cx(
-                "h-3.5 w-3.5 text-zinc-400 transition-transform",
+                "h-3.5 w-3.5 text-slate-400 transition-transform",
                 suiteOpen && "rotate-180",
               )}
               aria-hidden="true"
@@ -135,7 +137,7 @@ export function Navbar({
               id="exscind-suite-menu"
               role="menu"
               aria-label={isEn ? "Exscind products" : "Exscind 产品系列"}
-              className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-[#0B0B0D] p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
+              className="absolute left-0 top-[calc(100%+12px)] z-50 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.2)]"
             >
               <a
                 href={homeHref}
@@ -146,15 +148,15 @@ export function Navbar({
                   event.preventDefault();
                   onGoHome();
                 }}
-                className="block rounded-lg bg-white/[0.05] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.09]"
+                className="block rounded-xl bg-teal-50/80 px-3 py-2.5 text-left transition-colors hover:bg-teal-50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-white">Exscind Focus</span>
-                  <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                  <span className="text-[13px] font-semibold text-[#111318]">Exscind Focus</span>
+                  <span className="rounded-full bg-teal-600/10 px-2 py-0.5 font-mono text-[10px] font-medium text-teal-700">
                     {isEn ? "Current" : "当前产品"}
                   </span>
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-zinc-400">
+                <p className="mt-1 text-[12px] leading-snug text-slate-600">
                   {isEn
                     ? "Cut algorithmic recommendation feeds across 10 platforms"
                     : "十大平台去推荐算法、短视频防滑切与专注锁"}
@@ -166,18 +168,18 @@ export function Navbar({
                 rel="noopener noreferrer"
                 role="menuitem"
                 onClick={() => setSuiteOpen(false)}
-                className="mt-1 block rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
+                className="mt-1 block rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-white">
+                  <span className="text-[13px] font-semibold text-[#111318]">
                     Exscind: LineSheet &amp; Catalog
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-600">
                     <span>exscind.tech</span>
                     <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-zinc-400">
+                <p className="mt-1 text-[12px] leading-snug text-slate-600">
                   {isEn
                     ? "Shopify wholesale PDF catalogs, line sheets & live price lists"
                     : "Shopify 批发 PDF 画册、订货单与实时价目表"}
@@ -204,8 +206,8 @@ export function Navbar({
                   aria-current={active ? "true" : undefined}
                   onClick={() => setActiveId(link.id)}
                   className={cx(
-                    "notranslate shrink-0 text-[13px] transition-colors",
-                    active ? "font-medium text-white" : "text-zinc-400 hover:text-white",
+                    "notranslate shrink-0 text-[13.5px] transition-colors",
+                    active ? "font-semibold text-[#111318]" : "text-slate-600 hover:text-[#111318]",
                   )}
                 >
                   {link.label}
@@ -219,7 +221,7 @@ export function Navbar({
           <div
             role="group"
             aria-label={copy.nav.langGroup}
-            className="inline-flex shrink-0 items-center rounded-full border border-white/10 bg-[#0B0B0D] p-0.5 font-mono text-[11px] sm:text-[12px]"
+            className="inline-flex shrink-0 items-center rounded-full border border-slate-200/90 bg-slate-100/80 p-0.5 font-mono text-[11px] sm:text-[12px]"
           >
             <button
               type="button"
@@ -228,8 +230,8 @@ export function Navbar({
               className={cx(
                 "rounded-full px-2 py-0.5 transition-colors sm:px-2.5",
                 locale === "zh-CN"
-                  ? "bg-white font-semibold text-black"
-                  : "text-zinc-400 hover:text-white",
+                  ? "bg-white font-semibold text-[#111318] shadow-xs"
+                  : "text-slate-500 hover:text-[#111318]",
               )}
             >
               中
@@ -241,8 +243,8 @@ export function Navbar({
               className={cx(
                 "rounded-full px-2 py-0.5 transition-colors sm:px-2.5",
                 locale === "en-US"
-                  ? "bg-white font-semibold text-black"
-                  : "text-zinc-400 hover:text-white",
+                  ? "bg-white font-semibold text-[#111318] shadow-xs"
+                  : "text-slate-500 hover:text-[#111318]",
               )}
             >
               EN
@@ -253,7 +255,7 @@ export function Navbar({
             device={device}
             onOpen={onOpenInstall}
             className={cx(
-              "btn-tactile h-8 shrink-0 items-center whitespace-nowrap rounded-full bg-white px-3 text-[12px] font-medium text-black hover:bg-zinc-200 sm:px-4 sm:text-[12.5px]",
+              "btn-tactile h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-[#111318] px-3.5 text-[12.5px] font-medium text-white hover:bg-[#272B36] sm:px-4",
               minimal ? "inline-flex" : "hidden sm:inline-flex",
             )}
           />
@@ -263,7 +265,7 @@ export function Navbar({
               aria-label={menuOpen ? copy.nav.menuClose : copy.nav.menuOpen}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#0B0B0D] text-zinc-300 hover:border-white/35 hover:text-white lg:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#111318] lg:hidden"
             >
               {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
             </button>
@@ -276,7 +278,7 @@ export function Navbar({
           key={`mobile-${locale}`}
           translate="no"
           aria-label={copy.nav.menuOpen}
-          className="notranslate border-t border-white/[0.08] bg-[#070709] px-4 py-3 lg:hidden"
+          className="notranslate mx-auto mt-2 max-w-[1120px] rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.18)] backdrop-blur-xl lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {links.map((link) => (
@@ -288,7 +290,7 @@ export function Navbar({
                   setActiveId(link.id);
                   setMenuOpen(false);
                 }}
-                className="notranslate rounded-md px-2.5 py-2 text-[13px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                className="notranslate rounded-xl px-3 py-2 text-[13.5px] font-medium text-slate-700 hover:bg-slate-100 hover:text-[#111318]"
               >
                 {link.label}
               </a>
@@ -300,7 +302,7 @@ export function Navbar({
                   setMenuOpen(false);
                   onOpenFeedback();
                 }}
-                className="rounded-md px-2.5 py-2 text-left text-[13px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                className="rounded-xl px-3 py-2 text-left text-[13.5px] font-medium text-slate-700 hover:bg-slate-100 hover:text-[#111318]"
               >
                 {copy.nav.feedback}
               </button>
@@ -310,10 +312,10 @@ export function Navbar({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
-              className="col-span-2 inline-flex items-center justify-between gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+              className="col-span-2 inline-flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-[12.5px] text-slate-700 hover:bg-slate-100 hover:text-[#111318]"
             >
-              <span className="truncate">Exscind: LineSheet &amp; Catalog</span>
-              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-400">
+              <span className="truncate font-medium">Exscind: LineSheet &amp; Catalog</span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-500">
                 <span>exscind.tech</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </span>
@@ -325,7 +327,7 @@ export function Navbar({
                 setMenuOpen(false);
                 onOpenInstall();
               }}
-              className="btn-tactile col-span-2 mt-1 inline-flex h-9 w-full items-center justify-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200 sm:hidden"
+              className="btn-tactile col-span-2 mt-1 inline-flex h-10 w-full items-center justify-center rounded-full bg-[#111318] px-4 text-[13.5px] font-medium text-white hover:bg-[#272B36] sm:hidden"
             />
           </div>
         </nav>

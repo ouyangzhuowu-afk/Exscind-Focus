@@ -39,15 +39,15 @@ export function SandboxDestinationView({
   onBackHome,
 }: SandboxDestinationViewProps) {
   return (
-    <div className="flex h-full flex-col justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#09090C] p-5">
+    <div className="flex h-full flex-col justify-between gap-4 rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/75 pb-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] font-medium text-teal-700">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{chronologicalBadge}</span>
             </span>
-            <h3 className="mt-1 text-[16px] font-medium text-white">
+            <h3 className="mt-1 text-[16px] font-semibold text-[#111318]">
               {activeView.kind === "search"
                 ? searchResultsTitle(activeView.query)
                 : activeView.title}
@@ -56,7 +56,7 @@ export function SandboxDestinationView({
           <button
             type="button"
             onClick={onBackHome}
-            className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[12px] font-medium text-zinc-200 hover:border-white/35 hover:text-white"
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[12px] font-medium text-slate-700 hover:border-slate-300 hover:bg-white hover:text-[#111318]"
           >
             <ArrowLeft className="h-3 w-3" aria-hidden="true" />
             <span>{backToHomeLabel}</span>
@@ -67,39 +67,39 @@ export function SandboxDestinationView({
           {activeView.items.map((item) => (
             <li
               key={item.title}
-              className="rounded-lg border border-white/[0.08] bg-[#0D0D11] p-3.5 transition-colors hover:border-white/20"
+              className="rounded-xl border border-slate-200/80 bg-[#FAFBFD] p-3.5 transition-colors hover:border-teal-200 hover:bg-white"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-zinc-300">
-                  <Radio className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-slate-600">
+                  <Radio className="h-3 w-3 text-teal-600" aria-hidden="true" />
                   <span>{item.author}</span>
                 </span>
-                <span className="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[12px] font-medium text-zinc-300">
+                <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-600">
                   {item.tag}
                 </span>
               </div>
-              <p className="mt-1.5 text-[14px] font-medium leading-[1.45] text-white">
+              <p className="mt-1.5 text-[14px] font-medium leading-[1.45] text-[#111318]">
                 {item.title}
               </p>
-              <p className="mt-1 font-mono text-[12px] text-zinc-400">{item.meta}</p>
+              <p className="mt-1 font-mono text-[12px] text-slate-500">{item.meta}</p>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/75 pt-3">
         {feedback ? (
-          <p role="status" className="font-mono text-[12px] text-emerald-400">
+          <p role="status" className="font-mono text-[12px] font-medium text-teal-700">
             {feedback}
           </p>
         ) : (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-zinc-400">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-slate-500">
+            <Sparkles className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
             <span>{notices}</span>
           </span>
         )}
         {showDouyinLock ? (
-          <span className="inline-flex items-center gap-1 text-[12px] text-[#2EECE6]">
+          <span className="inline-flex items-center gap-1 text-[12px] font-medium text-cyan-800">
             <Lock className="h-3 w-3" aria-hidden="true" />
             <span>{douyinScrollLocked}</span>
           </span>

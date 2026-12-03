@@ -180,7 +180,7 @@ export function RedeemDrawer({
         <div
           role="tablist"
           aria-label={copy.redeem.title}
-          className="mt-4 inline-flex rounded-full border border-white/10 bg-[#050506] p-1"
+          className="mt-4 inline-flex rounded-full border border-slate-200 bg-slate-100 p-1"
         >
           <button
             type="button"
@@ -200,7 +200,7 @@ export function RedeemDrawer({
             }}
             className={cx(
               "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-              activeChannel === "zpay" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+              activeChannel === "zpay" ? "bg-white text-[#111318] shadow-xs" : "text-slate-500 hover:text-[#111318]",
             )}
           >
             {copy.redeem.zpayTab}
@@ -223,7 +223,7 @@ export function RedeemDrawer({
             }}
             className={cx(
               "rounded-full px-3 py-1 text-[12px] font-medium transition-colors",
-              activeChannel === "creem" ? "bg-white text-black" : "text-zinc-400 hover:text-white",
+              activeChannel === "creem" ? "bg-white text-[#111318] shadow-xs" : "text-slate-500 hover:text-[#111318]",
             )}
           >
             {copy.redeem.creemTab}
@@ -231,11 +231,11 @@ export function RedeemDrawer({
         </div>
       ) : null}
 
-      <p className="mt-3 text-[13px] leading-6 text-zinc-400">
+      <p className="mt-3 text-[13px] leading-6 text-slate-600">
         {activeChannel === "zpay" ? copy.redeem.lead : copy.redeem.creemLead}
       </p>
       {base === null ? (
-        <p className="mt-2 text-[13px] leading-6 text-ochre">{copy.redeem.offlineNote}</p>
+        <p className="mt-2 text-[13px] leading-6 text-amber-700">{copy.redeem.offlineNote}</p>
       ) : null}
 
       {activeChannel === "zpay" && recentOrder !== null && orderId.trim().length === 0 ? (
@@ -245,7 +245,7 @@ export function RedeemDrawer({
             setOrderId(recentOrder.orderId);
             runRedeem("zpay", recentOrder.orderId);
           }}
-          className="mt-3 w-full rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-left text-[12.5px] text-zinc-200 transition-colors hover:border-white/30 hover:text-white"
+          className="mt-3 w-full rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-left text-[12.5px] font-medium text-teal-900 transition-colors hover:bg-teal-50"
         >
           找到本机最近订单（¥{recentOrder.money} · {recentOrder.orderId.slice(-8)}），点击一键查询激活码
         </button>
@@ -260,7 +260,7 @@ export function RedeemDrawer({
       >
         {activeChannel === "zpay" ? (
           <label className="block">
-            <span className="mb-1 block text-[12px] text-zinc-400">
+            <span className="mb-1 block text-[12px] font-medium text-slate-600">
               {copy.redeem.orderIdLabel}
             </span>
             <input
@@ -269,12 +269,12 @@ export function RedeemDrawer({
               placeholder={copy.redeem.orderIdPlaceholder}
               autoComplete="off"
               onChange={(event) => setOrderId(event.target.value)}
-              className="h-10 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono text-[13px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
             />
           </label>
         ) : (
           <label className="block">
-            <span className="mb-1 block text-[12px] text-zinc-400">
+            <span className="mb-1 block text-[12px] font-medium text-slate-600">
               {copy.redeem.checkoutIdLabel}
             </span>
             <input
@@ -283,14 +283,14 @@ export function RedeemDrawer({
               placeholder={copy.redeem.checkoutIdPlaceholder}
               autoComplete="off"
               onChange={(event) => setCheckoutId(event.target.value)}
-              className="h-10 w-full rounded-md border border-white/15 bg-[#050506] px-3 font-mono text-[13px] text-zinc-100 outline-none focus:border-white/35"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono text-[13px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
             />
           </label>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="btn-tactile h-11 w-full rounded-full bg-white text-[14px] font-medium text-black hover:bg-zinc-200 disabled:opacity-60"
+          className="btn-tactile h-11 w-full rounded-full bg-[#111318] text-[14px] font-medium text-white hover:bg-[#272B36] disabled:opacity-60"
         >
           {pending
             ? copy.redeem.submitting
@@ -303,30 +303,30 @@ export function RedeemDrawer({
       {status.kind === "ok" ? (
         <div
           data-testid="redeem-success"
-          className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4"
+          className="mt-5 rounded-2xl border border-teal-200 bg-teal-50/60 p-4"
         >
-          <p className="text-[12.5px] font-medium text-emerald-300">
+          <p className="text-[12.5px] font-semibold text-teal-800">
             {status.idempotent ? copy.redeem.idempotentHeading : copy.redeem.successHeading}
           </p>
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/15 bg-[#050506] px-3 py-2.5">
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
             <code
               data-testid="redeemed-license-key"
-              className="select-all font-mono text-[14px] font-medium text-white"
+              className="select-all font-mono text-[14px] font-semibold text-[#111318]"
             >
               {status.licenseKey}
             </code>
             <button
               type="button"
               onClick={() => handleCopy(status.licenseKey)}
-              className="btn-tactile rounded-full border border-white/20 bg-white/[0.08] px-3 py-1 text-[12px] font-medium text-white hover:border-white/40"
+              className="btn-tactile rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[12px] font-medium text-[#111318] hover:border-slate-300 hover:bg-slate-100"
             >
               {copied ? copy.redeem.copied : copy.redeem.copyKey}
             </button>
           </div>
           {copyFailed ? (
-            <p className="mt-2 text-[12px] text-zinc-400">{copy.redeem.copyFailed}</p>
+            <p className="mt-2 text-[12px] text-slate-600">{copy.redeem.copyFailed}</p>
           ) : null}
-          <ol className="mt-3 space-y-1 text-[12.5px] leading-6 text-zinc-300">
+          <ol className="mt-3 space-y-1 text-[12.5px] leading-6 text-slate-700">
             {(status.channel === "zpay"
               ? copy.redeem.activateSteps
               : copy.redeem.creemActivateSteps
@@ -338,7 +338,7 @@ export function RedeemDrawer({
       ) : null}
 
       {errorText !== null ? (
-        <p className="mt-3 text-[13px] leading-6 text-zinc-400" role="status">
+        <p className="mt-3 text-[13px] leading-6 text-slate-600" role="status">
           {errorText}
         </p>
       ) : null}

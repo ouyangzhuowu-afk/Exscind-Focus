@@ -310,8 +310,8 @@ export function App({
   return (
     <div
       translate="no"
-      data-theme="dark"
-      className="notranslate min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
+      data-theme="light"
+      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
     >
       <Navbar
         copy={copy}
@@ -350,6 +350,9 @@ export function App({
       <Footer
         copy={copy}
         locale={locale}
+        device={device}
+        showClosingCta
+        onOpenInstall={openInstall}
         onUnbind={openUnbind}
         onRedeem={openRedeem}
         onFeedback={openFeedback}

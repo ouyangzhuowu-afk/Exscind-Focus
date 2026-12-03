@@ -88,7 +88,7 @@ export function ModalShell({
       <button
         type="button"
         aria-label={backdropLabel}
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+        className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
         onClick={() => onCloseRef.current()}
       />
       <div
@@ -97,16 +97,16 @@ export function ModalShell({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="geist-surface relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[12px] border border-white/15 bg-[#0B0B0E] p-6 text-zinc-100 shadow-2xl outline-none sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[12px]"
+        className="relative max-h-[100dvh] w-full overflow-y-auto rounded-t-[24px] border border-slate-200/90 bg-white p-6 text-[#111318] shadow-[0_28px_80px_-20px_rgba(15,23,42,0.3)] outline-none sm:m-4 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[520px] sm:rounded-[24px]"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="text-[18px] font-medium text-white" style={{ letterSpacing: "-0.025em" }}>
+          <h2 id={titleId} className="text-[18.5px] font-semibold text-[#111318]" style={{ letterSpacing: "-0.02em" }}>
             {title}
           </h2>
           <button
             type="button"
             onClick={() => onCloseRef.current()}
-            className="shrink-0 rounded-md border border-white/10 px-2.5 py-1 text-[12px] text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
+            className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[12px] font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-[#111318]"
           >
             {closeLabel}
           </button>

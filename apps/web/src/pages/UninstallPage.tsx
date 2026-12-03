@@ -229,8 +229,8 @@ export function UninstallPage({
   return (
     <div
       translate="no"
-      data-theme="dark"
-      className="notranslate min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
+      data-theme="light"
+      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
     >
       <Navbar
         copy={copy}
@@ -243,7 +243,7 @@ export function UninstallPage({
         onGoHome={() => onNavigate(homeHref)}
       />
 
-      <main className="border-b border-white/[0.08] bg-[#050506]">
+      <main className="bg-white">
         <div className="mx-auto w-full max-w-[760px] px-5 py-14 sm:px-8 sm:py-20">
           <a
             href={homeHref}
@@ -251,36 +251,36 @@ export function UninstallPage({
               event.preventDefault();
               onNavigate(homeHref);
             }}
-            className="text-[13px] font-medium text-zinc-400 transition-colors hover:text-white"
+            className="text-[13px] font-medium text-slate-500 transition-colors hover:text-[#111318]"
           >
             {t.backHome}
           </a>
 
-          <p className="mt-6 font-mono text-[11.5px] uppercase tracking-[0.14em] text-zinc-400">
+          <p className="mt-6 font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-teal-700">
             {t.eyebrow}
           </p>
-          <h1 className="hero-title mt-3 text-white">{t.title}</h1>
-          <p className="mt-3 text-[15px] leading-[1.7] text-zinc-400">{t.subtitle}</p>
+          <h1 className="hero-title mt-3 text-[#111318]">{t.title}</h1>
+          <p className="mt-3 text-[15.5px] leading-[1.75] text-slate-600">{t.subtitle}</p>
 
           {submitted ? (
             <section
               aria-live="polite"
-              className="mt-8 rounded-2xl border border-white/[0.12] bg-[#0B0B0E] p-6 sm:p-8"
+              className="airy-card mt-8 rounded-[24px] p-6 sm:p-8"
             >
-              <h2 className="text-[20px] font-medium text-white">{t.doneTitle}</h2>
+              <h2 className="text-[20px] font-semibold text-[#111318]">{t.doneTitle}</h2>
               {submitted.id ? (
-                <p className="mt-2 font-mono text-[12px] text-emerald-400">#{submitted.id}</p>
+                <p className="mt-2 font-mono text-[12px] font-medium text-teal-700">#{submitted.id}</p>
               ) : null}
-              <p className="mt-3 text-[14.5px] leading-[1.75] text-zinc-300">{t.doneBody}</p>
+              <p className="mt-3 text-[14.5px] leading-[1.75] text-slate-700">{t.doneBody}</p>
               {submitted.offline ? (
-                <p className="mt-3 text-[13px] text-zinc-400">{t.doneLocalNote}</p>
+                <p className="mt-3 text-[13px] text-slate-500">{t.doneLocalNote}</p>
               ) : null}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={chromeStoreUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-white px-5 text-[13.5px] font-medium text-black hover:bg-zinc-200"
+                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13.5px] font-medium text-white hover:bg-[#272B36]"
                 >
                   {t.reinstallChrome}
                 </a>
@@ -288,7 +288,7 @@ export function UninstallPage({
                   href={edgeStoreUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center rounded-full border border-white/15 px-5 text-[13.5px] text-zinc-200 transition-colors hover:border-white/30 hover:text-white"
+                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-[13.5px] font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-[#111318]"
                 >
                   {t.reinstallEdge}
                 </a>
@@ -296,7 +296,7 @@ export function UninstallPage({
             </section>
           ) : (
             <form
-              className="mt-8 space-y-5 rounded-2xl border border-white/[0.1] bg-[#0B0B0E] p-6 sm:p-7"
+              className="airy-card mt-8 space-y-5 rounded-[24px] p-6 sm:p-7"
               onSubmit={(e) => void onSubmit(e)}
             >
               <div className="grid gap-2.5" role="radiogroup" aria-label={t.title}>
@@ -314,15 +314,15 @@ export function UninstallPage({
                       }}
                       className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left text-[14px] transition-colors ${
                         selected
-                          ? "border-white/60 bg-white/[0.1] text-white"
-                          : "border-white/[0.08] bg-[#050506] text-zinc-300 hover:border-white/25 hover:text-white"
+                          ? "border-teal-600 bg-teal-50/70 font-medium text-[#111318]"
+                          : "border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-slate-300 hover:bg-white hover:text-[#111318]"
                       }`}
                     >
                       <span>{option.label}</span>
                       <span
                         aria-hidden="true"
                         className={`ml-3 h-3.5 w-3.5 shrink-0 rounded-full border ${
-                          selected ? "border-white bg-white" : "border-zinc-600"
+                          selected ? "border-teal-600 bg-teal-600" : "border-slate-300"
                         }`}
                       />
                     </button>
@@ -331,8 +331,8 @@ export function UninstallPage({
               </div>
 
               {needsSite ? (
-                <div className="space-y-2 border-t border-white/[0.08] pt-4">
-                  <p className="text-[13px] text-zinc-300">{t.siteLabel}</p>
+                <div className="space-y-2 border-t border-slate-200/80 pt-4">
+                  <p className="text-[13px] font-medium text-slate-700">{t.siteLabel}</p>
                   <div className="flex flex-wrap gap-2">
                     {siteChoices.map((choice) => {
                       const active = site === choice.id;
@@ -342,10 +342,10 @@ export function UninstallPage({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setSite(choice.id)}
-                          className={`rounded-full border px-3 py-1.5 text-[12.5px] transition-colors ${
+                          className={`rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
                             active
-                              ? "border-white/60 bg-white text-black"
-                              : "border-white/15 bg-[#050506] text-zinc-300 hover:border-white/30"
+                              ? "border-[#111318] bg-[#111318] text-white"
+                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
                           }`}
                         >
                           {choice.label}
@@ -357,19 +357,19 @@ export function UninstallPage({
               ) : null}
 
               <label className="block">
-                <span className="text-[13px] text-zinc-400">{t.noteLabel}</span>
+                <span className="text-[13px] font-medium text-slate-600">{t.noteLabel}</span>
                 <input
                   type="text"
                   maxLength={320}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t.notePlaceholder}
-                  className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#050506] px-3.5 py-2.5 text-[13.5px] text-zinc-100 placeholder:text-zinc-600"
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-[13.5px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
                 />
               </label>
 
               {error ? (
-                <p role="alert" className="text-[13px] text-amber-300">
+                <p role="alert" className="text-[13px] font-medium text-amber-700">
                   {error}
                 </p>
               ) : null}
@@ -378,13 +378,13 @@ export function UninstallPage({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-white px-5 text-[13.5px] font-medium text-black hover:bg-zinc-200 disabled:opacity-50"
+                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13.5px] font-medium text-white hover:bg-[#272B36] disabled:opacity-50"
                 >
                   {busy ? t.submitting : t.submit}
                 </button>
                 <a
                   href={`mailto:${email}?subject=${encodeURIComponent("Exscind Focus Uninstall Feedback")}`}
-                  className="text-[13px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
+                  className="text-[13px] text-slate-600 underline-offset-4 hover:text-[#111318] hover:underline"
                 >
                   {t.emailLink}
                 </a>
@@ -397,6 +397,7 @@ export function UninstallPage({
       <Footer
         copy={copy}
         locale={locale}
+        device={device}
         onUnbind={onUnbind}
         onRedeem={onRedeem}
         onFeedback={onOpenFeedback}
