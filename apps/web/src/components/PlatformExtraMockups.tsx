@@ -23,8 +23,8 @@ const EXTRA_UI_COPY = {
     zhihuComments: "评论",
     xTabs: ["为你推荐", "正在关注"],
     xhsChips: ["推荐", "穿搭", "数码", "美食", "职场", "好物"],
-    douyinChips: ["精选", "推荐", "直播", "热点", "放映厅"],
-    douyinWheel: "↑↓ 上下滑动连播",
+    douyinChips: ["精选", "推荐", "直播", "热点"],
+    douyinWheel: "上下滑连播",
     redditTabs: ["首页", "Popular", "All"],
     redditComments: "评论",
   },
@@ -34,8 +34,8 @@ const EXTRA_UI_COPY = {
     zhihuComments: "comments",
     xTabs: ["For you", "Following"],
     xhsChips: ["For You", "Style", "Tech", "Food", "Career", "Deals"],
-    douyinChips: ["Featured", "For You", "Live", "Hot", "Cinema"],
-    douyinWheel: "↑↓ Swipe auto-next",
+    douyinChips: ["Featured", "For You", "Live", "Hot"],
+    douyinWheel: "Swipe auto-next",
     redditTabs: ["Home", "Popular", "All"],
     redditComments: "comments",
   },
@@ -56,88 +56,65 @@ export function PlatformExtraNoiseView({
   if (site === "zhihu") {
     const upvotes = isZh ? ZHIHU_UPVOTES_ZH : ZHIHU_UPVOTES_EN;
     return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-4 border-b border-slate-200 pb-2 text-[11.5px]">
-            <span className="text-slate-500">{ui.zhihuTabs[0]}</span>
-            <span className="border-b-2 border-[#2563EB] pb-1 font-semibold text-[#2563EB]">
-              {ui.zhihuTabs[1]}
-            </span>
-            <span className="text-slate-500">{ui.zhihuTabs[2]}</span>
-            <span className="text-slate-500">{ui.zhihuTabs[3]}</span>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_188px]">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-4 border-b border-black/[0.06] pb-2 text-[12px]">
+            <span className="text-neutral-400">{ui.zhihuTabs[0]}</span>
+            <span className="font-medium text-[#111111]">{ui.zhihuTabs[1]}</span>
+            <span className="text-neutral-400">{ui.zhihuTabs[2]}</span>
+            <span className="text-neutral-400">{ui.zhihuTabs[3]}</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article
-                key={card.title}
-                className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs"
-              >
+              <article key={card.title} className="flex flex-col justify-between rounded-xl bg-white p-3.5">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#2563EB]">
-                      {card.badge}
-                    </span>
-                    <span className="font-mono text-[9.5px] text-slate-500">{card.meta}</span>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-[1.4] text-slate-900">
+                  <p className="text-[10.5px] text-neutral-400">{card.badge} · {card.meta}</p>
+                  <p className="mt-1 line-clamp-2 text-[12.5px] font-medium leading-[1.45] text-[#111111]">
                     {card.title}
                   </p>
                 </div>
-                <div className="mt-2.5 flex items-center gap-2">
-                  <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
-                    ▲ {ui.zhihuUpvote} {upvotes[idx % upvotes.length]}
-                  </span>
-                  <span className="text-[10px] text-slate-500">
-                    💬 {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} {ui.zhihuComments}
-                  </span>
-                </div>
+                <p className="mt-2.5 text-[10.5px] text-neutral-500">
+                  {ui.zhihuUpvote} {upvotes[idx % upvotes.length]} · {ZHIHU_COMMENTS[idx % ZHIHU_COMMENTS.length]} {ui.zhihuComments}
+                </p>
               </article>
             ))}
           </div>
         </div>
-        <TrendingRail current={current} accentClass="text-[#2563EB]" />
+        <TrendingRail current={current} />
       </div>
     );
   }
 
   if (site === "x") {
     return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-        <div className="space-y-2">
-          <div className="grid grid-cols-2 border-b border-slate-200 text-center text-[11.5px]">
-            <span className="border-b-2 border-[#111318] py-1.5 font-semibold text-[#111318]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_188px]">
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 border-b border-black/[0.06] text-center text-[12px]">
+            <span className="border-b-2 border-[#111111] py-1.5 font-medium text-[#111111]">
               {ui.xTabs[0]}
             </span>
-            <span className="py-1.5 text-slate-500">{ui.xTabs[1]}</span>
+            <span className="py-1.5 text-neutral-400">{ui.xTabs[1]}</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article
-                key={card.title}
-                className="rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs"
-              >
+              <article key={card.title} className="rounded-xl bg-white p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="h-5 w-5 rounded-full bg-slate-200 ring-1 ring-slate-300" />
-                    <span className="text-[11px] font-semibold text-slate-800">
-                      @feed_pulse_{idx + 1}
-                    </span>
-                  </div>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9.5px] font-medium text-slate-600">
-                    {card.badge}
+                  <span className="text-[11.5px] font-medium text-[#111111]">
+                    @feed_pulse_{idx + 1}
                   </span>
+                  <span className="text-[10.5px] text-neutral-400">{card.badge}</span>
                 </div>
-                <p className="mt-2 line-clamp-2 text-[11.5px] leading-[1.45] text-slate-800">
+                <p className="mt-2 line-clamp-2 text-[12px] leading-[1.5] text-neutral-700">
                   {card.title}
                 </p>
-                <div className="mt-2.5 flex items-center gap-4 text-[10px] text-slate-500">
+                <div className="mt-2.5 flex items-center gap-4 text-[10.5px] text-neutral-400">
                   <span className="inline-flex items-center gap-1">
                     <MessageCircle className="h-3 w-3" /> {X_REPLIES[idx % X_REPLIES.length]}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Repeat2 className="h-3 w-3" /> {X_REPOSTS[idx % X_REPOSTS.length]}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-slate-700">
+                  <span className="inline-flex items-center gap-1">
                     <Heart className="h-3 w-3" /> {X_LIKES[idx % X_LIKES.length]}
                   </span>
                 </div>
@@ -145,7 +122,7 @@ export function PlatformExtraNoiseView({
             ))}
           </div>
         </div>
-        <TrendingRail current={current} accentClass="text-[#111318]" />
+        <TrendingRail current={current} />
       </div>
     );
   }
@@ -153,154 +130,121 @@ export function PlatformExtraNoiseView({
   if (site === "xiaohongshu") {
     const likes = isZh ? XHS_LIKES_ZH : XHS_LIKES_EN;
     return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-        <div className="space-y-2.5">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_188px]">
+        <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {ui.xhsChips.map((chip, i) => (
               <span
                 key={chip}
                 className={
                   i === 0
-                    ? "rounded-full bg-[#E11D48] px-2.5 py-0.5 text-[10.5px] font-semibold text-white"
-                    : "rounded-full bg-slate-200/75 px-2.5 py-0.5 text-[10.5px] text-slate-700"
+                    ? "rounded-full bg-[#111111] px-2.5 py-0.5 text-[11px] font-medium text-white"
+                    : "rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[11px] text-neutral-600"
                 }
               >
                 {chip}
               </span>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {current.cards.map((card, idx) => (
-              <article
-                key={card.title}
-                className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs"
-              >
+              <article key={card.title} className="overflow-hidden rounded-xl bg-white">
                 <div
                   className={`relative h-20 bg-gradient-to-br ${FILM_FRAMES[(idx + 4) % FILM_FRAMES.length]} p-2`}
                 >
                   <FilmComposition index={idx + 2} />
-                  <span className="relative z-[1] inline-block rounded-full bg-slate-900/70 px-1.5 py-0.5 text-[9px] font-medium text-white">
-                    {card.badge}
-                  </span>
                 </div>
-                <div className="p-2">
-                  <p className="line-clamp-2 text-[11px] font-medium leading-[1.35] text-slate-900">
+                <div className="p-2.5">
+                  <p className="line-clamp-2 text-[11.5px] font-medium leading-[1.4] text-[#111111]">
                     {card.title}
                   </p>
-                  <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-500">
+                  <div className="mt-1.5 flex items-center justify-between text-[10px] text-neutral-500">
                     <span className="truncate">{card.meta}</span>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-[#E11D48]">
-                      <Heart className="h-2.5 w-2.5 fill-current" />{" "}
-                      {likes[idx % likes.length]}
-                    </span>
+                    <span className="shrink-0">{likes[idx % likes.length]}</span>
                   </div>
                 </div>
               </article>
             ))}
           </div>
         </div>
-        <TrendingRail current={current} accentClass="text-[#E11D48]" />
+        <TrendingRail current={current} />
       </div>
     );
   }
 
   if (site === "reddit") {
     return (
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-        <div className="space-y-2">
-          <div className="flex items-center gap-4 border-b border-slate-200 pb-2 text-[11.5px]">
-            <span className="border-b-2 border-[#EA580C] pb-1 font-semibold text-[#EA580C]">
-              {ui.redditTabs[0]}
-            </span>
-            <span className="text-slate-500">{ui.redditTabs[1]}</span>
-            <span className="text-slate-500">{ui.redditTabs[2]}</span>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_188px]">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-4 border-b border-black/[0.06] pb-2 text-[12px]">
+            <span className="font-medium text-[#111111]">{ui.redditTabs[0]}</span>
+            <span className="text-neutral-400">{ui.redditTabs[1]}</span>
+            <span className="text-neutral-400">{ui.redditTabs[2]}</span>
           </div>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article
-                key={card.title}
-                className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs"
-              >
+              <article key={card.title} className="flex flex-col justify-between rounded-xl bg-white p-3.5">
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-[#EA580C]">
-                      {card.badge}
-                    </span>
-                    <span className="font-mono text-[9.5px] text-slate-500">{card.meta}</span>
-                  </div>
-                  <p className="mt-1.5 line-clamp-2 text-[12px] font-medium leading-[1.4] text-slate-900">
+                  <p className="text-[10.5px] text-neutral-400">{card.badge} · {card.meta}</p>
+                  <p className="mt-1 line-clamp-2 text-[12.5px] font-medium leading-[1.45] text-[#111111]">
                     {card.title}
                   </p>
                 </div>
-                <div className="mt-2.5 flex items-center gap-2 text-[10px]">
-                  <span className="rounded bg-orange-50 px-2 py-0.5 font-semibold text-[#EA580C]">
-                    ▲ {REDDIT_VOTES[idx % REDDIT_VOTES.length]}
-                  </span>
-                  <span className="text-slate-500">
-                    💬 {REDDIT_COMMENTS[idx % REDDIT_COMMENTS.length]} {ui.redditComments}
-                  </span>
-                </div>
+                <p className="mt-2.5 text-[10.5px] text-neutral-500">
+                  ▲ {REDDIT_VOTES[idx % REDDIT_VOTES.length]} · {REDDIT_COMMENTS[idx % REDDIT_COMMENTS.length]} {ui.redditComments}
+                </p>
               </article>
             ))}
           </div>
         </div>
-        <TrendingRail current={current} accentClass="text-[#EA580C]" />
+        <TrendingRail current={current} />
       </div>
     );
   }
 
   const dyLikes = isZh ? DOUYIN_LIKES_ZH : DOUYIN_LIKES_EN;
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_196px]">
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-200/70 bg-white px-3 py-1.5 shadow-xs">
-          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_188px]">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
             {ui.douyinChips.map((chip, i) => (
               <span
                 key={chip}
                 className={
-                  i <= 1
-                    ? "rounded-full bg-cyan-50 px-2 py-0.5 font-semibold text-cyan-800"
-                    : "rounded-full bg-slate-100 px-2 py-0.5 text-slate-700"
+                  i === 0
+                    ? "rounded-full bg-[#111111] px-2.5 py-0.5 font-medium text-white"
+                    : "rounded-full bg-black/[0.05] px-2.5 py-0.5 text-neutral-600"
                 }
               >
                 {chip}
               </span>
             ))}
           </div>
-          <span className="rounded bg-cyan-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-cyan-800">
-            {ui.douyinWheel}
-          </span>
+          <span className="text-[11px] text-neutral-400">{ui.douyinWheel}</span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {current.cards.map((card, idx) => (
-            <article
-              key={card.title}
-              className="overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-xs"
-            >
+            <article key={card.title} className="overflow-hidden rounded-xl bg-white">
               <div
                 className={`relative flex h-24 items-end justify-between bg-gradient-to-br ${FILM_FRAMES[(idx + 1) % FILM_FRAMES.length]} p-2`}
               >
                 <FilmComposition index={idx + 3} />
-                <span className="relative z-[1] rounded bg-slate-900/75 px-1.5 py-0.5 font-mono text-[9px] text-cyan-200">
-                  {card.badge}
-                </span>
-                <span className="relative z-[1] inline-flex items-center gap-0.5 rounded bg-slate-900/75 px-1.5 py-0.5 font-mono text-[9px] text-white">
-                  <Heart className="h-2.5 w-2.5 fill-current text-rose-400" />
+                <span className="relative z-[1] rounded bg-black/65 px-1.5 py-0.5 text-[9.5px] text-white">
                   {dyLikes[idx % dyLikes.length]}
                 </span>
               </div>
-              <div className="p-2">
-                <p className="line-clamp-2 text-[11px] font-medium leading-[1.35] text-slate-900">
+              <div className="p-2.5">
+                <p className="line-clamp-2 text-[11.5px] font-medium leading-[1.4] text-[#111111]">
                   {card.title}
                 </p>
-                <p className="mt-1 truncate text-[10px] text-slate-500">{card.meta}</p>
+                <p className="mt-1 truncate text-[10px] text-neutral-500">{card.meta}</p>
               </div>
             </article>
           ))}
         </div>
       </div>
-      <TrendingRail current={current} accentClass="text-cyan-700" />
+      <TrendingRail current={current} />
     </div>
   );
 }

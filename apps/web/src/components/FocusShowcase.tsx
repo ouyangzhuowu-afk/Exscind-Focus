@@ -11,26 +11,22 @@ export function FocusShowcase({ copy }: FocusShowcaseProps) {
     <section
       id="method"
       data-theme="light"
-      className="relative scroll-mt-20 bg-white text-[#111318]"
+      className="relative scroll-mt-20 bg-white text-[#111111]"
     >
-      <div className="mx-auto grid w-full max-w-[1160px] items-center gap-12 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-[1160px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:gap-16">
         <FadeUp className="lg:col-span-5">
-          <p className="font-mono text-[12px] font-medium text-teal-700">{copy.focus.eyebrow}</p>
-          <h2 className="section-title mt-3">{copy.focus.title}</h2>
-          <p className="mt-4 text-[16px] leading-[1.75] text-slate-600">{copy.focus.body}</p>
-          <ol className="mt-8 divide-y divide-slate-200/80 border-t border-slate-200/80">
-            {copy.focus.points.map((point, index) => (
-              <li key={point} className="flex items-start gap-4 py-4">
-                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 font-mono text-[11px] font-semibold text-teal-800 tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="text-[14.5px] leading-[1.7] text-slate-700">{point}</p>
+          <h2 className="section-title">{copy.focus.title}</h2>
+          <p className="mt-4 text-[16px] leading-[1.75] text-[#6B7280]">{copy.focus.body}</p>
+          <ul className="mt-8 space-y-4 border-t border-black/[0.07] pt-6">
+            {copy.focus.points.map((point) => (
+              <li key={point} className="text-[14.5px] leading-[1.7] text-[#4B5563]">
+                {point}
               </li>
             ))}
-          </ol>
+          </ul>
         </FadeUp>
         <div className="lg:col-span-7">
-          <div className="airy-sage-stage rounded-[28px] p-4 sm:p-7">
+          <div className="stage-apricot rounded-[28px] p-4 sm:p-8">
             <FrictionCard copy={copy} />
           </div>
         </div>
