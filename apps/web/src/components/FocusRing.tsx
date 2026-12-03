@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { LandingCopy } from "../copy/landing";
 
 const DURATION_MS = 60_000;
-const SIZE = 112;
-const STROKE = 1.5;
+const SIZE = 108;
+const STROKE = 2.5;
 const RADIUS = (SIZE - STROKE) / 2 - 6;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
@@ -78,7 +78,7 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
 
   const progress = 1 - remaining / DURATION_MS;
   const dashOffset = CIRCUMFERENCE * (1 - progress);
-  const arc = paused ? "var(--aegis-text-secondary)" : "var(--aegis-sage)";
+  const arc = paused ? "#94A3B8" : "#0D9488";
 
   const start = () => {
     remainingRef.current = DURATION_MS;
@@ -98,16 +98,16 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
   }, [externalStartSignal]);
 
   return (
-    <div className="mt-5 border-t border-white/[0.08] pt-4">
-      <div className="flex flex-col items-center gap-3">
-        <div className="relative" style={{ width: SIZE, height: SIZE }}>
+    <div className="mt-5 border-t border-slate-200/80 pt-5">
+      <div className="flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center sm:gap-6">
+        <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
           <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
             <circle
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RADIUS}
               fill="none"
-              stroke="rgba(255,255,255,0.12)"
+              stroke="#E2E8F0"
               strokeWidth={STROKE}
             />
             <circle
@@ -124,45 +124,51 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
               transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
             />
           </svg>
-          <p className="absolute inset-0 flex items-center justify-center font-mono text-[22px] text-white tabular-nums">
+          <p className="absolute inset-0 flex items-center justify-center font-mono text-[21px] font-semibold text-[#111318] tabular-nums">
             {formatFocusClock(remaining)}
           </p>
         </div>
-        {running && paused ? (
-          <p className="text-center text-[13px] leading-6 text-ochre">{copy.focus.focusPaused}</p>
-        ) : null}
-        {finished ? (
-          <div className="flex w-full flex-col gap-2">
-            <p className="text-center text-[13px] text-zinc-400">{copy.focus.previewDone}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setFinished(false);
-                remainingRef.current = DURATION_MS;
-                setRemaining(DURATION_MS);
-              }}
-              className="btn-tactile h-[38px] rounded-full bg-sage px-4 text-[13.5px] font-medium text-white"
-            >
-              {copy.focus.backToFocus}
-            </button>
+        <div className="flex flex-col items-center gap-2 sm:items-start">
+          {running && paused ? (
+            <p className="text-center text-[13px] leading-6 font-medium text-amber-700 sm:text-left">
+              {copy.focus.focusPaused}
+            </p>
+          ) : null}
+          {finished ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-center text-[13px] text-slate-600 sm:text-left">{copy.focus.previewDone}</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFinished(false);
+                    remainingRef.current = DURATION_MS;
+                    setRemaining(DURATION_MS);
+                  }}
+                  className="btn-tactile h-9 rounded-full bg-teal-600 px-4 text-[13px] font-medium text-white hover:bg-teal-700"
+                >
+                  {copy.focus.backToFocus}
+                </button>
+                <button
+                  type="button"
+                  onClick={start}
+                  className="btn-tactile h-9 rounded-full border border-slate-300 bg-white px-4 text-[13px] font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {copy.focus.restart}
+                </button>
+              </div>
+            </div>
+          ) : (
             <button
               type="button"
               onClick={start}
-              className="btn-tactile h-[38px] rounded-full border border-ochre px-4 text-[13.5px] text-ochre"
+              disabled={running}
+              className="btn-tactile h-10 rounded-full border border-slate-200 bg-white px-5 text-[13px] font-medium text-slate-700 shadow-xs hover:border-slate-300 hover:bg-slate-50 hover:text-[#111318] disabled:opacity-50"
             >
-              {copy.focus.restart}
+              {copy.focus.preview}
             </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={start}
-            disabled={running}
-            className="btn-tactile h-[38px] rounded-full border border-white/15 bg-[#09090B] px-4 text-[13px] text-zinc-200 hover:border-white/35 hover:text-white disabled:opacity-50"
-          >
-            {copy.focus.preview}
-          </button>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

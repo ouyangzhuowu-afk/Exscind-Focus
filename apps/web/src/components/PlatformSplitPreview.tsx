@@ -19,15 +19,15 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
       data-testid="platform-split-preview"
       data-site={page.platform}
       data-denoised={denoised ? "true" : "false"}
-      className="geist-surface overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#08080A]"
+      className="airy-window overflow-hidden rounded-[20px]"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#0A0A0C] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-[#F6F8FA] px-5 py-3">
         <div className="flex items-center gap-2.5">
           <span
-            className={cx("h-2 w-2 rounded-full", denoised ? "bg-emerald-400" : "bg-amber-400")}
+            className={cx("h-2 w-2 rounded-full", denoised ? "bg-teal-500" : "bg-amber-500")}
             aria-hidden="true"
           />
-          <span className="font-mono text-[12px] text-zinc-300">
+          <span className="font-mono text-[12px] text-slate-600">
             {denoised
               ? isEn
                 ? "document_start active · 0ms flash"
@@ -43,28 +43,28 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
           role="switch"
           aria-checked={denoised}
           onClick={() => setDenoised((prev) => !prev)}
-          className="inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-[#050506] py-1 pl-3 pr-1.5 text-[12.5px] font-medium text-zinc-100 transition-colors hover:border-white/25"
+          className="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1 pl-3 pr-1.5 text-[12.5px] font-medium text-[#111318] shadow-xs transition-colors hover:border-slate-300"
         >
           <span>{isEn ? "Exscind Focus Cleanup" : "Exscind Focus 净化"}</span>
           <span
             className={cx(
               "inline-flex h-5 w-9 items-center rounded-full border p-0.5 transition-colors",
-              denoised ? "border-emerald-400 bg-emerald-400" : "border-white/20 bg-zinc-800",
+              denoised ? "border-teal-600 bg-teal-600" : "border-slate-300 bg-slate-200",
             )}
           >
             <span
               className={cx(
-                "block h-3.5 w-3.5 rounded-full transition-transform",
-                denoised ? "translate-x-4 bg-[#050506]" : "translate-x-0 bg-white",
+                "block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform",
+                denoised ? "translate-x-4" : "translate-x-0",
               )}
             />
           </span>
         </button>
       </div>
 
-      <div className="grid gap-px bg-white/[0.08] md:grid-cols-2">
-        <div className="bg-[#070709] p-5 sm:p-6">
-          <div className="flex items-center gap-2 font-mono text-[12px] text-amber-300">
+      <div className="grid divide-y divide-slate-200/80 bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-amber-700">
             <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {denoised
@@ -81,10 +81,10 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
               <li
                 key={item}
                 className={cx(
-                  "rounded-lg border px-3.5 py-2.5 text-[13.5px] leading-relaxed transition-opacity",
+                  "rounded-xl border px-3.5 py-2.5 text-[13.5px] leading-relaxed transition-opacity",
                   denoised
-                    ? "border-white/[0.06] bg-white/[0.02] text-zinc-500 line-through opacity-75"
-                    : "border-amber-400/25 bg-amber-400/[0.06] text-amber-100",
+                    ? "border-slate-200/80 bg-slate-50 text-slate-400 line-through opacity-80"
+                    : "border-amber-200 bg-amber-50/70 text-amber-950",
                 )}
               >
                 {item}
@@ -93,8 +93,8 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
           </ul>
         </div>
 
-        <div className="bg-[#09090B] p-5 sm:p-6">
-          <div className="flex items-center gap-2 font-mono text-[12px] text-emerald-300">
+        <div className="bg-[#FAFDFC] p-5 sm:p-6">
+          <div className="flex items-center gap-2 font-mono text-[12px] font-medium text-teal-700">
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isEn ? "Kept intact & interactive" : "完整保留可正常操作"}</span>
           </div>
@@ -102,9 +102,9 @@ export function PlatformSplitPreview({ page }: PlatformSplitPreviewProps) {
             {keptItems.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] px-3.5 py-2.5 text-[13.5px] leading-relaxed text-zinc-100"
+                className="flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#111318] shadow-xs"
               >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal-600" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}

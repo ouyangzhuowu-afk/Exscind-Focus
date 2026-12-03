@@ -45,8 +45,8 @@ export function LegalPage({
   return (
     <div
       translate="no"
-      data-theme="dark"
-      className="notranslate min-h-screen overflow-x-hidden bg-[#050506] text-[#F4F4F5] selection:bg-white/20 selection:text-white"
+      data-theme="light"
+      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
     >
       <Navbar
         copy={copy}
@@ -59,40 +59,42 @@ export function LegalPage({
         onGoHome={() => onNavigate(homeHref)}
       />
 
-      <main className="border-b border-white/[0.08] bg-[#050506]">
-        <div className="mx-auto w-full max-w-[1120px] border-x border-white/[0.08] px-5 py-16 sm:px-8 sm:py-20">
+      <main className="bg-white">
+        <div className="mx-auto w-full max-w-[1160px] px-5 py-16 sm:px-8 sm:py-20">
           <a
             href={homeHref}
             onClick={(event) => {
               event.preventDefault();
               onNavigate(homeHref);
             }}
-            className="text-[13px] font-medium text-zinc-400 transition-colors hover:text-white"
+            className="text-[13px] font-medium text-slate-500 transition-colors hover:text-[#111318]"
           >
             {modals.legal.backHome}
           </a>
 
-          <h1 className="hero-title mt-6 text-white">{heading}</h1>
-          <p className="mt-3 font-mono text-[12.5px] text-zinc-400">{updated}</p>
+          <h1 className="hero-title mt-6 text-[#111318]">{heading}</h1>
+          <p className="mt-3 font-mono text-[12.5px] text-slate-500">{updated}</p>
           {lead ? (
-            <p className="mt-4 max-w-[720px] text-[16px] leading-[1.7] text-zinc-300">{lead}</p>
+            <p className="mt-4 max-w-[720px] text-[16px] leading-[1.75] text-slate-600">{lead}</p>
           ) : null}
 
           {isPrivacy ? (
             <section className="mt-10">
-              <h2 className="text-[20px] font-medium text-white">{copy.privacy.allowed} / {copy.privacy.forbidden}</h2>
-              <div className="mt-4 grid gap-px overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.08] md:grid-cols-2">
-                <div className="bg-[#0B0B0E] p-6">
-                  <h3 className="text-[14px] font-medium text-emerald-300">{copy.privacy.allowed}</h3>
-                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-zinc-300">
+              <h2 className="text-[20px] font-semibold text-[#111318]">
+                {copy.privacy.allowed} / {copy.privacy.forbidden}
+              </h2>
+              <div className="mt-4 grid gap-5 md:grid-cols-2">
+                <div className="rounded-[22px] border border-teal-200/80 bg-teal-50/35 p-6">
+                  <h3 className="text-[14.5px] font-semibold text-teal-800">{copy.privacy.allowed}</h3>
+                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-slate-700">
                     {copy.privacy.allowedRows.map((row) => (
                       <li key={row}>{row}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="bg-[#0B0B0E] p-6">
-                  <h3 className="text-[14px] font-medium text-zinc-200">{copy.privacy.forbidden}</h3>
-                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-zinc-400">
+                <div className="rounded-[22px] border border-slate-200/90 bg-[#F8FAFC] p-6">
+                  <h3 className="text-[14.5px] font-semibold text-[#111318]">{copy.privacy.forbidden}</h3>
+                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-slate-600">
                     {copy.privacy.forbiddenRows.map((row) => (
                       <li key={row}>{row}</li>
                     ))}
@@ -106,17 +108,17 @@ export function LegalPage({
             {sections.map((section) => (
               <section
                 key={section.heading}
-                className="rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-6"
+                className="rounded-[22px] border border-slate-200/80 bg-[#F8FAFC] p-6"
               >
-                <h2 className="text-[16px] font-medium text-white">{section.heading}</h2>
-                <p className="mt-2 text-[14.5px] leading-[1.75] text-zinc-300">{section.body}</p>
+                <h2 className="text-[16px] font-semibold text-[#111318]">{section.heading}</h2>
+                <p className="mt-2 text-[14.5px] leading-[1.75] text-slate-700">{section.body}</p>
               </section>
             ))}
           </div>
 
-          <div className="mt-8 rounded-xl border border-white/[0.08] bg-[#0B0B0E] px-6 py-4 text-[14px] text-zinc-300">
+          <div className="mt-8 rounded-[20px] border border-slate-200/80 bg-[#F8FAFC] px-6 py-4 text-[14px] text-slate-700">
             <span>{modals.terms.supportLabel}</span>
-            <a href={`mailto:${email}`} className="font-mono text-white underline hover:text-zinc-200">
+            <a href={`mailto:${email}`} className="font-mono font-medium text-teal-700 underline hover:text-teal-900">
               {email}
             </a>
           </div>
@@ -126,6 +128,7 @@ export function LegalPage({
       <Footer
         copy={copy}
         locale={locale}
+        device={device}
         onUnbind={onUnbind}
         onRedeem={onRedeem}
         onFeedback={onOpenFeedback}

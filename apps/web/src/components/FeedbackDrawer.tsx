@@ -165,17 +165,17 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
       backdropLabel={t.backdrop}
       onClose={onClose}
     >
-      <p className="mt-2.5 text-[13px] leading-relaxed text-zinc-400">{t.subtitle}</p>
+      <p className="mt-2.5 text-[13px] leading-relaxed text-slate-600">{t.subtitle}</p>
 
       <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[12px] text-zinc-400">{t.kindLabel}</span>
+            <span className="text-[12px] font-medium text-slate-600">{t.kindLabel}</span>
             <select
               aria-label={t.kindLabel}
               value={kind}
               onChange={(e) => setKind(e.target.value as FeedbackKind)}
-              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
             >
               {(Object.keys(t.kinds) as FeedbackKind[]).map((key) => (
                 <option key={key} value={key}>
@@ -186,7 +186,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
           </label>
 
           <label className="block">
-            <span className="text-[12px] text-zinc-400">{t.siteLabel}</span>
+            <span className="text-[12px] font-medium text-slate-600">{t.siteLabel}</span>
             <select
               aria-label={t.siteLabel}
               value={site}
@@ -195,7 +195,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
                 setSite(nextSite);
                 setRoute(`${nextSite === "other" ? "web" : nextSite}.home`);
               }}
-              className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100"
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
             >
               {(Object.keys(t.sites) as FeedbackSite[]).map((key) => (
                 <option key={key} value={key}>
@@ -207,18 +207,18 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
         </div>
 
         <label className="block">
-          <span className="text-[12px] text-zinc-400">{t.routeLabel}</span>
+          <span className="text-[12px] font-medium text-slate-600">{t.routeLabel}</span>
           <input
             aria-label={t.routeLabel}
             value={route}
             maxLength={80}
             onChange={(e) => setRoute(e.target.value)}
-            className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 font-mono text-[12.5px] text-zinc-200"
+            className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 font-mono text-[12.5px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
           />
         </label>
 
         <label className="block">
-          <span className="text-[12px] text-zinc-400">{t.messageLabel}</span>
+          <span className="text-[12px] font-medium text-slate-600">{t.messageLabel}</span>
           <textarea
             aria-label={t.messageLabel}
             rows={4}
@@ -226,14 +226,14 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
             placeholder={t.placeholder}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1 w-full rounded-md border border-white/15 bg-[#050506] px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600"
+            className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
           />
         </label>
 
         {status ? (
           <p
             role="status"
-            className={`text-[13px] ${status.type === "ok" ? "text-emerald-400" : "text-amber-300"}`}
+            className={`text-[13px] font-medium ${status.type === "ok" ? "text-teal-700" : "text-amber-700"}`}
           >
             {status.text}
           </p>
@@ -243,13 +243,13 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
           <button
             type="submit"
             disabled={busy}
-            className="btn-tactile inline-flex h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-black hover:bg-zinc-200 disabled:opacity-50"
+            className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13px] font-medium text-white hover:bg-[#272B36] disabled:opacity-50"
           >
             {busy ? t.sending : t.submit}
           </button>
           <a
             href={`mailto:${supportEmail() ?? SUPPORT_EMAIL}?subject=${encodeURIComponent("Exscind Focus Feedback")}`}
-            className="text-[12.5px] text-zinc-400 underline-offset-4 hover:text-white hover:underline"
+            className="text-[12.5px] text-slate-600 underline-offset-4 hover:text-[#111318] hover:underline"
           >
             {t.emailCta}
           </a>

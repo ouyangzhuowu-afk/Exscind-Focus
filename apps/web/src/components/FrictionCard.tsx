@@ -63,26 +63,26 @@ export function FrictionCard({ copy }: FrictionCardProps) {
   };
 
   return (
-    <div className="geist-surface rounded-[12px] p-6 sm:p-8">
+    <div className="airy-window rounded-[22px] p-6 sm:p-8">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[16px] font-medium text-white">{copy.focus.sheetTitle}</h3>
+        <h3 className="text-[16.5px] font-semibold text-[#111318]">{copy.focus.sheetTitle}</h3>
         <p
           data-testid="word-count"
           className={
             validation.accepted
-              ? "font-mono text-[12px] text-emerald-400 tabular-nums"
-              : "font-mono text-[12px] text-zinc-400 tabular-nums"
+              ? "rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[12px] font-medium text-teal-700 tabular-nums"
+              : "rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[12px] text-slate-600 tabular-nums"
           }
         >
           {countLabel}
         </p>
       </div>
-      <p className="mt-2 text-[14px] leading-[1.65] text-zinc-400">{copy.focus.dayEssay(TIER)}</p>
-      <p className="mt-1 text-[13px] leading-6 text-zinc-400">{copy.focus.sheetNote}</p>
-      <div className="relative mt-4 overflow-hidden rounded-lg border border-white/10 bg-[#050506]">
+      <p className="mt-2 text-[14px] leading-[1.65] text-slate-600">{copy.focus.dayEssay(TIER)}</p>
+      <p className="mt-1 text-[13px] leading-6 text-slate-500">{copy.focus.sheetNote}</p>
+      <div className="relative mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC] transition-colors focus-within:border-teal-500 focus-within:bg-white">
         <div
           aria-hidden="true"
-          className="h-[1.5px] bg-white transition-[width] duration-200"
+          className="h-[2.5px] bg-teal-600 transition-[width] duration-200"
           style={{ width: `${progressPct}%` }}
         />
         <textarea
@@ -104,15 +104,19 @@ export function FrictionCard({ copy }: FrictionCardProps) {
             event.preventDefault();
             blockPaste();
           }}
-          className="aegis-essay min-h-[168px] w-full resize-y bg-transparent p-4 text-ink outline-none"
+          className="aegis-essay min-h-[144px] w-full resize-y bg-transparent p-4 text-[#111318] outline-none placeholder:text-slate-400"
         />
         {pasteNotice ? (
-          <p className="px-4 pb-3 text-[12px] text-zinc-400">{copy.focus.pasteBlocked}</p>
+          <p className="px-4 pb-3 text-[12px] font-medium text-amber-700">{copy.focus.pasteBlocked}</p>
         ) : null}
       </div>
-      <div className="mt-4 border-t border-white/[0.08] pt-3.5">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
         <p
-          className={showHint ? "min-h-6 text-[13px] leading-6 text-ochre" : "min-h-6 text-[13px] leading-6 text-zinc-400"}
+          className={
+            showHint
+              ? "min-h-5 flex-1 text-[13px] leading-6 font-medium text-amber-700"
+              : "min-h-5 flex-1 text-[13px] leading-6 text-slate-500"
+          }
           data-testid={showHint ? "friction-hint" : undefined}
         >
           {showHint ? copy.focus.duplicateHint : null}
@@ -121,12 +125,12 @@ export function FrictionCard({ copy }: FrictionCardProps) {
           type="button"
           disabled={!validation.accepted}
           onClick={() => setCooldownSignal((n) => n + 1)}
-          className="btn-tactile mt-3 h-9 rounded-full bg-white px-5 text-[13px] font-medium text-black hover:bg-zinc-200 disabled:border disabled:border-white/10 disabled:bg-white/[0.04] disabled:text-zinc-500"
+          className="btn-tactile h-10 shrink-0 rounded-full bg-[#111318] px-5 text-[13px] font-medium text-white hover:bg-[#272B36] disabled:border disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
         >
           {copy.focus.enterCooldown}
         </button>
       </div>
-      <p className="mt-4 text-center text-[13px] text-zinc-400">{copy.focus.emergencyPass(2)}</p>
+      <p className="mt-4 text-center text-[13px] text-slate-500">{copy.focus.emergencyPass(2)}</p>
       <FocusRing copy={copy} externalStartSignal={cooldownSignal} />
     </div>
   );
