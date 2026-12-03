@@ -177,9 +177,14 @@ export function Footer({
               {isEn ? "Focus" : "Focus 剔刃"}
             </a>
             <span aria-hidden="true" className="text-zinc-600">·</span>
-            <span className="text-zinc-500">
-              {isEn ? "Coming soon" : "敬请期待"}
-            </span>
+            <a
+              href="https://exscind.tech/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-white"
+            >
+              LineSheet &amp; Catalog (exscind.tech) ↗
+            </a>
           </div>
         </div>
         <p className="mt-6 border-t border-white/[0.06] pt-5 text-[12.5px] leading-relaxed text-zinc-400">

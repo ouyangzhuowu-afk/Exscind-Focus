@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CopyLocale } from "@aegis/core";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
 import type { ClientDevice } from "../lib/device";
@@ -135,7 +135,7 @@ export function Navbar({
               id="exscind-suite-menu"
               role="menu"
               aria-label={isEn ? "Exscind products" : "Exscind 产品系列"}
-              className="absolute left-0 top-[calc(100%+8px)] z-50 w-72 rounded-xl border border-white/15 bg-[#0B0B0D] p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
+              className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(21rem,calc(100vw-2rem))] rounded-xl border border-white/15 bg-[#0B0B0D] p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
             >
               <a
                 href={homeHref}
@@ -160,25 +160,29 @@ export function Navbar({
                     : "十大平台去推荐算法、短视频防滑切与专注锁"}
                 </p>
               </a>
-              <div
+              <a
+                href="https://exscind.tech/"
+                target="_blank"
+                rel="noopener noreferrer"
                 role="menuitem"
-                aria-disabled="true"
-                className="mt-1 block cursor-default rounded-lg border border-dashed border-white/10 px-3 py-2.5 text-left opacity-80"
+                onClick={() => setSuiteOpen(false)}
+                className="mt-1 block rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-zinc-200">
-                    {isEn ? "Coming soon" : "敬请期待"}
+                  <span className="text-[13px] font-semibold text-white">
+                    Exscind: LineSheet &amp; Catalog
                   </span>
-                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
-                    {isEn ? "Exscind Suite" : "Exscind 系列"}
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-300">
+                    <span>exscind.tech</span>
+                    <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
                   </span>
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-zinc-500">
+                <p className="mt-1 text-[12px] leading-snug text-zinc-400">
                   {isEn
-                    ? "More Exscind Suite products are on the way"
-                    : "更多 Exscind 系列产品筹备中，敬请期待"}
+                    ? "Shopify wholesale PDF catalogs, line sheets & live price lists"
+                    : "Shopify 批发 PDF 画册、订货单与实时价目表"}
                 </p>
-              </div>
+              </a>
             </div>
           ) : null}
         </div>
@@ -301,12 +305,19 @@ export function Navbar({
                 {copy.nav.feedback}
               </button>
             ) : null}
-            <div className="col-span-2 inline-flex items-center justify-between rounded-md border border-dashed border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-400">
-              <span>{isEn ? "Exscind Suite" : "Exscind 产品线"}</span>
-              <span className="font-mono text-[11px] text-zinc-500">
-                {isEn ? "Coming soon" : "敬请期待"}
+            <a
+              href="https://exscind.tech/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="col-span-2 inline-flex items-center justify-between gap-2 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-2 text-[12.5px] text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+            >
+              <span className="truncate">Exscind: LineSheet &amp; Catalog</span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-400">
+                <span>exscind.tech</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </span>
-            </div>
+            </a>
             <InstallAction
               label={installLabel}
               device={device}
