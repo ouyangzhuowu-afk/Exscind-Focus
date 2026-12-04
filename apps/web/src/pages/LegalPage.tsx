@@ -46,7 +46,7 @@ export function LegalPage({
     <div
       translate="no"
       data-theme="light"
-      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
+      className="notranslate min-h-screen overflow-x-clip bg-paper text-ink"
     >
       <Navbar
         copy={copy}
@@ -59,44 +59,48 @@ export function LegalPage({
         onGoHome={() => onNavigate(homeHref)}
       />
 
-      <main className="bg-white">
-        <div className="mx-auto w-full max-w-[1160px] px-5 py-16 sm:px-8 sm:py-20">
+      <main className="bg-paper">
+        <div className="ink-container py-14 sm:py-20">
           <a
             href={homeHref}
             onClick={(event) => {
               event.preventDefault();
               onNavigate(homeHref);
             }}
-            className="text-[13px] font-medium text-slate-500 transition-colors hover:text-[#111318]"
+            className="text-sm font-semibold text-muted no-underline transition-colors hover:text-ink"
           >
             {modals.legal.backHome}
           </a>
 
-          <h1 className="hero-title mt-6 text-[#111318]">{heading}</h1>
-          <p className="mt-3 font-mono text-[12.5px] text-slate-500">{updated}</p>
+          <h1 className="ink-display mt-6 text-ink">{heading}</h1>
+          <p className="mt-3 font-mono text-xs text-muted">{updated}</p>
           {lead ? (
-            <p className="mt-4 max-w-[720px] text-[16px] leading-[1.75] text-slate-600">{lead}</p>
+            <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-ink-2">{lead}</p>
           ) : null}
 
           {isPrivacy ? (
-            <section className="mt-10">
-              <h2 className="text-[20px] font-semibold text-[#111318]">
+            <section className="mt-10 border-t border-ink pt-8">
+              <h2 className="text-xl font-bold text-ink">
                 {copy.privacy.allowed} / {copy.privacy.forbidden}
               </h2>
-              <div className="mt-4 grid gap-5 md:grid-cols-2">
-                <div className="rounded-[22px] border border-teal-200/80 bg-teal-50/35 p-6">
-                  <h3 className="text-[14.5px] font-semibold text-teal-800">{copy.privacy.allowed}</h3>
-                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-slate-700">
+              <div className="mt-5 grid gap-6 md:grid-cols-2">
+                <div className="ink-well p-6">
+                  <h3 className="text-sm font-bold text-accent">{copy.privacy.allowed}</h3>
+                  <ul className="mt-4 divide-y divide-rule border-t border-rule text-sm leading-relaxed text-ink-2">
                     {copy.privacy.allowedRows.map((row) => (
-                      <li key={row}>{row}</li>
+                      <li key={row} className="py-2.5">
+                        {row}
+                      </li>
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-[22px] border border-slate-200/90 bg-[#F8FAFC] p-6">
-                  <h3 className="text-[14.5px] font-semibold text-[#111318]">{copy.privacy.forbidden}</h3>
-                  <ul className="mt-3 space-y-2 text-[14px] leading-6 text-slate-600">
+                <div className="ink-well p-6">
+                  <h3 className="text-sm font-bold text-ink">{copy.privacy.forbidden}</h3>
+                  <ul className="mt-4 divide-y divide-rule border-t border-rule text-sm leading-relaxed text-ink-2">
                     {copy.privacy.forbiddenRows.map((row) => (
-                      <li key={row}>{row}</li>
+                      <li key={row} className="py-2.5">
+                        {row}
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -106,19 +110,19 @@ export function LegalPage({
 
           <div className="mt-10 space-y-4">
             {sections.map((section) => (
-              <section
-                key={section.heading}
-                className="rounded-[22px] border border-slate-200/80 bg-[#F8FAFC] p-6"
-              >
-                <h2 className="text-[16px] font-semibold text-[#111318]">{section.heading}</h2>
-                <p className="mt-2 text-[14.5px] leading-[1.75] text-slate-700">{section.body}</p>
+              <section key={section.heading} className="ink-well p-6">
+                <h2 className="text-base font-bold text-ink">{section.heading}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-2">{section.body}</p>
               </section>
             ))}
           </div>
 
-          <div className="mt-8 rounded-[20px] border border-slate-200/80 bg-[#F8FAFC] px-6 py-4 text-[14px] text-slate-700">
+          <div className="ink-well mt-8 px-6 py-4 text-sm text-ink-2">
             <span>{modals.terms.supportLabel}</span>
-            <a href={`mailto:${email}`} className="font-mono font-medium text-teal-700 underline hover:text-teal-900">
+            <a
+              href={`mailto:${email}`}
+              className="font-mono font-semibold text-accent underline decoration-rule underline-offset-4 hover:decoration-accent"
+            >
               {email}
             </a>
           </div>

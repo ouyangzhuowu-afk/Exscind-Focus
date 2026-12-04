@@ -4,8 +4,10 @@ import { ChevronDown, ExternalLink, Menu, X } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import { cx } from "../lib/cx";
 import type { ClientDevice } from "../lib/device";
+import { chromeStoreUrl, edgeStoreUrl } from "../lib/release";
 import { BladeMark } from "./BladeMark";
-import { InstallAction, installCtaLabel } from "./InstallAction";
+import { ChromeMark, EdgeMark } from "./BrowserIcons";
+import { InstallAction, SecondaryBrowserAction, installCtaLabel } from "./InstallAction";
 
 interface NavbarProps {
   readonly copy: LandingCopy;
@@ -124,7 +126,10 @@ export function Navbar({
               <span className="hidden text-sm font-normal text-muted sm:inline">剔刃</span>
             ) : null}
             <ChevronDown
-              className={cx("h-3.5 w-3.5 text-muted transition-transform", suiteOpen && "rotate-180")}
+              className={cx(
+                "h-3.5 w-3.5 text-muted transition-transform motion-reduce:transition-none",
+                suiteOpen && "rotate-180",
+              )}
               aria-hidden="true"
             />
           </button>
@@ -245,15 +250,38 @@ export function Navbar({
               EN
             </button>
           </div>
-          <InstallAction
-            label={installLabel}
-            device={device}
-            onOpen={onOpenInstall}
-            className={cx(
-              "ink-btn ink-btn--sm shrink-0 no-underline",
-              minimal ? "inline-flex" : "hidden sm:inline-flex",
-            )}
-          />
+          <div className={cx("shrink-0 items-center gap-1.5", minimal ? "inline-flex" : "hidden sm:inline-flex")}>
+            <InstallAction
+              label={installLabel}
+              device={device}
+              onOpen={onOpenInstall}
+              className="ink-btn ink-btn--sm shrink-0 no-underline"
+            />
+            {device !== "mobile" ? (
+              <a
+                href={device === "edge" ? chromeStoreUrl() : edgeStoreUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={
+                  device === "edge"
+                    ? isEn
+                      ? "Install from Chrome Web Store"
+                      : "前往 Chrome 商店安装"
+                    : isEn
+                      ? "Install from Microsoft Edge Add-ons"
+                      : "前往 Microsoft Edge 商店安装"
+                }
+                title={
+                  device === "edge"
+                    ? "Chrome Web Store"
+                    : "Microsoft Edge Add-ons"
+                }
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-rule bg-paper-2 text-ink no-underline transition-colors hover:border-ink hover:bg-paper-3 active:translate-y-px"
+              >
+                {device === "edge" ? <ChromeMark size={16} /> : <EdgeMark size={16} />}
+              </a>
+            ) : null}
+          </div>
           {!minimal ? (
             <button
               type="button"
@@ -323,6 +351,11 @@ export function Navbar({
                 onOpenInstall();
               }}
               className="ink-btn ink-btn--primary col-span-2 mt-1 w-full no-underline sm:hidden"
+            />
+            <SecondaryBrowserAction
+              locale={locale}
+              device={device}
+              className="ink-btn col-span-2 w-full no-underline sm:hidden"
             />
           </div>
         </nav>

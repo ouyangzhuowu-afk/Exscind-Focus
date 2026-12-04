@@ -3,6 +3,7 @@ import { SUPPORT_EMAIL, type LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
 import { chromeStoreUrl, edgeStoreUrl, isPublicBeta, supportEmail } from "../lib/release";
 import { BladeMark } from "./BladeMark";
+import { ChromeMark, EdgeMark } from "./BrowserIcons";
 import { InstallAction } from "./InstallAction";
 
 interface FooterProps {
@@ -62,31 +63,30 @@ export function Footer({
                   ? "Install once in Chrome or Edge. Home feeds disappear before frame one while your search and subscriptions stay ready."
                   : "在 Chrome 或 Edge 安装一次，打开常用网站时首页推荐流零闪屏收起，搜索框和关注收藏随时可用。"}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <InstallAction
                   label={closingCtaLabel}
                   device={device}
                   onOpen={onOpenInstall}
-                  className="inline-flex min-h-[48px] items-center justify-center rounded-control bg-paper px-6 py-3 text-base font-semibold text-ink no-underline transition-colors hover:bg-paper-3"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-paper px-6 py-3 text-base font-semibold text-ink no-underline transition-colors hover:bg-paper-3 active:translate-y-px"
                 />
-                <div className="flex items-center gap-4 text-sm text-[var(--color-ink-band-muted)]">
-                  <a
-                    href={chromeStoreUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-[var(--color-ink-band-rule)] underline-offset-4 hover:text-paper"
-                  >
-                    Chrome
-                  </a>
-                  <a
-                    href={edgeStoreUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-[var(--color-ink-band-rule)] underline-offset-4 hover:text-paper"
-                  >
-                    Edge
-                  </a>
-                </div>
+                <a
+                  href={device === "edge" ? chromeStoreUrl() : edgeStoreUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-[var(--color-ink-band-rule)] px-5 py-3 text-base font-semibold text-paper no-underline transition-colors hover:border-paper active:translate-y-px"
+                >
+                  {device === "edge" ? <ChromeMark size={17} /> : <EdgeMark size={17} />}
+                  <span>
+                    {device === "edge"
+                      ? isEn
+                        ? "Chrome Web Store"
+                        : "Chrome 商店安装"
+                      : isEn
+                        ? "Edge Add-ons"
+                        : "Edge 商店安装"}
+                  </span>
+                </a>
               </div>
             </div>
 

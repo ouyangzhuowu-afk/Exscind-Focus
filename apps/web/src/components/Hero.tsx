@@ -1,9 +1,9 @@
 import type { CopyLocale } from "@aegis/core";
 import type { LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
-import { chromeStoreUrl, edgeStoreUrl } from "../lib/release";
+import { Play } from "lucide-react";
 import { DenoiseSandbox } from "./DenoiseSandbox";
-import { InstallAction, installCtaLabel } from "./InstallAction";
+import { InstallAction, SecondaryBrowserAction, installCtaLabel } from "./InstallAction";
 import { PlatformShelf } from "./PlatformShelf";
 import { RealWalkthroughs } from "./RealWalkthroughs";
 
@@ -40,12 +40,11 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
                   onOpen={onOpenInstall}
                   className="ink-btn ink-btn--primary no-underline"
                 />
-                <a
-                  href="#walkthroughs"
+                <SecondaryBrowserAction
+                  locale={locale}
+                  device={device}
                   className="ink-btn no-underline"
-                >
-                  {isZh ? "看实机录屏" : "Watch real clips"}
-                </a>
+                />
               </div>
 
               <p className="mt-5 text-sm leading-relaxed text-muted">
@@ -54,21 +53,17 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
 
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule pt-5 text-sm text-muted">
                 <a
-                  href={chromeStoreUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-accent"
+                  href="#walkthroughs"
+                  className="inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-accent"
                 >
-                  Chrome Web Store
+                  <Play className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <span>{isZh ? "看实机 Chrome 录屏" : "Watch real Chrome clips"}</span>
                 </a>
-                <a
-                  href={edgeStoreUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-accent"
-                >
-                  Microsoft Edge Add-ons
-                </a>
+                <span className="text-xs text-muted">
+                  {isZh
+                    ? "同时支持 Chrome / Edge / Brave / Arc"
+                    : "Works on Chrome, Edge, Brave & Arc"}
+                </span>
               </div>
             </div>
 

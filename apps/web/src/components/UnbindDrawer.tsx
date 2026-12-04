@@ -46,8 +46,8 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
       backdropLabel={copy.unbind.backdrop}
       onClose={onClose}
     >
-      <p className="mt-3 text-[13px] leading-6 text-slate-600">{copy.unbind.policy}</p>
-      {offline ? <p className="mt-2 text-[13px] leading-6 text-amber-700">{copy.unbind.offlineNote}</p> : null}
+      <p className="mt-4 text-sm leading-relaxed text-ink-2">{copy.unbind.policy}</p>
+      {offline ? <p className="mt-2 text-sm leading-relaxed text-danger">{copy.unbind.offlineNote}</p> : null}
       <form
         className="mt-5 space-y-3"
         onSubmit={(event) => {
@@ -92,7 +92,7 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
             value={licenseKey}
             autoComplete="off"
             onChange={(event) => setLicenseKey(event.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+            className="h-10 w-full rounded-control border border-rule bg-paper-2 px-3 font-mono text-sm text-ink outline-none focus:border-accent focus:bg-paper"
           />
         </Field>
         <Field label={copy.unbind.region}>
@@ -103,7 +103,7 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
               const value = event.target.value;
               if (value === "cn" || value === "global") setFormRegion(value);
             }}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+            className="h-10 w-full rounded-control border border-rule bg-paper-2 px-3 text-sm text-ink outline-none focus:border-accent focus:bg-paper"
           >
             <option value="cn">{copy.unbind.cn}</option>
             <option value="global">{copy.unbind.global}</option>
@@ -115,19 +115,19 @@ export function UnbindDrawer({ open, copy, region, onClose }: UnbindDrawerProps)
             value={deviceId}
             autoComplete="off"
             onChange={(event) => setDeviceId(event.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 font-mono text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+            className="h-10 w-full rounded-control border border-rule bg-paper-2 px-3 font-mono text-sm text-ink outline-none focus:border-accent focus:bg-paper"
           />
         </Field>
         <button
           type="submit"
           disabled={pending}
-          className="btn-tactile h-11 w-full rounded-full bg-[#111318] text-[14px] font-medium text-white hover:bg-[#272B36] disabled:opacity-60"
+          className="ink-btn ink-btn--primary w-full disabled:opacity-60"
         >
           {copy.unbind.submit}
         </button>
       </form>
       {message !== null ? (
-        <p className="mt-3 text-[13px] leading-6 text-slate-600" role="status">
+        <p className="mt-3 text-sm leading-relaxed text-ink-2" role="status">
           {message}
         </p>
       ) : null}
@@ -144,7 +144,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-medium text-slate-600">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-muted">{label}</span>
       {children}
     </label>
   );

@@ -595,7 +595,7 @@ describe("Exscind landing", () => {
     await user.click(screen.getByRole("radio", { name: /Free 1-site limit/ }));
     await user.click(screen.getByRole("button", { name: "Send 1-click feedback" }));
     await vi.waitFor(() =>
-      expect(screen.getByRole("heading", { level: 2, name: "Thank you — feedback received" })).toBeInTheDocument(),
+      expect(screen.getByRole("heading", { level: 2, name: "Thank you, feedback received" })).toBeInTheDocument(),
     );
     expect(fetchMock.mock.calls[1]?.[1]?.body).toContain('"route":"uninstall.free_limit"');
     assertNoHanOutsideLangSwitch();
