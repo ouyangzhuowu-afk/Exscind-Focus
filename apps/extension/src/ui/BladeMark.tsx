@@ -6,18 +6,18 @@ export function BladeMark({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M3.5 4H19.6L18.07 7.4H6.8V10.3H16.77L15.24 13.7H6.8V16.6H13.93L12.4 20H3.5V4Z"
+        d="M3.5 3.8H19.4L17.9 7.2H7.1V10.3H15.9L14.4 13.7H7.1V16.8H12.5L11.0 20.2H3.5V3.8Z"
         fill="currentColor"
       />
       <path
-        d="M19.17 10.3H20.5V13.7H17.64L19.17 10.3Z"
+        d="M18.6 10.3H20.6V13.7H17.1L18.6 10.3Z"
         fill="currentColor"
-        fillOpacity="0.3"
+        fillOpacity="0.5"
       />
       <path
-        d="M16.33 16.6H20.5V20H14.8L16.33 16.6Z"
+        d="M15.2 16.8H20.6V20.2H13.7L15.2 16.8Z"
         fill="currentColor"
-        fillOpacity="0.3"
+        fillOpacity="0.5"
       />
     </svg>
   );
@@ -33,8 +33,10 @@ export function Wordmark({ locale = "zh-CN" }: { locale?: CopyLocale }) {
       rel="noopener noreferrer"
       aria-label={copy.wordmarkAria}
     >
-      <BladeMark />
-      <span className="lockup-name">EXSCIND FOCUS</span>
+      <span className="lockup-stamp">
+        <BladeMark size={14} />
+      </span>
+      <span className="lockup-name">Exscind Focus</span>
       {copy.brandSub ? <span className="lockup-cn">{copy.brandSub}</span> : null}
     </a>
   );

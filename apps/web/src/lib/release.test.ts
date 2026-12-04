@@ -69,8 +69,8 @@ describe("web release gate", () => {
     expect(betaSha256("not-a-hash")).toBeNull();
     expect(betaSha256(`  ${SHA.toUpperCase()}  `)).toBe(SHA);
     expect(isDownloadAddress(BETA_ZIP_FALLBACK)).toBe(true);
-    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.8.5.zip");
-    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.8.5.zip")).toBe(true);
+    expect(BETA_ZIP_FALLBACK).toBe("/downloads/exscind-v1.9.0.zip");
+    expect(isDownloadAddress("https://exscind.pages.dev/downloads/exscind-v1.9.0.zip")).toBe(true);
     expect(isDownloadAddress("notaurl")).toBe(false);
     expect(isDownloadAddress("//evil.example/file.zip")).toBe(false);
     expect(matchRoute("/en/youtube")).toEqual({ kind: "platform", locale: "en-US", platform: "youtube" });

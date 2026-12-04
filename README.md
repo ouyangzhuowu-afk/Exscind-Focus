@@ -24,7 +24,7 @@
 
 ### 十站净化，保留核心操作
 
-Exscind 当前版本（`v1.8.5`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏、搜索、频道与导航净化（Free 版含 7 天免绑卡全功能试用，到期后任选 1 站首页永久免费；Pro 解锁全部 10 站深清、短视频防滑切、定时锁与无限次防走神）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，覆盖 **42 条页面路由（65 条声明式规则项）**，其中包含 **32** 条核心页面自动化验收项。
+Exscind 当前版本（`v1.9.0`）支持 **B 站、YouTube、知乎、X（Twitter）、小红书、抖音、Reddit、Instagram Web、LinkedIn、TikTok Web** 十站的首页、侧栏、搜索、频道与导航净化（Free 版含 7 天免绑卡全功能试用，到期后任选 1 站首页永久免费；Pro 解锁全部 10 站深清、短视频防滑切、定时锁与无限次防走神）。每条规则验收时同时检查净化结果，以及保留入口是否可实际操作，覆盖 **42 条页面路由（65 条声明式规则项）**，其中包含 **32** 条核心页面自动化验收项。
 
 | 站点与页面 | 净化范围 | 保留能力 |
 | --- | --- | --- |
@@ -160,18 +160,18 @@ pnpm --filter @aegis/rules emit-css
 VITE_API_BASE_URL=https://api.exscind.app pnpm --filter @aegis/extension build && pnpm package:store
 ```
 
-- Chrome Web Store 纯英包：`release/exscind-chrome-store-v1.8.5.zip`
-- Edge Add-ons 双语包：`release/exscind-store-v1.8.5.zip`
+- Chrome Web Store 纯英包：`release/exscind-chrome-store-v1.9.0.zip`
+- Edge Add-ons 双语包：`release/exscind-store-v1.9.0.zip`
 
 ## 开发说明
 
 `docs/implementation-spec.md` 与 `.specs/` 蓝图目录记录核心实现规格与演进契约。十站页面验收、专注锁、分层意图防火墙、本地注意力账本和买断授权均以规格与测试为准。页面验收夹具在 `tests/e2e/support/fixtures.ts` 的 `ACCEPTANCE_PAGES`。`store-kit/` 收录商店截图、宣传封面、小红书图文与演示视频素材；`docs/geo-eval-prompts.md` 与 `docs/store-submission-and-monetization.md` 记录上架材料与 SEO/GEO 分发清单。
 
-## 项目状态与最新进展（`v1.8.5`）
+## 项目状态与最新进展（`v1.9.0`）
 
-当前主线版本 **`v1.8.5`**，对外名称 **Exscind Focus / 剔刃**（与 [https://exscind.tech](https://exscind.tech) 的 Exscind: LineSheet & Catalog 同属 Exscind 产品系列），内部 workspace scope 为 `@aegis/*`。
+当前主线版本 **`v1.9.0`**，对外名称 **Exscind Focus / 剔刃**（与 [https://exscind.tech](https://exscind.tech) 的 Exscind: LineSheet & Catalog 同属 Exscind 产品系列），内部 workspace scope 为 `@aegis/*`。
 
-- **包版本**：`@aegis/extension` 包版本与构建清单版本为 `1.8.5`；根私有包 `aegis` 及 `@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 为 `0.0.0`。
+- **包版本**：`@aegis/extension` 包版本与构建清单版本为 `1.9.0`；根私有包 `aegis` 及 `@aegis/api`、`@aegis/web`、`@aegis/core`、`@aegis/rules`、`@aegis/tokens`、`@aegis/e2e` 为 `0.0.0`。
 - **线上部署**：官网 [https://exscind.app](https://exscind.app)（28 个预渲染中英文专题/对比/文档/卸载页 + `sitemap.xml` + `llms.txt` / `llms-full.txt`）与后端 `https://api.exscind.app`（Cloudflare Workers / D1 / KV）已上线；Chrome Web Store 与 Microsoft Edge Add-ons 均已过审上架，Creem（USD）与支付宝 ZPAY（CNY）双渠道已接入。
 - **近期迭代（v1.8.3 – v1.8.4）**：
   - 60 秒首次专注锁引导与各平台品牌卡片配色；
