@@ -4,7 +4,6 @@ import type { ClientDevice } from "../lib/device";
 import { chromeStoreUrl, edgeStoreUrl, isPublicBeta, supportEmail } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 import { InstallAction } from "./InstallAction";
-import { FadeUp } from "./MotionPrimitives";
 
 interface FooterProps {
   readonly copy: LandingCopy;
@@ -49,50 +48,72 @@ export function Footer({
   const closingCtaLabel = isEn ? "Get Exscind Focus Free" : "免费获取 Exscind Focus";
 
   return (
-    <div className="airy-dark-band">
+    <div className="ink-band-dark">
+      {/* Close on the download beside one last real capture — draw fbb6ce */}
       {showClosingCta && onOpenInstall ? (
-        <section className="airy-closing-spotlight border-b border-white/[0.08]">
-          <FadeUp className="mx-auto w-full max-w-[900px] px-5 py-24 text-center sm:px-8 sm:py-32">
-            <h2 className="text-[32px] font-medium leading-[1.2] tracking-[-0.025em] text-white sm:text-[48px]">
-              {isEn ? "Take back a calmer browser." : "还自己一个安静的浏览器。"}
-            </h2>
-            <div className="mt-9 flex justify-center">
-              <InstallAction
-                label={closingCtaLabel}
-                device={device}
-                onOpen={onOpenInstall}
-                className="btn-tactile inline-flex h-[52px] items-center justify-center rounded-full bg-white px-8 text-[15px] font-medium text-[#09090D] shadow-[0_16px_40px_-10px_rgba(129,140,248,0.42),inset_0_1px_0_rgba(255,255,255,1)] hover:bg-neutral-100"
-              />
+        <section className="border-b border-[var(--color-ink-band-rule)] py-20 sm:py-24">
+          <div className="ink-container grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-6">
+              <h2 className="text-3xl font-bold leading-tight text-paper sm:text-5xl">
+                {isEn ? "Take back a calmer browser." : "还自己一个安静的浏览器。"}
+              </h2>
+              <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--color-ink-band-muted)]">
+                {isEn
+                  ? "Install once in Chrome or Edge. Home feeds disappear before frame one while your search and subscriptions stay ready."
+                  : "在 Chrome 或 Edge 安装一次，打开常用网站时首页推荐流零闪屏收起，搜索框和关注收藏随时可用。"}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <InstallAction
+                  label={closingCtaLabel}
+                  device={device}
+                  onOpen={onOpenInstall}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-control bg-paper px-6 py-3 text-base font-semibold text-ink no-underline transition-colors hover:bg-paper-3"
+                />
+                <div className="flex items-center gap-4 text-sm text-[var(--color-ink-band-muted)]">
+                  <a
+                    href={chromeStoreUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[var(--color-ink-band-rule)] underline-offset-4 hover:text-paper"
+                  >
+                    Chrome
+                  </a>
+                  <a
+                    href={edgeStoreUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[var(--color-ink-band-rule)] underline-offset-4 hover:text-paper"
+                  >
+                    Edge
+                  </a>
+                </div>
+              </div>
             </div>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-neutral-400">
-              <a
-                href={chromeStoreUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
-              >
-                Chrome
-              </a>
-              <span aria-hidden="true" className="text-neutral-700">·</span>
-              <a
-                href={edgeStoreUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
-              >
-                Edge
-              </a>
-              <span aria-hidden="true" className="text-neutral-700">·</span>
-              <span>{isEn ? "10 Platforms" : "10 大平台"}</span>
-              <span aria-hidden="true" className="text-neutral-700">·</span>
-              <span>{isEn ? "100% Local Privacy" : "100% 本地隐私"}</span>
+
+            <div className="min-w-0 lg:col-span-6">
+              <div className="overflow-hidden rounded-card border border-[var(--color-ink-band-rule)]">
+                <img
+                  src={isEn ? "/demos/youtube-after.webp" : "/demos/bilibili-after.webp"}
+                  alt={
+                    isEn
+                      ? "Real Chrome capture of YouTube watch page with Exscind Focus enabled"
+                      : "真实 Chrome 运行 Exscind Focus 净化后的 B 站首页实拍"
+                  }
+                  width={1600}
+                  height={925}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[1600/925] w-full object-cover object-top"
+                />
+              </div>
             </div>
-          </FadeUp>
+          </div>
         </section>
       ) : null}
 
-      <footer className="airy-dark-band">
-        <div className="mx-auto w-full max-w-[1160px] px-5 py-11 sm:px-8">
+      {/* Quiet Ink Colophon Footer — sentence case, untracked, no tracked uppercase */}
+      <footer>
+        <div className="ink-container py-12">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <a
               href={homeHref}
@@ -101,15 +122,16 @@ export function Footer({
                 event.preventDefault();
                 onNavigate(homeHref);
               }}
-              className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-85"
+              className="flex items-center gap-2.5 text-paper no-underline transition-opacity hover:opacity-80"
             >
-              <BladeMark size={18} className="text-white" />
-              <span className="font-mono text-[12px] font-semibold tracking-[0.14em]">EXSCIND FOCUS</span>
+              <BladeMark size={18} className="text-paper" />
+              <span className="text-base font-bold text-paper">Exscind Focus</span>
               {locale === "zh-CN" ? (
-                <span className="text-[14px] font-medium text-slate-400">剔刃</span>
+                <span className="text-sm font-normal text-[var(--color-ink-band-muted)]">剔刃</span>
               ) : null}
             </a>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--color-ink-band-muted)]">
               <a
                 href={privacyHref}
                 onClick={(event) => {
@@ -117,7 +139,7 @@ export function Footer({
                   event.preventDefault();
                   onNavigate(privacyHref);
                 }}
-                className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                className="font-normal no-underline hover:text-paper"
               >
                 {copy.footer.privacy}
               </a>
@@ -128,7 +150,7 @@ export function Footer({
                   event.preventDefault();
                   onNavigate(termsHref);
                 }}
-                className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                className="font-normal no-underline hover:text-paper"
               >
                 {copy.footer.terms}
               </a>
@@ -137,7 +159,7 @@ export function Footer({
                   <button
                     type="button"
                     onClick={onUnbind}
-                    className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                    className="font-normal hover:text-paper"
                   >
                     {copy.footer.unbind}
                   </button>
@@ -148,12 +170,15 @@ export function Footer({
                         event.preventDefault();
                         onRedeem();
                       }}
-                      className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                      className="font-normal no-underline hover:text-paper"
                     >
                       {copy.footer.redeem}
                     </a>
                   ) : (
-                    <a href={`${homeHref}#redeem`} className="text-[13px] text-slate-400 transition-colors hover:text-white">
+                    <a
+                      href={`${homeHref}#redeem`}
+                      className="font-normal no-underline hover:text-paper"
+                    >
                       {copy.footer.redeem}
                     </a>
                   )}
@@ -166,13 +191,13 @@ export function Footer({
                   event.preventDefault();
                   onNavigate(changelogHref);
                 }}
-                className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                className="font-normal no-underline hover:text-paper"
               >
                 {copy.footer.changelog}
               </a>
               <a
                 href={`mailto:${email}`}
-                className="font-mono text-[12.5px] text-slate-400 transition-colors hover:text-white"
+                className="font-normal no-underline hover:text-paper"
               >
                 {email}
               </a>
@@ -180,23 +205,24 @@ export function Footer({
                 <button
                   type="button"
                   onClick={onFeedback}
-                  className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                  className="font-normal hover:text-paper"
                 >
                   {copy.footer.contact}
                 </button>
               ) : (
                 <a
                   href={`mailto:${email}`}
-                  className="text-[13px] text-slate-400 transition-colors hover:text-white"
+                  className="font-normal no-underline hover:text-paper"
                 >
                   {copy.footer.contact}
                 </a>
               )}
             </div>
           </div>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-white/[0.08] pt-5 text-[12.5px] text-slate-400">
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[var(--color-ink-band-rule)] pt-5 text-sm text-[var(--color-ink-band-muted)]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="font-mono text-[11.5px] text-slate-500">
+              <span className="text-xs text-[var(--color-ink-band-muted)]">
                 {isEn ? "Guides:" : "指南:"}
               </span>
               {footerGuides.map(([href, text]) => (
@@ -208,14 +234,15 @@ export function Footer({
                     event.preventDefault();
                     onNavigate(href);
                   }}
-                  className="transition-colors hover:text-white"
+                  className="font-normal no-underline hover:text-paper"
                 >
                   {text}
                 </a>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-mono text-[11.5px] text-slate-500">
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-xs text-[var(--color-ink-band-muted)]">
                 {isEn ? "Exscind Suite:" : "Exscind 产品线:"}
               </span>
               <a
@@ -225,22 +252,22 @@ export function Footer({
                   event.preventDefault();
                   onNavigate(homeHref);
                 }}
-                className="text-slate-200 transition-colors hover:text-white"
+                className="font-normal text-paper no-underline hover:underline"
               >
                 {isEn ? "Focus" : "Focus 剔刃"}
               </a>
-              <span aria-hidden="true" className="text-slate-600">·</span>
               <a
                 href="https://exscind.tech/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
+                className="font-normal no-underline hover:text-paper"
               >
-                LineSheet &amp; Catalog (exscind.tech) ↗
+                LineSheet &amp; Catalog (exscind.tech)
               </a>
             </div>
           </div>
-          <p className="mt-6 border-t border-white/[0.08] pt-5 text-[12.5px] leading-relaxed text-slate-400">
+
+          <p className="mt-6 border-t border-[var(--color-ink-band-rule)] pt-5 text-xs leading-relaxed text-[var(--color-ink-band-muted)]">
             {copy.footer.disclaimer}
           </p>
         </div>

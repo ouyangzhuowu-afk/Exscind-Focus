@@ -311,7 +311,7 @@ export function App({
     <div
       translate="no"
       data-theme="light"
-      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
+      className="notranslate min-h-screen overflow-x-clip bg-paper text-ink"
     >
       <Navbar
         copy={copy}
