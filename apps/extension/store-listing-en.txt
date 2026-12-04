@@ -1,0 +1,32 @@
+Stop losing hours to endless recommendations without blocking the websites you actually need.
+
+Exscind Focus hides algorithmic home feeds, short-form video shelves, trending sidebars, and autoplay traps across 10 major video and social platforms before the first frame renders, while keeping Search, Subscriptions, playlists, comments, and direct links completely intact.
+
+WHAT EXSCIND FOCUS DOES
+• Zero-Flash Feed Cleanup: Recommendation modules and algorithmic home feeds disappear before the page paints, so you never get pulled in by a split-second flash.
+• Keep What Matters: Search bars, subscribed channels, bookmarks, watch history, playlists, video controls, captions, and comments stay untouched.
+• 10 Major Platforms Supported: Works across leading video, microblogging, forum, and social web platforms (view the full supported site list inside the extension panel or at exscind.app/en/).
+• Short-Form Binge Guard: Automatically hides short-form video shelves and prevents accidental scroll-wheel or arrow-key next-video loops.
+• Per-Site Granular Controls: Independently toggle Home Feed, Sidebar Recommendations, Channel/Explore feeds, Search clutter, and navigation badges for every supported site.
+
+MINDFUL FOCUS LOCK
+Hard website blockers often push people to uninstall the moment an impulse hits. Exscind Focus uses calm friction instead:
+• Lock your cleanup for 25, 45, or 60 minutes, or set daily automatic focus schedules.
+• Need to unlock early? Type a 50-character reason (copy-paste blocked) and wait through a 60-second cooldown that pauses whenever you switch tabs.
+• Need a quick peek when unlocked? Click "Pause here for 15 min" anytime from the toolbar popup.
+
+100% LOCAL-FIRST PRIVACY
+• No account or sign-in required.
+• Your rules, focus history, and unlock notes stay strictly in your local browser storage.
+• Zero browsing history collection, zero cookies read, and zero third-party analytics trackers.
+
+TRANSPARENT PRICING
+• Start with a 7-day full Pro trial on install with no credit card required.
+• After day 7, keep 1 chosen platform free forever for unlimited home-feed cleanup (swappable anytime in the popup), or upgrade to Pro for all 10 sites, deep sidebar/search cleanup, scheduled Focus Locks, and binge guards.
+
+WHAT'S NEW IN v1.9.0
+• Redesigned Paper & Ink interface across the toolbar popup, options center, Focus Lock, and onboarding.
+• Refined Pure-Ink Blade icon across 16/32/48/128px toolbar and store assets.
+
+Website & Docs: https://exscind.app/en/
+Support: support@exscind.app
