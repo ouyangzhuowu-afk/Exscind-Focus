@@ -25,8 +25,8 @@ export function FocusShowcase({ copy }: FocusShowcaseProps) {
             ))}
           </ul>
         </FadeUp>
-        <div className="lg:col-span-7">
-          <div className="stage-apricot rounded-[28px] p-4 sm:p-8">
+        <div className="scroll-stage lg:col-span-7">
+          <div className="stage-apricot rounded-[30px] p-4 sm:p-8">
             <FrictionCard copy={copy} />
           </div>
         </div>

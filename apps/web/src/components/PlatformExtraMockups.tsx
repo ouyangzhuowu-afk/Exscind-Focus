@@ -66,7 +66,10 @@ export function PlatformExtraNoiseView({
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article key={card.title} className="flex flex-col justify-between rounded-xl bg-white p-3.5">
+              <article
+                key={card.title}
+                className="flex flex-col justify-between rounded-xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.045)]"
+              >
                 <div>
                   <p className="text-[10.5px] text-neutral-400">{card.badge} · {card.meta}</p>
                   <p className="mt-1 line-clamp-2 text-[12.5px] font-medium leading-[1.45] text-[#111111]">
@@ -97,7 +100,10 @@ export function PlatformExtraNoiseView({
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article key={card.title} className="rounded-xl bg-white p-3.5">
+              <article
+                key={card.title}
+                className="rounded-xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.045)]"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11.5px] font-medium text-[#111111]">
                     @feed_pulse_{idx + 1}
@@ -148,7 +154,10 @@ export function PlatformExtraNoiseView({
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {current.cards.map((card, idx) => (
-              <article key={card.title} className="overflow-hidden rounded-xl bg-white">
+              <article
+                key={card.title}
+                className="overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.045)]"
+              >
                 <div
                   className={`relative h-20 bg-gradient-to-br ${FILM_FRAMES[(idx + 4) % FILM_FRAMES.length]} p-2`}
                 >
@@ -183,7 +192,10 @@ export function PlatformExtraNoiseView({
           </div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.cards.map((card, idx) => (
-              <article key={card.title} className="flex flex-col justify-between rounded-xl bg-white p-3.5">
+              <article
+                key={card.title}
+                className="flex flex-col justify-between rounded-xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_0_0_1px_rgba(15,23,42,0.045)]"
+              >
                 <div>
                   <p className="text-[10.5px] text-neutral-400">{card.badge} · {card.meta}</p>
                   <p className="mt-1 line-clamp-2 text-[12.5px] font-medium leading-[1.45] text-[#111111]">

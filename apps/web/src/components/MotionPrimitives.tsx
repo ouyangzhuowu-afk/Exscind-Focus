@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { CopyLocale, SiteId } from "@aegis/core";
 import { cx } from "../lib/cx";
 
@@ -47,6 +47,37 @@ export function FadeUp({
     >
       {children}
     </div>
+  );
+}
+
+/**
+ * Tactile card surface with a cursor-following radial sheen.
+ * Updates local CSS custom properties directly on the card element (no React re-render).
+ */
+export function SpotlightCard({
+  children,
+  className,
+  "data-testid": testId,
+}: {
+  readonly children: ReactNode;
+  readonly className?: string;
+  readonly "data-testid"?: string;
+}) {
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mx", `${Math.round(event.clientX - rect.left)}px`);
+    event.currentTarget.style.setProperty("--my", `${Math.round(event.clientY - rect.top)}px`);
+  };
+
+  return (
+    <article
+      data-testid={testId}
+      onPointerMove={handlePointerMove}
+      className={cx("craft-card", className)}
+    >
+      {children}
+    </article>
   );
 }
 

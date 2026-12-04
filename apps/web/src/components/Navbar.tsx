@@ -135,7 +135,7 @@ export function Navbar({
               id="exscind-suite-menu"
               role="menu"
               aria-label={isEn ? "Exscind products" : "Exscind 产品系列"}
-              className="lifted-card absolute left-0 top-[calc(100%+12px)] z-50 w-[min(21rem,calc(100vw-2rem))] rounded-2xl bg-white p-1.5"
+              className="lifted-card popover-enter absolute left-0 top-[calc(100%+12px)] z-50 w-[min(21rem,calc(100vw-2rem))] rounded-2xl bg-white p-1.5"
             >
               <a
                 href={homeHref}
@@ -191,7 +191,7 @@ export function Navbar({
           <nav
             key={locale}
             translate="no"
-            className="notranslate hidden min-w-0 items-center gap-7 lg:flex"
+            className="notranslate hidden min-w-0 items-center gap-1 lg:flex"
             aria-label={copy.nav.sandbox}
           >
             {links.map((link) => {
@@ -204,8 +204,10 @@ export function Navbar({
                   aria-current={active ? "true" : undefined}
                   onClick={() => setActiveId(link.id)}
                   className={cx(
-                    "notranslate shrink-0 text-[13.5px] transition-colors",
-                    active ? "font-medium text-[#111111]" : "text-neutral-500 hover:text-[#111111]",
+                    "notranslate relative shrink-0 rounded-full px-3 py-1.5 text-[13.5px] transition-colors",
+                    active
+                      ? "bg-black/[0.055] font-medium text-[#0F1115]"
+                      : "text-neutral-500 hover:bg-black/[0.03] hover:text-[#0F1115]",
                   )}
                 >
                   {link.label}
@@ -253,7 +255,7 @@ export function Navbar({
             device={device}
             onOpen={onOpenInstall}
             className={cx(
-              "btn-tactile h-9 shrink-0 items-center whitespace-nowrap rounded-full bg-[#111111] px-4 text-[13px] font-medium text-white hover:bg-[#2a2a2e]",
+              "btn-obsidian h-9 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-[13px] font-medium",
               minimal ? "inline-flex" : "hidden sm:inline-flex",
             )}
           />
@@ -325,7 +327,7 @@ export function Navbar({
                 setMenuOpen(false);
                 onOpenInstall();
               }}
-              className="btn-tactile col-span-2 mt-1 inline-flex h-10 w-full items-center justify-center rounded-full bg-[#111111] px-4 text-[13.5px] font-medium text-white hover:bg-[#2a2a2e] sm:hidden"
+              className="btn-obsidian col-span-2 mt-1 inline-flex h-10 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-medium sm:hidden"
             />
           </div>
         </nav>

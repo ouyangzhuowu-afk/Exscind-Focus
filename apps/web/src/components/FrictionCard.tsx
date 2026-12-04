@@ -78,10 +78,10 @@ export function FrictionCard({ copy }: FrictionCardProps) {
         </p>
       </div>
       <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#6B7280]">{copy.focus.dayEssay(TIER)}</p>
-      <div className="relative mt-4 overflow-hidden rounded-xl bg-[#F7F7F8] transition-colors focus-within:bg-[#F3F4F6]">
+      <div className="relative mt-4 overflow-hidden rounded-xl bg-[#F7F8FA] shadow-[inset_0_1px_3px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.06)] transition-shadow focus-within:bg-white focus-within:shadow-[0_0_0_1.5px_rgba(15,23,42,0.22)]">
         <div
           aria-hidden="true"
-          className="h-[2px] bg-[#111111] transition-[width] duration-200"
+          className="h-[2.5px] bg-[#0F1115] transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
           style={{ width: `${progressPct}%` }}
         />
         <textarea
@@ -125,7 +125,7 @@ export function FrictionCard({ copy }: FrictionCardProps) {
           type="button"
           disabled={!validation.accepted}
           onClick={() => setCooldownSignal((n) => n + 1)}
-          className="btn-tactile h-9 shrink-0 rounded-full bg-[#111111] px-5 text-[13px] font-medium text-white hover:bg-[#2a2a2e] disabled:bg-[#EBECEE] disabled:text-neutral-400"
+          className="btn-obsidian h-9 shrink-0 rounded-full px-5 text-[13px] font-medium disabled:pointer-events-none disabled:bg-[#EBECEE] disabled:bg-none disabled:text-neutral-400 disabled:shadow-none"
         >
           {copy.focus.enterCooldown}
         </button>
