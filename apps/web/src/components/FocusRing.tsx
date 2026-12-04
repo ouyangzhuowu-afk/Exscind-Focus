@@ -100,15 +100,15 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
   return (
     <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.06] pt-4">
       <div className="flex items-center gap-4">
-        <div className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
+        <div className="relative shrink-0 rounded-full bg-white shadow-[0_8px_20px_-10px_rgba(15,23,42,0.16),0_0_0_1px_rgba(15,23,42,0.05)]" style={{ width: SIZE, height: SIZE }}>
           <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
             <circle
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RADIUS}
               fill="none"
-              stroke="#E5E7EB"
-              strokeWidth={STROKE}
+              stroke="#EAECEF"
+              strokeWidth={STROKE + 0.5}
             />
             <circle
               className="focus-arc"
@@ -117,14 +117,14 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
               r={RADIUS}
               fill="none"
               stroke={arc}
-              strokeWidth={STROKE}
+              strokeWidth={STROKE + 0.5}
               strokeLinecap="round"
               strokeDasharray={CIRCUMFERENCE}
               strokeDashoffset={dashOffset}
               transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
             />
           </svg>
-          <p className="absolute inset-0 flex items-center justify-center font-mono text-[17px] font-medium text-[#111111] tabular-nums">
+          <p className="absolute inset-0 flex items-center justify-center font-mono text-[16px] font-medium text-[#0F1115] tabular-nums">
             {formatFocusClock(remaining)}
           </p>
         </div>
@@ -150,7 +150,7 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
           <button
             type="button"
             onClick={start}
-            className="btn-tactile h-9 rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] hover:bg-[#E5E7EB]"
+            className="btn-porcelain h-9 rounded-full px-4 text-[13px] font-medium"
           >
             {copy.focus.restart}
           </button>
@@ -160,7 +160,7 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
           type="button"
           onClick={start}
           disabled={running}
-          className="btn-tactile h-9 rounded-full bg-[#F3F4F6] px-4 text-[13px] font-medium text-[#111111] hover:bg-[#E5E7EB] disabled:opacity-45"
+          className="btn-porcelain h-9 rounded-full px-4 text-[13px] font-medium disabled:opacity-45"
         >
           {copy.focus.preview}
         </button>

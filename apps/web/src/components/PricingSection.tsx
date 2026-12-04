@@ -6,7 +6,7 @@ import { cx } from "../lib/cx";
 import type { ClientDevice } from "../lib/device";
 import { checkoutUrl, isPublicBeta } from "../lib/release";
 import { InstallAction } from "./InstallAction";
-import { FadeUp } from "./MotionPrimitives";
+import { FadeUp, SpotlightCard } from "./MotionPrimitives";
 
 interface PricingSectionProps {
   readonly copy: LandingCopy;
@@ -91,36 +91,36 @@ export function PricingSection({
         </FadeUp>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {/* Tier 1: Free — flat neutral surface, zero border */}
-          <article
+          {/* Tier 1: Free — tactile porcelain craft card */}
+          <SpotlightCard
             data-testid="tier-free"
-            className="flat-card flex flex-col justify-between rounded-[24px] p-8"
+            className="flex flex-col justify-between rounded-[26px] p-8"
           >
-            <div>
-              <h3 className="text-[16.5px] font-medium text-[#111111]">{copy.pricing.freeName}</h3>
+            <div className="relative z-[1]">
+              <h3 className="text-[16.5px] font-medium text-[#0F1115]">{copy.pricing.freeName}</h3>
               <p
                 data-testid="price-free"
-                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
+                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#0F1115] tabular-nums"
               >
                 {prices.free}
               </p>
               <p className="mt-2.5 text-[13.5px] text-[#6B7280]">{copy.pricing.forever}</p>
               <FeatureList items={copy.pricing.freeFeatures} />
             </div>
-            <div className="mt-8">
+            <div className="relative z-[1] mt-8">
               <InstallAction
                 label={copy.pricing.freeCta}
                 device={device}
                 onOpen={onOpenInstall}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[13.5px] font-medium text-[#111111] hover:bg-neutral-50"
+                className="btn-porcelain inline-flex h-11 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-medium"
               />
             </div>
-          </article>
+          </SpotlightCard>
 
-          {/* Tier 2: Pro — lifted pure white card with soft shadow (NO thick green border!) */}
+          {/* Tier 2: Pro — lifted glass-white pedestal with tactile hover elevation */}
           <article
             data-testid="tier-annual"
-            className="lifted-card order-first flex flex-col justify-between rounded-[24px] p-8 md:order-none"
+            className="lifted-card lifted-card-hover order-first flex flex-col justify-between rounded-[26px] p-8 md:order-none"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -193,26 +193,26 @@ export function PricingSection({
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-[#111111] px-4 text-[13.5px] font-medium text-white hover:bg-[#2a2a2e]"
+                className="btn-obsidian inline-flex h-11 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-medium"
                 disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EBECEE] px-4 text-[13.5px] font-medium text-neutral-400"
               />
             </div>
           </article>
 
-          {/* Tier 3: V1.x Buyout — flat neutral surface */}
-          <article
+          {/* Tier 3: V1.x Buyout — tactile craft card */}
+          <SpotlightCard
             data-testid="tier-pro"
-            className="flat-card flex flex-col justify-between rounded-[24px] p-8"
+            className="flex flex-col justify-between rounded-[26px] p-8"
           >
-            <div>
+            <div className="relative z-[1]">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[16.5px] font-medium text-[#111111]">{copy.pricing.proName}</h3>
+                <h3 className="text-[16.5px] font-medium text-[#0F1115]">{copy.pricing.proName}</h3>
                 <span className="text-[12px] text-[#6B7280]">{copy.pricing.proBadge}</span>
               </div>
               <div className="mt-5 flex items-baseline gap-2.5">
                 <span
                   data-testid="price-early"
-                  className="text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
+                  className="text-[40px] font-medium leading-none tracking-[-0.03em] text-[#0F1115] tabular-nums"
                 >
                   {prices.early}
                 </span>
@@ -227,7 +227,7 @@ export function PricingSection({
               <p className="mt-2.5 text-[13.5px] text-[#4B5563]">{copy.pricing.proAnchor}</p>
               <FeatureList items={copy.pricing.buyoutFeatures} />
             </div>
-            <div className="mt-8">
+            <div className="relative z-[1] mt-8">
               <PlanAction
                 href={lifetimeCheckout}
                 onSelect={zpayAvailable ? () => onOpenCnCheckout("pro_lifetime_early") : undefined}
@@ -235,11 +235,11 @@ export function PricingSection({
                 betaLabel={copy.pricing.betaPaidCta}
                 unavailableLabel={copy.pricing.unavailablePaidCta}
                 showBeta={showBeta}
-                className="btn-tactile inline-flex h-11 w-full items-center justify-center rounded-full bg-white px-4 text-[13.5px] font-medium text-[#111111] hover:bg-neutral-50"
+                className="btn-porcelain inline-flex h-11 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-medium"
                 disabledClassName="inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-full bg-[#EBECEE] px-4 text-[13.5px] font-medium text-neutral-400"
               />
             </div>
-          </article>
+          </SpotlightCard>
         </div>
       </div>
     </section>

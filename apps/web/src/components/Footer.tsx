@@ -4,6 +4,7 @@ import type { ClientDevice } from "../lib/device";
 import { chromeStoreUrl, edgeStoreUrl, isPublicBeta, supportEmail } from "../lib/release";
 import { BladeMark } from "./BladeMark";
 import { InstallAction } from "./InstallAction";
+import { FadeUp } from "./MotionPrimitives";
 
 interface FooterProps {
   readonly copy: LandingCopy;
@@ -51,8 +52,8 @@ export function Footer({
     <div className="airy-dark-band">
       {showClosingCta && onOpenInstall ? (
         <section className="airy-closing-spotlight border-b border-white/[0.08]">
-          <div className="mx-auto w-full max-w-[900px] px-5 py-24 text-center sm:px-8 sm:py-32">
-            <h2 className="text-[32px] font-medium leading-[1.2] tracking-[-0.025em] text-white sm:text-[46px]">
+          <FadeUp className="mx-auto w-full max-w-[900px] px-5 py-24 text-center sm:px-8 sm:py-32">
+            <h2 className="text-[32px] font-medium leading-[1.2] tracking-[-0.025em] text-white sm:text-[48px]">
               {isEn ? "Take back a calmer browser." : "还自己一个安静的浏览器。"}
             </h2>
             <div className="mt-9 flex justify-center">
@@ -60,7 +61,7 @@ export function Footer({
                 label={closingCtaLabel}
                 device={device}
                 onOpen={onOpenInstall}
-                className="btn-tactile inline-flex h-[50px] items-center justify-center rounded-full bg-white px-8 text-[15px] font-medium text-[#09090D] hover:bg-neutral-100"
+                className="btn-tactile inline-flex h-[52px] items-center justify-center rounded-full bg-white px-8 text-[15px] font-medium text-[#09090D] shadow-[0_16px_40px_-10px_rgba(129,140,248,0.42),inset_0_1px_0_rgba(255,255,255,1)] hover:bg-neutral-100"
               />
             </div>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-neutral-400">
@@ -86,7 +87,7 @@ export function Footer({
               <span aria-hidden="true" className="text-neutral-700">·</span>
               <span>{isEn ? "100% Local Privacy" : "100% 本地隐私"}</span>
             </div>
-          </div>
+          </FadeUp>
         </section>
       ) : null}
 
