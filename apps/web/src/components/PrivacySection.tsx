@@ -20,7 +20,7 @@ export function PrivacySection({
   return (
     <section id="privacy" className="scroll-mt-20 bg-white">
       {/* Reversed zig-zag cadence: anodized glass audit ledger left, calm editorial copy right */}
-      <div className="mx-auto grid w-full max-w-[1160px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto grid w-full max-w-[1220px] items-center gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:gap-16">
         <div className="scroll-stage order-2 lg:order-1 lg:col-span-7">
           <div className="stage-sky rounded-[30px] p-4 sm:p-8">
             <div className="stage-window overflow-hidden rounded-[20px]">
@@ -68,8 +68,23 @@ export function PrivacySection({
         </div>
 
         <FadeUp className="order-1 lg:order-2 lg:col-span-5">
-          <h2 className="section-title">{copy.privacy.title}</h2>
-          <p className="mt-4 text-[16px] leading-[1.75] text-[#5B6270]">{copy.privacy.subtitle}</p>
+          <p className="font-display-num text-[52px] text-[#0F1115] sm:text-[64px]">
+            0<span className="ml-1 italic text-[#767D8A]">B</span>
+          </p>
+          <h2 className="section-title mt-3">
+            {isEn ? (
+              <>
+                <span>Your data stays </span>
+                <span className="font-editorial italic font-normal">on this device.</span>
+              </>
+            ) : (
+              <>
+                <span>你的记录只留在</span>
+                <span className="font-editorial-zh font-semibold">这台设备上。</span>
+              </>
+            )}
+          </h2>
+          <p className="mt-4 text-[16px] leading-[1.75] text-[#525866]">{copy.privacy.subtitle}</p>
           <p className="mt-5 text-[14.5px] leading-[1.7] text-[#4B5563]">{copy.privacy.rulesBody}</p>
           <a
             href={privacyHref}
