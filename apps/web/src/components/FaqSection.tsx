@@ -1,7 +1,6 @@
-import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { CopyLocale } from "@aegis/core";
+import { ChevronDown } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
-import { FadeUp } from "./MotionPrimitives";
 
 interface FaqSectionProps {
   readonly copy: LandingCopy;
@@ -23,58 +22,56 @@ export function FaqSection({
     <section
       id="faq"
       aria-label={copy.faq.title}
-      className="scroll-mt-20 bg-white"
+      className="scroll-mt-20 border-t border-rule bg-paper-2 py-24 sm:py-32"
     >
-      <div className="mx-auto w-full max-w-[820px] px-5 pb-28 pt-16 sm:px-8 sm:pb-36 sm:pt-24">
-        <FadeUp className="text-center">
-          <h2 className="section-title">{copy.faq.title}</h2>
-          <p className="mt-3 text-[15.5px] leading-[1.7] text-[#6B7280]">{copy.faq.subtitle}</p>
-        </FadeUp>
+      <div className="ink-container grid items-start gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-4">
+          <h2 className="ink-section-title">{copy.faq.title}</h2>
+          <p className="mt-4 text-base leading-relaxed text-ink-2">{copy.faq.subtitle}</p>
+          <div className="mt-8 flex flex-col items-start gap-3 text-sm">
+            <button
+              type="button"
+              onClick={onOpenInstall}
+              className="font-semibold text-ink underline decoration-rule underline-offset-4 hover:decoration-accent"
+            >
+              {copy.faq.openInstall}
+            </button>
+            <a
+              href={docsHref}
+              onClick={(event) => {
+                if (!onNavigate) return;
+                event.preventDefault();
+                onNavigate(docsHref);
+              }}
+              className="font-semibold text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-accent"
+            >
+              {copy.faq.openFullDoc}
+            </a>
+            {onOpenFeedback ? (
+              <button
+                type="button"
+                onClick={onOpenFeedback}
+                className="font-semibold text-ink-2 underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-accent"
+              >
+                {copy.faq.openFeedback}
+              </button>
+            ) : null}
+          </div>
+        </div>
 
-        <div className="faq-accordion mt-12 divide-y divide-black/[0.08] border-y border-black/[0.08]">
+        <div className="faq-accordion ink-ruled lg:col-span-8">
           {copy.faq.items.map((item, idx) => (
             <details key={item.question} className="group" open={idx === 0}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[15.5px] font-medium text-[#111111] transition-opacity hover:opacity-75 [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold text-ink transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
                 <span>{item.question}</span>
                 <ChevronDown
-                  className="h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 group-open:rotate-180 group-open:text-[#111111]"
+                  className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 group-open:text-ink"
                   aria-hidden="true"
                 />
               </summary>
-              <p className="pb-5 text-[14.5px] leading-[1.75] text-[#6B7280]">{item.answer}</p>
+              <p className="pb-5 text-base leading-relaxed text-ink-2">{item.answer}</p>
             </details>
           ))}
-        </div>
-
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-[13.5px]">
-          <button
-            type="button"
-            onClick={onOpenInstall}
-            className="font-medium text-[#111111] underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-[#111111]"
-          >
-            {copy.faq.openInstall}
-          </button>
-          <a
-            href={docsHref}
-            onClick={(event) => {
-              if (!onNavigate) return;
-              event.preventDefault();
-              onNavigate(docsHref);
-            }}
-            className="inline-flex items-center gap-1 text-[#6B7280] transition-colors hover:text-[#111111]"
-          >
-            <span>{copy.faq.openFullDoc}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          {onOpenFeedback ? (
-            <button
-              type="button"
-              onClick={onOpenFeedback}
-              className="text-[#6B7280] transition-colors hover:text-[#111111]"
-            >
-              {copy.faq.openFeedback}
-            </button>
-          ) : null}
         </div>
       </div>
     </section>

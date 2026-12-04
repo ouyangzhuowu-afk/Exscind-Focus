@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { LandingCopy } from "../copy/landing";
 
 const DURATION_MS = 60_000;
-const SIZE = 88;
-const STROKE = 2;
-const RADIUS = (SIZE - STROKE) / 2 - 5;
+const SIZE = 84;
+const STROKE = 2.5;
+const RADIUS = (SIZE - STROKE) / 2 - 4;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 interface FocusRingProps {
@@ -78,7 +78,6 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
 
   const progress = 1 - remaining / DURATION_MS;
   const dashOffset = CIRCUMFERENCE * (1 - progress);
-  const arc = paused ? "#9CA3AF" : "#111111";
 
   const start = () => {
     remainingRef.current = DURATION_MS;
@@ -98,17 +97,20 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
   }, [externalStartSignal]);
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.06] pt-4">
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
       <div className="flex items-center gap-4">
-        <div className="relative shrink-0 rounded-full bg-white shadow-[0_8px_20px_-10px_rgba(15,23,42,0.16),0_0_0_1px_rgba(15,23,42,0.05)]" style={{ width: SIZE, height: SIZE }}>
+        <div
+          className="relative shrink-0 rounded-full border border-rule bg-paper"
+          style={{ width: SIZE, height: SIZE }}
+        >
           <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
             <circle
               cx={SIZE / 2}
               cy={SIZE / 2}
               r={RADIUS}
               fill="none"
-              stroke="#EAECEF"
-              strokeWidth={STROKE + 0.5}
+              stroke="var(--color-rule)"
+              strokeWidth={STROKE}
             />
             <circle
               className="focus-arc"
@@ -116,26 +118,26 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
               cy={SIZE / 2}
               r={RADIUS}
               fill="none"
-              stroke={arc}
-              strokeWidth={STROKE + 0.5}
+              stroke={paused ? "var(--color-muted)" : "var(--color-accent)"}
+              strokeWidth={STROKE}
               strokeLinecap="round"
               strokeDasharray={CIRCUMFERENCE}
               strokeDashoffset={dashOffset}
               transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
             />
           </svg>
-          <p className="absolute inset-0 flex items-center justify-center font-mono text-[16px] font-medium text-[#0F1115] tabular-nums">
+          <p className="absolute inset-0 flex items-center justify-center font-mono text-base font-semibold text-ink tabular-nums">
             {formatFocusClock(remaining)}
           </p>
         </div>
         {running && paused ? (
-          <p className="text-[13px] leading-6 text-amber-700">{copy.focus.focusPaused}</p>
+          <p className="text-sm text-danger">{copy.focus.focusPaused}</p>
         ) : null}
       </div>
 
       {finished ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[12.5px] text-neutral-500">{copy.focus.previewDone}</p>
+          <p className="text-sm text-muted">{copy.focus.previewDone}</p>
           <button
             type="button"
             onClick={() => {
@@ -143,14 +145,14 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
               remainingRef.current = DURATION_MS;
               setRemaining(DURATION_MS);
             }}
-            className="btn-tactile h-9 rounded-full bg-[#111111] px-4 text-[13px] font-medium text-white hover:bg-[#2a2a2e]"
+            className="ink-btn ink-btn--primary ink-btn--sm"
           >
             {copy.focus.backToFocus}
           </button>
           <button
             type="button"
             onClick={start}
-            className="btn-porcelain h-9 rounded-full px-4 text-[13px] font-medium"
+            className="ink-btn ink-btn--sm"
           >
             {copy.focus.restart}
           </button>
@@ -160,7 +162,7 @@ export function FocusRing({ copy, externalStartSignal = 0 }: FocusRingProps) {
           type="button"
           onClick={start}
           disabled={running}
-          className="btn-porcelain h-9 rounded-full px-4 text-[13px] font-medium disabled:opacity-45"
+          className="ink-btn ink-btn--sm"
         >
           {copy.focus.preview}
         </button>

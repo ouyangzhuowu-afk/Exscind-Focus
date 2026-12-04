@@ -54,7 +54,7 @@ export function FrictionCard({ copy }: FrictionCardProps) {
       collapsed ||
       (validation.effectiveCount >= TIER && preview.diversityRejected));
   const countLabel = copy.focus.wordCount(validation.effectiveCount, TIER);
-  const progressPct = Math.min(100, (validation.effectiveCount / TIER) * 100);
+  const progressRatio = Math.min(1, validation.effectiveCount / TIER);
 
   const blockPaste = () => {
     setPasteNotice(true);
@@ -63,26 +63,27 @@ export function FrictionCard({ copy }: FrictionCardProps) {
   };
 
   return (
-    <div className="stage-window rounded-[18px] p-6 sm:p-8">
+    <div className="ink-well p-6 sm:p-8">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-[16px] font-medium text-[#111111]">{copy.focus.sheetTitle}</h3>
+        <h3 className="text-lg font-bold text-ink">{copy.focus.sheetTitle}</h3>
         <p
           data-testid="word-count"
           className={
             validation.accepted
-              ? "font-mono text-[12px] font-medium text-[#111111] tabular-nums"
-              : "font-mono text-[12px] text-neutral-400 tabular-nums"
+              ? "ink-tag ink-tag--in font-mono tabular-nums"
+              : "font-mono text-sm text-muted tabular-nums"
           }
         >
           {countLabel}
         </p>
       </div>
-      <p className="mt-1.5 text-[13.5px] leading-[1.65] text-[#6B7280]">{copy.focus.dayEssay(TIER)}</p>
-      <div className="relative mt-4 overflow-hidden rounded-xl bg-[#F7F8FA] shadow-[inset_0_1px_3px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.06)] transition-shadow focus-within:bg-white focus-within:shadow-[0_0_0_1.5px_rgba(15,23,42,0.22)]">
+      <p className="mt-2 text-sm leading-relaxed text-ink-2">{copy.focus.dayEssay(TIER)}</p>
+
+      <div className="relative mt-4 overflow-hidden rounded-control border border-rule bg-paper">
         <div
           aria-hidden="true"
-          className="h-[2.5px] bg-[#0F1115] transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
-          style={{ width: `${progressPct}%` }}
+          className="h-0.5 origin-left bg-accent transition-transform"
+          style={{ transform: `scaleX(${progressRatio})` }}
         />
         <textarea
           value={text}
@@ -104,18 +105,19 @@ export function FrictionCard({ copy }: FrictionCardProps) {
             event.preventDefault();
             blockPaste();
           }}
-          className="aegis-essay min-h-[120px] w-full resize-y bg-transparent p-4 text-[#111111] outline-none placeholder:text-neutral-400"
+          className="aegis-essay min-h-[128px] w-full resize-y bg-transparent p-4 text-base text-ink outline-none placeholder:text-muted"
         />
         {pasteNotice ? (
-          <p className="px-4 pb-3 text-[12px] font-medium text-amber-700">{copy.focus.pasteBlocked}</p>
+          <p className="px-4 pb-3 text-sm font-semibold text-danger">{copy.focus.pasteBlocked}</p>
         ) : null}
       </div>
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p
           className={
             showHint
-              ? "min-h-5 flex-1 text-[13px] leading-6 font-medium text-amber-700"
-              : "min-h-5 flex-1 text-[12.5px] leading-6 text-neutral-400"
+              ? "min-h-6 flex-1 text-sm font-semibold text-danger"
+              : "min-h-6 flex-1 text-sm text-muted"
           }
           data-testid={showHint ? "friction-hint" : undefined}
         >
@@ -125,7 +127,7 @@ export function FrictionCard({ copy }: FrictionCardProps) {
           type="button"
           disabled={!validation.accepted}
           onClick={() => setCooldownSignal((n) => n + 1)}
-          className="btn-obsidian h-9 shrink-0 rounded-full px-5 text-[13px] font-medium disabled:pointer-events-none disabled:bg-[#EBECEE] disabled:bg-none disabled:text-neutral-400 disabled:shadow-none"
+          className="ink-btn ink-btn--primary ink-btn--sm shrink-0"
         >
           {copy.focus.enterCooldown}
         </button>
