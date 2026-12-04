@@ -41,7 +41,7 @@ const WALKTHROUGHS: Record<"zh" | "en", {
         ],
         videoSrc: "/demos/walkthrough-youtube.mp4",
         posterSrc: "/demos/walkthrough-youtube-poster.webp",
-        caption: "实机录屏：Chrome 运行 Exscind Focus v1.8.5 打开 YouTube 播放页",
+        caption: "实机录屏：Chrome 运行 Exscind Focus v1.9.0 打开 YouTube 播放页",
       },
       {
         id: "extension",
@@ -94,7 +94,7 @@ const WALKTHROUGHS: Record<"zh" | "en", {
         ],
         videoSrc: "/demos/walkthrough-youtube.mp4",
         posterSrc: "/demos/walkthrough-youtube-poster.webp",
-        caption: "Real Chrome recording: YouTube watch page with Exscind Focus v1.8.5 active",
+        caption: "Real Chrome recording: YouTube watch page with Exscind Focus v1.9.0 active",
       },
       {
         id: "extension",

@@ -1,61 +1,61 @@
 @import "@aegis/tokens/tokens.css";
 
-/* Exscind Architectural Monochrome Theme — aligned with exscind.app */
+/* Exscind Focus Paper & Ink Theme — aligned with exscind.app (Hallmark Ink) */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --aegis-canvas: #050506;
-  --aegis-card: #09090b;
-  --aegis-surface: #09090b;
-  --aegis-surface-subtle: #0f0f12;
-  --aegis-surface-hover: #18181b;
-  --aegis-overlay: #141418;
-  --aegis-border: rgba(255, 255, 255, 0.08);
-  --aegis-border-strong: rgba(255, 255, 255, 0.16);
-  --aegis-text: #f4f4f5;
-  --aegis-text-secondary: #a1a1aa;
-  --aegis-sage: #ffffff;
-  --aegis-sage-soft: rgba(255, 255, 255, 0.08);
-  --aegis-sage-ring: rgba(255, 255, 255, 0.24);
-  --aegis-success: #10b981;
-  --aegis-success-soft: rgba(16, 185, 129, 0.12);
-  --aegis-success-ring: rgba(16, 185, 129, 0.28);
-  --aegis-ochre: #f59e0b;
-  --aegis-ochre-soft: rgba(245, 158, 11, 0.10);
-  --aegis-ochre-ring: rgba(245, 158, 11, 0.28);
-  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --aegis-shadow-sm: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
-  --aegis-shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
-  --aegis-shadow-lg: 0 24px 64px -18px rgba(0, 0, 0, 0.8);
+  --aegis-canvas: #171716;
+  --aegis-card: #1e1e1c;
+  --aegis-surface: #1e1e1c;
+  --aegis-surface-subtle: #262624;
+  --aegis-surface-hover: #31312e;
+  --aegis-overlay: #222220;
+  --aegis-border: #383834;
+  --aegis-border-strong: #4e4e48;
+  --aegis-text: #f7f6f2;
+  --aegis-text-secondary: #a8a69e;
+  --aegis-sage: #f7f6f2;
+  --aegis-sage-soft: rgba(247, 246, 242, 0.09);
+  --aegis-sage-ring: rgba(247, 246, 242, 0.28);
+  --aegis-success: #36b8ad;
+  --aegis-success-soft: rgba(54, 184, 173, 0.14);
+  --aegis-success-ring: rgba(54, 184, 173, 0.34);
+  --aegis-ochre: #e88d5a;
+  --aegis-ochre-soft: rgba(232, 141, 90, 0.12);
+  --aegis-ochre-ring: rgba(232, 141, 90, 0.32);
+  --aegis-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --aegis-shadow-sm: 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  --aegis-shadow-md: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+  --aegis-shadow-lg: 0 20px 48px -16px rgba(0, 0, 0, 0.7);
   --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --aegis-canvas: #fafafa;
-  --aegis-card: #ffffff;
-  --aegis-surface: #ffffff;
-  --aegis-surface-subtle: #f4f4f5;
-  --aegis-surface-hover: #e4e4e7;
-  --aegis-overlay: #ffffff;
-  --aegis-border: #e4e4e7;
-  --aegis-border-strong: #d4d4d8;
-  --aegis-text: #09090b;
-  --aegis-text-secondary: #52525b;
-  --aegis-sage: #09090b;
-  --aegis-sage-soft: rgba(9, 9, 11, 0.06);
-  --aegis-sage-ring: rgba(9, 9, 11, 0.20);
-  --aegis-success: #059669;
-  --aegis-success-soft: rgba(5, 150, 105, 0.10);
-  --aegis-success-ring: rgba(5, 150, 105, 0.26);
-  --aegis-ochre: #b45309;
-  --aegis-ochre-soft: rgba(180, 83, 9, 0.10);
-  --aegis-ochre-ring: rgba(180, 83, 9, 0.24);
-  --aegis-shadow-xs: 0 1px 2px rgba(9, 9, 11, 0.04);
-  --aegis-shadow-sm: 0 4px 12px -2px rgba(9, 9, 11, 0.06);
-  --aegis-shadow-md: 0 12px 32px -8px rgba(9, 9, 11, 0.09);
-  --aegis-shadow-lg: 0 24px 56px -12px rgba(9, 9, 11, 0.13);
-  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --aegis-canvas: #fdfdfc;
+  --aegis-card: #fdfdfc;
+  --aegis-surface: #fdfdfc;
+  --aegis-surface-subtle: #f5f4f0;
+  --aegis-surface-hover: #ebe9e2;
+  --aegis-overlay: #fdfdfc;
+  --aegis-border: #d5d3cd;
+  --aegis-border-strong: #b6b3aa;
+  --aegis-text: #212121;
+  --aegis-text-secondary: #636363;
+  --aegis-sage: #212121;
+  --aegis-sage-soft: rgba(33, 33, 33, 0.06);
+  --aegis-sage-ring: rgba(33, 33, 33, 0.26);
+  --aegis-success: #0c857c;
+  --aegis-success-soft: #daf3ef;
+  --aegis-success-ring: #9dd4cb;
+  --aegis-ochre: #b4462a;
+  --aegis-ochre-soft: rgba(180, 70, 42, 0.09);
+  --aegis-ochre-ring: rgba(180, 70, 42, 0.28);
+  --aegis-shadow-xs: 0 1px 2px rgba(33, 33, 33, 0.04);
+  --aegis-shadow-sm: 0 4px 10px -2px rgba(33, 33, 33, 0.06);
+  --aegis-shadow-md: 0 10px 24px -8px rgba(33, 33, 33, 0.08);
+  --aegis-shadow-lg: 0 18px 40px -12px rgba(33, 33, 33, 0.11);
+  --aegis-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 *,
@@ -495,7 +495,7 @@ a:focus-visible {
   gap: 6px;
   height: 36px;
   padding: 0 16px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -516,11 +516,11 @@ a:focus-visible {
 .btn-primary {
   border: 1px solid var(--aegis-sage);
   background: var(--aegis-sage);
-  color: #050506;
+  color: #171716;
 }
 
 [data-theme="light"] .btn-primary {
-  color: #ffffff;
+  color: #fdfdfc;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -2278,20 +2278,33 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--aegis-text);
+  white-space: nowrap;
+}
+
+.lockup-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--aegis-text);
+  color: var(--aegis-canvas);
+  flex-shrink: 0;
 }
 
 .lockup-name {
-  font-family: var(--aegis-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--aegis-font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .lockup-cn {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--aegis-text-secondary);
 }

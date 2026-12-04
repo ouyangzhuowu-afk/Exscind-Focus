@@ -25,7 +25,7 @@ describe("growth & retention helpers", () => {
       "https://exscind.app/en/uninstall/?v=1.8.4",
     );
     expect(buildUninstallUrl("en-US", "bad version/??", "https://exscind.app")).toBe(
-      "https://exscind.app/en/uninstall/?v=1.8.5",
+      "https://exscind.app/en/uninstall/?v=1.9.0",
     );
     expect(pricingPageUrl("zh-CN", "https://exscind.app/")).toBe("https://exscind.app/#pricing");
     expect(pricingPageUrl("en-US", "https://exscind.app/")).toBe("https://exscind.app/en/#pricing");

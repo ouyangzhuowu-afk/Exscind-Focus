@@ -20,7 +20,7 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, body, crc]);
 }
 
-/** Excised-E monogram on a dark obsidian rounded-square field. */
+/** Refined Pure Ink Excised-E monogram (Proposal A) on a warm deep-ink rounded-square field. */
 export function bladePng(size: number): Buffer {
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y += 1) {
@@ -31,46 +31,48 @@ export function bladePng(size: number): Buffer {
       const v = (y + 0.5) / size;
       const offset = row + 1 + x * 4;
 
-      // Rounded square mask (radius = 0.22)
-      const dx = Math.max(0, Math.abs(u - 0.5) - 0.28);
-      const dy = Math.max(0, Math.abs(v - 0.5) - 0.28);
-      if (dx * dx + dy * dy > 0.22 * 0.22) {
+      // Rounded square mask (radius = 0.24)
+      const dx = Math.max(0, Math.abs(u - 0.5) - 0.26);
+      const dy = Math.max(0, Math.abs(v - 0.5) - 0.26);
+      if (dx * dx + dy * dy > 0.24 * 0.24) {
         continue;
       }
 
-      // Base obsidian field #09090B
-      let r = 0x09;
-      let g = 0x09;
-      let b = 0x0b;
+      // Base warm deep-ink field #1C1C1C
+      let r = 0x1c;
+      let g = 0x1c;
+      let b = 0x1c;
 
       // Map pixel into 24x24 emblem coordinate space
       const px = u * 24;
       const py = v * 24;
-      const inBoundsX = px >= 3.5 && px <= 20.5;
-      const inBoundsY = py >= 4 && py <= 20;
+      const inBoundsX = px >= 3.5 && px <= 20.6;
+      const inBoundsY = py >= 3.8 && py <= 20.2;
 
       if (inBoundsX && inBoundsY) {
-        const inSpine = px <= 6.8;
+        const inSpine = px <= 7.1;
         const inBar =
-          (py >= 4 && py <= 7.4) ||
+          (py >= 3.8 && py <= 7.2) ||
           (py >= 10.3 && py <= 13.7) ||
-          (py >= 16.6 && py <= 20);
+          (py >= 16.8 && py <= 20.2);
 
         if (inSpine) {
-          r = 0xf4;
-          g = 0xf4;
-          b = 0xf5;
+          r = 0xfd;
+          g = 0xfd;
+          b = 0xfc;
         } else if (inBar) {
-          const cutLeft = 19.6 - 0.45 * (py - 4);
-          const cutRight = 22.0 - 0.45 * (py - 4);
+          // Wider precision diagonal cut matching Proposal A SVG
+          const cutLeft = 19.4 - 0.52 * (py - 3.8);
+          const cutRight = 22.1 - 0.52 * (py - 3.8);
           if (px <= cutLeft) {
-            r = 0xf4;
-            g = 0xf4;
-            b = 0xf5;
-          } else if (px >= cutRight) {
-            r = 0x52;
-            g = 0x52;
-            b = 0x5b;
+            r = 0xfd;
+            g = 0xfd;
+            b = 0xfc;
+          } else if (px >= cutRight && py >= 10.3) {
+            // 50% crisp detached shards (#8E8E8D over #1C1C1C), middle & bottom bars only
+            r = 0x8e;
+            g = 0x8e;
+            b = 0x8d;
           }
         }
       }

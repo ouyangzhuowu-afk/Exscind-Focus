@@ -32,7 +32,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     description:
       "Exscind Focus 剔刃完整指南：Chrome / Edge 安装步骤、10 大平台 42 条路由净化逻辑、抖音/TikTok 锁滚轮机制、写字冷静专注锁，以及 v1.8 防走神意图过滤与本机 Ollama 配置。",
     updatedAt: "2026-12-02",
-    eyebrow: "官方文档中心 · v1.8.5",
+    eyebrow: "官方文档中心 · v1.9.0",
     h1: "Exscind Focus 剔刃使用手册与本地意图过滤指南",
     lead:
       "不封死网站，只关掉算法推荐：Exscind Focus 通过 Manifest V3 在 document_start 阶段隐藏 10 大平台 42 条路由中的推荐流与热榜，所有专注统计与意图配置只留在你自己的浏览器里。",
@@ -97,7 +97,7 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     description:
       "Official Exscind Focus documentation: Chrome & Edge install guide, 10-platform declarative CSS rules, Shorts & TikTok binge guards, Focus Lock cooldowns, and v1.8 Intent Guard with local Ollama.",
     updatedAt: "2026-12-02",
-    eyebrow: "Official Documentation · v1.8.5",
+    eyebrow: "Official Documentation · v1.9.0",
     h1: "Exscind Focus Guide: Setup, Rules & Intent Guard",
     lead:
       "Keep the sites, cut the algorithm. Exscind Focus injects declarative CSS at document_start across 10 platforms (42 route patterns) and keeps your focus stats, typed reflections, and settings 100% inside your desktop browser.",
@@ -158,14 +158,21 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "zh-CN",
     docsKind: "changelog",
     slug: "/changelog/",
-    title: "Exscind Focus 剔刃更新日志（v1.0 – v1.8.5）",
+    title: "Exscind Focus 剔刃更新日志（v1.0 – v1.9.0）",
     description:
-      "查看 Exscind Focus 剔刃各版本核心更新：10 站扩展、抖音与 TikTok 防滑切、Creem 与支付宝双渠道收款、v1.8 意图过滤与专注锁优化。",
-    updatedAt: "2026-12-02",
+      "查看 Exscind Focus 剔刃各版本核心更新：v1.9.0 纸墨视觉统一与精修 Logo、10 站扩展、抖音与 TikTok 防滑切、Creem 与支付宝双渠道收款。",
+    updatedAt: "2026-12-05",
     eyebrow: "版本演进 · Changelog",
     h1: "Exscind Focus 剔刃版本更新记录",
     lead: "聚焦每一次真实影响使用体验的能力升级、平台适配与隐私防线加固。",
     sections: [
+      {
+        id: "v1.9.0",
+        heading: "v1.9.0 — 纸墨视觉体系全面统一与精修纯墨锐刃 Logo",
+        body: [
+          "插件弹窗、设置中心、专注锁冷静页与首次引导全部升级为与 exscind.app 一致的纸墨视觉（浅色纸白、深色温润墨黑、克制青色状态标识），并全线换上更高锐度的纯墨锐刃精修 Logo 与 16/32/48/128 商店图标。",
+        ],
+      },
       {
         id: "v1.8.5",
         heading: "v1.8.5 — 免费版到期保留规则调整为任选 1 站永久免费",
@@ -233,14 +240,21 @@ export const DOCS_PAGES: Record<string, DocsPageCopy> = {
     locale: "en-US",
     docsKind: "changelog",
     slug: "/en/changelog/",
-    title: "Exscind Focus Changelog & Release Milestones (v1.0 – v1.8.5)",
+    title: "Exscind Focus Changelog & Release Milestones (v1.0 – v1.9.0)",
     description:
-      "Release history for Exscind Focus: 10-site expansion, TikTok and Instagram Reels binge guards, v1.8 Intent Guard, 50-char Focus Lock, and Edge/Chrome Store launches.",
-    updatedAt: "2026-12-02",
+      "Release history for Exscind Focus: v1.9.0 Paper & Ink UI alignment with refined Blade icon, 10-site expansion, TikTok and Reels binge guards, and 50-char Focus Lock.",
+    updatedAt: "2026-12-05",
     eyebrow: "Release History · Changelog",
     h1: "Exscind Focus Release Changelog",
     lead: "Key engineering milestones, newly supported platforms, and focus-guard improvements.",
     sections: [
+      {
+        id: "v1.9.0",
+        heading: "v1.9.0 — Unified Paper & Ink UI & Refined Pure-Ink Blade Icon",
+        body: [
+          "Aligned the extension popup, options center, Focus Lock cooldown sheet, and onboarding flow with the new Paper & Ink design system on exscind.app, paired with a sharper refined Pure-Ink Blade icon across 16/32/48/128px store and toolbar assets.",
+        ],
+      },
       {
         id: "v1.8.5",
         heading: "v1.8.5 — Post-Trial Free Tier Updated to 1 Forever-Free Site",
