@@ -54,8 +54,8 @@ const WALKTHROUGHS: Record<"zh" | "en", {
           "支持每日定时自动开启专注锁，到点稳住注意力",
           "所有规则与专注记录全部存放在本机浏览器",
         ],
-        videoSrc: "/demos/walkthrough-extension.mp4",
-        posterSrc: "/demos/walkthrough-extension-poster.webp",
+        videoSrc: "/demos/walkthrough-extension-v190.mp4",
+        posterSrc: "/demos/walkthrough-extension-v190-poster.webp",
         caption: "实机录屏：Exscind Focus 插件真实控制中心（各网站精细开关）",
       },
       {
@@ -107,8 +107,8 @@ const WALKTHROUGHS: Record<"zh" | "en", {
           "Schedule daily automatic Focus Locks for deep work hours",
           "All rules and focus history remain locally inside your browser",
         ],
-        videoSrc: "/demos/walkthrough-extension.mp4",
-        posterSrc: "/demos/walkthrough-extension-poster.webp",
+        videoSrc: "/demos/walkthrough-extension-v190.mp4",
+        posterSrc: "/demos/walkthrough-extension-v190-poster.webp",
         caption: "Real Chrome recording: Exscind Focus per-site rules and schedule panel",
       },
       {
