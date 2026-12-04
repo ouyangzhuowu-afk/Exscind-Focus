@@ -45,9 +45,20 @@ export function PricingSection({
 
   return (
     <section id="pricing" className="scroll-mt-20 bg-white">
-      <div className="mx-auto w-full max-w-[1160px] px-5 py-24 sm:px-8 sm:py-32">
-        <FadeUp className="mx-auto max-w-[640px] text-center">
-          <h2 className="section-title">{copy.pricing.title}</h2>
+      <div className="mx-auto w-full max-w-[1220px] px-5 py-24 sm:px-8 sm:py-32">
+        <FadeUp className="mx-auto max-w-[680px] text-center">
+          <h2 className="section-title">
+            {locale === "zh-CN" && copy.pricing.title.includes("，") ? (
+              <>
+                <span>{copy.pricing.title.slice(0, copy.pricing.title.indexOf("，") + 1)}</span>
+                <span className="font-editorial-zh font-semibold">
+                  {copy.pricing.title.slice(copy.pricing.title.indexOf("，") + 1)}
+                </span>
+              </>
+            ) : (
+              copy.pricing.title
+            )}
+          </h2>
           {showBeta ? (
             <div
               data-testid="public-beta-pricing"
@@ -100,7 +111,7 @@ export function PricingSection({
               <h3 className="text-[16.5px] font-medium text-[#0F1115]">{copy.pricing.freeName}</h3>
               <p
                 data-testid="price-free"
-                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#0F1115] tabular-nums"
+                className="font-display-num mt-5 text-[48px] text-[#0F1115]"
               >
                 {prices.free}
               </p>
@@ -169,7 +180,7 @@ export function PricingSection({
               </div>
               <p
                 data-testid="price-annual"
-                className="mt-5 text-[40px] font-medium leading-none tracking-[-0.03em] text-[#111111] tabular-nums"
+                className="font-display-num mt-5 text-[48px] text-[#0F1115]"
               >
                 {billingCycle === "annual" ? prices.annual : prices.quarterly}
               </p>
@@ -212,7 +223,7 @@ export function PricingSection({
               <div className="mt-5 flex items-baseline gap-2.5">
                 <span
                   data-testid="price-early"
-                  className="text-[40px] font-medium leading-none tracking-[-0.03em] text-[#0F1115] tabular-nums"
+                  className="font-display-num text-[48px] text-[#0F1115]"
                 >
                   {prices.early}
                 </span>

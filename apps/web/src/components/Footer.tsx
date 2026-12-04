@@ -143,7 +143,7 @@ export function Footer({
                   </button>
                   {onRedeem ? (
                     <a
-                      href="/#redeem"
+                      href={`${homeHref}#redeem`}
                       onClick={(event) => {
                         event.preventDefault();
                         onRedeem();
@@ -153,7 +153,7 @@ export function Footer({
                       {copy.footer.redeem}
                     </a>
                   ) : (
-                    <a href="/#redeem" className="text-[13px] text-slate-400 transition-colors hover:text-white">
+                    <a href={`${homeHref}#redeem`} className="text-[13px] text-slate-400 transition-colors hover:text-white">
                       {copy.footer.redeem}
                     </a>
                   )}

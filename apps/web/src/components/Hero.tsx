@@ -1,5 +1,5 @@
 import type { CopyLocale } from "@aegis/core";
-import { Lock, Play, Search } from "lucide-react";
+import { Lock, Play } from "lucide-react";
 import type { LandingCopy } from "../copy/landing";
 import type { ClientDevice } from "../lib/device";
 import { chromeStoreUrl, edgeStoreUrl } from "../lib/release";
@@ -14,66 +14,29 @@ interface HeroProps {
   readonly onOpenInstall: () => void;
 }
 
-const GEOMETRY_PILLARS = {
-  zh: {
-    heading: "净。稳。静。",
-    cards: [
-      {
-        id: "purify",
-        title: "首帧即净，不闪屏",
-        body: "打开网页前就收起 10 大平台推荐流与热榜，搜索框、关注和收藏完整保留。",
-      },
-      {
-        id: "shorts",
-        title: "短视频防滑切，评论照常看",
-        body: "YouTube Shorts 自动转横屏；抖音、TikTok 与 Reels 锁住滚轮连播，不挡评论区。",
-      },
-      {
-        id: "lock",
-        title: "写字冷静锁，给冲动一分钟",
-        body: "想提前关掉保护时亲手写满 50 字理由并等 60 秒，所有记录 100% 留在本机。",
-      },
-    ],
-  },
-  en: {
-    heading: "Clean. Calm. Local.",
-    cards: [
-      {
-        id: "purify",
-        title: "Hidden before first paint",
-        body: "Removes home feeds, sidebars, and trending clutter across 10 sites with zero flicker while keeping Search intact.",
-      },
-      {
-        id: "shorts",
-        title: "Stop swipes, keep comments",
-        body: "Redirects YouTube Shorts to normal watch pages and locks wheel skipping on TikTok, Reels, and Douyin.",
-      },
-      {
-        id: "lock",
-        title: "One calm minute before impulse",
-        body: "Early unlock asks for 50 typed characters and a 60s active-tab wait. Everything stays private on your device.",
-      },
-    ],
-  },
+const TEN_PLATFORMS = {
+  zh: ["B 站", "YouTube", "知乎", "X", "小红书", "抖音", "Reddit", "Instagram", "LinkedIn", "TikTok"],
+  en: ["YouTube", "X", "Reddit", "Instagram", "LinkedIn", "TikTok", "Bilibili", "Zhihu", "Xiaohongshu", "Douyin"],
 } as const;
 
 export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
   const isZh = locale === "zh-CN";
   const ctaLabel = installCtaLabel(copy, device, false);
-  const pillars = isZh ? GEOMETRY_PILLARS.zh : GEOMETRY_PILLARS.en;
+  const platforms = isZh ? TEN_PLATFORMS.zh : TEN_PLATFORMS.en;
+  const commaIdx = copy.hero.titleLead.indexOf("，");
 
   return (
     <section className="hero-skylight relative">
-      <div className="mx-auto w-full max-w-[1160px] px-5 pb-24 pt-16 sm:px-8 sm:pb-32 sm:pt-20">
-        {/* Calibrated Apple / Arc centered Hero with tactile entrance choreography */}
-        <div className="mx-auto max-w-[760px] text-center">
+      <div className="mx-auto w-full max-w-[1220px] px-5 pb-24 pt-14 sm:px-8 sm:pb-32 sm:pt-20">
+        {/* Editorial Mixed-Typography Hero */}
+        <div className="mx-auto max-w-[820px] text-center">
           {isZh ? (
             <h1 className="hero-title hero-stagger hero-stagger-1 text-[#0F1115]">
-              {copy.hero.titleLead.includes("，") ? (
+              {commaIdx >= 0 ? (
                 <>
-                  <span>{copy.hero.titleLead.slice(0, copy.hero.titleLead.indexOf("，") + 1)}</span>
-                  <span className="inline-block">
-                    {copy.hero.titleLead.slice(copy.hero.titleLead.indexOf("，") + 1)}
+                  <span>{copy.hero.titleLead.slice(0, commaIdx + 1)}</span>
+                  <span className="font-editorial-zh blade-accent inline-block font-semibold tracking-[-0.015em] text-[#0F1115]">
+                    {copy.hero.titleLead.slice(commaIdx + 1)}
                   </span>
                 </>
               ) : (
@@ -83,13 +46,13 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
           ) : (
             <h1 className="hero-title hero-stagger hero-stagger-1 text-[#0F1115]">
               <span>{copy.hero.titleLead} </span>
-              <span className="font-editorial italic font-normal text-[#0F1115]">
+              <span className="font-editorial blade-accent italic font-normal text-[#0F1115]">
                 {copy.hero.titleAccent}
               </span>
             </h1>
           )}
 
-          <p className="hero-stagger hero-stagger-2 mx-auto mt-4 max-w-[680px] text-[16px] leading-[1.65] text-[#5B6270]">
+          <p className="hero-stagger hero-stagger-2 mx-auto mt-5 max-w-[680px] text-[16px] leading-[1.7] text-[#525866] sm:text-[17px]">
             {copy.hero.subtitle}
           </p>
 
@@ -99,7 +62,7 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
               label={ctaLabel}
               device={device}
               onOpen={onOpenInstall}
-              className="btn-obsidian inline-flex h-[52px] items-center justify-center rounded-full px-8 text-[15px] font-medium"
+              className="btn-obsidian inline-flex h-[52px] items-center justify-center rounded-full px-9 text-[15px] font-medium"
             />
           </div>
 
@@ -129,7 +92,7 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
                   href={chromeStoreUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline underline-offset-4"
+                  className="underline-offset-4 hover:underline"
                 >
                   Chrome
                 </a>
@@ -138,7 +101,7 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
                   href={edgeStoreUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline underline-offset-4"
+                  className="underline-offset-4 hover:underline"
                 >
                   Edge
                 </a>
@@ -158,223 +121,260 @@ export function Hero({ copy, locale, device, onOpenInstall }: HeroProps) {
             </div>
           </div>
 
-          <p className="hero-stagger hero-stagger-4 mx-auto mt-4 max-w-[300px] text-balance text-[12.5px] leading-[1.6] text-[#7D8492] sm:max-w-none">
+          <p className="hero-stagger hero-stagger-4 mx-auto mt-4 max-w-[340px] text-balance text-[12.5px] leading-[1.6] text-[#7D8492] sm:max-w-none">
             {copy.hero.trustLine}
           </p>
         </div>
 
-        {/* Luminous Anodized Stage + Precision Light Browser + Sliding-Pill Tabs */}
+        {/* Widescreen Real Chrome Before/After Capture Stage */}
         <div className="hero-stagger hero-stagger-5 mt-11 sm:mt-14">
           <DenoiseSandbox copy={copy} locale={locale} />
         </div>
 
-        {/* Apple / Arc tactile artifact trio — real glass depth & hover physics, zero wireframe sketches */}
+        {/* Apple-Keynote Asymmetric Bento Magazine Showcase (Dark/Light Contrast + Editorial Numerals) */}
         <FadeUp className="mt-28 sm:mt-36">
-          <h2 className="text-[32px] font-medium tracking-[-0.03em] text-[#0F1115] sm:text-[42px]">
-            {pillars.heading}
-          </h2>
-          <div className="mt-9 grid gap-6 md:grid-cols-3">
-            {pillars.cards.map((card) => (
-              <SpotlightCard
-                key={card.id}
-                className="flex flex-col justify-between rounded-[26px] p-7 sm:p-8"
-              >
-                <div className="relative z-[1] flex h-[204px] items-center justify-center overflow-hidden rounded-[18px] bg-white/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_0_0_1px_rgba(15,23,42,0.05)]">
-                  <PillarArtifact kind={card.id} isZh={isZh} />
-                </div>
-                <div className="relative z-[1] mt-6">
-                  <h3 className="text-[18.5px] font-medium tracking-[-0.015em] text-[#0F1115]">
-                    {card.title}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-[34px] font-medium tracking-[-0.03em] text-[#0F1115] sm:text-[46px]">
+              {isZh ? (
+                <>
+                  <span>净。</span>
+                  <span className="font-editorial-zh font-semibold">稳。</span>
+                  <span>静。</span>
+                </>
+              ) : (
+                <>
+                  <span>Clean. </span>
+                  <span className="font-editorial italic font-normal">Calm. </span>
+                  <span>Local.</span>
+                </>
+              )}
+            </h2>
+            <p className="font-editorial text-[19px] italic text-[#767D8A] sm:text-[21px]">
+              {isZh ? "0ms 首帧即净 · 10 大平台 · 60s 冷静锁" : "0ms First Paint · 10 Platforms · 60s Cooldown"}
+            </p>
+          </div>
+
+          {/* 12-Column Asymmetric Bento Grid */}
+          <div className="mt-9 grid gap-5 lg:grid-cols-12">
+            {/* BENTO 1 (7 cols): Dramatic Obsidian Hero Card with Real Split Capture Slice */}
+            <article className="obsidian-bento-card flex flex-col justify-between rounded-[28px] p-7 sm:p-9 lg:col-span-7">
+              <div className="flex flex-wrap items-start justify-between gap-6">
+                <div className="max-w-[340px]">
+                  <p className="font-display-num text-[62px] text-white sm:text-[76px]">
+                    0<span className="italic text-indigo-300">ms</span>
+                  </p>
+                  <h3 className="mt-4 text-[21px] font-medium tracking-[-0.02em] text-white sm:text-[23px]">
+                    {isZh ? "首帧即净，不闪屏" : "Hidden before first paint"}
                   </h3>
-                  <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[#5B6270]">{card.body}</p>
+                  <p className="mt-2.5 text-[14.5px] leading-[1.7] text-slate-300/85">
+                    {isZh
+                      ? "规则在网页绘制前就已生效。打开 B 站或 YouTube 的那一毫秒，首页推荐流、热搜和侧边栏连闪都不会闪一下。"
+                      : "Declarative rules apply before the browser paints frame one. Feeds, sidebars, and trending shelves never even flicker into view."}
+                  </p>
                 </div>
-              </SpotlightCard>
-            ))}
+
+                {/* Live micro real-capture comparison window */}
+                <div
+                  aria-hidden="true"
+                  className="relative h-[168px] w-full overflow-hidden rounded-[16px] bg-white/5 ring-1 ring-white/15 sm:w-[260px]"
+                >
+                  <img
+                    src={isZh ? "/demos/bilibili-before.webp" : "/demos/youtube-before.webp"}
+                    alt=""
+                    width={1600}
+                    height={925}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-top opacity-75"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{ clipPath: "inset(0 46% 0 0)" }}
+                  >
+                    <img
+                      src={isZh ? "/demos/bilibili-after.webp" : "/demos/youtube-after.webp"}
+                      alt=""
+                      width={1600}
+                      height={925}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="pointer-events-none absolute inset-y-0 left-[54%] w-[2px] bg-gradient-to-b from-indigo-300 via-white to-sky-300 shadow-[0_0_16px_2px_rgba(129,140,248,0.85)]" />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-black/75 px-2 py-0.5 font-mono text-[10px] text-emerald-300 backdrop-blur-sm">
+                    document_start
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            {/* BENTO 2 (5 cols): Warm Porcelain 10-Platform Matrix */}
+            <SpotlightCard className="flex flex-col justify-between rounded-[28px] p-7 sm:p-9 lg:col-span-5">
+              <div className="relative z-[1]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display-num text-[62px] text-[#0F1115] sm:text-[74px]">10</p>
+                  <span className="font-editorial text-[17px] italic text-[#767D8A]">
+                    {isZh ? "主流内容平台" : "Major platforms"}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-[20px] font-medium tracking-[-0.02em] text-[#0F1115]">
+                  {isZh ? "常用网站，一套规则管干净" : "One quiet rulebook everywhere"}
+                </h3>
+                <p className="mt-2 text-[14px] leading-[1.68] text-[#525866]">
+                  {isZh
+                    ? "不用东拼西凑五六个单站插件，中英文主流视频与社区一次全覆盖。"
+                    : "Replace five single-site extensions with one local rule engine across video, social, and work feeds."}
+                </p>
+              </div>
+              <div className="relative z-[1] mt-6 flex flex-wrap gap-1.5">
+                {platforms.map((name) => (
+                  <span
+                    key={name}
+                    className="rounded-full bg-white px-3 py-1 text-[12px] font-medium text-[#0F1115] shadow-[0_1px_3px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.06)]"
+                  >
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </SpotlightCard>
+
+            {/* BENTO 3 (5 cols): Short-video scroll lock artifact */}
+            <SpotlightCard className="flex flex-col justify-between rounded-[28px] p-7 sm:p-8 lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="relative z-[1] flex h-[196px] items-center justify-center overflow-hidden rounded-[20px]"
+                style={{
+                  background:
+                    "radial-gradient(70% 70% at 20% 20%, rgba(252,207,218,0.34), transparent 68%), radial-gradient(65% 65% at 84% 82%, rgba(196,181,253,0.34), transparent 68%), #F8F7FC",
+                }}
+              >
+                <div className="relative flex items-center gap-3">
+                  <div className="artifact-shorts-player relative flex h-[138px] w-[88px] flex-col justify-between overflow-hidden rounded-[16px] bg-gradient-to-b from-[#1E2235] via-[#2B3350] to-[#121521] p-2.5 text-white shadow-[0_18px_32px_-14px_rgba(15,23,42,0.42),inset_0_1px_0_rgba(255,255,255,0.22)]">
+                    <div className="flex items-center justify-between">
+                      <span className="h-1.5 w-6 rounded-full bg-white/25" />
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
+                        <Lock className="h-2.5 w-2.5 text-white" />
+                      </span>
+                    </div>
+                    <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
+                      <Play className="h-3.5 w-3.5 translate-x-[0.5px] fill-current text-white" />
+                    </div>
+                    <div className="rounded-full bg-white/15 px-2 py-0.5 text-center text-[8px] font-medium text-white/90">
+                      {isZh ? "滚轮已锁" : "Locked"}
+                    </div>
+                  </div>
+                  <div className="artifact-shorts-comments flex h-[118px] w-[116px] flex-col justify-between rounded-[14px] bg-white/95 p-3 shadow-[0_14px_30px_-14px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]">
+                    <p className="text-[9px] font-semibold text-[#0F1115]">
+                      {isZh ? "评论区保留" : "Comments"}
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-indigo-100" />
+                        <span className="h-1.5 flex-1 rounded-full bg-neutral-200" />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-amber-100" />
+                        <span className="h-1.5 w-4/5 rounded-full bg-neutral-200" />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-emerald-100" />
+                        <span className="h-1.5 w-2/3 rounded-full bg-neutral-200" />
+                      </div>
+                    </div>
+                    <span className="h-3.5 w-full rounded-full bg-[#F3F4F6]" />
+                  </div>
+                </div>
+              </div>
+              <div className="relative z-[1] mt-6">
+                <h3 className="text-[19.5px] font-medium tracking-[-0.018em] text-[#0F1115]">
+                  {isZh ? "短视频防滑切，评论照常看" : "Stop swipes, keep comments"}
+                </h3>
+                <p className="mt-2 text-[14.5px] leading-[1.7] text-[#525866]">
+                  {isZh
+                    ? "YouTube Shorts 自动转横屏；抖音、TikTok 与 Reels 锁住滚轮连播，不挡你翻评论区。"
+                    : "Redirects YouTube Shorts to normal watch pages and locks wheel skipping on TikTok, Reels, and Douyin without blocking comments."}
+                </p>
+              </div>
+            </SpotlightCard>
+
+            {/* BENTO 4 (7 cols): Horizontal Lifted Porcelain Watch-Dial Card */}
+            <SpotlightCard className="grid items-center gap-6 rounded-[28px] p-7 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-9 lg:col-span-7">
+              <div className="relative z-[1]">
+                <p className="font-display-num text-[62px] text-[#0F1115] sm:text-[74px]">
+                  60<span className="italic text-[#767D8A]">s</span>
+                </p>
+                <h3 className="mt-3 text-[21px] font-medium tracking-[-0.02em] text-[#0F1115]">
+                  {isZh ? "写字冷静锁，给冲动一分钟" : "One calm minute before impulse"}
+                </h3>
+                <p className="mt-2.5 text-[14.5px] leading-[1.7] text-[#525866]">
+                  {isZh
+                    ? "开启专注锁后想提前反悔，需要亲手写满 50 字理由并静候 60 秒（切走标签页自动暂停）。既不死板封死，又能帮你稳稳刹住手痒。"
+                    : "Early unlock asks for 50 typed characters and a 60-second active-tab countdown. Firm enough to break autopilot, never a harsh wall."}
+                </p>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="relative z-[1] flex h-[196px] flex-col items-center justify-center rounded-[20px] p-4"
+                style={{
+                  background:
+                    "radial-gradient(68% 68% at 22% 18%, rgba(254,215,170,0.4), transparent 68%), radial-gradient(64% 64% at 84% 84%, rgba(191,219,254,0.34), transparent 68%), #FBF9F7",
+                }}
+              >
+                <div className="relative flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white shadow-[0_18px_36px_-16px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)]">
+                  <svg viewBox="0 0 112 112" className="h-full w-full">
+                    <circle cx="56" cy="56" r="42" fill="none" stroke="#ECEEF2" strokeWidth="3.5" />
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="42"
+                      fill="none"
+                      stroke="#0F1115"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray="264"
+                      strokeDashoffset="112"
+                      transform="rotate(-90 56 56)"
+                      className="artifact-dial-arc"
+                    />
+                    {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                      <line
+                        key={deg}
+                        x1="56"
+                        y1="7"
+                        x2="56"
+                        y2="10"
+                        stroke="#CBD5E1"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                        transform={`rotate(${deg} 56 56)`}
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="font-mono text-[17px] font-semibold tracking-tight text-[#0F1115] tabular-nums">
+                      00:60
+                    </span>
+                    <span className="text-[8.5px] font-medium text-neutral-400">
+                      {isZh ? "冷静倒计时" : "Cooldown"}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.2),0_0_0_1px_rgba(15,23,42,0.06)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="font-mono text-[10px] font-medium text-[#0F1115] tabular-nums">
+                    50 / 50
+                  </span>
+                  <span className="text-[9.5px] text-neutral-400">
+                    {isZh ? "本机留存" : "Local only"}
+                  </span>
+                </div>
+              </div>
+            </SpotlightCard>
           </div>
         </FadeUp>
       </div>
     </section>
-  );
-}
-
-function PillarArtifact({
-  kind,
-  isZh,
-}: {
-  readonly kind: "purify" | "shorts" | "lock";
-  readonly isZh: boolean;
-}) {
-  if (kind === "purify") {
-    return (
-      <div
-        aria-hidden="true"
-        className="relative flex h-full w-full items-center justify-center p-4"
-        style={{
-          background:
-            "radial-gradient(70% 70% at 22% 18%, rgba(165,180,252,0.28), transparent 68%), radial-gradient(65% 65% at 86% 84%, rgba(186,230,253,0.3), transparent 68%), #F8FAFC",
-        }}
-      >
-        <div className="relative h-[138px] w-[238px] overflow-hidden rounded-[14px] bg-white shadow-[0_16px_34px_-16px_rgba(15,23,42,0.25),0_0_0_1px_rgba(15,23,42,0.07)]">
-          {/* Mini macOS bar */}
-          <div className="flex items-center gap-2 border-b border-black/[0.06] bg-[#FAFAFB] px-3 py-2">
-            <span className="flex gap-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FF5F56]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FEBC2E]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-[#28C840]" />
-            </span>
-            <span className="flex h-4 flex-1 items-center gap-1 rounded-full bg-white px-2 text-[8.5px] text-neutral-400 ring-1 ring-black/[0.06]">
-              <Search className="h-2.5 w-2.5" />
-              <span>{isZh ? "只留搜索与关注" : "Search & Following"}</span>
-            </span>
-          </div>
-
-          {/* Split body: calm left vs dissolving noise right */}
-          <div className="relative grid h-[106px] grid-cols-2">
-            <div className="flex flex-col justify-center gap-1.5 bg-white px-3">
-              <span className="artifact-calm-chip inline-flex w-fit items-center rounded-full bg-[#0F1115] px-2 py-0.5 font-mono text-[8.5px] font-medium text-white">
-                0ms
-              </span>
-              <span className="h-1.5 w-16 rounded-full bg-neutral-200" />
-              <span className="h-1.5 w-12 rounded-full bg-neutral-100" />
-            </div>
-
-            <div className="artifact-noise-pane grid grid-cols-2 gap-1.5 bg-[#F4F5F8] p-2.5">
-              <span className="rounded-md bg-gradient-to-br from-[#334155]/30 to-[#64748B]/20" />
-              <span className="rounded-md bg-gradient-to-br from-[#475569]/25 to-[#94A3B8]/20" />
-              <span className="rounded-md bg-gradient-to-br from-[#6366F1]/20 to-[#93C5FD]/25" />
-              <span className="rounded-md bg-gradient-to-br from-[#94A3B8]/25 to-[#CBD5E1]/30" />
-            </div>
-
-            {/* Luminous optical blade beam */}
-            <div className="artifact-blade pointer-events-none absolute inset-y-0 left-1/2 z-[2] w-[2px] -translate-x-1/2 bg-gradient-to-b from-indigo-400/50 via-[#0F1115] to-sky-400/50 shadow-[0_0_12px_2px_rgba(99,102,241,0.32)]" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (kind === "shorts") {
-    return (
-      <div
-        aria-hidden="true"
-        className="relative flex h-full w-full items-center justify-center p-4"
-        style={{
-          background:
-            "radial-gradient(70% 70% at 20% 20%, rgba(252,207,218,0.32), transparent 68%), radial-gradient(65% 65% at 84% 82%, rgba(196,181,253,0.3), transparent 68%), #FAF9FC",
-        }}
-      >
-        <div className="relative flex items-center gap-3">
-          {/* Anodized dark mini video player with scroll lock pill */}
-          <div className="artifact-shorts-player relative flex h-[140px] w-[90px] flex-col justify-between overflow-hidden rounded-[16px] bg-gradient-to-b from-[#1E2235] via-[#2B3350] to-[#121521] p-2.5 text-white shadow-[0_18px_32px_-14px_rgba(15,23,42,0.42),inset_0_1px_0_rgba(255,255,255,0.22)]">
-            <div className="flex items-center justify-between">
-              <span className="h-1.5 w-6 rounded-full bg-white/25" />
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/15 backdrop-blur-sm">
-                <Lock className="h-2.5 w-2.5 text-white" />
-              </span>
-            </div>
-            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
-              <Play className="h-3.5 w-3.5 translate-x-[0.5px] fill-current text-white" />
-            </div>
-            <div className="rounded-full bg-white/15 px-2 py-0.5 text-center text-[8px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
-              {isZh ? "滚轮已锁" : "Locked"}
-            </div>
-          </div>
-
-          {/* Frosted white comments drawer still clear & readable */}
-          <div className="artifact-shorts-comments flex h-[120px] w-[112px] flex-col justify-between rounded-[14px] bg-white/95 p-3 shadow-[0_14px_30px_-14px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.06)]">
-            <p className="text-[9px] font-semibold text-[#0F1115]">
-              {isZh ? "评论区保留" : "Comments"}
-            </p>
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5">
-                <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-indigo-100" />
-                <span className="h-1.5 flex-1 rounded-full bg-neutral-200" />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-amber-100" />
-                <span className="h-1.5 w-4/5 rounded-full bg-neutral-200" />
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="h-3.5 w-3.5 shrink-0 rounded-full bg-emerald-100" />
-                <span className="h-1.5 w-2/3 rounded-full bg-neutral-200" />
-              </div>
-            </div>
-            <span className="h-3.5 w-full rounded-full bg-[#F3F4F6]" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      aria-hidden="true"
-      className="relative flex h-full w-full items-center justify-center p-4"
-      style={{
-        background:
-          "radial-gradient(68% 68% at 22% 18%, rgba(254,215,170,0.34), transparent 68%), radial-gradient(64% 64% at 84% 84%, rgba(191,219,254,0.3), transparent 68%), #FBF9F7",
-      }}
-    >
-      <div className="flex flex-col items-center">
-        {/* Precision porcelain cooldown watch dial */}
-        <div className="relative flex h-[112px] w-[112px] items-center justify-center rounded-full bg-white shadow-[0_18px_36px_-16px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,1)]">
-          <svg viewBox="0 0 112 112" className="h-full w-full">
-            <circle
-              cx="56"
-              cy="56"
-              r="42"
-              fill="none"
-              stroke="#ECEEF2"
-              strokeWidth="3.5"
-            />
-            <circle
-              cx="56"
-              cy="56"
-              r="42"
-              fill="none"
-              stroke="#0F1115"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeDasharray="264"
-              strokeDashoffset="112"
-              transform="rotate(-90 56 56)"
-              className="artifact-dial-arc"
-            />
-            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-              <line
-                key={deg}
-                x1="56"
-                y1="7"
-                x2="56"
-                y2="10"
-                stroke="#CBD5E1"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                transform={`rotate(${deg} 56 56)`}
-              />
-            ))}
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono text-[17px] font-semibold tracking-tight text-[#0F1115] tabular-nums">
-              00:60
-            </span>
-            <span className="text-[8.5px] font-medium text-neutral-400">
-              {isZh ? "冷静倒计时" : "Cooldown"}
-            </span>
-          </div>
-        </div>
-
-        {/* Floating frosted writing progress bar */}
-        <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 shadow-[0_6px_16px_-8px_rgba(15,23,42,0.2),0_0_0_1px_rgba(15,23,42,0.06)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          <span className="font-mono text-[10px] font-medium text-[#0F1115] tabular-nums">
-            50 / 50
-          </span>
-          <span className="text-[9.5px] text-neutral-400">
-            {isZh ? "本机留存" : "Local only"}
-          </span>
-        </div>
-      </div>
-    </div>
   );
 }

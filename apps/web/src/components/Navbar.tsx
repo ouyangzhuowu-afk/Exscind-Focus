@@ -87,7 +87,7 @@ export function Navbar({
 
   return (
     <header translate="no" className="notranslate sticky top-0 z-40 px-4 pt-3.5 sm:px-6">
-      <div className="sider-pill-nav mx-auto flex h-[54px] w-full max-w-[1160px] items-center justify-between gap-3 rounded-full px-4 sm:px-5">
+      <div className="sider-pill-nav mx-auto flex h-[54px] w-full max-w-[1220px] items-center justify-between gap-3 rounded-full px-4 sm:px-5">
         <div ref={suiteRef} className="relative flex min-w-0 shrink-0 items-center gap-1.5">
           <a
             href={homeHref}
@@ -278,7 +278,7 @@ export function Navbar({
           key={`mobile-${locale}`}
           translate="no"
           aria-label={copy.nav.menuOpen}
-          className="lifted-card notranslate mx-auto mt-2 max-w-[1160px] rounded-2xl bg-white p-3 lg:hidden"
+          className="lifted-card notranslate mx-auto mt-2 max-w-[1220px] rounded-2xl bg-white p-3 lg:hidden"
         >
           <div className="grid grid-cols-2 gap-1.5">
             {links.map((link) => (
