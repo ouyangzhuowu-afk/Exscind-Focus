@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { CopyLocale } from "@aegis/core";
+import { ChromeMark, EdgeMark } from "../components/BrowserIcons";
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
 import { SUPPORT_EMAIL, type LandingCopy } from "../copy/landing";
@@ -108,7 +109,7 @@ const COPY = {
   },
   en: {
     backHome: "← Back to home",
-    eyebrow: "10-SECOND SURVEY · NO SIGN-IN",
+    eyebrow: "10-second survey · no sign-in",
     title: "Before you go: what made you uninstall?",
     subtitle:
       "We never collect cookies, accounts, or browsing history. One click tells us the exact friction to fix next.",
@@ -128,7 +129,7 @@ const COPY = {
     pickFirst: "Please pick one option above first.",
     rateLimited: "Too many submissions right now. Please try again in an hour or email us.",
     failed: "Could not reach the feedback service right now. Please try again or email us.",
-    doneTitle: "Thank you — feedback received",
+    doneTitle: "Thank you, feedback received",
     doneBody:
       "We read every response and prioritize the top friction points first. Tip: if you ever just want a normal feed briefly, you can click “Pause here for 15 min” at the bottom of the popup without uninstalling.",
     doneLocalNote: "Local preview mode: feedback endpoint is not configured here.",
@@ -230,7 +231,7 @@ export function UninstallPage({
     <div
       translate="no"
       data-theme="light"
-      className="notranslate min-h-screen overflow-x-clip bg-white text-[#111318] selection:bg-teal-100 selection:text-teal-950"
+      className="notranslate min-h-screen overflow-x-clip bg-paper text-ink"
     >
       <Navbar
         copy={copy}
@@ -243,7 +244,7 @@ export function UninstallPage({
         onGoHome={() => onNavigate(homeHref)}
       />
 
-      <main className="bg-white">
+      <main className="bg-paper">
         <div className="mx-auto w-full max-w-[760px] px-5 py-14 sm:px-8 sm:py-20">
           <a
             href={homeHref}
@@ -251,54 +252,48 @@ export function UninstallPage({
               event.preventDefault();
               onNavigate(homeHref);
             }}
-            className="text-[13px] font-medium text-slate-500 transition-colors hover:text-[#111318]"
+            className="text-sm font-semibold text-muted no-underline transition-colors hover:text-ink"
           >
             {t.backHome}
           </a>
 
-          <p className="mt-6 font-mono text-[11.5px] font-medium uppercase tracking-[0.12em] text-teal-700">
-            {t.eyebrow}
-          </p>
-          <h1 className="hero-title mt-3 text-[#111318]">{t.title}</h1>
-          <p className="mt-3 text-[15.5px] leading-[1.75] text-slate-600">{t.subtitle}</p>
+          <h1 className="ink-display mt-6 text-ink">{t.title}</h1>
+          <p className="mt-3 font-mono text-xs text-muted">{t.eyebrow}</p>
+          <p className="mt-3 text-base leading-relaxed text-ink-2">{t.subtitle}</p>
 
           {submitted ? (
-            <section
-              aria-live="polite"
-              className="flat-card mt-8 rounded-[24px] p-6 sm:p-8"
-            >
-              <h2 className="text-[20px] font-semibold text-[#111318]">{t.doneTitle}</h2>
+            <section aria-live="polite" className="ink-well mt-8 p-6 sm:p-8">
+              <h2 className="text-xl font-bold text-ink">{t.doneTitle}</h2>
               {submitted.id ? (
-                <p className="mt-2 font-mono text-[12px] font-medium text-teal-700">#{submitted.id}</p>
+                <p className="mt-2 font-mono text-xs font-semibold text-accent">#{submitted.id}</p>
               ) : null}
-              <p className="mt-3 text-[14.5px] leading-[1.75] text-slate-700">{t.doneBody}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">{t.doneBody}</p>
               {submitted.offline ? (
-                <p className="mt-3 text-[13px] text-slate-500">{t.doneLocalNote}</p>
+                <p className="mt-3 text-xs text-muted">{t.doneLocalNote}</p>
               ) : null}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
                   href={chromeStoreUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13.5px] font-medium text-white hover:bg-[#272B36]"
+                  className="ink-btn ink-btn--primary ink-btn--sm no-underline"
                 >
-                  {t.reinstallChrome}
+                  <ChromeMark size={15} />
+                  <span>{t.reinstallChrome}</span>
                 </a>
                 <a
                   href={edgeStoreUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-5 text-[13.5px] font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-[#111318]"
+                  className="ink-btn ink-btn--sm no-underline"
                 >
-                  {t.reinstallEdge}
+                  <EdgeMark size={15} />
+                  <span>{t.reinstallEdge}</span>
                 </a>
               </div>
             </section>
           ) : (
-            <form
-              className="flat-card mt-8 space-y-5 rounded-[24px] p-6 sm:p-7"
-              onSubmit={(e) => void onSubmit(e)}
-            >
+            <form className="ink-well mt-8 space-y-5 p-6 sm:p-7" onSubmit={(e) => void onSubmit(e)}>
               <div className="grid gap-2.5" role="radiogroup" aria-label={t.title}>
                 {t.reasons.map((option) => {
                   const selected = reason === option.id;
@@ -312,17 +307,17 @@ export function UninstallPage({
                         setReason(option.id);
                         setError("");
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left text-[14px] transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-control border px-4 py-3.5 text-left text-sm transition-colors active:translate-y-px ${
                         selected
-                          ? "border-teal-600 bg-teal-50/70 font-medium text-[#111318]"
-                          : "border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-slate-300 hover:bg-white hover:text-[#111318]"
+                          ? "border-ink bg-paper font-semibold text-ink"
+                          : "border-rule bg-paper text-ink-2 hover:border-ink hover:text-ink"
                       }`}
                     >
                       <span>{option.label}</span>
                       <span
                         aria-hidden="true"
                         className={`ml-3 h-3.5 w-3.5 shrink-0 rounded-full border ${
-                          selected ? "border-teal-600 bg-teal-600" : "border-slate-300"
+                          selected ? "border-accent bg-accent" : "border-rule-2"
                         }`}
                       />
                     </button>
@@ -331,8 +326,8 @@ export function UninstallPage({
               </div>
 
               {needsSite ? (
-                <div className="space-y-2 border-t border-slate-200/80 pt-4">
-                  <p className="text-[13px] font-medium text-slate-700">{t.siteLabel}</p>
+                <div className="space-y-2 border-t border-rule pt-4">
+                  <p className="text-xs font-semibold text-ink-2">{t.siteLabel}</p>
                   <div className="flex flex-wrap gap-2">
                     {siteChoices.map((choice) => {
                       const active = site === choice.id;
@@ -342,10 +337,10 @@ export function UninstallPage({
                           type="button"
                           aria-pressed={active}
                           onClick={() => setSite(choice.id)}
-                          className={`rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                          className={`rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors active:translate-y-px ${
                             active
-                              ? "border-[#111318] bg-[#111318] text-white"
-                              : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                              ? "border-ink bg-ink text-paper"
+                              : "border-rule bg-paper text-ink-2 hover:border-ink hover:text-ink"
                           }`}
                         >
                           {choice.label}
@@ -357,19 +352,19 @@ export function UninstallPage({
               ) : null}
 
               <label className="block">
-                <span className="text-[13px] font-medium text-slate-600">{t.noteLabel}</span>
+                <span className="text-xs font-semibold text-muted">{t.noteLabel}</span>
                 <input
                   type="text"
                   maxLength={320}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder={t.notePlaceholder}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 text-[13.5px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
+                  className="mt-1.5 w-full rounded-control border border-rule bg-paper px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-accent"
                 />
               </label>
 
               {error ? (
-                <p role="alert" className="text-[13px] font-medium text-amber-700">
+                <p role="alert" className="text-sm font-semibold text-danger">
                   {error}
                 </p>
               ) : null}
@@ -378,13 +373,13 @@ export function UninstallPage({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13.5px] font-medium text-white hover:bg-[#272B36] disabled:opacity-50"
+                  className="ink-btn ink-btn--primary ink-btn--sm disabled:opacity-50"
                 >
                   {busy ? t.submitting : t.submit}
                 </button>
                 <a
                   href={`mailto:${email}?subject=${encodeURIComponent("Exscind Focus Uninstall Feedback")}`}
-                  className="text-[13px] text-slate-600 underline-offset-4 hover:text-[#111318] hover:underline"
+                  className="text-xs text-muted underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-accent"
                 >
                   {t.emailLink}
                 </a>

@@ -67,7 +67,7 @@ const COPY = {
     title: "Quick Private Feedback",
     close: "Close",
     backdrop: "Close feedback drawer",
-    subtitle: "We never collect cookies, personal URLs, or account info—only the site, page area, and your note. Email us if you'd like to attach screenshots.",
+    subtitle: "We never collect cookies, personal URLs, or account info: only the site, page area, and your note. Email us if you want to attach screenshots.",
     kindLabel: "What happened?",
     kinds: {
       leak: "Missed something: recommendations / ads still show",
@@ -96,9 +96,9 @@ const COPY = {
     submit: "Send feedback",
     emailCta: "Attach screenshot via email",
     sent: (id: string) => `Received (ref ${id}). Thank you for helping make Exscind Focus better!`,
-    offline: "Feedback service isn't active in this local preview — you can email support below.",
-    rateLimited: "Too many messages right now — please wait an hour or email support below.",
-    failed: "Could not reach the feedback service right now — please try again or email support below.",
+    offline: "Feedback service is inactive in this local preview. You can email support below.",
+    rateLimited: "Too many messages right now. Please wait an hour or email support below.",
+    failed: "Could not reach the feedback service right now. Please try again or email support below.",
   },
 } as const;
 
@@ -165,17 +165,17 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
       backdropLabel={t.backdrop}
       onClose={onClose}
     >
-      <p className="mt-2.5 text-[13px] leading-relaxed text-slate-600">{t.subtitle}</p>
+      <p className="mt-4 text-sm leading-relaxed text-ink-2">{t.subtitle}</p>
 
       <form className="mt-4 space-y-3" onSubmit={(e) => void onSubmit(e)}>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[12px] font-medium text-slate-600">{t.kindLabel}</span>
+            <span className="text-xs font-semibold text-muted">{t.kindLabel}</span>
             <select
               aria-label={t.kindLabel}
               value={kind}
               onChange={(e) => setKind(e.target.value as FeedbackKind)}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-1 w-full rounded-control border border-rule bg-paper-2 px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:bg-paper"
             >
               {(Object.keys(t.kinds) as FeedbackKind[]).map((key) => (
                 <option key={key} value={key}>
@@ -186,7 +186,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
           </label>
 
           <label className="block">
-            <span className="text-[12px] font-medium text-slate-600">{t.siteLabel}</span>
+            <span className="text-xs font-semibold text-muted">{t.siteLabel}</span>
             <select
               aria-label={t.siteLabel}
               value={site}
@@ -195,7 +195,7 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
                 setSite(nextSite);
                 setRoute(`${nextSite === "other" ? "web" : nextSite}.home`);
               }}
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+              className="mt-1 w-full rounded-control border border-rule bg-paper-2 px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:bg-paper"
             >
               {(Object.keys(t.sites) as FeedbackSite[]).map((key) => (
                 <option key={key} value={key}>
@@ -207,18 +207,18 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
         </div>
 
         <label className="block">
-          <span className="text-[12px] font-medium text-slate-600">{t.routeLabel}</span>
+          <span className="text-xs font-semibold text-muted">{t.routeLabel}</span>
           <input
             aria-label={t.routeLabel}
             value={route}
             maxLength={80}
             onChange={(e) => setRoute(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 font-mono text-[12.5px] text-[#111318] outline-none focus:border-teal-500 focus:bg-white"
+            className="mt-1 w-full rounded-control border border-rule bg-paper-2 px-3 py-2 font-mono text-xs text-ink outline-none focus:border-accent focus:bg-paper"
           />
         </label>
 
         <label className="block">
-          <span className="text-[12px] font-medium text-slate-600">{t.messageLabel}</span>
+          <span className="text-xs font-semibold text-muted">{t.messageLabel}</span>
           <textarea
             aria-label={t.messageLabel}
             rows={4}
@@ -226,14 +226,14 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
             placeholder={t.placeholder}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#111318] outline-none placeholder:text-slate-400 focus:border-teal-500 focus:bg-white"
+            className="mt-1 w-full rounded-control border border-rule bg-paper-2 px-3 py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-accent focus:bg-paper"
           />
         </label>
 
         {status ? (
           <p
             role="status"
-            className={`text-[13px] font-medium ${status.type === "ok" ? "text-teal-700" : "text-amber-700"}`}
+            className={`text-sm font-semibold ${status.type === "ok" ? "text-success" : "text-danger"}`}
           >
             {status.text}
           </p>
@@ -243,13 +243,13 @@ export function FeedbackDrawer({ open, locale, onClose }: FeedbackDrawerProps) {
           <button
             type="submit"
             disabled={busy}
-            className="btn-tactile inline-flex h-10 items-center rounded-full bg-[#111318] px-5 text-[13px] font-medium text-white hover:bg-[#272B36] disabled:opacity-50"
+            className="ink-btn ink-btn--primary ink-btn--sm disabled:opacity-50"
           >
             {busy ? t.sending : t.submit}
           </button>
           <a
             href={`mailto:${supportEmail() ?? SUPPORT_EMAIL}?subject=${encodeURIComponent("Exscind Focus Feedback")}`}
-            className="text-[12.5px] text-slate-600 underline-offset-4 hover:text-[#111318] hover:underline"
+            className="text-xs text-muted underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-accent"
           >
             {t.emailCta}
           </a>
